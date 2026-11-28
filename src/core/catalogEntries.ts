@@ -30,6 +30,22 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 19
   },
   {
+    id: 'hardware-datendarstellung',
+    title: 'Hardware und Datendarstellung: Geräte, Zweierkomplement und ASCII',
+    subject: 'IT-Systeme',
+    summary: 'Tastatur, Maus, Scanner, Drucker und Plotter, dazu negative Dualzahlen im Zweierkomplement und der ASCII-Code mit Hexadezimalzahlen. Mit durchgerechneten Aufgaben.',
+    version: '1.0',
+    lessons: 27
+  },
+  {
+    id: 'softwareentwicklung-vorgehensmodelle-gui',
+    title: 'Softwareentwicklung: Phasen, Vorgehensmodelle und GUI-Gestaltung',
+    subject: 'Softwareentwicklung',
+    summary: 'Phasen und Dokumente, Wasserfall, Prototyping, Spiral, V-Modell, XP und Scrum im Vergleich, dazu GUI-Entwürfe, Software-Ergonomie, die sieben Grundsätze der Dialoggestaltung und die acht goldenen Regeln.',
+    version: '1.0',
+    lessons: 19
+  },
+  {
     id: 'datenbanken-erm',
     title: 'Datenbanken: ER-Modell, Schlüssel und Tabellen',
     subject: 'Datenbanken',
