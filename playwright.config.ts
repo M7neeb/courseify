@@ -33,8 +33,8 @@ export default defineConfig({
     url: `${ORIGIN}/`,
     // Never reuse a server that is already running: it may be serving an older build.
     reuseExistingServer: false,
-    // A stand-in Google client ID switches sync on; sync.spec.ts fakes Google itself.
-    env: { VITE_GOOGLE_CLIENT_ID: 'e2e-test.apps.googleusercontent.com' },
+    // A stand-in Google client ID and sign-in helper switch sync on; sync.spec.ts fakes both.
+    env: { VITE_GOOGLE_CLIENT_ID: 'e2e-test.apps.googleusercontent.com', VITE_TOKEN_HELPER_URL: 'https://token-helper.test' },
     timeout: 120_000
   }
 });

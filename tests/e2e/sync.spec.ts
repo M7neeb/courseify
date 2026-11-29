@@ -1,10 +1,12 @@
 import { test, expect, devices, type BrowserContext, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { CATALOG_INFO } from '../../src/core/catalogEntries.ts';
 
 // Sync between a PC and a phone through Google Drive. Google is replaced by a fake: the sign-in page
-// sends the app straight back with a token, and a small in-memory Drive keeps the one sync file.
+// sends the app straight back with a code, a fake sign-in helper trades it for tokens, and a small
+// in-memory Drive keeps the one sync file.
 
 const sampleCourse = fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url));
 const kindsCourse = fileURLToPath(new URL('../fixtures/new-kinds-course.json', import.meta.url));
@@ -13,6 +15,14 @@ interface FakeDrive {
   file: { id: string; version: number; bytes: Buffer } | null;
   uploads: number;
   prompts: string[];
+  /** Calls to the sign-in helper, by path. */
+  helper: string[];
+  /** Refresh tokens the fake Google still accepts. */
+  validRefresh: Set<string>;
+}
+
+function newDrive(): FakeDrive {
+  return { file: null, uploads: 0, prompts: [], helper: [], validRefresh: new Set() };
 }
 
 const CORS = {
@@ -22,12 +32,41 @@ const CORS = {
 };
 
 async function fakeGoogle(context: BrowserContext, drive: FakeDrive) {
-  // Sign-in: straight back to the app with a token, as Google does once the learner agreed.
+  // Sign-in: straight back to the app with a one-time code, as Google does once the learner agreed.
+  const challenges = new Map<string, string>();
   await context.route('https://accounts.google.com/**', async (route) => {
     const url = new URL(route.request().url());
     drive.prompts.push(url.searchParams.get('prompt') ?? '');
-    const back = `${url.searchParams.get('redirect_uri')}#access_token=fake-token&token_type=Bearer&expires_in=3599&state=${url.searchParams.get('state')}`;
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('access_type')).toBe('offline');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    const code = `code-${drive.prompts.length}`;
+    challenges.set(code, url.searchParams.get('code_challenge')!);
+    const back = `${url.searchParams.get('redirect_uri')}?state=${url.searchParams.get('state')}&code=${code}&scope=x`;
     await route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
+  });
+  // The sign-in helper: code -> tokens, refresh token -> new access token.
+  await context.route('https://token-helper.test/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...CORS, 'Access-Control-Allow-Headers': 'Content-Type' } });
+    const path = new URL(req.url()).pathname;
+    drive.helper.push(path);
+    const body = req.postDataJSON();
+    const json = (status: number, data: unknown) => route.fulfill({ status, headers: { ...CORS, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    if (path === '/token') {
+      // PKCE: the verifier must match the challenge sent to Google.
+      const hash = createHash('sha256').update(body.code_verifier).digest('base64url');
+      expect(hash).toBe(challenges.get(body.code));
+      expect(body.redirect_uri).toBe('http://localhost:4173/');
+      const refresh = `refresh-${body.code}`;
+      drive.validRefresh.add(refresh);
+      return json(200, { access_token: 'fake-token', expires_in: 3599, refresh_token: refresh });
+    }
+    if (path === '/refresh') {
+      if (!drive.validRefresh.has(body.refresh_token)) return json(401, { error: 'invalid_grant' });
+      return json(200, { access_token: 'fake-token', expires_in: 3599 });
+    }
+    return json(400, { error: 'bad_request' });
   });
   await context.route('https://oauth2.googleapis.com/**', (route) => route.fulfill({ status: 200, headers: CORS, body: '' }));
   await context.route('https://www.googleapis.com/**', async (route) => {
@@ -97,7 +136,7 @@ async function connect(page: Page) {
 }
 
 test('PC and phone stay in step through Google Drive', async ({ browser, context, page, browserName }) => {
-  const drive: FakeDrive = { file: null, uploads: 0, prompts: [] };
+  const drive = newDrive();
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
 
@@ -105,7 +144,8 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
   await fakeGoogle(context, drive);
   await importFile(page, sampleCourse, 'Networking basics');
   await connect(page);
-  expect(drive.prompts).toEqual(['select_account']);
+  expect(drive.prompts).toEqual(['consent select_account']);
+  expect(drive.helper).toEqual(['/token']);
   expect(driveCourses(drive)).toEqual(['networking-basics']);
 
   // The phone connects: it gets the PC's course, adds one of its own and syncs.
@@ -149,15 +189,37 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
   await phone.goto('./#/trash');
   await expect(phone.getByText('New question kinds').first()).toBeVisible();
 
-  // An hour later the token has run out: opening the app renews it quietly and syncs.
-  await phone.evaluate(() => sessionStorage.removeItem('course-app:syncToken'));
-  const uploadsBefore = drive.prompts.length;
+  // Closing the app and opening it again within the hour: the saved token is used, no trip anywhere.
+  const promptsBefore = drive.prompts.length;
+  const helperBefore = drive.helper.length;
   await phone.goto('./#/home');
   await phone.reload();
-  await expect.poll(() => drive.prompts.slice(uploadsBefore)).toEqual(['none']);
+  await syncNow(phone);
+  expect(drive.prompts.length).toBe(promptsBefore);
+  expect(drive.helper.length).toBe(helperBefore);
+
+  // An hour later the token has run out: the app gets a new one from the helper, without leaving.
+  await phone.evaluate(() => localStorage.removeItem('course-app:syncToken'));
+  await phone.goto('./#/home');
+  await phone.reload();
+  await expect.poll(() => drive.helper.slice(helperBefore)).toEqual(['/refresh']);
   await expect(phone).toHaveURL(/#\/home$/);
+  expect(drive.prompts.length).toBe(promptsBefore);
   await phone.goto('./#/settings');
   await expect(phone.getByTestId('sync-card').getByText('Connected to Google Drive as learner@example.com.')).toBeVisible();
+
+  // Google stops accepting the sign-in (access removed in the Google account): the card asks to sign
+  // in again, and Sync now goes to Google and reconnects.
+  drive.validRefresh.clear();
+  await phone.evaluate(() => localStorage.removeItem('course-app:syncToken'));
+  await phone.reload();
+  const syncCard = phone.getByTestId('sync-card');
+  await expect(syncCard.getByText('Google wants you to sign in again. Tap Sync now.')).toBeVisible();
+  await syncCard.getByRole('button', { name: 'Sync now' }).click();
+  await expect(phone).toHaveURL(/#\/settings$/);
+  await expect(syncCard.getByText('Google wants you to sign in again.')).toHaveCount(0);
+  await expect(phone.getByTestId('sync-last')).toContainText('Last synced');
+  expect(drive.prompts.length).toBe(promptsBefore + 1);
 
   await phoneContext.close();
   expect(errors).toEqual([]);

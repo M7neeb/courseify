@@ -7,7 +7,7 @@ import { canonical, mergeSyncData, parseSyncFile, sameData, SYNC_FORMAT_VERSION,
 import { USERDATA_SCHEMA_VERSION } from '../../core/types.ts';
 import { reloadAll, showToast } from '../../core/state.svelte.ts';
 import { t } from '../../i18n/i18n.ts';
-import { accessToken, dropToken, loadAccount, saveAccount, signIn, signOut, takeRedirectOutcome, type SyncAccount } from './auth.ts';
+import { dropToken, getAccessToken, loadAccount, saveAccount, signIn, signOut, SignInNeededError, takeRedirectOutcome, type SyncAccount } from './auth.ts';
 import { syncConfigured } from './config.ts';
 import { accountEmail, AuthError, download, fileVersion, findFile, upload } from './drive.ts';
 
@@ -20,9 +20,6 @@ export const sync = $state({
 });
 
 const DEVICE_KEY = 'course-app:deviceId';
-const SILENT_KEY = 'course-app:syncSilentAt';
-/** A quiet trip to Google to renew the token happens at most this often. */
-const SILENT_GAP_MS = 10 * 60 * 1000;
 
 let running: Promise<void> | null = null;
 let writesAtLastSync = -1;
@@ -46,17 +43,15 @@ function deviceId(): string {
 }
 
 /** Called once when the app has loaded its data: finishes a sign-in and syncs. */
-export function startSync(): void {
+export async function startSync(): Promise<void> {
   if (!sync.configured) return;
-  const outcome = takeRedirectOutcome();
+  const outcome = await takeRedirectOutcome();
   sync.account = loadAccount();
   if (outcome === 'connected') showToast(t('sync.connected'));
   if (outcome === 'refused') showToast(t('sync.refused'));
-  if (outcome === 'needsSignIn') {
-    sync.status = 'needsSignIn';
-    showToast(t('sync.needsSignIn'));
-  }
+  if (outcome === 'failed') showToast(t('sync.connectFailed'));
   if (!sync.account.connected) return;
+  if (sync.account.needsSignIn) sync.status = 'needsSignIn';
   void syncNow({ reason: 'open' });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void syncNow({ reason: 'hide' });
@@ -67,7 +62,7 @@ export function startSync(): void {
 
 /** Connects this device: off to Google, back with a token, then the first sync. */
 export function connect(): void {
-  signIn(false);
+  void signIn();
 }
 
 export async function disconnect(): Promise<void> {
@@ -102,14 +97,28 @@ async function run(reason: Reason): Promise<void> {
     if (reason === 'manual') showToast(t('sync.offline'));
     return;
   }
-  const token = accessToken();
-  if (!token) {
-    renewToken(reason);
+  if (sync.account.needsSignIn) {
+    askToSignIn(reason);
     return;
   }
   sync.status = 'syncing';
   try {
-    const pulled = await exchange(token);
+    let token = await getAccessToken();
+    if (!token) {
+      askToSignIn(reason);
+      return;
+    }
+    let pulled: boolean;
+    try {
+      pulled = await exchange(token);
+    } catch (e) {
+      if (!(e instanceof AuthError)) throw e;
+      // Google turned the access token down early: get a fresh one and try once more.
+      dropToken();
+      token = await getAccessToken();
+      if (!token) throw new SignInNeededError('signin');
+      pulled = await exchange(token);
+    }
     if (!sync.account.email) {
       const email = await accountEmail(token);
       if (email) setAccount({ email });
@@ -119,9 +128,10 @@ async function run(reason: Reason): Promise<void> {
     if (pulled && reason !== 'hide') showToast(t('sync.pulled'));
     else if (reason === 'manual') showToast(t('sync.done'));
   } catch (e) {
-    if (e instanceof AuthError) {
-      dropToken();
-      renewToken(reason);
+    if (e instanceof SignInNeededError || e instanceof AuthError) {
+      sync.account = loadAccount();
+      setAccount({ needsSignIn: true });
+      askToSignIn(reason);
       return;
     }
     if (e instanceof NewerAppError) {
@@ -134,30 +144,11 @@ async function run(reason: Reason): Promise<void> {
   }
 }
 
-/** Without a valid token: on opening the app, ask Google quietly; when the learner taps, ask openly. */
-function renewToken(reason: Reason): void {
-  if (reason === 'manual') {
-    signIn(false);
-    return;
-  }
-  // Leaving the app: nothing can be shown now; the next open renews quietly.
-  if (reason === 'hide') return;
-  if (sync.account.needsSignIn) {
-    sync.status = 'needsSignIn';
-    return;
-  }
-  let last = 0;
-  try {
-    last = Number(localStorage.getItem(SILENT_KEY) ?? 0);
-    localStorage.setItem(SILENT_KEY, String(Date.now()));
-  } catch {
-    /* storage blocked */
-  }
-  if (Date.now() - last < SILENT_GAP_MS) {
-    sync.status = 'needsSignIn';
-    return;
-  }
-  signIn(true);
+/** The saved sign-in is gone: tapping Sync now goes to Google, anything else just says so. */
+function askToSignIn(reason: Reason): void {
+  sync.status = 'needsSignIn';
+  if (reason === 'manual') void signIn();
+  else if (reason === 'open') showToast(t('sync.needsSignIn'));
 }
 
 class NewerAppError extends Error {}
