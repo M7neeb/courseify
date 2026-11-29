@@ -14,7 +14,6 @@
     <div class="profile-preview">
       <span class="profile-avatar profile-avatar-large" style:background={app.settings.profileColor}>{initials}</span>
       <h2>{displayName}</h2>
-      <p class="muted small">{t('profile.localOnly')}</p>
     </div>
     <fieldset>
       <legend>{t('profile.customize')}</legend>

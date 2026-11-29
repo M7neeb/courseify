@@ -26,20 +26,24 @@
     <h2 id="cf-week-title">{title}</h2>
     {#if ondismiss}<button type="button" class="link small" onclick={ondismiss}>{t('week.dismiss')}</button>{/if}
   </div>
-  <div class="cf-week-bars" role="img" aria-label={t('week.barsLabel', { xp: report.xp })}>
-    {#each report.days as d (d.day)}
-      <div class="cf-week-bar">
-        <span class="cf-week-fill" class:best={report.bestDay?.day === d.day} style:height={(d.xp / max) * 100 + '%'}></span>
-        <span class="cf-week-day">{dayName(d.day)}</span>
-      </div>
-    {/each}
-  </div>
-  <ul class="cf-week-stats">
-    <li><strong>{report.xp}</strong> {t('week.xp')}</li>
-    <li><strong>{report.correct}</strong> {t('week.correct')}</li>
-    <li><strong>{report.lessons}</strong> {t('week.lessons')}</li>
-    <li><strong>{report.activeDays}</strong> {t('week.days')}</li>
-  </ul>
+  {#if report.xp === 0 && report.lessons === 0 && report.correct === 0}
+    <p class="cf-week-empty">{t('week.empty')}</p>
+  {:else}
+    <div class="cf-week-bars" role="img" aria-label={t('week.barsLabel', { xp: report.xp })}>
+      {#each report.days as d (d.day)}
+        <div class="cf-week-bar">
+          <span class="cf-week-fill" class:best={report.bestDay?.day === d.day} style:height={(d.xp / max) * 100 + '%'}></span>
+          <span class="cf-week-day">{dayName(d.day)}</span>
+        </div>
+      {/each}
+    </div>
+    <ul class="cf-week-stats">
+      <li><strong>{report.xp}</strong> {t('week.xp')}</li>
+      <li><strong>{report.correct}</strong> {t('week.correct')}</li>
+      <li><strong>{report.lessons}</strong> {t('week.lessons')}</li>
+      <li><strong>{report.activeDays}</strong> {t('week.days')}</li>
+    </ul>
+  {/if}
   {#if report.bestDay}<p class="cf-muted cf-small">{t('week.bestDay', { day: dayName(report.bestDay.day, 'long'), xp: report.bestDay.xp })}</p>{/if}
   {#if report.stronger.length > 0}
     <p class="cf-week-grown-title">{t('week.stronger', { n: report.stronger.length })}</p>

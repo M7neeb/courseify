@@ -52,8 +52,11 @@ test('a course opens from Explore on its unit page with the mastery squares', as
   await expect(page).toHaveURL(/#\/unit\/networking-basics\/m1/);
   await expect(page.getByRole('heading', { name: 'Unit 1: How computers talk' })).toBeVisible();
   await expect(page.getByText('Unit mastery: 0%')).toBeVisible();
+  // The key to the squares is folded away until asked for.
+  await expect(page.getByRole('list', { name: 'Mastery levels' })).toBeHidden();
+  await page.getByText('What the squares mean').click();
   await expect(page.getByRole('list', { name: 'Mastery levels' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Unit test' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Unit test' }).first()).toBeVisible();
 });
 
 test('a lesson video is ready to play, with no search term or link box', async ({ page }) => {

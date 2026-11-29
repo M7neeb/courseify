@@ -179,8 +179,6 @@
       {/if}
       <p class="cf-course-settings-link"><a href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={15} /> {t('course.settings')}</a></p>
 
-      {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
-
       {#if shows(layout, 'skillRow')}
       <div class="cf-skill-row">
         {#each mod.lessons as lesson (lesson.id)}
@@ -199,6 +197,8 @@
         {/if}
       </div>
       {/if}
+
+      {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
 
       {#if weakSkillId}
         <button type="button" class="cf-btn cf-btn-secondary cf-weak" onclick={practiseWeak}>{t('gate.practiseWeak')}</button>

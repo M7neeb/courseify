@@ -177,14 +177,13 @@
           >
             <NavIcon name="menu" />
           </button>
+          <a class="cf-brand" href="#/home">
+            <span class="cf-brand-mark" aria-hidden="true"></span>
+            <span>{t('app.name')}</span>
+          </a>
           <ExploreMenu />
           <div class="cf-search"><SearchBox /></div>
         </div>
-
-        <a class="cf-brand" href="#/home">
-          <span class="cf-brand-mark" aria-hidden="true"></span>
-          <span>{t('app.name')}</span>
-        </a>
 
         <div class="cf-header-right">
           <details class="cf-user" bind:open={profileMenuOpen}>

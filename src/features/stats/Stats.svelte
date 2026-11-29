@@ -136,7 +136,7 @@
       <p class="cf-stat-label">{t('stats.overallMastery')}</p>
       <p class="cf-stat-value">{everything.percent}%</p>
       {@render tierBar(everything, t('stats.overallMastery'))}
-      <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points, max: everything.maxPoints })}</p>
+      <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
     </div>
     <div class="cf-stat-tile">
       <p class="cf-stat-label">{t('stats.skillsMastered')}</p>

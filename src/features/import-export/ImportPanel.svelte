@@ -136,7 +136,7 @@
   </div>
 
   <label for="import-text">{t('import.paste')}</label>
-  <textarea id="import-text" rows="10" bind:value={text} spellcheck="false" placeholder={'{ "schemaVersion": 1, ... }'}></textarea>
+  <textarea id="import-text" rows="10" bind:value={text} spellcheck="false" placeholder={t('import.pasteHint')}></textarea>
   <div class="row">
     <button type="button" class="btn primary" disabled={text.trim() === ''} onclick={check}>{t('import.check')}</button>
   </div>

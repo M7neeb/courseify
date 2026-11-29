@@ -1240,3 +1240,145 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .cf-keys dl > div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; gap: 10px; }
 .cf-keys dd { margin: 0; }
 .cf-keys kbd { display: inline-block; min-width: 1.6em; padding: 1px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--bg, var(--surface)); font: 600 0.85rem/1.5 var(--mono); text-align: center; }
+
+/* =====================================================================
+   One page structure for every screen. These rules come last on purpose:
+   older screens each sized their own title, form fields and boxes, and the
+   app ended up with five title sizes and browser-default dropdowns.
+   ===================================================================== */
+
+/* ---------- header: brand on the left, account on the right ---------- */
+.cf-header-inner { grid-template-columns: minmax(0, 1fr) auto; }
+.cf-header-left { gap: 28px; }
+.cf-brand { margin-right: 4px; }
+@media (max-width: 900px) {
+  .cf-header-inner { grid-template-columns: minmax(0, 1fr) auto; padding: 0 12px 0 6px; }
+  .cf-header-left { gap: 6px; }
+  .cf-brand { justify-self: start; font-size: 1.12rem; }
+}
+
+/* ---------- page titles ---------- */
+.page-head h1, .page-title-group h1, .cf-section-head h1, .cf-unit-title, .cf-lesson-head h1,
+.cf-exercise-head h1, .cf-cards-head h1, .cf-sheet-head h1 {
+  font-family: var(--display); font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.35rem); font-weight: 700;
+  line-height: 1.15; letter-spacing: -0.015em; margin: 0;
+  text-decoration-line: underline; text-decoration-color: var(--marker);
+  text-decoration-thickness: 0.42em; text-underline-offset: -0.3em; text-decoration-skip-ink: none;
+}
+.page-head, .cf-section-head { margin-bottom: 24px; align-items: flex-end; }
+.page-head > p, .page-head .page-title-group p, .page-head > div > p, .cf-section-head p {
+  margin: 8px 0 0; max-width: 60ch; color: var(--muted); font-size: 1.02rem; line-height: 1.5;
+}
+.page-head > div:first-child { min-width: 0; }
+
+/* ---------- form fields ---------- */
+input[type='text'], input[type='url'], input[type='number'], input[type='search'], input[type='email'], select, textarea {
+  min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 8px; background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+textarea { padding: 10px 12px; line-height: 1.5; }
+input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus), textarea:hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+input[type='text']:focus, input[type='url']:focus, input[type='number']:focus, input[type='search']:focus,
+input[type='email']:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+::placeholder { color: var(--muted); opacity: 0.85; }
+/* Drawn chevron in the theme's own colour instead of each browser's arrow. */
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+select::-ms-expand { display: none; }
+label { font-weight: 600; }
+input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; }
+input[type='range'] { accent-color: var(--accent); }
+
+/* ---------- settings-style sections: the heading sits inside the box ---------- */
+fieldset {
+  padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); gap: 14px;
+}
+fieldset > legend {
+  float: left; width: 100%; margin: 0 0 2px; padding: 0;
+  font-size: 1.12rem; font-weight: 700; color: var(--ink);
+}
+fieldset > legend + * { clear: both; }
+@media (max-width: 900px) { fieldset { padding: 16px; } }
+
+/* ---------- small things the browser would otherwise draw ---------- */
+hr { border: 0; border-top: 1px solid var(--line); }
+a { text-underline-offset: 0.18em; }
+table { font-variant-numeric: tabular-nums; }
+.btn:focus-visible, .cf-btn:focus-visible { outline-offset: 2px; }
+label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-weight: 400; }
+
+/* ---------- Home: the Today card leads the page ---------- */
+.cf-today {
+  padding: 22px 24px; border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.cf-today h2 { font-size: 1.3rem; }
+.cf-today-text > p:first-of-type { font-size: 1.05rem; }
+.cf-today .cf-goal { margin-top: 14px; }
+.cf-today .cf-progress { background: color-mix(in srgb, var(--accent) 14%, var(--line)); }
+.cf-streak-greeting { font-size: 1.15rem; letter-spacing: -0.005em; }
+.cf-streak-count strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .cf-streakbar-inner { padding-top: 16px; padding-bottom: 14px; gap: 12px; }
+  .cf-streak-stats { width: 100%; gap: 18px; }
+  .cf-level { flex: 1; }
+  .cf-level-row { width: 100%; }
+  .cf-level-row .cf-progress { flex: 1; }
+  .cf-today { padding: 18px 16px; }
+  .cf-today-actions { width: 100%; }
+  .cf-today-actions .cf-btn { flex: 1 1 auto; }
+}
+
+/* ---------- mastery key, folded away under the squares ---------- */
+.mastery-key { margin: 14px 0 0; }
+.mastery-key > summary {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+  font-size: 0.9rem; font-weight: 600; color: var(--muted);
+}
+.mastery-key > summary::-webkit-details-marker { display: none; }
+.mastery-key > summary::before {
+  content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg); transition: transform 150ms ease;
+}
+.mastery-key[open] > summary::before { transform: rotate(45deg); }
+.mastery-key > summary:hover { color: var(--accent); }
+.mastery-key .mastery-legend { margin: 12px 0 4px; }
+.cf-unit-mastery { margin-top: 10px; font-size: 1.02rem; }
+.cf-skill-row { padding-top: 14px; padding-bottom: 0; border-bottom: 0; }
+.cf-unit-main .mastery-key { padding-bottom: 20px; border-bottom: 1px solid var(--line); width: 100%; }
+
+/* ---------- Progress: an empty week says so instead of drawing flat bars ---------- */
+.cf-week-empty { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
+.cf-stat-value { font-variant-numeric: tabular-nums; }
+
+/* ---------- Profile ---------- */
+.profile-preview { border-radius: var(--radius-lg); padding: 28px 16px; }
+@media (max-width: 900px) {
+  .profile-preview {
+    grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center;
+    padding: 16px; text-align: left; gap: 14px;
+  }
+  .profile-avatar-large { width: 56px; height: 56px; font-size: 1.25rem; }
+  .profile-preview h2 { font-size: 1.3rem; }
+}
+
+/* ---------- segmented choices: theme-aware edges, and they share the width on a phone ---------- */
+.cf-segmented, .level-switch { border-color: color-mix(in srgb, var(--ink) 30%, transparent); max-width: 100%; }
+.cf-segmented button + button, .level-switch button + button { border-left-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.cf-segmented button:hover:not([aria-pressed='true']), .level-switch button:hover:not(.active) { background: var(--accent-soft); }
+@media (max-width: 600px) {
+  .cf-segmented { display: flex; width: 100%; }
+  .cf-segmented button { flex: 1 1 0; min-width: 0; padding: 6px 6px; line-height: 1.2; font-size: 0.84rem; overflow-wrap: anywhere; hyphens: auto; }
+}
