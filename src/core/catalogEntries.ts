@@ -41,9 +41,9 @@ export const CATALOG_INFO: CatalogInfo[] = [
     id: 'softwareentwicklung-vorgehensmodelle-gui',
     title: 'Softwareentwicklung: Phasen, Vorgehensmodelle und GUI-Gestaltung',
     subject: 'Softwareentwicklung',
-    summary: 'Phasen und Dokumente, Wasserfall, Prototyping, Spiral, V-Modell, XP und Scrum im Vergleich, dazu GUI-Entwürfe, Software-Ergonomie, die sieben Grundsätze der Dialoggestaltung und die acht goldenen Regeln.',
-    version: '1.0',
-    lessons: 19
+    summary: 'Phasen und Dokumente, Wasserfall, Prototyping, Spiral, V-Modell, XP und Scrum im Vergleich, dazu GUI-Entwürfe, Software-Ergonomie, die sieben Grundsätze der Dialoggestaltung und die acht goldenen Regeln. Mit vielen Szenarien zum Anwenden.',
+    version: '1.1',
+    lessons: 24
   },
   {
     id: 'datenbanken-erm',
