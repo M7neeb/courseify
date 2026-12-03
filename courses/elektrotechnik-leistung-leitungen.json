@@ -9,7 +9,7 @@
     "de",
     "en"
   ],
-  "version": "1.0",
+  "version": "1.1",
   "meta": {
     "tags": [
       "elektrotechnik",
@@ -32,6 +32,34 @@
           "title": "Gleichungen lösen",
           "goal": "Du löst lineare Gleichungen mit Klammern, Brüchen und Binomen und gibst die Lösungsmenge an.",
           "blocks": [
+            {
+              "id": "m1-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
+                "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
+                "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
+                  "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
+                  "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+                },
+                "en": {
+                  "normal": "**What is it about?** Almost every electrical task ends in an equation with one quantity missing. If you solve equations safely, you lose no points to arithmetic slips.\n\n**Picture it:** an equation is a **balance** in equilibrium. Take 3 away on the left and you must take 3 away on the right, or it tips. Every step is “do the same on both sides” until x stands alone.",
+                  "simple": "An equation is a balance. Whatever you do on the left you also do on the right, until x stands alone.",
+                  "detailed": "**Thinking step by step**\n\n1. See where x appears.\n2. First undo everything that “holds” x (brackets, fractions).\n3. Then gather all x on one side: a term changes sides by doing the opposite on **both** sides (+5 becomes −5).\n4. Finally divide by the number in front of x.\n\n**Typical mistakes:** forgetting the minus in front of a bracket; multiplying only one side by the common denominator; losing the sign when dividing."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-video",
+              "type": "video",
+              "searchTerm": "lineare Gleichungen lösen mit Klammern und Brüchen einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m1-l1-b1",
               "type": "text",
@@ -277,6 +305,34 @@
           "title": "Formeln umstellen",
           "goal": "Du stellst jede Formel der Elektrotechnik nach der gesuchten Größe um.",
           "blocks": [
+            {
+              "id": "m1-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Formeln wie P = U · I gelten in alle Richtungen. Ist P gegeben und I gesucht, stellst du die Formel um. Das ist dasselbe wie eine Gleichung lösen, nur mit Buchstaben statt Zahlen.\n\n**Bild im Kopf:** Die gesuchte Größe ist in der Formel „eingepackt“. Du packst sie Schicht für Schicht aus, mit der Gegenrechnung: mal wird zu geteilt, Quadrat wird zu Wurzel.",
+                "simple": "Die gesuchte Größe Schritt für Schritt freilegen: mal ↔ geteilt, Quadrat ↔ Wurzel.",
+                "detailed": "**Beispiel ganz langsam:** P = U² / R, gesucht U.\n\n1. U² ist durch R geteilt → beide Seiten **mal R**: P · R = U²\n2. U steht im Quadrat → beide Seiten **Wurzel**: √(P · R) = U\n\n**Kontrolle mit Einheiten:** √(W · Ω) = √(V · A · V/A) = √(V²) = V. Passt.\n\n**Typischer Fehler:** Beim Umstellen von R = ρ · l / A nach A wird oft A = R · l / ρ geschrieben. Richtig ist A = ρ · l / R: A und R tauschen die Plätze."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Formeln wie P = U · I gelten in alle Richtungen. Ist P gegeben und I gesucht, stellst du die Formel um. Das ist dasselbe wie eine Gleichung lösen, nur mit Buchstaben statt Zahlen.\n\n**Bild im Kopf:** Die gesuchte Größe ist in der Formel „eingepackt“. Du packst sie Schicht für Schicht aus, mit der Gegenrechnung: mal wird zu geteilt, Quadrat wird zu Wurzel.",
+                  "simple": "Die gesuchte Größe Schritt für Schritt freilegen: mal ↔ geteilt, Quadrat ↔ Wurzel.",
+                  "detailed": "**Beispiel ganz langsam:** P = U² / R, gesucht U.\n\n1. U² ist durch R geteilt → beide Seiten **mal R**: P · R = U²\n2. U steht im Quadrat → beide Seiten **Wurzel**: √(P · R) = U\n\n**Kontrolle mit Einheiten:** √(W · Ω) = √(V · A · V/A) = √(V²) = V. Passt.\n\n**Typischer Fehler:** Beim Umstellen von R = ρ · l / A nach A wird oft A = R · l / ρ geschrieben. Richtig ist A = ρ · l / R: A und R tauschen die Plätze."
+                },
+                "en": {
+                  "normal": "**What is it about?** Formulas like P = U · I work in every direction. If P is given and I is wanted, you rearrange the formula. It is the same as solving an equation, just with letters instead of numbers.\n\n**Picture it:** the quantity you want is “wrapped up” in the formula. You unwrap it layer by layer with the opposite operation: times becomes divide, square becomes square root.",
+                  "simple": "Unwrap the quantity step by step: times ↔ divide, square ↔ root.",
+                  "detailed": "**Example, very slowly:** P = U² / R, find U.\n\n1. U² is divided by R → both sides **times R**: P · R = U²\n2. U is squared → **square root** on both sides: √(P · R) = U\n\n**Check with units:** √(W · Ω) = √(V · A · V/A) = √(V²) = V. Fits.\n\n**Typical mistake:** rearranging R = ρ · l / A for A, people write A = R · l / ρ. Correct is A = ρ · l / R: A and R swap places."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-video",
+              "type": "video",
+              "searchTerm": "Formeln umstellen Physik einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m1-l2-b1",
               "type": "text",
@@ -740,6 +796,34 @@
           "goal": "Du berechnest die Leistung mit allen drei Formeln und erklärst, was bei halber Spannung passiert.",
           "blocks": [
             {
+              "id": "m2-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Leistung sagt, **wie schnell** ein Gerät Energie umsetzt. Ein 2000-W-Wasserkocher macht Wasser schneller heiß als ein 1000-W-Kocher, weil er pro Sekunde doppelt so viel Energie umsetzt.\n\n**Bild im Kopf (Wasser):** Spannung U ist der **Druck**, Strom I ist die **Menge pro Sekunde**. Hoher Druck mal viel Wasser = viel Leistung, wie ein dicker Feuerwehrschlauch. Deshalb P = U · I.",
+                "simple": "Leistung = wie schnell Energie umgesetzt wird. P = U · I: Druck mal Menge.",
+                "detailed": "**Warum drei Formeln?** Es ist immer dieselbe Leistung. Wenn du I nicht kennst, setzt du I = U / R ein: P = U · U / R = U² / R. Wenn du U nicht kennst, setzt du U = R · I ein: P = I² · R.\n\n**Warum ein Viertel bei halber Spannung?** Der Widerstand der Lampe bleibt gleich. Halbe Spannung drückt nur den halben Strom durch. Halbe Spannung mal halber Strom = ein Viertel. Deshalb leuchtet eine 230-V-Lampe an 115 V nur noch schwach.\n\n**Typischer Fehler:** Glauben, die Lampe hätte an jeder Spannung ihre aufgedruckte Leistung. Aufgedruckt ist nur der Wert bei Bemessungsspannung."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Leistung sagt, **wie schnell** ein Gerät Energie umsetzt. Ein 2000-W-Wasserkocher macht Wasser schneller heiß als ein 1000-W-Kocher, weil er pro Sekunde doppelt so viel Energie umsetzt.\n\n**Bild im Kopf (Wasser):** Spannung U ist der **Druck**, Strom I ist die **Menge pro Sekunde**. Hoher Druck mal viel Wasser = viel Leistung, wie ein dicker Feuerwehrschlauch. Deshalb P = U · I.",
+                  "simple": "Leistung = wie schnell Energie umgesetzt wird. P = U · I: Druck mal Menge.",
+                  "detailed": "**Warum drei Formeln?** Es ist immer dieselbe Leistung. Wenn du I nicht kennst, setzt du I = U / R ein: P = U · U / R = U² / R. Wenn du U nicht kennst, setzt du U = R · I ein: P = I² · R.\n\n**Warum ein Viertel bei halber Spannung?** Der Widerstand der Lampe bleibt gleich. Halbe Spannung drückt nur den halben Strom durch. Halbe Spannung mal halber Strom = ein Viertel. Deshalb leuchtet eine 230-V-Lampe an 115 V nur noch schwach.\n\n**Typischer Fehler:** Glauben, die Lampe hätte an jeder Spannung ihre aufgedruckte Leistung. Aufgedruckt ist nur der Wert bei Bemessungsspannung."
+                },
+                "en": {
+                  "normal": "**What is it about?** Power says **how fast** a device converts energy. A 2000 W kettle heats water faster than a 1000 W one, because it converts twice as much energy per second.\n\n**Picture it (water):** voltage U is the **pressure**, current I is the **amount per second**. High pressure times lots of water = lots of power, like a thick fire hose. Hence P = U · I.",
+                  "simple": "Power = how fast energy is converted. P = U · I: pressure times amount.",
+                  "detailed": "**Why three formulas?** It is always the same power. If you don't know I, insert I = U / R: P = U · U / R = U² / R. If you don't know U, insert U = R · I: P = I² · R.\n\n**Why a quarter at half the voltage?** The lamp's resistance stays the same. Half the voltage pushes only half the current. Half voltage times half current = a quarter. That's why a 230 V lamp on 115 V is only dim.\n\n**Typical mistake:** thinking the lamp gives its printed power at any voltage. The printed value only holds at the rated voltage."
+                }
+              }
+            },
+            {
+              "id": "m2-l1-video",
+              "type": "video",
+              "searchTerm": "elektrische Leistung P = U mal I einfach erklärt",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m2-l1-b1",
               "type": "text",
               "levels": {
@@ -894,6 +978,34 @@
           "goal": "Du berechnest Gesamtleistungen und die höchste zulässige Spannung an einem Widerstand.",
           "blocks": [
             {
+              "id": "m2-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Zwei Fragen: Wie viel Leistung brauchen mehrere Geräte zusammen? Und wie viel Spannung darf an ein kleines Bauteil, ohne dass es verbrennt?\n\n**Gesamtleistung:** Jedes Gerät verbraucht seine Leistung, egal wie es angeschlossen ist. Also einfach **zusammenzählen**, wie die Posten auf einer Rechnung.\n\n**Belastbarkeit:** Ein Widerstand mit 1/4 W verträgt höchstens 0,25 W Wärme. Mehr Spannung → mehr Leistung → er wird zu heiß. Aus P = U² / R rechnest du die Spannung, bei der genau die Grenze erreicht ist.",
+                "simple": "Leistungen einfach addieren. Höchste Spannung an einem Widerstand: U = √(P · R).",
+                "detailed": "**Höchstspannung ganz langsam (330 Ω, 1 W):**\n\n1. Grenze: P = 1 W\n2. P = U² / R → U² = P · R = 1 W · 330 Ω = 330 V²\n3. U = √330 = **18,2 V**\n4. Strom dazu: I = U / R = 18,2 V / 330 Ω = 55 mA\n\n**Reihe oder parallel?** In Reihe teilen sich Geräte die Spannung, deshalb braucht man für zwei 24-V-Lampen 48 V. Parallel bekommt jede die volle Spannung, dafür fließt doppelter Strom. Leistung zusammen ist in beiden Fällen 80 W."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Zwei Fragen: Wie viel Leistung brauchen mehrere Geräte zusammen? Und wie viel Spannung darf an ein kleines Bauteil, ohne dass es verbrennt?\n\n**Gesamtleistung:** Jedes Gerät verbraucht seine Leistung, egal wie es angeschlossen ist. Also einfach **zusammenzählen**, wie die Posten auf einer Rechnung.\n\n**Belastbarkeit:** Ein Widerstand mit 1/4 W verträgt höchstens 0,25 W Wärme. Mehr Spannung → mehr Leistung → er wird zu heiß. Aus P = U² / R rechnest du die Spannung, bei der genau die Grenze erreicht ist.",
+                  "simple": "Leistungen einfach addieren. Höchste Spannung an einem Widerstand: U = √(P · R).",
+                  "detailed": "**Höchstspannung ganz langsam (330 Ω, 1 W):**\n\n1. Grenze: P = 1 W\n2. P = U² / R → U² = P · R = 1 W · 330 Ω = 330 V²\n3. U = √330 = **18,2 V**\n4. Strom dazu: I = U / R = 18,2 V / 330 Ω = 55 mA\n\n**Reihe oder parallel?** In Reihe teilen sich Geräte die Spannung, deshalb braucht man für zwei 24-V-Lampen 48 V. Parallel bekommt jede die volle Spannung, dafür fließt doppelter Strom. Leistung zusammen ist in beiden Fällen 80 W."
+                },
+                "en": {
+                  "normal": "**What is it about?** Two questions: how much power do several devices need together? And how much voltage may a small component take without burning out?\n\n**Total power:** every device uses its power however it is connected. So just **add them up**, like items on a bill.\n\n**Power rating:** a 1/4 W resistor can take at most 0.25 W of heat. More voltage → more power → too hot. From P = U² / R you calculate the voltage at which the limit is reached exactly.",
+                  "simple": "Just add powers. Highest voltage across a resistor: U = √(P · R).",
+                  "detailed": "**Maximum voltage, very slowly (330 Ω, 1 W):**\n\n1. Limit: P = 1 W\n2. P = U² / R → U² = P · R = 1 W · 330 Ω = 330 V²\n3. U = √330 = **18.2 V**\n4. Matching current: I = U / R = 18.2 V / 330 Ω = 55 mA\n\n**Series or parallel?** In series devices share the voltage, so two 24 V lamps need 48 V. In parallel each gets the full voltage, but double the current flows. Total power is 80 W either way."
+                }
+              }
+            },
+            {
+              "id": "m2-l2-video",
+              "type": "video",
+              "searchTerm": "Belastbarkeit Widerstand maximale Spannung berechnen Leistung",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m2-l2-b1",
               "type": "text",
               "levels": {
@@ -1045,6 +1157,34 @@
           "title": "Elektrische Arbeit W",
           "goal": "Du berechnest die elektrische Arbeit in Ws und kWh und rechnest zwischen den Einheiten um.",
           "blocks": [
+            {
+              "id": "m2-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Leistung ist „wie schnell“, Arbeit ist „wie viel insgesamt“. Dein Stromzähler zählt **Arbeit**, und dafür bezahlt man.\n\n**Bild im Kopf (Auto):** Leistung ist die **Geschwindigkeit** (km/h), Arbeit ist die **gefahrene Strecke** (km). Strecke = Geschwindigkeit · Zeit, genauso **W = P · t**.\n\nEine **Kilowattstunde** ist das, was ein 1000-W-Gerät in einer Stunde verbraucht, zum Beispiel ein Heizlüfter auf halber Stufe.",
+                "simple": "Arbeit = Leistung mal Zeit. 1 kW eine Stunde lang = 1 kWh.",
+                "detailed": "**Der sichere Weg zur kWh:** Leistung in **kW** umrechnen (÷ 1000), Zeit in **Stunden** umrechnen (Minuten ÷ 60), dann multiplizieren.\n\nBeispiel Fernseher: 140 W = 0,14 kW; 4 h 15 min = 4,25 h; pro Tag 0,14 · 4,25 = 0,595 kWh; 30 Tage = 17,85 kWh.\n\n**Typische Fehler:** 4 h 15 min als 4,15 h schreiben (richtig: 4,25 h, denn 15 min sind ein Viertel Stunde). Watt mit Stunden multiplizieren und Wh für kWh halten."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Leistung ist „wie schnell“, Arbeit ist „wie viel insgesamt“. Dein Stromzähler zählt **Arbeit**, und dafür bezahlt man.\n\n**Bild im Kopf (Auto):** Leistung ist die **Geschwindigkeit** (km/h), Arbeit ist die **gefahrene Strecke** (km). Strecke = Geschwindigkeit · Zeit, genauso **W = P · t**.\n\nEine **Kilowattstunde** ist das, was ein 1000-W-Gerät in einer Stunde verbraucht, zum Beispiel ein Heizlüfter auf halber Stufe.",
+                  "simple": "Arbeit = Leistung mal Zeit. 1 kW eine Stunde lang = 1 kWh.",
+                  "detailed": "**Der sichere Weg zur kWh:** Leistung in **kW** umrechnen (÷ 1000), Zeit in **Stunden** umrechnen (Minuten ÷ 60), dann multiplizieren.\n\nBeispiel Fernseher: 140 W = 0,14 kW; 4 h 15 min = 4,25 h; pro Tag 0,14 · 4,25 = 0,595 kWh; 30 Tage = 17,85 kWh.\n\n**Typische Fehler:** 4 h 15 min als 4,15 h schreiben (richtig: 4,25 h, denn 15 min sind ein Viertel Stunde). Watt mit Stunden multiplizieren und Wh für kWh halten."
+                },
+                "en": {
+                  "normal": "**What is it about?** Power is “how fast”, work is “how much in total”. Your electricity meter counts **work**, and that is what you pay for.\n\n**Picture it (car):** power is the **speed** (km/h), work is the **distance driven** (km). Distance = speed · time, just like **W = P · t**.\n\nA **kilowatt hour** is what a 1000 W device uses in one hour, for example a fan heater on half setting.",
+                  "simple": "Work = power times time. 1 kW for one hour = 1 kWh.",
+                  "detailed": "**The safe way to kWh:** convert power to **kW** (÷ 1000), time to **hours** (minutes ÷ 60), then multiply.\n\nExample TV: 140 W = 0.14 kW; 4 h 15 min = 4.25 h; per day 0.14 · 4.25 = 0.595 kWh; 30 days = 17.85 kWh.\n\n**Typical mistakes:** writing 4 h 15 min as 4.15 h (correct: 4.25 h, as 15 min is a quarter hour). Multiplying watts by hours and mistaking Wh for kWh."
+                }
+              }
+            },
+            {
+              "id": "m2-l3-video",
+              "type": "video",
+              "searchTerm": "elektrische Arbeit kWh berechnen einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m2-l3-b1",
               "type": "text",
@@ -1260,6 +1400,34 @@
           "goal": "Du berechnest Wirkungsgrad, Verlustleistung und Gesamtwirkungsgrad mehrerer Geräte.",
           "blocks": [
             {
+              "id": "m2-l4-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Kein Gerät wandelt Energie verlustfrei um. Der **Wirkungsgrad η** sagt, welcher Anteil wirklich nützlich ankommt.\n\n**Bild im Kopf:** Du kippst 100 Liter in einen Eimer mit Loch, nur 83 Liter kommen an. η = 83 / 100 = 0,83. Was durchs Loch läuft, ist die **Verlustleistung** (meist Wärme).\n\n**Mehrere Geräte hintereinander:** jedes hat sein eigenes Loch. Vom Rest geht beim nächsten wieder ein Teil verloren. Deshalb **multipliziert** man die Wirkungsgrade.",
+                "simple": "η = was rauskommt / was reingeht. Bei einer Kette alle η multiplizieren.",
+                "detailed": "**Kette ganz langsam:** 100 kW in den Motor (η = 0,83) → 83 kW kommen am Getriebe an (η = 0,91) → 83 · 0,91 = 75,5 kW an der Winde (η = 0,72) → 75,5 · 0,72 = 54,4 kW nutzbar. Gesamt 54,4 / 100 = 0,544 = 0,83 · 0,91 · 0,72.\n\n**Rückwärts:** Soll am Ende 9,8 kW herauskommen, musst du vorne 9,8 / 0,544 = 18 kW hineinstecken.\n\n**Typischer Fehler:** Wirkungsgrade addieren oder mitteln. Das ergibt Werte über 1 oder zu gute Ergebnisse."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Kein Gerät wandelt Energie verlustfrei um. Der **Wirkungsgrad η** sagt, welcher Anteil wirklich nützlich ankommt.\n\n**Bild im Kopf:** Du kippst 100 Liter in einen Eimer mit Loch, nur 83 Liter kommen an. η = 83 / 100 = 0,83. Was durchs Loch läuft, ist die **Verlustleistung** (meist Wärme).\n\n**Mehrere Geräte hintereinander:** jedes hat sein eigenes Loch. Vom Rest geht beim nächsten wieder ein Teil verloren. Deshalb **multipliziert** man die Wirkungsgrade.",
+                  "simple": "η = was rauskommt / was reingeht. Bei einer Kette alle η multiplizieren.",
+                  "detailed": "**Kette ganz langsam:** 100 kW in den Motor (η = 0,83) → 83 kW kommen am Getriebe an (η = 0,91) → 83 · 0,91 = 75,5 kW an der Winde (η = 0,72) → 75,5 · 0,72 = 54,4 kW nutzbar. Gesamt 54,4 / 100 = 0,544 = 0,83 · 0,91 · 0,72.\n\n**Rückwärts:** Soll am Ende 9,8 kW herauskommen, musst du vorne 9,8 / 0,544 = 18 kW hineinstecken.\n\n**Typischer Fehler:** Wirkungsgrade addieren oder mitteln. Das ergibt Werte über 1 oder zu gute Ergebnisse."
+                },
+                "en": {
+                  "normal": "**What is it about?** No device converts energy without loss. The **efficiency η** says what share actually arrives as useful.\n\n**Picture it:** you pour 100 litres into a bucket with a hole and only 83 litres arrive. η = 83 / 100 = 0.83. What runs through the hole is the **power loss** (mostly heat).\n\n**Several devices in a row:** each has its own hole. Of what is left, the next one loses part again. So you **multiply** the efficiencies.",
+                  "simple": "η = what comes out / what goes in. In a chain multiply all η.",
+                  "detailed": "**Chain, very slowly:** 100 kW into the motor (η = 0.83) → 83 kW reach the gearbox (η = 0.91) → 83 · 0.91 = 75.5 kW at the winch (η = 0.72) → 75.5 · 0.72 = 54.4 kW usable. Overall 54.4 / 100 = 0.544 = 0.83 · 0.91 · 0.72.\n\n**Backwards:** if 9.8 kW must come out at the end, you must put 9.8 / 0.544 = 18 kW in at the front.\n\n**Typical mistake:** adding or averaging efficiencies. That gives values above 1 or results that are too good."
+                }
+              }
+            },
+            {
+              "id": "m2-l4-video",
+              "type": "video",
+              "searchTerm": "Wirkungsgrad berechnen Gesamtwirkungsgrad einfach erklärt",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m2-l4-b1",
               "type": "text",
               "levels": {
@@ -1395,6 +1563,34 @@
           "title": "Stromkosten und Wirtschaftlichkeit",
           "goal": "Du berechnest Stromkosten und vergleichst zwei Lösungen über Investition und Betriebskosten.",
           "blocks": [
+            {
+              "id": "m2-l5-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Eine Firma will wissen, welche Lösung **auf Dauer billiger** ist. Es gibt zwei Kostenarten: einmal beim Kauf (**Investition**) und jeden Tag beim Betrieb (**Stromkosten**).\n\n**Bild im Kopf (Handyvertrag):** Ein teures Handy mit billigem Tarif oder ein billiges mit teurem Tarif? Nach ein paar Monaten ist das eine günstiger. Genauso hier: Du rechnest aus, ab wann sich ein höherer Kaufpreis durch niedrigere laufende Kosten lohnt.",
+                "simple": "Stromkosten = kWh mal Preis. Vergleich: Kaufpreis plus Tage mal Kosten pro Tag.",
+                "detailed": "**So gehst du vor:**\n\n1. Liste alle Geräte jeder Variante mit Leistung, Stunden pro Tag und Anzahl.\n2. Wh pro Tag = Leistung · Stunden · Anzahl, alles addieren.\n3. In kWh umrechnen, mal Preis = Kosten pro Tag.\n4. Unterschied pro Tag und Unterschied beim Kaufpreis vergleichen: Kaufunterschied ÷ Tagesunterschied = Tage bis zum Ausgleich.\n\n**Ergebnis hier:** Der Router-PC kostet im Betrieb nur 1 Cent pro Tag mehr, spart aber 80 € beim Kauf. Bis das ausgeglichen ist, vergehen rund 22 Jahre. Also ist er wirtschaftlicher."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Eine Firma will wissen, welche Lösung **auf Dauer billiger** ist. Es gibt zwei Kostenarten: einmal beim Kauf (**Investition**) und jeden Tag beim Betrieb (**Stromkosten**).\n\n**Bild im Kopf (Handyvertrag):** Ein teures Handy mit billigem Tarif oder ein billiges mit teurem Tarif? Nach ein paar Monaten ist das eine günstiger. Genauso hier: Du rechnest aus, ab wann sich ein höherer Kaufpreis durch niedrigere laufende Kosten lohnt.",
+                  "simple": "Stromkosten = kWh mal Preis. Vergleich: Kaufpreis plus Tage mal Kosten pro Tag.",
+                  "detailed": "**So gehst du vor:**\n\n1. Liste alle Geräte jeder Variante mit Leistung, Stunden pro Tag und Anzahl.\n2. Wh pro Tag = Leistung · Stunden · Anzahl, alles addieren.\n3. In kWh umrechnen, mal Preis = Kosten pro Tag.\n4. Unterschied pro Tag und Unterschied beim Kaufpreis vergleichen: Kaufunterschied ÷ Tagesunterschied = Tage bis zum Ausgleich.\n\n**Ergebnis hier:** Der Router-PC kostet im Betrieb nur 1 Cent pro Tag mehr, spart aber 80 € beim Kauf. Bis das ausgeglichen ist, vergehen rund 22 Jahre. Also ist er wirtschaftlicher."
+                },
+                "en": {
+                  "normal": "**What is it about?** A company wants to know which solution is **cheaper in the long run**. There are two kinds of cost: once when buying (**investment**) and every day in use (**energy costs**).\n\n**Picture it (phone contract):** an expensive phone with a cheap plan, or a cheap phone with an expensive plan? After some months one is cheaper. Same here: you work out from when a higher purchase price pays off through lower running costs.",
+                  "simple": "Energy cost = kWh times price. Compare: purchase price plus days times cost per day.",
+                  "detailed": "**How to proceed:**\n\n1. List all devices of each option with power, hours per day and number.\n2. Wh per day = power · hours · number, add everything up.\n3. Convert to kWh, times price = cost per day.\n4. Compare the difference per day with the purchase difference: purchase difference ÷ daily difference = days until it evens out.\n\n**Result here:** the router PC costs only 1 cent more per day to run but saves 80 € on purchase. Evening that out takes about 22 years. So it is more economical."
+                }
+              }
+            },
+            {
+              "id": "m2-l5-video",
+              "type": "video",
+              "searchTerm": "Stromkosten berechnen kWh Arbeitspreis Beispiel",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m2-l5-b1",
               "type": "text",
@@ -1855,6 +2051,34 @@
           "goal": "Du kennst û, T, f und ω, liest sie aus einem Diagramm ab und berechnest sie.",
           "blocks": [
             {
+              "id": "m3-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Bei einer Batterie ist die Spannung immer gleich. Aus der Steckdose kommt **Wechselspannung**: Sie wird größer, kleiner, kippt ins Minus und wieder zurück, 50-mal pro Sekunde. Die Form dieser Welle ist ein **Sinus**.\n\n**Bild im Kopf (Riesenrad):** Ein Riesenrad dreht sich gleichmäßig. Schau nur auf die **Höhe** einer Gondel über der Achse: erst steigt sie, ganz oben ist sie am höchsten (**û**), dann sinkt sie unter die Achse (negativ) und kommt wieder. Eine volle Runde ist **eine Periode T**. Wie viele Runden pro Sekunde, ist die **Frequenz f**.",
+                "simple": "Wechselspannung schwingt wie die Höhe einer Riesenradgondel. û = höchster Punkt, T = eine Runde, f = Runden pro Sekunde.",
+                "detailed": "**Die Formel u = û · sin(ω · t) in Worten:** „Spannung jetzt = höchste Spannung mal der Sinus vom Winkel, den das Riesenrad bis jetzt gedreht hat.“\n\n- Der **Winkel** wächst mit der Zeit. Nach einer ganzen Periode (20 ms) sind es 360°.\n- Nach 5 ms (ein Viertel) sind es 90°, sin 90° = 1, die Spannung ist ganz oben.\n- Nach 2,5 ms (ein Achtel) sind es 45°, sin 45° = 0,707.\n\n**Der Taschenrechner-Trick ohne Bogenmaß:** Winkel in Grad = 360° · t / T. Für t = 2,5 ms und T = 20 ms: 360 · 2,5 / 20 = 45°. Rechner auf **DEG**, dann u = 325 · sin 45° = 230 V.\n\n**Mit Bogenmaß (ω · t):** Rechner auf **RAD**. Beide Wege geben dasselbe. Mische sie nur nie."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Bei einer Batterie ist die Spannung immer gleich. Aus der Steckdose kommt **Wechselspannung**: Sie wird größer, kleiner, kippt ins Minus und wieder zurück, 50-mal pro Sekunde. Die Form dieser Welle ist ein **Sinus**.\n\n**Bild im Kopf (Riesenrad):** Ein Riesenrad dreht sich gleichmäßig. Schau nur auf die **Höhe** einer Gondel über der Achse: erst steigt sie, ganz oben ist sie am höchsten (**û**), dann sinkt sie unter die Achse (negativ) und kommt wieder. Eine volle Runde ist **eine Periode T**. Wie viele Runden pro Sekunde, ist die **Frequenz f**.",
+                  "simple": "Wechselspannung schwingt wie die Höhe einer Riesenradgondel. û = höchster Punkt, T = eine Runde, f = Runden pro Sekunde.",
+                  "detailed": "**Die Formel u = û · sin(ω · t) in Worten:** „Spannung jetzt = höchste Spannung mal der Sinus vom Winkel, den das Riesenrad bis jetzt gedreht hat.“\n\n- Der **Winkel** wächst mit der Zeit. Nach einer ganzen Periode (20 ms) sind es 360°.\n- Nach 5 ms (ein Viertel) sind es 90°, sin 90° = 1, die Spannung ist ganz oben.\n- Nach 2,5 ms (ein Achtel) sind es 45°, sin 45° = 0,707.\n\n**Der Taschenrechner-Trick ohne Bogenmaß:** Winkel in Grad = 360° · t / T. Für t = 2,5 ms und T = 20 ms: 360 · 2,5 / 20 = 45°. Rechner auf **DEG**, dann u = 325 · sin 45° = 230 V.\n\n**Mit Bogenmaß (ω · t):** Rechner auf **RAD**. Beide Wege geben dasselbe. Mische sie nur nie."
+                },
+                "en": {
+                  "normal": "**What is it about?** A battery's voltage is always the same. The socket supplies **alternating voltage**: it rises, falls, goes negative and back, 50 times a second. The shape of this wave is a **sine**.\n\n**Picture it (Ferris wheel):** a Ferris wheel turns evenly. Look only at the **height** of one cabin above the axle: first it rises, at the very top it is highest (**û**), then it sinks below the axle (negative) and comes back. One full turn is **one period T**. How many turns per second is the **frequency f**.",
+                  "simple": "AC voltage swings like the height of a Ferris wheel cabin. û = top point, T = one turn, f = turns per second.",
+                  "detailed": "**The formula u = û · sin(ω · t) in words:** “voltage now = highest voltage times the sine of the angle the wheel has turned so far.”\n\n- The **angle** grows with time. After a whole period (20 ms) it is 360°.\n- After 5 ms (a quarter) it is 90°, sin 90° = 1, the voltage is at the top.\n- After 2.5 ms (an eighth) it is 45°, sin 45° = 0.707.\n\n**Calculator trick without radians:** angle in degrees = 360° · t / T. For t = 2.5 ms and T = 20 ms: 360 · 2.5 / 20 = 45°. Calculator in **DEG**, then u = 325 · sin 45° = 230 V.\n\n**With radians (ω · t):** calculator in **RAD**. Both ways give the same. Just never mix them."
+                }
+              }
+            },
+            {
+              "id": "m3-l1-video",
+              "type": "video",
+              "searchTerm": "Sinusspannung Wechselspannung Scheitelwert Periodendauer Frequenz einfach erklärt",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m3-l1-b1",
               "type": "text",
               "levels": {
@@ -2130,6 +2354,34 @@
           "goal": "Du erklärst, was der Effektivwert ist, und rechnest zwischen Effektivwert und Scheitelwert um.",
           "blocks": [
             {
+              "id": "m3-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Die Netzspannung schwankt ständig zwischen +325 V und −325 V. Warum sagen alle trotzdem „230 V“? Weil 230 V der **Effektivwert** ist: die Spannung, die **genauso stark heizt** wie eine gleichbleibende Gleichspannung von 230 V.\n\n**Bild im Kopf (Heizung):** Ein Heizlüfter an der Steckdose wird genauso warm wie an einer Batterie mit 230 V. Die Wechselspannung ist zwar kurz bis 325 V hoch, aber die meiste Zeit kleiner und zweimal pro Periode null. Im Schnitt heizt sie wie 230 V.",
+                "simple": "Effektivwert = die Gleichspannung, die gleich stark heizt. 230 V effektiv = 325 V Spitze, Faktor √2.",
+                "detailed": "**Rechnen in zwei Richtungen:**\n\n- Von Spitze zu effektiv: **durch √2** teilen (oder mal 0,707). 325 V → 230 V.\n- Von effektiv zu Spitze: **mal √2** (1,414). 230 V → 325 V.\n\n**Merkhilfe:** Der Effektivwert ist **immer kleiner** als die Spitze. Kommt bei dir ein größerer Wert heraus, hast du falsch herum gerechnet.\n\n**Warum nicht einfach der Durchschnitt?** Der Durchschnitt über eine ganze Periode ist 0, weil Plus und Minus sich aufheben. Aber eine Heizung wird bei Minus genauso warm wie bei Plus. Darum braucht man den Effektivwert."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Die Netzspannung schwankt ständig zwischen +325 V und −325 V. Warum sagen alle trotzdem „230 V“? Weil 230 V der **Effektivwert** ist: die Spannung, die **genauso stark heizt** wie eine gleichbleibende Gleichspannung von 230 V.\n\n**Bild im Kopf (Heizung):** Ein Heizlüfter an der Steckdose wird genauso warm wie an einer Batterie mit 230 V. Die Wechselspannung ist zwar kurz bis 325 V hoch, aber die meiste Zeit kleiner und zweimal pro Periode null. Im Schnitt heizt sie wie 230 V.",
+                  "simple": "Effektivwert = die Gleichspannung, die gleich stark heizt. 230 V effektiv = 325 V Spitze, Faktor √2.",
+                  "detailed": "**Rechnen in zwei Richtungen:**\n\n- Von Spitze zu effektiv: **durch √2** teilen (oder mal 0,707). 325 V → 230 V.\n- Von effektiv zu Spitze: **mal √2** (1,414). 230 V → 325 V.\n\n**Merkhilfe:** Der Effektivwert ist **immer kleiner** als die Spitze. Kommt bei dir ein größerer Wert heraus, hast du falsch herum gerechnet.\n\n**Warum nicht einfach der Durchschnitt?** Der Durchschnitt über eine ganze Periode ist 0, weil Plus und Minus sich aufheben. Aber eine Heizung wird bei Minus genauso warm wie bei Plus. Darum braucht man den Effektivwert."
+                },
+                "en": {
+                  "normal": "**What is it about?** Mains voltage keeps swinging between +325 V and −325 V. So why does everyone say “230 V”? Because 230 V is the **effective value**: the voltage that **heats just as much** as a steady DC voltage of 230 V.\n\n**Picture it (heater):** a fan heater on the socket gets just as warm as on a 230 V battery. The AC voltage briefly reaches 325 V, but is smaller most of the time and zero twice per period. On average it heats like 230 V.",
+                  "simple": "Effective value = the DC voltage that heats equally. 230 V effective = 325 V peak, factor √2.",
+                  "detailed": "**Calculating both ways:**\n\n- From peak to effective: **divide by √2** (or times 0.707). 325 V → 230 V.\n- From effective to peak: **times √2** (1.414). 230 V → 325 V.\n\n**Memory aid:** the effective value is **always smaller** than the peak. If you get a larger value, you calculated the wrong way round.\n\n**Why not just the average?** The average over a whole period is 0, because plus and minus cancel. But a heater gets just as warm on minus as on plus. That is why you need the effective value."
+                }
+              }
+            },
+            {
+              "id": "m3-l2-video",
+              "type": "video",
+              "searchTerm": "Effektivwert Wechselspannung Wurzel 2 einfach erklärt 230 V 325 V",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m3-l2-b1",
               "type": "text",
               "levels": {
@@ -2350,6 +2602,34 @@
           "goal": "Du ermittelst die Leistungskurve am Wirkwiderstand und erklärst, warum die mittlere Leistung halb so groß ist wie die Spitze.",
           "blocks": [
             {
+              "id": "m3-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Wie viel Leistung setzt ein Widerstand an Wechselspannung um? Weil sich Spannung und Strom ständig ändern, ändert sich auch die Leistung ständig. Man rechnet sie Punkt für Punkt: **p = u · i**.\n\n**Das Überraschende:** Auch wenn Spannung und Strom negativ sind, ist die Leistung **positiv**, denn minus mal minus ist plus. Ein Heizdraht wird warm, egal in welche Richtung der Strom fließt.",
+                "simple": "Leistung = u mal i zu jedem Zeitpunkt. Immer positiv, im Mittel die Hälfte der Spitze.",
+                "detailed": "**Die Kurve verstehen:**\n\n- Spannung und Strom sind beim Widerstand **gleichzeitig** null und **gleichzeitig** am größten.\n- Die Leistung ist also null, wenn beide null sind, und am größten (û · î), wenn beide ganz oben **oder ganz unten** sind.\n- Darum gibt es **zwei Buckel pro Periode**: Die Leistung schwingt doppelt so schnell.\n- Die Buckel gehen von 0 bis zur Spitze. Ihr Mittelwert liegt genau in der Mitte: **halbe Spitze = U · I** mit Effektivwerten.\n\nBeispiel: Spitze 500 W, mittlere Leistung 250 W = 230 V · 1,09 A."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Wie viel Leistung setzt ein Widerstand an Wechselspannung um? Weil sich Spannung und Strom ständig ändern, ändert sich auch die Leistung ständig. Man rechnet sie Punkt für Punkt: **p = u · i**.\n\n**Das Überraschende:** Auch wenn Spannung und Strom negativ sind, ist die Leistung **positiv**, denn minus mal minus ist plus. Ein Heizdraht wird warm, egal in welche Richtung der Strom fließt.",
+                  "simple": "Leistung = u mal i zu jedem Zeitpunkt. Immer positiv, im Mittel die Hälfte der Spitze.",
+                  "detailed": "**Die Kurve verstehen:**\n\n- Spannung und Strom sind beim Widerstand **gleichzeitig** null und **gleichzeitig** am größten.\n- Die Leistung ist also null, wenn beide null sind, und am größten (û · î), wenn beide ganz oben **oder ganz unten** sind.\n- Darum gibt es **zwei Buckel pro Periode**: Die Leistung schwingt doppelt so schnell.\n- Die Buckel gehen von 0 bis zur Spitze. Ihr Mittelwert liegt genau in der Mitte: **halbe Spitze = U · I** mit Effektivwerten.\n\nBeispiel: Spitze 500 W, mittlere Leistung 250 W = 230 V · 1,09 A."
+                },
+                "en": {
+                  "normal": "**What is it about?** How much power does a resistor convert on AC voltage? Because voltage and current keep changing, the power keeps changing too. You calculate it point by point: **p = u · i**.\n\n**The surprise:** even when voltage and current are negative, the power is **positive**, because minus times minus is plus. A heating wire gets warm whichever way the current flows.",
+                  "simple": "Power = u times i at every moment. Always positive, on average half the peak.",
+                  "detailed": "**Understanding the curve:**\n\n- At a resistor, voltage and current are zero **at the same time** and largest **at the same time**.\n- So power is zero when both are zero, and largest (û · î) when both are at the top **or at the bottom**.\n- That's why there are **two humps per period**: power oscillates twice as fast.\n- The humps go from 0 to the peak. Their mean lies exactly in the middle: **half the peak = U · I** with effective values.\n\nExample: peak 500 W, mean power 250 W = 230 V · 1.09 A."
+                }
+              }
+            },
+            {
+              "id": "m3-l3-video",
+              "type": "video",
+              "searchTerm": "Leistung Wechselstrom ohmscher Widerstand Leistungskurve p = u mal i",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m3-l3-b1",
               "type": "text",
               "levels": {
@@ -2561,6 +2841,34 @@
           "title": "Effektivwert-Aufgaben",
           "goal": "Du löst alle typischen Aufgaben zu Effektivwert, Oszilloskop und Leistung an Wechselspannung.",
           "blocks": [
+            {
+              "id": "m3-l4-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Hier übst du alles aus den letzten Lektionen an echten Aufgaben, auch das Ablesen am **Oszilloskop**.\n\n**Oszilloskop in einem Satz:** Ein Bildschirm mit Kästchen (div). Senkrecht stellst du ein, wie viel Volt ein Kästchen ist (z. B. 2 V/div), waagerecht, wie viel Zeit (z. B. 5 ms/div). Du zählst Kästchen und multiplizierst.",
+                "simple": "Kästchen zählen mal Einstellung. Senkrecht gibt Spannung, waagerecht gibt Zeit.",
+                "detailed": "**Ablesen in vier Schritten:**\n\n1. Kästchen von ganz oben bis ganz unten zählen → mal V/div → **U_ss**\n2. Halbieren → **û**\n3. Durch √2 → **U** (Effektivwert)\n4. Kästchen für eine ganze Schwingung zählen → mal ms/div → **T**, dann f = 1 / T\n\n**Typischer Fehler:** U_ss für û halten. Von oben bis unten ist **doppelt** so viel wie von der Mitte bis oben."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Hier übst du alles aus den letzten Lektionen an echten Aufgaben, auch das Ablesen am **Oszilloskop**.\n\n**Oszilloskop in einem Satz:** Ein Bildschirm mit Kästchen (div). Senkrecht stellst du ein, wie viel Volt ein Kästchen ist (z. B. 2 V/div), waagerecht, wie viel Zeit (z. B. 5 ms/div). Du zählst Kästchen und multiplizierst.",
+                  "simple": "Kästchen zählen mal Einstellung. Senkrecht gibt Spannung, waagerecht gibt Zeit.",
+                  "detailed": "**Ablesen in vier Schritten:**\n\n1. Kästchen von ganz oben bis ganz unten zählen → mal V/div → **U_ss**\n2. Halbieren → **û**\n3. Durch √2 → **U** (Effektivwert)\n4. Kästchen für eine ganze Schwingung zählen → mal ms/div → **T**, dann f = 1 / T\n\n**Typischer Fehler:** U_ss für û halten. Von oben bis unten ist **doppelt** so viel wie von der Mitte bis oben."
+                },
+                "en": {
+                  "normal": "**What is it about?** Here you practise everything from the last lessons on real tasks, including reading an **oscilloscope**.\n\n**Oscilloscope in one sentence:** a screen with squares (div). Vertically you set how many volts one square is (e.g. 2 V/div), horizontally how much time (e.g. 5 ms/div). You count squares and multiply.",
+                  "simple": "Count squares times setting. Vertical gives voltage, horizontal gives time.",
+                  "detailed": "**Reading in four steps:**\n\n1. Count squares from very top to very bottom → times V/div → **U_pp**\n2. Halve it → **û**\n3. Divide by √2 → **U** (effective value)\n4. Count squares for one full oscillation → times ms/div → **T**, then f = 1 / T\n\n**Typical mistake:** taking U_pp for û. Top to bottom is **twice** as much as middle to top."
+                }
+              }
+            },
+            {
+              "id": "m3-l4-video",
+              "type": "video",
+              "searchTerm": "Oszilloskop ablesen Spannung Periodendauer Frequenz berechnen",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m3-l4-b1",
               "type": "example",
@@ -3062,6 +3370,34 @@
           "goal": "Du berechnest den Widerstand eines Leiters und stellst die Formel nach l, A und ρ um.",
           "blocks": [
             {
+              "id": "m4-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Auch ein Kabel hat einen kleinen Widerstand. Bei langen oder dünnen Kabeln geht dadurch Spannung verloren und das Kabel wird warm. Für die Leitungsdimensionierung am Ende brauchst du genau das.\n\n**Bild im Kopf (Trinkhalm):** Durch einen **langen** Halm trinkt es sich schwerer als durch einen kurzen. Durch einen **dicken** Halm leichter als durch einen dünnen. Genauso beim Strom: Widerstand wächst mit der **Länge** und sinkt mit dem **Querschnitt**. Und das **Material** zählt: Kupfer leitet besser als Eisen.",
+                "simple": "Lang = mehr Widerstand, dick = weniger Widerstand, Material zählt. R = ρ · l / A.",
+                "detailed": "**Die Formel in Worten:** R = Materialwert ρ · Länge in m / Querschnitt in mm².\n\n**Rechenbeispiel ganz langsam:** Kupfer (ρ = 0,0178), 100 m, 2,5 mm²: 0,0178 · 100 = 1,78; 1,78 / 2,5 = **0,712 Ω**.\n\n**Durchmesser statt Querschnitt gegeben?** Erst A = π · d² / 4 rechnen. Bei d = 1,4 mm: 1,4² = 1,96; · π = 6,16; / 4 = 1,54 mm².\n\n**Typische Fehler:** d statt A einsetzen; vergessen, dass der Strom hin **und** zurück fließt (doppelte Länge)."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Auch ein Kabel hat einen kleinen Widerstand. Bei langen oder dünnen Kabeln geht dadurch Spannung verloren und das Kabel wird warm. Für die Leitungsdimensionierung am Ende brauchst du genau das.\n\n**Bild im Kopf (Trinkhalm):** Durch einen **langen** Halm trinkt es sich schwerer als durch einen kurzen. Durch einen **dicken** Halm leichter als durch einen dünnen. Genauso beim Strom: Widerstand wächst mit der **Länge** und sinkt mit dem **Querschnitt**. Und das **Material** zählt: Kupfer leitet besser als Eisen.",
+                  "simple": "Lang = mehr Widerstand, dick = weniger Widerstand, Material zählt. R = ρ · l / A.",
+                  "detailed": "**Die Formel in Worten:** R = Materialwert ρ · Länge in m / Querschnitt in mm².\n\n**Rechenbeispiel ganz langsam:** Kupfer (ρ = 0,0178), 100 m, 2,5 mm²: 0,0178 · 100 = 1,78; 1,78 / 2,5 = **0,712 Ω**.\n\n**Durchmesser statt Querschnitt gegeben?** Erst A = π · d² / 4 rechnen. Bei d = 1,4 mm: 1,4² = 1,96; · π = 6,16; / 4 = 1,54 mm².\n\n**Typische Fehler:** d statt A einsetzen; vergessen, dass der Strom hin **und** zurück fließt (doppelte Länge)."
+                },
+                "en": {
+                  "normal": "**What is it about?** A cable has a small resistance too. With long or thin cables, voltage is lost and the cable gets warm. You need exactly this for cable sizing at the end.\n\n**Picture it (drinking straw):** drinking through a **long** straw is harder than through a short one, and easier through a **thick** one than a thin one. Same with current: resistance grows with **length** and falls with **cross-section**. And the **material** matters: copper conducts better than iron.",
+                  "simple": "Long = more resistance, thick = less, material matters. R = ρ · l / A.",
+                  "detailed": "**The formula in words:** R = material value ρ · length in m / cross-section in mm².\n\n**Worked example, very slowly:** copper (ρ = 0.0178), 100 m, 2.5 mm²: 0.0178 · 100 = 1.78; 1.78 / 2.5 = **0.712 Ω**.\n\n**Diameter given instead of cross-section?** First calculate A = π · d² / 4. For d = 1.4 mm: 1.4² = 1.96; · π = 6.16; / 4 = 1.54 mm².\n\n**Typical mistakes:** inserting d instead of A; forgetting the current flows there **and** back (double length)."
+                }
+              }
+            },
+            {
+              "id": "m4-l1-video",
+              "type": "video",
+              "searchTerm": "Leiterwiderstand berechnen R = rho mal l durch A einfach erklärt",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m4-l1-b1",
               "type": "text",
               "levels": {
@@ -3266,6 +3602,34 @@
           "goal": "Du löst Aufgaben zu Länge, Querschnitt, Werkstoff und Spannungsfall auf einer Leitung.",
           "blocks": [
             {
+              "id": "m4-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Jetzt wendest du R = ρ · l / A in alle Richtungen an: Länge, Querschnitt oder Material gesucht, und vor allem der **Spannungsfall** auf einer Leitung.\n\n**Bild im Kopf (Gartenschlauch):** Am Ende eines sehr langen Schlauchs kommt weniger Druck an als am Wasserhahn. Genauso kommt am Ende einer langen Leitung etwas weniger Spannung an. Der Unterschied ist der **Spannungsfall ΔU = R · I**.",
+                "simple": "Spannungsfall = Leitungswiderstand mal Strom. Lange Leitung → weniger Spannung am Gerät.",
+                "detailed": "**Spannungsfall ganz langsam (30 m, Cu 2,5 mm², 16 A):**\n\n1. Länge hin und zurück: 2 · 30 m = 60 m\n2. R = 0,0178 · 60 / 2,5 = 0,427 Ω\n3. ΔU = 0,427 Ω · 16 A = 6,84 V\n4. In Prozent von 230 V: 6,84 / 230 · 100 = 2,97 %\n\n**Normquerschnitte:** Rechnest du z. B. 6,4 mm² aus, nimmst du immer den **nächstgrößeren** Normwert (10 mm²), nie den kleineren."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Jetzt wendest du R = ρ · l / A in alle Richtungen an: Länge, Querschnitt oder Material gesucht, und vor allem der **Spannungsfall** auf einer Leitung.\n\n**Bild im Kopf (Gartenschlauch):** Am Ende eines sehr langen Schlauchs kommt weniger Druck an als am Wasserhahn. Genauso kommt am Ende einer langen Leitung etwas weniger Spannung an. Der Unterschied ist der **Spannungsfall ΔU = R · I**.",
+                  "simple": "Spannungsfall = Leitungswiderstand mal Strom. Lange Leitung → weniger Spannung am Gerät.",
+                  "detailed": "**Spannungsfall ganz langsam (30 m, Cu 2,5 mm², 16 A):**\n\n1. Länge hin und zurück: 2 · 30 m = 60 m\n2. R = 0,0178 · 60 / 2,5 = 0,427 Ω\n3. ΔU = 0,427 Ω · 16 A = 6,84 V\n4. In Prozent von 230 V: 6,84 / 230 · 100 = 2,97 %\n\n**Normquerschnitte:** Rechnest du z. B. 6,4 mm² aus, nimmst du immer den **nächstgrößeren** Normwert (10 mm²), nie den kleineren."
+                },
+                "en": {
+                  "normal": "**What is it about?** Now you use R = ρ · l / A in every direction: length, cross-section or material wanted, and above all the **voltage drop** on a line.\n\n**Picture it (garden hose):** at the end of a very long hose less pressure arrives than at the tap. Likewise slightly less voltage arrives at the end of a long line. The difference is the **voltage drop ΔU = R · I**.",
+                  "simple": "Voltage drop = line resistance times current. Long line → less voltage at the device.",
+                  "detailed": "**Voltage drop, very slowly (30 m, Cu 2.5 mm², 16 A):**\n\n1. Length there and back: 2 · 30 m = 60 m\n2. R = 0.0178 · 60 / 2.5 = 0.427 Ω\n3. ΔU = 0.427 Ω · 16 A = 6.84 V\n4. As a percentage of 230 V: 6.84 / 230 · 100 = 2.97 %\n\n**Standard sizes:** if you get e.g. 6.4 mm², always take the **next larger** standard value (10 mm²), never the smaller one."
+                }
+              }
+            },
+            {
+              "id": "m4-l2-video",
+              "type": "video",
+              "searchTerm": "Spannungsfall Leitung berechnen Hin- und Rückleitung",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m4-l2-b1",
               "type": "example",
               "markdown": "**Länge:** Cu-Draht A = 0,5 mm² soll 2,0 Ω haben. l = R · A / ρ = 2,0 · 0,5 / 0,0178 = **56,18 m**\n\n**Querschnitt:** Al-Leitung 80 m darf höchstens 0,35 Ω haben. A = ρ · l / R = 0,028 · 80 / 0,35 = **6,4 mm²** → nächster Normquerschnitt **10 mm²** (Reihe 1,5 / 2,5 / 4 / 6 / 10 / 16)\n\n**Werkstoff:** 25 m Draht, 0,5 mm², 1,1 Ω. ρ = R · A / l = 1,1 · 0,5 / 25 = **0,022** Ω·mm²/m → **Gold**\n\n**Heizdraht:** Konstantan d = 0,3 mm, 46 Ω. A = 0,0707 mm², l = R · A / ρ = 46 · 0,0707 / 0,5 = **6,50 m**",
@@ -3453,6 +3817,34 @@
           "title": "Reihenschaltung und Maschenregel",
           "goal": "Du berechnest Ersatzwiderstand, Strom und Teilspannungen und wendest die Maschenregel an.",
           "blocks": [
+            {
+              "id": "m4-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Mehrere Widerstände **hintereinander** in einem Stromkreis. Wie groß sind Gesamtwiderstand, Strom und die Spannung an jedem einzelnen?\n\n**Bild im Kopf (eine Straße mit Ampeln):** Alle Autos müssen durch jede Ampel, es gibt keinen anderen Weg. Darum ist der **Strom überall gleich**. Die Spannung dagegen wird unterwegs „verbraucht“: Jeder Widerstand bekommt einen Teil, der größte Widerstand den größten Teil.",
+                "simple": "Reihe: überall gleicher Strom, Widerstände addieren, Spannung teilt sich auf.",
+                "detailed": "**Rechenweg immer gleich:**\n\n1. R gesamt = R1 + R2 + R3\n2. I = U / R gesamt\n3. Jede Teilspannung: U1 = R1 · I, U2 = R2 · I …\n4. Probe: U1 + U2 + U3 = U\n\n**Maschenregel:** Gehst du einmal im Kreis herum, ist die Summe aller Spannungen null. Was die Quellen hineinstecken, verbrauchen die Widerstände. Zwei Quellen gleich gepolt addieren sich, gegeneinander gepolt ziehen sie sich ab."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Mehrere Widerstände **hintereinander** in einem Stromkreis. Wie groß sind Gesamtwiderstand, Strom und die Spannung an jedem einzelnen?\n\n**Bild im Kopf (eine Straße mit Ampeln):** Alle Autos müssen durch jede Ampel, es gibt keinen anderen Weg. Darum ist der **Strom überall gleich**. Die Spannung dagegen wird unterwegs „verbraucht“: Jeder Widerstand bekommt einen Teil, der größte Widerstand den größten Teil.",
+                  "simple": "Reihe: überall gleicher Strom, Widerstände addieren, Spannung teilt sich auf.",
+                  "detailed": "**Rechenweg immer gleich:**\n\n1. R gesamt = R1 + R2 + R3\n2. I = U / R gesamt\n3. Jede Teilspannung: U1 = R1 · I, U2 = R2 · I …\n4. Probe: U1 + U2 + U3 = U\n\n**Maschenregel:** Gehst du einmal im Kreis herum, ist die Summe aller Spannungen null. Was die Quellen hineinstecken, verbrauchen die Widerstände. Zwei Quellen gleich gepolt addieren sich, gegeneinander gepolt ziehen sie sich ab."
+                },
+                "en": {
+                  "normal": "**What is it about?** Several resistors **one after another** in a circuit. How big are total resistance, current and the voltage across each one?\n\n**Picture it (a road with traffic lights):** every car must pass every light; there is no other way. So the **current is the same everywhere**. The voltage, on the other hand, is “used up” along the way: each resistor gets a share, the largest resistor the largest share.",
+                  "simple": "Series: same current everywhere, add resistances, voltage divides.",
+                  "detailed": "**Always the same working:**\n\n1. R total = R1 + R2 + R3\n2. I = U / R total\n3. Each partial voltage: U1 = R1 · I, U2 = R2 · I …\n4. Check: U1 + U2 + U3 = U\n\n**Mesh rule:** going once round the loop, all voltages add up to zero. What the sources put in, the resistors use up. Two sources with the same polarity add up; with opposite polarity they subtract."
+                }
+              }
+            },
+            {
+              "id": "m4-l3-video",
+              "type": "video",
+              "searchTerm": "Reihenschaltung Widerstände Spannungsteiler Maschenregel einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m4-l3-b1",
               "type": "text",
@@ -3916,6 +4308,34 @@
           "goal": "Du liest die Kurzzeichen einer Leitung und kennst die Aderfarben.",
           "blocks": [
             {
+              "id": "m5-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Auf jeder Leitung steht ein **Code** wie NYM-J 5×2,5. Wer ihn lesen kann, weiß sofort: Was für eine Leitung, wie viele Adern, wie dick, mit Schutzleiter oder ohne.\n\n**Bild im Kopf (Autokennzeichen):** Jeder Buchstabe hat eine feste Bedeutung. Du musst nur die wichtigsten auswendig kennen: **N** genormt, **Y** PVC, **M** Mantelleitung, **J** mit grün-gelb, dann **Adern × Querschnitt**.",
+                "simple": "NYM-J 5×2,5 = genormte PVC-Mantelleitung mit Schutzleiter, 5 Adern je 2,5 mm².",
+                "detailed": "**Aderfarben merken:** Die drei Außenleiter haben „dunkle“ Farben: L1 **braun**, L2 **schwarz**, L3 **grau**. Der Neutralleiter ist **blau**. Der Schutzleiter **grün-gelb**, und grün-gelb ist für nichts anderes erlaubt.\n\n**Merkhilfe für L1 bis L3:** „**B**ald **S**chwarz-**G**rau“ = braun, schwarz, grau.\n\n**H07RN-F:** H = EU-harmonisiert, 07 = 450/750 V, R = Gummi, N = Chloropren-Mantel, F = flexibel. Flexibel heißt: für Geräte, die bewegt werden."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Auf jeder Leitung steht ein **Code** wie NYM-J 5×2,5. Wer ihn lesen kann, weiß sofort: Was für eine Leitung, wie viele Adern, wie dick, mit Schutzleiter oder ohne.\n\n**Bild im Kopf (Autokennzeichen):** Jeder Buchstabe hat eine feste Bedeutung. Du musst nur die wichtigsten auswendig kennen: **N** genormt, **Y** PVC, **M** Mantelleitung, **J** mit grün-gelb, dann **Adern × Querschnitt**.",
+                  "simple": "NYM-J 5×2,5 = genormte PVC-Mantelleitung mit Schutzleiter, 5 Adern je 2,5 mm².",
+                  "detailed": "**Aderfarben merken:** Die drei Außenleiter haben „dunkle“ Farben: L1 **braun**, L2 **schwarz**, L3 **grau**. Der Neutralleiter ist **blau**. Der Schutzleiter **grün-gelb**, und grün-gelb ist für nichts anderes erlaubt.\n\n**Merkhilfe für L1 bis L3:** „**B**ald **S**chwarz-**G**rau“ = braun, schwarz, grau.\n\n**H07RN-F:** H = EU-harmonisiert, 07 = 450/750 V, R = Gummi, N = Chloropren-Mantel, F = flexibel. Flexibel heißt: für Geräte, die bewegt werden."
+                },
+                "en": {
+                  "normal": "**What is it about?** Every cable carries a **code** such as NYM-J 5×2.5. If you can read it, you know at once: what kind of line, how many cores, how thick, with or without protective conductor.\n\n**Picture it (number plate):** every letter has a fixed meaning. You only need the most important by heart: **N** standardised, **Y** PVC, **M** sheathed cable, **J** with green-yellow, then **cores × cross-section**.",
+                  "simple": "NYM-J 5×2.5 = standardised PVC sheathed cable with protective conductor, 5 cores of 2.5 mm².",
+                  "detailed": "**Remembering core colours:** the three line conductors have “dark” colours: L1 **brown**, L2 **black**, L3 **grey**. The neutral is **blue**. The protective conductor **green-yellow**, and green-yellow is allowed for nothing else.\n\n**German memory aid for L1 to L3:** “**B**ald **S**chwarz-**G**rau” = braun (brown), schwarz (black), grau (grey).\n\n**H07RN-F:** H = EU harmonised, 07 = 450/750 V, R = rubber, N = chloroprene sheath, F = flexible. Flexible means: for devices that get moved."
+                }
+              }
+            },
+            {
+              "id": "m5-l1-video",
+              "type": "video",
+              "searchTerm": "Kabel Leitungen Kennzeichnung NYM-J H07RN-F Aderfarben erklärt",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m5-l1-b1",
               "type": "text",
               "levels": {
@@ -4263,6 +4683,34 @@
           "goal": "Du ordnest einer Einbausituation die Verlegeart A1 bis F zu.",
           "blocks": [
             {
+              "id": "m5-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Ein Kabel wird warm, wenn Strom fließt. Wie viel Strom es tragen darf, hängt davon ab, wie gut es die Wärme **loswird**. Und das hängt davon ab, **wo** es liegt. Das nennt man **Verlegeart**.\n\n**Bild im Kopf (Jacke):** In einer dicken Winterjacke (Dämmung) schwitzt du schnell, im T-Shirt an der frischen Luft nicht. Ein Kabel in einer **gedämmten Wand** (A) wird schnell heiß, eines **frei in der Luft** oder in einer Kabelwanne (E) bleibt kühl und darf mehr Strom führen.",
+                "simple": "Verlegeart = wo das Kabel liegt. Je freier es liegt, desto mehr Strom darf es tragen.",
+                "detailed": "**Die Reihenfolge von schlecht nach gut gekühlt:**\n\n- **A** (A1, A2): in wärmegedämmter Wand → am schlechtesten\n- **B** (B1, B2): im Rohr oder Kanal auf oder in der Wand\n- **C**: direkt auf oder in der Wand, unter Putz (typisch Wohnung)\n- **E / F**: frei in Luft, Kabelwanne, Pritsche → am besten\n\n**Die Zahl 1 oder 2:** 1 = einzelne Adern, 2 = mehradrige Leitung (z. B. NYM).\n\n**In Aufgaben achten auf Schlüsselwörter:** „unter Putz“ → C, „im Rohr/Kanal“ → B2, „Kabelrinne/Kabelwanne“ → E."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Ein Kabel wird warm, wenn Strom fließt. Wie viel Strom es tragen darf, hängt davon ab, wie gut es die Wärme **loswird**. Und das hängt davon ab, **wo** es liegt. Das nennt man **Verlegeart**.\n\n**Bild im Kopf (Jacke):** In einer dicken Winterjacke (Dämmung) schwitzt du schnell, im T-Shirt an der frischen Luft nicht. Ein Kabel in einer **gedämmten Wand** (A) wird schnell heiß, eines **frei in der Luft** oder in einer Kabelwanne (E) bleibt kühl und darf mehr Strom führen.",
+                  "simple": "Verlegeart = wo das Kabel liegt. Je freier es liegt, desto mehr Strom darf es tragen.",
+                  "detailed": "**Die Reihenfolge von schlecht nach gut gekühlt:**\n\n- **A** (A1, A2): in wärmegedämmter Wand → am schlechtesten\n- **B** (B1, B2): im Rohr oder Kanal auf oder in der Wand\n- **C**: direkt auf oder in der Wand, unter Putz (typisch Wohnung)\n- **E / F**: frei in Luft, Kabelwanne, Pritsche → am besten\n\n**Die Zahl 1 oder 2:** 1 = einzelne Adern, 2 = mehradrige Leitung (z. B. NYM).\n\n**In Aufgaben achten auf Schlüsselwörter:** „unter Putz“ → C, „im Rohr/Kanal“ → B2, „Kabelrinne/Kabelwanne“ → E."
+                },
+                "en": {
+                  "normal": "**What is it about?** A cable gets warm when current flows. How much current it may carry depends on how well it **gets rid of** the heat. And that depends on **where** it lies. That is called the **installation method**.\n\n**Picture it (jacket):** in a thick winter jacket (insulation) you sweat quickly; in a T-shirt in fresh air you don't. A cable in an **insulated wall** (A) gets hot quickly; one **free in air** or in a cable tray (E) stays cool and may carry more current.",
+                  "simple": "Installation method = where the cable lies. The freer it lies, the more current it may carry.",
+                  "detailed": "**The order from badly to well cooled:**\n\n- **A** (A1, A2): in a thermally insulated wall → worst\n- **B** (B1, B2): in a conduit or trunking on or in the wall\n- **C**: directly on or in the wall, under plaster (typical flat)\n- **E / F**: free in air, cable tray, ladder → best\n\n**The number 1 or 2:** 1 = single cores, 2 = multi-core cable (e.g. NYM).\n\n**Keywords in tasks:** “under plaster” → C, “in conduit/trunking” → B2, “cable tray” → E."
+                }
+              }
+            },
+            {
+              "id": "m5-l2-video",
+              "type": "video",
+              "searchTerm": "Verlegearten Kabel A1 A2 B1 B2 C E erklärt DIN VDE 0298",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m5-l2-b1",
               "type": "text",
               "levels": {
@@ -4468,6 +4916,34 @@
           "title": "Leitungsschutzschalter",
           "goal": "Du erklärst Aufbau und Auslösecharakteristik eines LS-Schalters und die Bedingung I_b ≤ I_N ≤ I_Z.",
           "blocks": [
+            {
+              "id": "m5-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Der **LS-Schalter** im Sicherungskasten ist der Aufpasser einer Leitung. Fließt zu viel Strom, schaltet er ab, bevor das Kabel zu heiß wird oder brennt.\n\n**Bild im Kopf (Türsteher):** Er lässt so viel Strom durch, wie der Raum (die Leitung) verträgt. Bei leichtem Gedränge (**Überlast**) wartet er etwas, dann schickt er alle raus (Bimetall, langsam). Bei einer Massenpanik (**Kurzschluss**) macht er sofort zu (Magnet, blitzschnell).",
+                "simple": "LS-Schalter: Bimetall gegen Überlast (langsam), Magnet gegen Kurzschluss (sofort). Typ B für normale Leitungen.",
+                "detailed": "**Die wichtigste Regel: I_b ≤ I_N ≤ I_Z**\n\n- **I_b** = was das Gerät normal zieht\n- **I_N** = wofür der Schalter gebaut ist\n- **I_Z** = was die Leitung aushält\n\nDer Schalter liegt **dazwischen**: größer als das Gerät braucht (sonst fliegt er ständig raus) und kleiner als die Leitung aushält (sonst schützt er sie nicht).\n\n**Typ B, C, D:** Manche Geräte ziehen beim Einschalten kurz sehr viel Strom (Motoren, Netzteile). Typ C und D sind beim Magnetauslöser „geduldiger“, damit sie beim Einschalten nicht auslösen. Für Steckdosen und Licht: **Typ B**."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Der **LS-Schalter** im Sicherungskasten ist der Aufpasser einer Leitung. Fließt zu viel Strom, schaltet er ab, bevor das Kabel zu heiß wird oder brennt.\n\n**Bild im Kopf (Türsteher):** Er lässt so viel Strom durch, wie der Raum (die Leitung) verträgt. Bei leichtem Gedränge (**Überlast**) wartet er etwas, dann schickt er alle raus (Bimetall, langsam). Bei einer Massenpanik (**Kurzschluss**) macht er sofort zu (Magnet, blitzschnell).",
+                  "simple": "LS-Schalter: Bimetall gegen Überlast (langsam), Magnet gegen Kurzschluss (sofort). Typ B für normale Leitungen.",
+                  "detailed": "**Die wichtigste Regel: I_b ≤ I_N ≤ I_Z**\n\n- **I_b** = was das Gerät normal zieht\n- **I_N** = wofür der Schalter gebaut ist\n- **I_Z** = was die Leitung aushält\n\nDer Schalter liegt **dazwischen**: größer als das Gerät braucht (sonst fliegt er ständig raus) und kleiner als die Leitung aushält (sonst schützt er sie nicht).\n\n**Typ B, C, D:** Manche Geräte ziehen beim Einschalten kurz sehr viel Strom (Motoren, Netzteile). Typ C und D sind beim Magnetauslöser „geduldiger“, damit sie beim Einschalten nicht auslösen. Für Steckdosen und Licht: **Typ B**."
+                },
+                "en": {
+                  "normal": "**What is it about?** The **circuit breaker** in the fuse box guards a line. If too much current flows, it switches off before the cable gets too hot or burns.\n\n**Picture it (bouncer):** it lets through as much current as the room (the line) can take. With a slight crowd (**overload**) it waits a bit, then sends everyone out (bimetal, slow). With a stampede (**short circuit**) it shuts the door at once (magnet, lightning fast).",
+                  "simple": "Breaker: bimetal against overload (slow), magnet against short circuit (instant). Type B for normal lines.",
+                  "detailed": "**The key rule: I_b ≤ I_N ≤ I_Z**\n\n- **I_b** = what the device normally draws\n- **I_N** = what the breaker is built for\n- **I_Z** = what the line can take\n\nThe breaker sits **in between**: larger than the device needs (or it keeps tripping) and smaller than the line can take (or it doesn't protect it).\n\n**Type B, C, D:** some devices draw a lot of current for a moment when switched on (motors, power supplies). Types C and D are more “patient” at the magnetic trip so they don't trip at switch-on. For sockets and lights: **type B**."
+                }
+              }
+            },
+            {
+              "id": "m5-l3-video",
+              "type": "video",
+              "searchTerm": "Leitungsschutzschalter Funktion Auslösecharakteristik B C D einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m5-l3-b1",
               "type": "text",
@@ -5131,6 +5607,34 @@
           "goal": "Du kennst den Ablauf der Leitungsdimensionierung und berechnest den Betriebsstrom bei Wechsel- und Drehstrom.",
           "blocks": [
             {
+              "id": "m6-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** **Leitungsdimensionierung** heißt: Für ein Gerät die **richtige Kabeldicke** und den **richtigen LS-Schalter** finden. Das ist die große Aufgabe, für die du alles aus den Einheiten 4 und 5 brauchst.\n\n**Bild im Kopf (Rohr für Wasser):** Erst überlegst du, wie viel Wasser durch muss (**Betriebsstrom I_b**). Dann, wo das Rohr liegt (**Verlegeart**). Dann suchst du ein Rohr, das dick genug ist (**Tabelle**), achtest auf schlechte Bedingungen (**Faktoren**) und prüfst, ob am Ende noch genug Druck ankommt (**Spannungsfall**).",
+                "simple": "Erst der Strom, dann die Kabeldicke aus der Tabelle, dann der Schalter, dann der Spannungsfall.",
+                "detailed": "**Warum √3 bei Drehstrom?** Drehstrom hat drei Außenleiter, die sich die Leistung teilen. Zwischen zwei Außenleitern liegen 400 V. Die Formel I = P / (√3 · 400 V) verteilt die Leistung richtig auf die drei Leiter. Merke einfach: **Drehstrom 400 V → √3 in den Nenner. Wechselstrom 230 V → kein √3.**\n\n**Erkennen, welche Art:** „3~“, „Drehstrom“, „400 V“, „Durchlauferhitzer“, „Elektroherd“ → Drehstrom. „1~“, „230 V“, „Steckdose“, „Waschmaschine“ → Wechselstrom.\n\n**Belastete Adern:** Wechselstrom 2 (L und N), Drehstrom 3 (L1, L2, L3)."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** **Leitungsdimensionierung** heißt: Für ein Gerät die **richtige Kabeldicke** und den **richtigen LS-Schalter** finden. Das ist die große Aufgabe, für die du alles aus den Einheiten 4 und 5 brauchst.\n\n**Bild im Kopf (Rohr für Wasser):** Erst überlegst du, wie viel Wasser durch muss (**Betriebsstrom I_b**). Dann, wo das Rohr liegt (**Verlegeart**). Dann suchst du ein Rohr, das dick genug ist (**Tabelle**), achtest auf schlechte Bedingungen (**Faktoren**) und prüfst, ob am Ende noch genug Druck ankommt (**Spannungsfall**).",
+                  "simple": "Erst der Strom, dann die Kabeldicke aus der Tabelle, dann der Schalter, dann der Spannungsfall.",
+                  "detailed": "**Warum √3 bei Drehstrom?** Drehstrom hat drei Außenleiter, die sich die Leistung teilen. Zwischen zwei Außenleitern liegen 400 V. Die Formel I = P / (√3 · 400 V) verteilt die Leistung richtig auf die drei Leiter. Merke einfach: **Drehstrom 400 V → √3 in den Nenner. Wechselstrom 230 V → kein √3.**\n\n**Erkennen, welche Art:** „3~“, „Drehstrom“, „400 V“, „Durchlauferhitzer“, „Elektroherd“ → Drehstrom. „1~“, „230 V“, „Steckdose“, „Waschmaschine“ → Wechselstrom.\n\n**Belastete Adern:** Wechselstrom 2 (L und N), Drehstrom 3 (L1, L2, L3)."
+                },
+                "en": {
+                  "normal": "**What is it about?** **Cable sizing** means: for a device, find the **right cable thickness** and the **right circuit breaker**. It is the big task for which you need everything from units 4 and 5.\n\n**Picture it (water pipe):** first you consider how much water must flow (**operating current I_b**). Then where the pipe lies (**installation method**). Then you look for a pipe that is thick enough (**table**), allow for bad conditions (**factors**) and check that enough pressure arrives at the end (**voltage drop**).",
+                  "simple": "First the current, then the cable size from the table, then the breaker, then the voltage drop.",
+                  "detailed": "**Why √3 for three-phase?** Three-phase has three line conductors that share the power. Between two line conductors there are 400 V. The formula I = P / (√3 · 400 V) spreads the power correctly over the three conductors. Just remember: **three-phase 400 V → √3 in the denominator. Single-phase 230 V → no √3.**\n\n**Recognising which kind:** “3~”, “three-phase”, “400 V”, “instantaneous water heater”, “cooker” → three-phase. “1~”, “230 V”, “socket”, “washing machine” → single-phase.\n\n**Loaded cores:** single-phase 2 (L and N), three-phase 3 (L1, L2, L3)."
+                }
+              }
+            },
+            {
+              "id": "m6-l1-video",
+              "type": "video",
+              "searchTerm": "Leitungsdimensionierung Querschnitt bestimmen Schritt für Schritt Betriebsstrom",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m6-l1-b1",
               "type": "text",
               "levels": {
@@ -5340,6 +5844,34 @@
           "title": "Strombelastbarkeit aus der Tabelle und I_N wählen",
           "goal": "Du liest den Mindestquerschnitt aus der Tabelle und wählst den passenden LS-Schalter.",
           "blocks": [
+            {
+              "id": "m6-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** In der **Tabelle** steht für jede Kabeldicke, wie viel Strom sie **unter idealen Bedingungen** tragen darf (I_r). Du suchst die Zeile, die für deinen Strom reicht.\n\n**So liest du sie, wie einen Fahrplan:** Erst die richtige **Spalte** (Verlegeart und Zahl der Adern). Dann in dieser Spalte von oben nach unten gehen, bis zum **ersten Wert, der groß genug ist**. Links daneben steht die Kabeldicke.",
+                "simple": "Spalte wählen (Verlegeart, Adern), runtergehen bis der Wert reicht, links den Querschnitt ablesen.",
+                "detailed": "**Beispiel ganz langsam:** I_b = 20 A, Verlegeart C, 3 Adern.\n\n1. Spalte „C · 3 Adern“\n2. 1,5 mm² → 17,5 A. Reicht nicht (17,5 < 20).\n3. 2,5 mm² → 24 A. Reicht (24 ≥ 20).\n4. Ergebnis: **2,5 mm²**\n\n**I_N wählen:** Schreib dir die Reihe 6 – 10 – 13 – 16 – 20 – 25 – 32 – 40 – 50 – 63 auf. Nimm den kleinsten Wert, der **mindestens I_b** ist, und prüfe, ob er **höchstens I_Z** ist. Passt keiner dazwischen, muss das Kabel dicker werden."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** In der **Tabelle** steht für jede Kabeldicke, wie viel Strom sie **unter idealen Bedingungen** tragen darf (I_r). Du suchst die Zeile, die für deinen Strom reicht.\n\n**So liest du sie, wie einen Fahrplan:** Erst die richtige **Spalte** (Verlegeart und Zahl der Adern). Dann in dieser Spalte von oben nach unten gehen, bis zum **ersten Wert, der groß genug ist**. Links daneben steht die Kabeldicke.",
+                  "simple": "Spalte wählen (Verlegeart, Adern), runtergehen bis der Wert reicht, links den Querschnitt ablesen.",
+                  "detailed": "**Beispiel ganz langsam:** I_b = 20 A, Verlegeart C, 3 Adern.\n\n1. Spalte „C · 3 Adern“\n2. 1,5 mm² → 17,5 A. Reicht nicht (17,5 < 20).\n3. 2,5 mm² → 24 A. Reicht (24 ≥ 20).\n4. Ergebnis: **2,5 mm²**\n\n**I_N wählen:** Schreib dir die Reihe 6 – 10 – 13 – 16 – 20 – 25 – 32 – 40 – 50 – 63 auf. Nimm den kleinsten Wert, der **mindestens I_b** ist, und prüfe, ob er **höchstens I_Z** ist. Passt keiner dazwischen, muss das Kabel dicker werden."
+                },
+                "en": {
+                  "normal": "**What is it about?** The **table** shows for each cable size how much current it may carry **under ideal conditions** (I_r). You look for the row that is enough for your current.\n\n**Read it like a timetable:** first the right **column** (method and number of cores). Then go down that column until the **first value that is large enough**. The cable size is on the left.",
+                  "simple": "Choose the column (method, cores), go down until the value is enough, read the cross-section on the left.",
+                  "detailed": "**Example, very slowly:** I_b = 20 A, method C, 3 cores.\n\n1. Column “C · 3 cores”\n2. 1.5 mm² → 17.5 A. Not enough (17.5 < 20).\n3. 2.5 mm² → 24 A. Enough (24 ≥ 20).\n4. Result: **2.5 mm²**\n\n**Choosing I_N:** write down the series 6 – 10 – 13 – 16 – 20 – 25 – 32 – 40 – 50 – 63. Take the smallest value that is **at least I_b** and check it is **at most I_Z**. If none fits in between, the cable must get thicker."
+                }
+              }
+            },
+            {
+              "id": "m6-l2-video",
+              "type": "video",
+              "searchTerm": "Strombelastbarkeit Tabelle ablesen Leitung Querschnitt DIN VDE 0298-4",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m6-l2-b1",
               "type": "text",
@@ -5583,6 +6115,34 @@
           "goal": "Du liest die Korrekturfaktoren ab und berechnest die reale Strombelastbarkeit I_Z.",
           "blocks": [
             {
+              "id": "m6-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Die Tabelle gilt nur für **Idealbedingungen**: 30 °C und das Kabel liegt allein. In der Wirklichkeit ist es oft wärmer oder mehrere Kabel liegen zusammen. Dann darf das Kabel **weniger** Strom tragen. Die **Faktoren** f1 bis f4 rechnen das ein.\n\n**Bild im Kopf (Rennen im Sommer):** Bei 30 °C läufst du deine normale Zeit. Bei 45 °C schaffst du weniger (f1 < 1). Läufst du in einer dichten Gruppe, wird es dir noch wärmer (f2 < 1). Jeder Faktor ist ein „Abzug“ von deiner Bestleistung.",
+                "simple": "Faktoren sind Abzüge für schlechte Bedingungen. I_Z = Tabellenwert mal alle Faktoren.",
+                "detailed": "**Die vier Abzüge:**\n\n- **f1 Wärme:** Tabelle nach °C. Über 30 °C kleiner als 1, darunter größer als 1.\n- **f2 Häufung:** Wie viele Leitungen liegen zusammen, und wie (Rohr, Wand, Wanne)?\n- **f3 mehr als 3 belastete Adern** in einer Leitung.\n- **f4 Oberschwingungen:** wenn viele Netzteile oder PCs dranhängen.\n\n**Zwei Richtungen, nicht verwechseln:**\n\n- Kabel ist gegeben, was hält es aus? **I_Z = I_r · f1 · f2 · …** (mal, wird kleiner)\n- Strom ist gegeben, welches Kabel brauche ich? **I_r ≥ I_N / (f1 · f2 · …)** (geteilt, wird größer). Mit diesem größeren Wert gehst du in die Tabelle."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Die Tabelle gilt nur für **Idealbedingungen**: 30 °C und das Kabel liegt allein. In der Wirklichkeit ist es oft wärmer oder mehrere Kabel liegen zusammen. Dann darf das Kabel **weniger** Strom tragen. Die **Faktoren** f1 bis f4 rechnen das ein.\n\n**Bild im Kopf (Rennen im Sommer):** Bei 30 °C läufst du deine normale Zeit. Bei 45 °C schaffst du weniger (f1 < 1). Läufst du in einer dichten Gruppe, wird es dir noch wärmer (f2 < 1). Jeder Faktor ist ein „Abzug“ von deiner Bestleistung.",
+                  "simple": "Faktoren sind Abzüge für schlechte Bedingungen. I_Z = Tabellenwert mal alle Faktoren.",
+                  "detailed": "**Die vier Abzüge:**\n\n- **f1 Wärme:** Tabelle nach °C. Über 30 °C kleiner als 1, darunter größer als 1.\n- **f2 Häufung:** Wie viele Leitungen liegen zusammen, und wie (Rohr, Wand, Wanne)?\n- **f3 mehr als 3 belastete Adern** in einer Leitung.\n- **f4 Oberschwingungen:** wenn viele Netzteile oder PCs dranhängen.\n\n**Zwei Richtungen, nicht verwechseln:**\n\n- Kabel ist gegeben, was hält es aus? **I_Z = I_r · f1 · f2 · …** (mal, wird kleiner)\n- Strom ist gegeben, welches Kabel brauche ich? **I_r ≥ I_N / (f1 · f2 · …)** (geteilt, wird größer). Mit diesem größeren Wert gehst du in die Tabelle."
+                },
+                "en": {
+                  "normal": "**What is it about?** The table only holds for **ideal conditions**: 30 °C and the cable lies alone. In reality it is often warmer or several cables lie together. Then the cable may carry **less** current. The **factors** f1 to f4 account for that.\n\n**Picture it (a race in summer):** at 30 °C you run your normal time. At 45 °C you manage less (f1 < 1). Running in a tight pack makes you even hotter (f2 < 1). Each factor is a “deduction” from your best performance.",
+                  "simple": "Factors are deductions for bad conditions. I_Z = table value times all factors.",
+                  "detailed": "**The four deductions:**\n\n- **f1 heat:** table by °C. Above 30 °C less than 1, below it more than 1.\n- **f2 grouping:** how many lines lie together, and how (conduit, wall, tray)?\n- **f3 more than 3 loaded cores** in one line.\n- **f4 harmonics:** when many power supplies or PCs are connected.\n\n**Two directions, don't mix them up:**\n\n- Cable given, what can it take? **I_Z = I_r · f1 · f2 · …** (multiply, gets smaller)\n- Current given, which cable do I need? **I_r ≥ I_N / (f1 · f2 · …)** (divide, gets larger). Go into the table with this larger value."
+                }
+              }
+            },
+            {
+              "id": "m6-l3-video",
+              "type": "video",
+              "searchTerm": "Umrechnungsfaktoren Häufung Umgebungstemperatur Strombelastbarkeit Leitung",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m6-l3-b1",
               "type": "text",
               "levels": {
@@ -5801,6 +6361,34 @@
           "goal": "Du berechnest den Spannungsfall bei Wechsel- und Drehstrom und prüfst ihn gegen den Grenzwert.",
           "blocks": [
             {
+              "id": "m6-l4-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Ein Kabel kann dick genug sein, damit es nicht zu warm wird, aber bei großer **Länge** kommt trotzdem zu wenig Spannung am Gerät an. Deshalb prüft man zum Schluss immer den **Spannungsfall**.\n\n**Bild im Kopf (Gartenschlauch):** Ein dünner, sehr langer Schlauch: Wasser kommt an, aber mit wenig Druck. Erlaubt sind höchstens **3 %** Verlust (bei 230 V also 6,9 V, bei 400 V 12 V).",
+                "simple": "Zum Schluss prüfen: kommt genug Spannung an? Höchstens 3 % Verlust.",
+                "detailed": "**Formel wählen:**\n\n- Wechselstrom: ΔU = **2** · l · I / (56 · q)\n- Drehstrom: ΔU = **√3** · l · I / (56 · q)\n\n**Einsetzen, ganz langsam (Drehstrom, 25 m, 30,31 A, 4 mm²):** oben √3 · 25 · 30,31 = 1312,5; unten 56 · 4 = 224; ΔU = 1312,5 / 224 = 5,86 V. In Prozent: 5,86 / 400 · 100 = 1,46 % ≤ 3 % ✓\n\n**Wenn zu groß:** nächstgrößeren Querschnitt nehmen und nochmal rechnen. Bei langen Leitungen entscheidet oft der Spannungsfall, nicht die Tabelle.\n\n**Typischer Fehler:** l verdoppeln, obwohl die 2 schon in der Formel steht."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Ein Kabel kann dick genug sein, damit es nicht zu warm wird, aber bei großer **Länge** kommt trotzdem zu wenig Spannung am Gerät an. Deshalb prüft man zum Schluss immer den **Spannungsfall**.\n\n**Bild im Kopf (Gartenschlauch):** Ein dünner, sehr langer Schlauch: Wasser kommt an, aber mit wenig Druck. Erlaubt sind höchstens **3 %** Verlust (bei 230 V also 6,9 V, bei 400 V 12 V).",
+                  "simple": "Zum Schluss prüfen: kommt genug Spannung an? Höchstens 3 % Verlust.",
+                  "detailed": "**Formel wählen:**\n\n- Wechselstrom: ΔU = **2** · l · I / (56 · q)\n- Drehstrom: ΔU = **√3** · l · I / (56 · q)\n\n**Einsetzen, ganz langsam (Drehstrom, 25 m, 30,31 A, 4 mm²):** oben √3 · 25 · 30,31 = 1312,5; unten 56 · 4 = 224; ΔU = 1312,5 / 224 = 5,86 V. In Prozent: 5,86 / 400 · 100 = 1,46 % ≤ 3 % ✓\n\n**Wenn zu groß:** nächstgrößeren Querschnitt nehmen und nochmal rechnen. Bei langen Leitungen entscheidet oft der Spannungsfall, nicht die Tabelle.\n\n**Typischer Fehler:** l verdoppeln, obwohl die 2 schon in der Formel steht."
+                },
+                "en": {
+                  "normal": "**What is it about?** A cable can be thick enough not to get too warm, but over a long **length** too little voltage still reaches the device. So at the end you always check the **voltage drop**.\n\n**Picture it (garden hose):** a thin, very long hose: water arrives, but with little pressure. At most **3 %** loss is allowed (so 6.9 V at 230 V, 12 V at 400 V).",
+                  "simple": "Finally check: does enough voltage arrive? At most 3 % loss.",
+                  "detailed": "**Choosing the formula:**\n\n- Single-phase: ΔU = **2** · l · I / (56 · q)\n- Three-phase: ΔU = **√3** · l · I / (56 · q)\n\n**Inserting, very slowly (three-phase, 25 m, 30.31 A, 4 mm²):** top √3 · 25 · 30.31 = 1312.5; bottom 56 · 4 = 224; ΔU = 1312.5 / 224 = 5.86 V. As a percentage: 5.86 / 400 · 100 = 1.46 % ≤ 3 % ✓\n\n**If too large:** take the next larger cross-section and calculate again. With long lines the voltage drop often decides, not the table.\n\n**Typical mistake:** doubling l although the 2 is already in the formula."
+                }
+              }
+            },
+            {
+              "id": "m6-l4-video",
+              "type": "video",
+              "searchTerm": "Spannungsfall berechnen Wechselstrom Drehstrom Formel Beispiel",
+              "url": null,
+              "title": null
+            },
+            {
               "id": "m6-l4-b1",
               "type": "text",
               "levels": {
@@ -5971,6 +6559,34 @@
           "title": "Oberschwingungen",
           "goal": "Du erklärst, warum Oberschwingungen den Neutralleiter belasten, und bestimmst f4.",
           "blocks": [
+            {
+              "id": "m6-l5-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Moderne Geräte wie PCs, Monitore und LED-Lampen haben **Netzteile**, die den Strom nicht gleichmäßig, sondern in kurzen Stößen ziehen. Dabei entstehen **Oberschwingungen**: kleine Zusatzwellen mit 150 Hz, 300 Hz …\n\n**Warum ist das ein Problem?** Normalerweise heben sich im **Neutralleiter** die Ströme der drei Außenleiter auf, er führt fast nichts. Die Oberschwingungen heben sich aber **nicht** auf, sie addieren sich. Der Neutralleiter wird warm, als wäre er eine vierte belastete Ader. Deshalb gibt es den Faktor **f4**.",
+                "simple": "PCs und Netzteile erzeugen Oberschwingungen, die den Neutralleiter erwärmen. Darum Faktor f4.",
+                "detailed": "**f4 bestimmen, ganz langsam:**\n\n1. Wie viel Leistung haben die Oberschwingungs-Geräte (Netzteile, PCs)? z. B. 6 kW\n2. Wie viel Leistung insgesamt? z. B. 12 kW\n3. Anteil: 6 / 12 · 100 = 50 %\n4. In der f4-Tabelle 50 % suchen → **0,80**\n\nBis 15 % Anteil ist f4 = 1, also kein Abzug. Je mehr Netzteile, desto kleiner f4."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Moderne Geräte wie PCs, Monitore und LED-Lampen haben **Netzteile**, die den Strom nicht gleichmäßig, sondern in kurzen Stößen ziehen. Dabei entstehen **Oberschwingungen**: kleine Zusatzwellen mit 150 Hz, 300 Hz …\n\n**Warum ist das ein Problem?** Normalerweise heben sich im **Neutralleiter** die Ströme der drei Außenleiter auf, er führt fast nichts. Die Oberschwingungen heben sich aber **nicht** auf, sie addieren sich. Der Neutralleiter wird warm, als wäre er eine vierte belastete Ader. Deshalb gibt es den Faktor **f4**.",
+                  "simple": "PCs und Netzteile erzeugen Oberschwingungen, die den Neutralleiter erwärmen. Darum Faktor f4.",
+                  "detailed": "**f4 bestimmen, ganz langsam:**\n\n1. Wie viel Leistung haben die Oberschwingungs-Geräte (Netzteile, PCs)? z. B. 6 kW\n2. Wie viel Leistung insgesamt? z. B. 12 kW\n3. Anteil: 6 / 12 · 100 = 50 %\n4. In der f4-Tabelle 50 % suchen → **0,80**\n\nBis 15 % Anteil ist f4 = 1, also kein Abzug. Je mehr Netzteile, desto kleiner f4."
+                },
+                "en": {
+                  "normal": "**What is it about?** Modern devices like PCs, monitors and LED lamps have **power supplies** that draw current not evenly but in short bursts. This creates **harmonics**: small extra waves at 150 Hz, 300 Hz …\n\n**Why is that a problem?** Normally the currents of the three line conductors cancel in the **neutral**, which carries almost nothing. But the harmonics do **not** cancel; they add up. The neutral heats up as if it were a fourth loaded core. That's why there is the factor **f4**.",
+                  "simple": "PCs and power supplies create harmonics that heat the neutral. Hence factor f4.",
+                  "detailed": "**Finding f4, very slowly:**\n\n1. How much power do the harmonic devices have (power supplies, PCs)? e.g. 6 kW\n2. How much power in total? e.g. 12 kW\n3. Share: 6 / 12 · 100 = 50 %\n4. Look up 50 % in the f4 table → **0.80**\n\nUp to 15 % share, f4 = 1, so no deduction. The more power supplies, the smaller f4."
+                }
+              }
+            },
+            {
+              "id": "m6-l5-video",
+              "type": "video",
+              "searchTerm": "Oberschwingungen Neutralleiter Belastung einfach erklärt",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m6-l5-b1",
               "type": "text",
@@ -6149,6 +6765,34 @@
           "title": "Komplette Dimensionierung",
           "goal": "Du dimensionierst eine Leitung vollständig: I_b, Querschnitt, I_N und Spannungsfall.",
           "blocks": [
+            {
+              "id": "m6-l6-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** Hier kommt alles zusammen, so wie in einer typischen großen Aufgabe. Lies jede Aufgabe einmal durch und **markiere** die Angaben: Leistung, Spannung, Verlegeart, Temperatur, wie viele Leitungen zusammen, Oberschwingungsanteil, Länge.\n\n**Dein Fahrplan, immer gleich:** Strom → Schalter → Faktoren → Tabelle → Kontrolle → Spannungsfall → Ergebnis. Wenn du diesen Plan sicher kannst, kannst du jede Dimensionierungsaufgabe lösen.",
+                "simple": "Angaben markieren, dann immer derselbe Fahrplan: Strom, Schalter, Faktoren, Tabelle, Kontrolle, Spannungsfall, Ergebnis.",
+                "detailed": "**Checkliste zum Abhaken:**\n\n☐ I_b mit der richtigen Formel (1~ oder 3~)\n☐ I_N = nächster Wert ≥ I_b\n☐ f1 (Temperatur), f2 (Häufung), f3 (Adern), f4 (Oberschwingungen), fehlende = 1\n☐ I_r ≥ I_N / (alle f) → Querschnitt aus der richtigen Spalte\n☐ I_Z = I_r · (alle f) ≥ I_N\n☐ ΔU mit der richtigen Formel, ≤ 3 %\n☐ Ergebnis-Satz: „Gewählt: NYM-J …, LS-Schalter … A“\n\n**Tipp:** Schreib auch Faktoren hin, die 1 sind. Dann sieht man, dass du daran gedacht hast."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** Hier kommt alles zusammen, so wie in einer typischen großen Aufgabe. Lies jede Aufgabe einmal durch und **markiere** die Angaben: Leistung, Spannung, Verlegeart, Temperatur, wie viele Leitungen zusammen, Oberschwingungsanteil, Länge.\n\n**Dein Fahrplan, immer gleich:** Strom → Schalter → Faktoren → Tabelle → Kontrolle → Spannungsfall → Ergebnis. Wenn du diesen Plan sicher kannst, kannst du jede Dimensionierungsaufgabe lösen.",
+                  "simple": "Angaben markieren, dann immer derselbe Fahrplan: Strom, Schalter, Faktoren, Tabelle, Kontrolle, Spannungsfall, Ergebnis.",
+                  "detailed": "**Checkliste zum Abhaken:**\n\n☐ I_b mit der richtigen Formel (1~ oder 3~)\n☐ I_N = nächster Wert ≥ I_b\n☐ f1 (Temperatur), f2 (Häufung), f3 (Adern), f4 (Oberschwingungen), fehlende = 1\n☐ I_r ≥ I_N / (alle f) → Querschnitt aus der richtigen Spalte\n☐ I_Z = I_r · (alle f) ≥ I_N\n☐ ΔU mit der richtigen Formel, ≤ 3 %\n☐ Ergebnis-Satz: „Gewählt: NYM-J …, LS-Schalter … A“\n\n**Tipp:** Schreib auch Faktoren hin, die 1 sind. Dann sieht man, dass du daran gedacht hast."
+                },
+                "en": {
+                  "normal": "**What is it about?** Here everything comes together, just like in a typical big task. Read each task once and **mark** the data: power, voltage, method, temperature, how many lines together, harmonic share, length.\n\n**Your route, always the same:** current → breaker → factors → table → check → voltage drop → result. If you know this route safely, you can solve any sizing task.",
+                  "simple": "Mark the data, then always the same route: current, breaker, factors, table, check, voltage drop, result.",
+                  "detailed": "**Checklist to tick off:**\n\n☐ I_b with the right formula (1~ or 3~)\n☐ I_N = next value ≥ I_b\n☐ f1 (temperature), f2 (grouping), f3 (cores), f4 (harmonics), missing ones = 1\n☐ I_r ≥ I_N / (all f) → cross-section from the right column\n☐ I_Z = I_r · (all f) ≥ I_N\n☐ ΔU with the right formula, ≤ 3 %\n☐ Result sentence: “Chosen: NYM-J …, breaker … A”\n\n**Tip:** write down factors that are 1 too. Then anyone checking sees you thought of them."
+                }
+              }
+            },
+            {
+              "id": "m6-l6-video",
+              "type": "video",
+              "searchTerm": "Leitungsberechnung komplettes Beispiel Querschnitt LS-Schalter Spannungsfall",
+              "url": null,
+              "title": null
+            },
             {
               "id": "m6-l6-b1",
               "type": "text",
