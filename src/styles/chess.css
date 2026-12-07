@@ -61,6 +61,17 @@
 .cf-board-wrap[data-board-theme='blue'] { --sq-light: #dee3e6; --sq-dark: #8ca2ad; }
 .cf-board-wrap[data-board-theme='purple'] { --sq-light: #efeaf6; --sq-dark: #8877b7; }
 .cf-board-wrap[data-board-theme='gray'] { --sq-light: #e3e3e3; --sq-dark: #a3a3a3; }
+.cf-board-wrap[data-board-theme='wood'] { --sq-light: #e6c89c; --sq-dark: #a87449; }
+.cf-board-wrap[data-board-theme='ice'] { --sq-light: #e4edf3; --sq-dark: #86a6c0; }
+.cf-board-wrap[data-board-theme='coral'] { --sq-light: #f4e3d3; --sq-dark: #c9806a; }
+.cf-board-wrap[data-board-theme='night'] { --sq-light: #a9b2bf; --sq-dark: #525c6c; }
+/* Wood: a faint grain over the squares, running the other way on every other square. */
+.cf-board-wrap[data-board-theme='wood'] .cf-sq.light {
+  background-image: repeating-linear-gradient(92deg, rgb(150 100 50 / 0.07) 0 2px, transparent 2px 7px, rgb(255 255 255 / 0.06) 7px 9px, transparent 9px 15px);
+}
+.cf-board-wrap[data-board-theme='wood'] .cf-sq.dark {
+  background-image: repeating-linear-gradient(2deg, rgb(60 30 10 / 0.12) 0 2px, transparent 2px 6px, rgb(255 230 200 / 0.06) 6px 8px, transparent 8px 13px);
+}
 .cf-sq.target::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; border-radius: 50%;
   transform: translate(-50%, -50%); background: rgb(0 0 0 / 0.18); pointer-events: none; z-index: 2;
@@ -91,6 +102,19 @@
 .cf-piece[data-set='classic'][data-piece='bb'] { background-image: url('../assets/pieces/classic/bb.svg'); }
 .cf-piece[data-set='classic'][data-piece='bn'] { background-image: url('../assets/pieces/classic/bn.svg'); }
 .cf-piece[data-set='classic'][data-piece='bp'] { background-image: url('../assets/pieces/classic/bp.svg'); }
+/* "Chessnut" by Alexis Luengas, Apache 2.0 (src/assets/pieces/LICENSE-modern.txt). */
+.cf-piece[data-set='modern'][data-piece='wk'] { background-image: url('../assets/pieces/modern/wk.svg'); }
+.cf-piece[data-set='modern'][data-piece='wq'] { background-image: url('../assets/pieces/modern/wq.svg'); }
+.cf-piece[data-set='modern'][data-piece='wr'] { background-image: url('../assets/pieces/modern/wr.svg'); }
+.cf-piece[data-set='modern'][data-piece='wb'] { background-image: url('../assets/pieces/modern/wb.svg'); }
+.cf-piece[data-set='modern'][data-piece='wn'] { background-image: url('../assets/pieces/modern/wn.svg'); }
+.cf-piece[data-set='modern'][data-piece='wp'] { background-image: url('../assets/pieces/modern/wp.svg'); }
+.cf-piece[data-set='modern'][data-piece='bk'] { background-image: url('../assets/pieces/modern/bk.svg'); }
+.cf-piece[data-set='modern'][data-piece='bq'] { background-image: url('../assets/pieces/modern/bq.svg'); }
+.cf-piece[data-set='modern'][data-piece='br'] { background-image: url('../assets/pieces/modern/br.svg'); }
+.cf-piece[data-set='modern'][data-piece='bb'] { background-image: url('../assets/pieces/modern/bb.svg'); }
+.cf-piece[data-set='modern'][data-piece='bn'] { background-image: url('../assets/pieces/modern/bn.svg'); }
+.cf-piece[data-set='modern'][data-piece='bp'] { background-image: url('../assets/pieces/modern/bp.svg'); }
 
 /* The piece layer: every piece is placed by a transform, so a changed square is a slide. */
 .cf-pieces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -340,11 +364,12 @@
 .cf-review-nav .cf-review-next { min-width: 72px; }
 .cf-review-nav .cf-review-start { flex: 1 1 auto; max-width: 420px; padding-block: 12px; font-size: 1.05rem; }
 .cf-key-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e58f2a; }
-.cf-review-side { display: grid; gap: 14px; min-width: 0; }
+.cf-review-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 
 /* Summary card: both players side by side, like a score table. */
 .cf-review-summary { padding: 6px 12px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md, 10px); }
-.cf-sum-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cf-sum-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.cf-sum-table th:first-child, .cf-sum-table td:first-child, .cf-sum-table th:last-child, .cf-sum-table td:last-child { width: 28%; }
 .cf-sum-table th, .cf-sum-table td { padding: 5px 6px; }
 .cf-sum-table thead th { padding-top: 10px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 .cf-sum-player { display: inline-flex; align-items: center; gap: 6px; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -354,7 +379,7 @@
 .cf-sum-acc th { text-align: center !important; }
 .cf-acc-label { color: var(--muted); font-weight: 700; }
 .cf-acc-num {
-  display: inline-block; min-width: 3.6em; padding: 6px 8px; border-radius: 8px; font-size: 1.35rem; font-weight: 900;
+  display: inline-block; box-sizing: border-box; width: 100%; max-width: 4.6em; padding: 6px 4px; border-radius: 8px; font-size: 1.35rem; font-weight: 900;
   background: #f5f5f2; color: #312e2b; border: 1px solid #c9c7c3;
 }
 .cf-acc-num[data-side='b'] { background: #403d39; color: #f5f5f2; border-color: #403d39; }
@@ -375,7 +400,8 @@
 .cf-graph .mid { stroke: #888; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .cf-graph .now { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .cf-graph-dot {
-  position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; padding: 0; border-radius: 50%;
+  /* The dot is small to look at; the ::after ring makes it easy to tap. */
+  position: absolute; width: 12px; height: 12px; min-width: 0; min-height: 0; margin: -6px 0 0 -6px; padding: 0; border-radius: 50%;
   border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); cursor: pointer;
 }
 .cf-graph-dot::after { content: ''; position: absolute; inset: -10px; }
@@ -562,7 +588,8 @@
 }
 
 /* Board settings: piece set and animation speed. */
-.cf-piece-pick { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.cf-piece-pick { margin: 0; padding: 0; border: 0; }
+.cf-piece-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cf-piece-pick legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
 .cf-piece-set {
   display: grid; justify-items: center; gap: 4px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px;
@@ -577,6 +604,11 @@
   color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
 }
 .cf-speed-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.cf-review-depth { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+.cf-review-depth legend { font-weight: 700; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
+.cf-review-depth .cf-speed-pick { margin: 0 0 6px; }
+.cf-review-depth p { margin: 0 0 4px; }
+.cf-review-wait .cf-review-depth { max-width: 340px; text-align: left; }
 
 /* ---------- game screen: move list you can step through, result pop-up ---------- */
 .cf-score-sheet li { align-items: center; }

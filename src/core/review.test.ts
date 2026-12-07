@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { classifyMove, formatEval, moveAccuracy, reviewGame, sanLine, terminalEval, whiteWinChance, winChance } from './review.ts';
+import { classifyMove, estimateRating, formatEval, moveAccuracy, reviewGame, sanLine, terminalEval, whiteWinChance, winChance } from './review.ts';
 import { OPENINGS, openingOf } from './openings.ts';
 import { BOTS, botSearch, fallbackLevel, pickWeakMove } from './bots.ts';
 import { ENDGAMES } from './endgames.ts';
@@ -160,4 +160,62 @@ test('endgame drills start from legal positions that are still open', () => {
     assert.equal(g.isGameOver(), false, d.id);
     assert.ok(d.maxMoves >= (d.par ?? 0), d.id);
   }
+});
+
+test('the engine’s second choice is scored from the same search as its first', () => {
+  // The search saw e4 at +0.30 and d4 at +0.25. The separate search after d4 came back at -0.40,
+  // which would have called d4 an inaccuracy; from the same search it is as good as e4.
+  const before: PositionEval = { cp: 30, best: 'e2e4', second: { move: 'd2d4', cp: 25 } };
+  const same = classifyMove({ ...base, side: 'w', uci: 'd2d4', before, after: { cp: -40 } });
+  assert.equal(same.kind, 'best');
+  assert.ok(same.loss < 1);
+  const close: PositionEval = { cp: 30, best: 'e2e4', second: { move: 'd2d4', cp: 15 } };
+  assert.equal(classifyMove({ ...base, side: 'w', uci: 'd2d4', before: close, after: { cp: -40 } }).kind, 'excellent');
+  // Any other move is still judged by its own search.
+  assert.equal(classifyMove({ ...base, side: 'w', uci: 'a2a3', before, after: { cp: -40 } }).kind, 'inaccuracy');
+  // A second choice that is much worse than the first is still a mistake.
+  const sharp: PositionEval = { cp: 200, best: 'e2e4', second: { move: 'd2d4', cp: -80 } };
+  assert.equal(classifyMove({ ...base, side: 'w', uci: 'd2d4', before: sharp, after: { cp: 0 } }).kind, 'blunder');
+  // For Black the scores are read from Black's side.
+  const black: PositionEval = { cp: -30, best: 'e7e5', second: { move: 'c7c5', cp: -15 } };
+  assert.equal(classifyMove({ ...base, side: 'b', uci: 'c7c5', before: black, after: { cp: 60 } }).kind, 'excellent');
+});
+
+test('the best move never loses anything, even if the search after it scores it lower', () => {
+  const r = classifyMove({ ...base, side: 'w', uci: 'e2e4', before: { cp: 30, best: 'e2e4' }, after: { cp: -50 } });
+  assert.equal(r.loss, 0);
+  assert.equal(r.kind, 'best');
+});
+
+test('the game rating comes from the accuracy, and the result against a known opponent counts too', () => {
+  // Without an opponent it is the accuracy table alone, as before.
+  assert.equal(estimateRating(85), 1500);
+  // Same accuracy: a win against a strong opponent rates higher than a loss against a weak one.
+  const win = estimateRating(85, { opponent: 1800, score: 1, moves: 30 });
+  const loss = estimateRating(85, { opponent: 1000, score: 0, moves: 30 });
+  assert.ok(win > 1500 && loss < 1500, `${win} ${loss}`);
+  // A short game says little about the accuracy, so the result counts for more.
+  const shortWin = estimateRating(85, { opponent: 1800, score: 1, moves: 5 });
+  assert.ok(shortWin > win, `${shortWin} ${win}`);
+  // No judged moves (resigned straight after the book moves): the result alone decides.
+  assert.equal(estimateRating(100, { opponent: 1200, score: 0, moves: 0 }), 800);
+  // Always a multiple of 50 between 100 and 3000.
+  for (const r of [win, loss, shortWin, estimateRating(0, { opponent: 100, score: 0, moves: 0 }), estimateRating(100, { opponent: 3000, score: 1 })]) {
+    assert.equal(r % 50, 0);
+    assert.ok(r >= 100 && r <= 3000);
+  }
+});
+
+test('reviewGame uses the players’ ratings and the result for the game rating', () => {
+  const g = new Chess();
+  const moves: string[] = [];
+  for (const san of ['e4', 'e5', 'Nf3', 'Nc6']) moves.push(((m) => m.from + m.to)(g.move(san)));
+  const evals: PositionEval[] = [{ cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: 30 }];
+  const plain = reviewGame(START_FEN, moves, evals, false);
+  const rated = reviewGame(START_FEN, moves, evals, false, { ratings: { w: 1200, b: 2000 }, result: '0-1' });
+  assert.equal(plain.accuracy.w, rated.accuracy.w);
+  // White lost to a much stronger player after four perfect-looking moves: lower than accuracy alone says.
+  assert.ok(rated.rating.w < plain.rating.w, `${rated.rating.w} ${plain.rating.w}`);
+  // Black won against 1200, and the result counts for its estimate too.
+  assert.notEqual(rated.rating.b, plain.rating.b);
 });

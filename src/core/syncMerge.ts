@@ -430,7 +430,12 @@ function mergeGames(l: SavedGame[], r: SavedGame[], tombstones: Record<string, s
   const games = byId(l, (g) => g.id);
   for (const game of r) {
     const mine = games.get(game.id);
-    if (!mine || gameScore(game) > gameScore(mine)) games.set(game.id, game);
+    if (!mine) games.set(game.id, game);
+    else {
+      const diff = gameScore(game) - gameScore(mine);
+      // Equally far along: the one reviewed more deeply wins.
+      if (diff > 0 || (diff === 0 && reviewDepth(game) > reviewDepth(mine))) games.set(game.id, game);
+    }
   }
   return [...games.values()].filter((g) => !tombstones[`game:${g.id}`]);
 }
@@ -439,6 +444,11 @@ function mergeGames(l: SavedGame[], r: SavedGame[], tombstones: Record<string, s
 function gameScore(g: SavedGame): number {
   const reviewed = (g.evals ?? []).filter((e) => e !== null && e !== undefined).length;
   return (g.result ? 1_000_000 : 0) + g.moves.length * 1000 + reviewed;
+}
+
+/** The sum of the search depths of a game's verdicts (older ones, without a depth, count as 14). */
+function reviewDepth(g: SavedGame): number {
+  return (g.evals ?? []).reduce((sum, e) => sum + (e ? (e.over ? 0 : (e.depth ?? 14)) : 0), 0);
 }
 
 function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {

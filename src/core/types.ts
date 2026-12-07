@@ -536,6 +536,8 @@ export interface PositionEval {
   pv?: string[];
   /** The second-best move and its score, to spot moves that were the only good one. */
   second?: { move: string; cp?: number; mate?: number };
+  /** The search depth asked for. Missing on reviews from before the depth choice (they used 14). */
+  depth?: number;
 }
 
 /** A game against a bot. `result` stays empty while the game is still being played. */

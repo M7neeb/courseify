@@ -13,7 +13,7 @@ export default defineConfig({
       // Fonts (the chess pieces among them) and the course chunks must work offline too.
       // The chess engine (7 MB) is too big to download with the app; it is kept once first used.
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,wav}'],
         // Python (12 MB) is only downloaded by people who run Python code, then kept.
         globIgnores: ['**/pyodide/**'],
         runtimeCaching: [

@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.20.0';
+export const VERSION = '1.21.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.21.0',
+    date: '2026-12-07',
+    changes: [
+      'Chess has real wooden sounds for moves, captures, checks and castling, plus a bell when a game starts and ends. They are on by default and can be turned off in Board settings.',
+      'Four new board colours (Wood, Ice, Coral and Night) and a new Modern piece set.',
+      'Game review can look deeper. Choose Quick or Deep under the summary; Deep is more exact and can check an older review again.',
+      'Move labels are fairer when you play the engine\'s second choice, and the game rating now also counts the result against your opponent.',
+      'The review graph and summary fit the screen again on phones.'
+    ]
+  },
   {
     version: '1.20.0',
     date: '2026-12-07',

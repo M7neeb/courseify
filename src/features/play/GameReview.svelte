@@ -25,7 +25,8 @@
   } from '../../core/review.ts';
   import { app } from '../../core/state.svelte.ts';
   import { analyse } from '../../ui/chess/stockfish.ts';
-  import { chess, gameById, isReviewed, runReview, toPositionEval } from './chessStore.svelte.ts';
+  import { chess, gameById, isReviewed, needsDeeper, runReview, toPositionEval } from './chessStore.svelte.ts';
+  import { chessPrefs, REVIEW_DEPTHS, setChessPref, type ReviewDepth } from '../../ui/chess/prefs.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { id }: { id: string } = $props();
@@ -34,7 +35,16 @@
   const bot = $derived(game ? botById(game.botId) : undefined);
   const reviewed = $derived(game ? isReviewed(game) : false);
   const progress = $derived(chess.analysing[id]);
-  const review = $derived(game && reviewed ? reviewGame(game.startFen, game.moves, game.evals ?? [], game.startFen === START_FEN) : null);
+  const review = $derived.by(() => {
+    if (!game || !reviewed) return null;
+    // Ratings at the time of the game: the bot's own, and yours when the game was rated.
+    const mine = game.ratingAfter !== undefined ? game.ratingAfter - (game.ratingChange ?? 0) : undefined;
+    const ratings = { [game.color]: mine, [game.color === 'w' ? 'b' : 'w']: bot?.elo } as { w?: number; b?: number };
+    const won = game.color === 'w' ? '1-0' : '0-1';
+    const lost = game.color === 'w' ? '0-1' : '1-0';
+    const result = game.result === 'won' ? won : game.result === 'lost' ? lost : game.result === 'draw' ? '1/2' : undefined;
+    return reviewGame(game.startFen, game.moves, game.evals ?? [], game.startFen === START_FEN, { ratings, result });
+  });
   const me = $derived(game?.color ?? 'w');
   const them = $derived(me === 'w' ? 'b' : 'w');
   const profileName = $derived(app.settings.profileName?.trim() || t('bots.you'));
@@ -53,6 +63,13 @@
     const ok = await runReview(id);
     if (!ok) failed = true;
   }
+
+  /** Picks how deep the review looks; a game already reviewed less deeply is checked again. */
+  function chooseDepth(level: ReviewDepth) {
+    setChessPref('reviewDepth', level);
+    if (game && isReviewed(game) && needsDeeper(game, level)) void start();
+  }
+  const deepening = $derived(reviewed && !!progress?.running);
 
   onMount(() => {
     if (game && !isReviewed(game)) void start();
@@ -325,6 +342,23 @@
   </div>
 {/snippet}
 
+{#snippet depthChoice()}
+  <fieldset class="cf-review-depth">
+    <legend>{t('review.depth')}</legend>
+    <div class="cf-speed-pick" role="group" aria-label={t('review.depth')}>
+      {#each REVIEW_DEPTHS as level (level)}
+        <button type="button" aria-pressed={chessPrefs.reviewDepth === level} onclick={() => chooseDepth(level)}>{t('review.depthName.' + level)}</button>
+      {/each}
+    </div>
+    <p class="muted small">{t('review.depthHint')}</p>
+    {#if deepening && progress}
+      <p class="small" role="status">{t('review.deepening', { done: progress.done, total: progress.total })}</p>
+    {:else if game && reviewed && needsDeeper(game, chessPrefs.reviewDepth)}
+      <button type="button" class="cf-link small" onclick={start}>{t('review.checkDeeper')}</button>
+    {/if}
+  </fieldset>
+{/snippet}
+
 {#if !game || !bot}
   <p>{t('bots.notFound')}</p>
   <p><a class="btn" href="#/play/games">{t('play.tab.games')}</a></p>
@@ -341,6 +375,7 @@
       </div>
       <p class="muted small">{progress ? t('review.progress', { done: progress.done, total: progress.total }) : t('bots.engineLoading')}</p>
       <p class="muted small">{t('review.keepsGoing')}</p>
+      {@render depthChoice()}
     {/if}
   </div>
 {:else}
@@ -511,6 +546,7 @@
               {/each}
             </tbody>
           </table>
+          {@render depthChoice()}
         </div>
       {:else}
         <div class="cf-review-tabs">

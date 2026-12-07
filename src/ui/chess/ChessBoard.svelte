@@ -10,7 +10,8 @@
   import { t } from '../../i18n/i18n.ts';
   import { ANIM_MS, chessPrefs } from './prefs.svelte.ts';
   import Piece from './Piece.svelte';
-  import { track, type Tracked } from '../../core/pieceTrack.ts';
+  import { soundFor, track, type Tracked } from '../../core/pieceTrack.ts';
+  import { playBoardSound } from './chessSounds.ts';
   import { checkedKing, type BoardArrow as Arrow, type Color } from '../../core/chess.ts';
 
   type Tone = 'plan' | 'hint' | 'good' | 'bad';
@@ -29,6 +30,7 @@
     badge = null,
     annotate = false,
     premove = false,
+    sound = true,
     onmove,
     onemptyclick
   }: {
@@ -51,6 +53,8 @@
     annotate?: boolean;
     /** The movable side may pick up pieces although it is not its turn (a premove). */
     premove?: boolean;
+    /** Play a knock when a move lands (and a capture, castling or check sound). */
+    sound?: boolean;
     onmove?: (from: string, to: string, promotion?: string) => void;
     /** A click that neither picked up a piece nor made a move. */
     onemptyclick?: () => void;
@@ -89,6 +93,20 @@
     const r = track(tracked, pieces, () => ++nextId);
     tracked = r.pieces;
     return r;
+  });
+  // The board plays the sound of each move that lands on it, so every board sounds the same.
+  let firstLayout = true;
+  $effect(() => {
+    const r = layout;
+    untrack(() => {
+      if (firstLayout) {
+        firstLayout = false;
+        return;
+      }
+      if (!sound) return;
+      const kind = soundFor(r, check !== null);
+      if (kind) playBoardSound(kind);
+    });
   });
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const animMs = $derived(animate && chessPrefs.animate && !reducedMotion ? ANIM_MS[chessPrefs.speed] : 0);

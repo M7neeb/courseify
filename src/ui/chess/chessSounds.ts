@@ -1,15 +1,27 @@
-// Board sounds for games: a wooden knock for a move, a sharper one for a capture, a ping for
-// check. Made with the Web Audio API on the fly, so there is nothing to download. Played only
-// while "Sounds" is on in the board settings and in the app's Settings.
+// Board sounds: recorded wooden knocks for moves and captures and a bell for the start and end of
+// a game (Kenney's "Impact Sounds", CC0; see src/assets/sounds/LICENSE.txt). They are decoded once
+// into Web Audio buffers, so a sound starts the moment the piece lands. Played while "Sounds" is on
+// in the board settings. If a file cannot be loaded, a short made-up knock plays instead.
 
-import type { Move } from 'chess.js';
-import { app } from '../../core/state.svelte.ts';
 import { chessPrefs } from './prefs.svelte.ts';
+import moveUrl from '../../assets/sounds/move.wav?url';
+import captureUrl from '../../assets/sounds/capture.wav?url';
+import checkUrl from '../../assets/sounds/check.wav?url';
+import premoveUrl from '../../assets/sounds/premove.wav?url';
+import notifyUrl from '../../assets/sounds/notify.wav?url';
 
-/** Board sounds need both switches: the board's own and the app-wide Sounds setting. */
-const enabled = (): boolean => chessPrefs.sounds && app.settings.sounds;
+export type BoardSound = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'premove';
+
+/** Board sounds follow the board's own switch (on by default, as on the big chess sites), not the
+ *  app-wide Sounds setting, which is off by default and is about the study screens. */
+const enabled = (): boolean => chessPrefs.sounds;
+
+const URLS = { move: moveUrl, capture: captureUrl, check: checkUrl, premove: premoveUrl, notify: notifyUrl } as const;
+type Sample = keyof typeof URLS;
 
 let context: AudioContext | undefined;
+const buffers = new Map<Sample, AudioBuffer>();
+let loading: Promise<void> | null = null;
 
 function ctx(): AudioContext | undefined {
   try {
@@ -23,27 +35,73 @@ function ctx(): AudioContext | undefined {
   }
 }
 
-/** A short percussive hit: a pitch that drops fast, through a band of noise-like overtones. */
-function knock(at: number, pitch: number, volume: number, length = 0.07) {
+/** Fetches and decodes the sounds once. Called when the Chess section opens; safe to call again. */
+export function loadSounds(): Promise<void> {
+  loading ??= (async () => {
+    const c = ctx();
+    if (!c) return;
+    await Promise.all(
+      (Object.keys(URLS) as Sample[]).map(async (name) => {
+        try {
+          const data = await (await fetch(URLS[name])).arrayBuffer();
+          buffers.set(name, await c.decodeAudioData(data));
+        } catch {
+          /* this one falls back to the made-up knock */
+        }
+      })
+    );
+  })();
+  return loading;
+}
+
+// iPhones only let a page make sound after a tap: wake the audio on the first one.
+if (typeof window !== 'undefined') {
+  const wake = () => {
+    window.removeEventListener('pointerdown', wake, true);
+    window.removeEventListener('keydown', wake, true);
+    const c = ctx();
+    if (c) {
+      // A silent sound unlocks Safari's audio for later sounds that are not started by a tap.
+      const s = c.createBufferSource();
+      s.buffer = c.createBuffer(1, 1, 22050);
+      s.connect(c.destination);
+      s.start();
+    }
+  };
+  window.addEventListener('pointerdown', wake, true);
+  window.addEventListener('keydown', wake, true);
+}
+
+function sample(name: Sample, at = 0, volume = 1, rate = 1): boolean {
+  const c = ctx();
+  const buffer = buffers.get(name);
+  if (!c || !buffer) return false;
+  const src = c.createBufferSource();
+  src.buffer = buffer;
+  src.playbackRate.value = rate;
+  const gain = c.createGain();
+  gain.gain.value = volume;
+  src.connect(gain).connect(c.destination);
+  src.start(c.currentTime + at);
+  return true;
+}
+
+/** The made-up knock: a pitch that drops fast. Only used when a recording is missing. */
+function knock(at: number, pitch: number, volume: number) {
   const c = ctx();
   if (!c) return;
   const start = c.currentTime + at;
-  for (const [mult, type, share] of [
-    [1, 'triangle', 1],
-    [2.7, 'square', 0.18]
-  ] as const) {
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(pitch * mult, start);
-    osc.frequency.exponentialRampToValueAtTime(pitch * mult * 0.55, start + length);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume * share, start + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    osc.connect(gain).connect(c.destination);
-    osc.start(start);
-    osc.stop(start + length + 0.02);
-  }
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(pitch, start);
+  osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, start + 0.07);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
+  osc.connect(gain).connect(c.destination);
+  osc.start(start);
+  osc.stop(start + 0.1);
 }
 
 function ping(at: number, pitch: number, volume: number, length = 0.16) {
@@ -62,24 +120,33 @@ function ping(at: number, pitch: number, volume: number, length = 0.16) {
   osc.stop(start + length + 0.02);
 }
 
-/** The right sound for a move that was just played. */
-export function playMoveSound(move: Move, givesCheck: boolean): void {
+/** Plays the sound for a move that just landed on a board. */
+export function playBoardSound(kind: BoardSound): void {
   if (!enabled()) return;
+  void loadSounds();
   try {
-    if (givesCheck) {
-      knock(0, 210, 0.2);
-      ping(0.03, 880, 0.05);
-    } else if (move.flags.includes('k') || move.flags.includes('q')) {
-      knock(0, 200, 0.18);
-      knock(0.09, 180, 0.16);
-    } else if (move.captured) {
-      knock(0, 330, 0.24, 0.06);
-      knock(0.025, 150, 0.16, 0.08);
-    } else if (move.promotion) {
-      knock(0, 200, 0.18);
-      ping(0.04, 1046, 0.04);
-    } else {
-      knock(0, 190, 0.2);
+    switch (kind) {
+      case 'check':
+        if (!sample('check', 0, 0.9)) knock(0, 210, 0.2);
+        ping(0.02, 880, 0.035);
+        break;
+      case 'capture':
+        if (!sample('capture', 0, 0.9)) knock(0, 330, 0.24);
+        break;
+      case 'castle':
+        // King and rook: two knocks close together.
+        if (!sample('move', 0, 0.8)) knock(0, 200, 0.18);
+        if (!sample('move', 0.085, 0.7, 1.12)) knock(0.085, 180, 0.16);
+        break;
+      case 'promote':
+        if (!sample('move', 0, 0.8)) knock(0, 200, 0.18);
+        ping(0.04, 1046, 0.035);
+        break;
+      case 'premove':
+        if (!sample('premove', 0, 0.45)) knock(0, 240, 0.08);
+        break;
+      default:
+        if (!sample('move', 0, 0.85)) knock(0, 190, 0.2);
     }
   } catch {
     // Sound is a nice-to-have.
@@ -88,14 +155,20 @@ export function playMoveSound(move: Move, givesCheck: boolean): void {
 
 export function playGameStart(): void {
   if (!enabled()) return;
-  ping(0, 523, 0.05);
-  ping(0.1, 784, 0.05);
+  void loadSounds().then(() => {
+    if (!sample('notify', 0, 0.55)) {
+      ping(0, 523, 0.05);
+      ping(0.1, 784, 0.05);
+    }
+  });
 }
 
 export function playGameEnd(): void {
   if (!enabled()) return;
-  ping(0, 784, 0.05, 0.22);
-  ping(0.14, 523, 0.05, 0.3);
+  if (!sample('notify', 0, 0.6, 0.84)) {
+    ping(0, 784, 0.05, 0.22);
+    ping(0.14, 523, 0.05, 0.3);
+  }
 }
 
 /** A soft tick when your clock runs low. */

@@ -9,7 +9,11 @@
     brown: ['#f0d9b5', '#b58863'],
     blue: ['#dee3e6', '#8ca2ad'],
     purple: ['#efeaf6', '#8877b7'],
-    gray: ['#e3e3e3', '#a3a3a3']
+    gray: ['#e3e3e3', '#a3a3a3'],
+    wood: ['#e6c89c', '#a87449'],
+    ice: ['#e4edf3', '#86a6c0'],
+    coral: ['#f4e3d3', '#c9806a'],
+    night: ['#a9b2bf', '#525c6c']
   };
 </script>
 
@@ -29,14 +33,16 @@
     </fieldset>
     <fieldset class="cf-piece-pick">
       <legend>{t('chess.settings.pieces')}</legend>
+      <div class="cf-piece-sets">
       {#each PIECE_SETS as set (set)}
         <button type="button" class="cf-piece-set" aria-pressed={chessPrefs.pieces === set} onclick={() => setChessPref('pieces', set)}>
-          <span class="cf-piece-sample" data-board-theme={chessPrefs.theme}>
+          <span class="cf-piece-sample">
             <span class="cf-piece" data-set={set} data-piece="wn" data-color="w" aria-hidden="true">{#if set === 'simple'}<span class="fill">♞&#xFE0E;</span><span class="line">♘&#xFE0E;</span>{/if}</span>
           </span>
           <span>{t('chess.settings.pieceSet.' + set)}</span>
         </button>
       {/each}
+      </div>
     </fieldset>
     {#each TOGGLES as key (key)}
       <label class="cf-check">

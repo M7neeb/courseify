@@ -198,6 +198,15 @@ test('chess: games from both sides, the finished copy wins, a game deleted for g
   assert.equal(merged.games[0]?.result, 'won');
 });
 
+test('chess: of two equally finished reviews of a game, the deeper one is kept, whichever side it is on', () => {
+  const shallow = game('g1', ['e2e4'], { result: 'won', evals: [{ cp: 20 }, { cp: 25 }] });
+  const deep = game('g1', ['e2e4'], { result: 'won', evals: [{ cp: 30, depth: 18 }, { cp: 28, depth: 18 }] });
+  for (const [a, b] of [[shallow, deep], [deep, shallow]] as const) {
+    const merged = mergeSyncData(data({ games: [a] }), data({ games: [b] }), NOW);
+    assert.equal(merged.games[0]?.evals?.[0]?.depth, 18);
+  }
+});
+
 test('chess endgames and drills keep the best of both', () => {
   const merged = mergeSyncData(
     data({ chess: { endgames: { kq: { done: true, bestMoves: 12, at: '2026-10-20' } } }, drills: { bin: { solved: 10, best: 3, level: 2 } } }),

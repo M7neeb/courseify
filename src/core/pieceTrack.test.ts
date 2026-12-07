@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { track, type Tracked } from './pieceTrack.ts';
+import { soundFor, track, type Tracked } from './pieceTrack.ts';
 
 function placement(fen: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -117,4 +117,40 @@ test('a jump over many moves sends every piece the short way and keeps ids order
   assert.equal(ids.get(a.pieces.find((p) => p.square === 'b1')!.id), 'c3');
   assert.equal(b.moved.size, 6);
   assert.deepEqual(b.pieces.map((p) => p.id), [...b.pieces.map((p) => p.id)].sort((x, y) => x - y));
+});
+
+test('the sound matches the move: move, capture, castle, check, promote; jumps stay quiet', () => {
+  const step = (fen: string, san: string) => {
+    const next = counter();
+    const g = new Chess(fen);
+    const a = track([], placement(g.fen()), next);
+    g.move(san);
+    return soundFor(track(a.pieces, placement(g.fen()), next), g.inCheck());
+  };
+  assert.equal(step(START, 'e4'), 'move');
+  assert.equal(step('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1', 'exd5'), 'capture');
+  assert.equal(step('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', 'O-O-O'), 'castle');
+  assert.equal(step('4k3/8/8/8/8/8/8/R3K3 w - - 0 1', 'Ra8+'), 'check');
+  assert.equal(step('8/4P3/8/8/8/8/k7/4K3 w - - 0 1', 'e8=N'), 'promote');
+  assert.equal(step('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', 'exd6'), 'capture');
+  // Nothing changed, or a jump over many moves.
+  const next = counter();
+  const a = track([], placement(START), next);
+  assert.equal(soundFor(track(a.pieces, placement(START), next), false), null);
+  const g = new Chess();
+  for (const m of ['e4', 'e5', 'Nf3', 'Nc6']) g.move(m);
+  assert.equal(soundFor(track(a.pieces, placement(g.fen()), next), false), null);
+  // Taking back a move and its reply moves two pieces of different sides: a plain move sound.
+  const tb = new Chess();
+  for (const m of ['e4', 'e5']) tb.move(m);
+  const c = track([], placement(tb.fen()), next);
+  tb.undo();
+  tb.undo();
+  assert.equal(soundFor(track(c.pieces, placement(tb.fen()), next), false), 'move');
+  // Stepping back over a capture is a plain move sound (the taken piece comes back).
+  const h = new Chess();
+  for (const m of ['e4', 'd5', 'exd5']) h.move(m);
+  const b = track([], placement(h.fen()), next);
+  h.undo();
+  assert.equal(soundFor(track(b.pieces, placement(h.fen()), next), false), 'move');
 });

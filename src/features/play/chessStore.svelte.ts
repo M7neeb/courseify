@@ -12,16 +12,23 @@ import { START_FEN } from '../../core/chess.ts';
 import type { ChessRecord, PositionEval, SavedGame } from '../../core/types.ts';
 import { analyse, type EngineLine } from '../../ui/chess/stockfish.ts';
 import { think } from '../../ui/chess/engine.ts';
+import { chessPrefs, type ReviewDepth } from '../../ui/chess/prefs.svelte.ts';
 
-/** How deep the review looks at every position. */
-export const REVIEW_DEPTH = 14;
+/**
+ * How deep the review looks at every position, and the most time one position may take. On a
+ * fast computer a deep position takes about a second; phones are slower.
+ */
+export const REVIEW_LEVELS: Record<ReviewDepth, { depth: number; movetime: number }> = {
+  quick: { depth: 14, movetime: 2500 },
+  deep: { depth: 18, movetime: 6000 }
+};
 
 export const chess = $state({
   loaded: false,
   games: [] as SavedGame[],
   record: { endgames: {} } as ChessRecord,
   /** Review progress per game id: positions done and total. */
-  analysing: {} as Record<string, { done: number; total: number; failed?: boolean }>
+  analysing: {} as Record<string, { done: number; total: number; failed?: boolean; running?: boolean }>
 });
 
 let loading: Promise<void> | null = null;
@@ -229,9 +236,23 @@ export function isReviewed(game: SavedGame): boolean {
   return (game.evals?.length ?? 0) >= total && (game.evals ?? []).slice(0, total).every((e) => e !== null && e !== undefined);
 }
 
+/** The depth a stored verdict was searched to. Reviews from before the depth choice used 14. */
+export function evalDepth(e: PositionEval | null | undefined): number {
+  if (!e) return 0;
+  return e.over ? Infinity : (e.depth ?? 14);
+}
+
+/** True when the game has been reviewed, but less deeply than `level` looks. */
+export function needsDeeper(game: SavedGame, level: ReviewDepth): boolean {
+  const total = game.moves.length + 1;
+  return (game.evals ?? []).slice(0, total).some((e) => evalDepth(e) < REVIEW_LEVELS[level].depth);
+}
+
 /**
- * Analyses every position of a game that has no verdict yet, saving every few positions so a
- * closed app picks up where it stopped. Resolves when done, or false when the engine is missing.
+ * Analyses every position of a game that has no verdict yet, or a shallower one than the review
+ * depth chosen in the settings, saving every few positions so a closed app picks up where it
+ * stopped. The older verdict stays until the deeper one replaces it. Resolves when done, or false
+ * when the engine is missing.
  */
 export async function runReview(id: string): Promise<boolean> {
   if (running.has(id)) return true;
@@ -241,23 +262,29 @@ export async function runReview(id: string): Promise<boolean> {
   const fens = gameFens(game);
   const evals: (PositionEval | null)[] = Array.from({ length: fens.length }, (_, i) => game.evals?.[i] ?? null);
   const total = fens.length;
-  chess.analysing[id] = { done: evals.filter(Boolean).length, total };
+  // Read the setting each time: switching it during a review applies to the positions still to do.
+  const level = () => REVIEW_LEVELS[chessPrefs.reviewDepth];
+  const done = () => evals.filter((e) => evalDepth(e) >= level().depth).length;
+  chess.analysing[id] = { done: done(), total, running: true };
   let ok = true;
   try {
     for (let i = 0; i < fens.length; i += 1) {
-      if (evals[i]) continue;
+      const { depth, movetime } = level();
+      if (evalDepth(evals[i]) >= depth) continue;
       const fen = fens[i] as string;
-      const done = terminalEval(fen);
-      if (done) evals[i] = done;
+      const over = terminalEval(fen);
+      if (over) evals[i] = over;
       else {
-        const r = await analyse(fen, { depth: REVIEW_DEPTH, movetime: 2500, multipv: 2, background: true });
+        const r = await analyse(fen, { depth, movetime, multipv: 2, background: true });
         if (!r) {
           ok = false;
           break;
         }
-        evals[i] = toPositionEval(fen, r.lines);
+        const e = toPositionEval(fen, r.lines);
+        // A crashed search gives no lines; keep what was there rather than lose the position.
+        if (e) evals[i] = { ...e, depth };
       }
-      chess.analysing[id] = { done: evals.filter(Boolean).length, total };
+      chess.analysing[id] = { done: done(), total, running: true };
       if (i % 4 === 3 || i === fens.length - 1) {
         const current = gameById(id);
         if (!current) break;
@@ -268,7 +295,7 @@ export async function runReview(id: string): Promise<boolean> {
     if (current) await saveGame({ ...current, evals: [...evals] });
   } finally {
     running.delete(id);
-    chess.analysing[id] = { done: evals.filter(Boolean).length, total, failed: !ok };
+    chess.analysing[id] = { done: done(), total, failed: !ok };
   }
   return ok;
 }

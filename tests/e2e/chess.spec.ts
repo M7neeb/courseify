@@ -150,6 +150,14 @@ test('play a bot, resign, and review the game move by move', async ({ page }) =>
   await expect(page.locator('.cf-acc-label')).toHaveText('Accuracy', { timeout: 90_000 });
   await expect(page.getByRole('rowheader', { name: 'Game rating' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Opening' })).toBeVisible();
+  // The graph and the summary stay inside their column, and the key-moment dots are small.
+  const overflow = await page.evaluate(() => {
+    const edge = document.querySelector('.cf-chess-section')!.getBoundingClientRect().right;
+    return [...document.querySelectorAll('.cf-review *')].filter((e) => e.getBoundingClientRect().right > edge + 1).map((e) => e.className);
+  });
+  expect(overflow).toEqual([]);
+  const dot = page.locator('.cf-graph-dot').first();
+  if (await dot.count()) expect((await dot.boundingBox())!.width).toBeLessThanOrEqual(14);
   await page.getByRole('button', { name: 'Start review' }).click();
   await expect(page.locator('.cf-rmove')).toHaveCount(2);
   await expect(page.locator('.cf-coach-title')).toContainText('e4');
@@ -171,6 +179,43 @@ test('play a bot, resign, and review the game move by move', async ({ page }) =>
   await expect(page.getByText('vs Pip (250)')).toBeVisible();
   await expect(page.getByText('Lost', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('a quick review can be checked again more deeply, and the deeper verdicts are kept', async ({ page }) => {
+  test.setTimeout(150_000);
+  // Start with the quick review chosen (only once: a reload keeps what the page saved).
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('courseify:chessPrefs')) localStorage.setItem('courseify:chessPrefs', JSON.stringify({ reviewDepth: 'quick' }));
+  });
+  await page.goto('./#/play');
+  await page.getByRole('button', { name: 'Pip 250' }).click();
+  await page.getByRole('button', { name: 'Play Pip' }).click();
+  await page.locator('[data-square="e2"]').click();
+  await page.locator('[data-square="e4"]').click();
+  await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Resign' }).click();
+  await page.getByRole('button', { name: 'Yes, resign' }).click();
+  await page.locator('.cf-over-pop').getByRole('link', { name: 'Game review' }).click();
+  await expect(page.locator('.cf-acc-label')).toHaveText('Accuracy', { timeout: 90_000 });
+
+  const depth = page.getByRole('group', { name: 'How deep to look' });
+  await expect(depth.getByRole('button', { name: 'Quick' })).toHaveAttribute('aria-pressed', 'true');
+  const again = page.getByRole('button', { name: 'Check this game again, deeper' });
+  await expect(again).toHaveCount(0);
+  await depth.getByRole('button', { name: 'Deep' }).click();
+  // Choosing Deep starts the deeper check at once; the summary stays on screen meanwhile.
+  await expect(page.locator('.cf-acc-label')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Checking deeper' })).toHaveCount(0, { timeout: 60_000 });
+  await expect(again).toHaveCount(0);
+
+  // After a reload the deeper verdicts are still there: nothing to check again, Deep still chosen.
+  await page.reload();
+  await expect(page.locator('.cf-acc-label')).toHaveText('Accuracy', { timeout: 30_000 });
+  await expect(depth.getByRole('button', { name: 'Deep' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(again).toHaveCount(0);
+  // Back to Quick: a deep review is deep enough for that too.
+  await depth.getByRole('button', { name: 'Quick' }).click();
+  await expect(again).toHaveCount(0);
 });
 
 test('an endgame drill: the engine defends and counts your moves', async ({ page }) => {

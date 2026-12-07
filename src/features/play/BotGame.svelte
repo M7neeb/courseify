@@ -8,7 +8,7 @@
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
   import { playCelebrate } from '../../ui/sound.ts';
-  import { playGameEnd, playGameStart, playLowTime, playMoveSound } from '../../ui/chess/chessSounds.ts';
+  import { playBoardSound, playGameEnd, playGameStart, playLowTime } from '../../ui/chess/chessSounds.ts';
   import { chessPrefs } from '../../ui/chess/prefs.svelte.ts';
   import { legalTargets, type BoardArrow } from '../../core/chess.ts';
   import { botById } from '../../core/bots.ts';
@@ -319,7 +319,6 @@
       const move = game.move({ from, to, promotion: promotion ?? 'q' });
       fen = game.fen();
       history = game.history({ verbose: true });
-      playMoveSound(move, game.inCheck());
       return move;
     } catch {
       return null;
@@ -368,7 +367,10 @@
 
   function onmove(from: string, to: string, promotion?: string) {
     if (myTurn) learnerMove(from, to, promotion);
-    else if (canPremove) premove = { from, to, promotion };
+    else if (canPremove) {
+      premove = { from, to, promotion };
+      playBoardSound('premove');
+    }
   }
 
   function takeBack() {

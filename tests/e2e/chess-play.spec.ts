@@ -190,3 +190,42 @@ test('pieces slide to their new square instead of jumping, and the piece style c
   await page.reload();
   await expect(page.locator('.cf-pieces .cf-piece').first()).toHaveAttribute('data-set', 'simple');
 });
+
+test('a move plays the recorded wooden knock, and the board sound switch turns it off', async ({ page }) => {
+  // Note the length of every sound buffer the page starts (the move knock is 0.137 s long).
+  await page.addInitScript(() => {
+    const w = window as unknown as { __played: number[] };
+    w.__played = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      if (this.buffer && this.buffer.length > 1) w.__played.push(Math.round(this.buffer.duration * 1000));
+      return start.apply(this, args);
+    };
+  });
+  const played = () => page.evaluate(() => (window as unknown as { __played: number[] }).__played);
+  await page.goto('./#/play/board');
+  // No switch in the app's Settings is needed: the board's own one is on by default.
+  await page.locator('[data-square="e2"]').click();
+  await page.locator('[data-square="e4"]').click();
+  await expect.poll(played).toContain(137);
+  // Wait for the engine's reply, then switch the sounds off and play on.
+  await expect(page.locator('.cf-sq.movable').first()).toBeVisible({ timeout: 15_000 });
+  await page.locator('.cf-board-settings > summary').click();
+  await page.getByRole('checkbox', { name: 'Sounds' }).uncheck();
+  await page.locator('.cf-board-settings > summary').click();
+  const before = (await played()).length;
+  await page.locator('[data-square="d2"]').click();
+  await page.locator('[data-square="d3"]').click();
+  await page.waitForTimeout(400);
+  expect((await played()).length).toBe(before);
+});
+
+test('new board colours and the modern pieces are kept after a reload', async ({ page }) => {
+  await page.goto('./#/play/board');
+  await page.locator('.cf-board-settings > summary').click();
+  await page.getByRole('button', { name: 'Wood', exact: true }).click();
+  await page.getByRole('button', { name: 'Modern', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('.cf-board-wrap').first()).toHaveAttribute('data-board-theme', 'wood');
+  await expect(page.locator('.cf-pieces .cf-piece').first()).toHaveAttribute('data-set', 'modern');
+});

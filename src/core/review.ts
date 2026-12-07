@@ -185,8 +185,11 @@ export function classifyMove(input: {
 }): { kind: MoveKind; loss: number } {
   const { side, before, after } = input;
   const bestChance = winChance(before, side);
-  const playedChance = winChance(after, side);
   const isBest = before.best === input.uci;
+  // The engine's second choice was scored in the same search as its first: comparing those two is
+  // fairer than comparing two separate searches, which can disagree by a few points about nothing.
+  const isSecond = !isBest && !!before.second && before.second.move === input.uci && after.over === undefined;
+  const playedChance = isBest ? Math.max(bestChance, winChance(after, side)) : isSecond ? chanceOf(before.second!, side) : winChance(after, side);
   const loss = isBest ? 0 : Math.max(0, bestChance - playedChance);
 
   if (input.book && loss < 10) return { kind: 'book', loss };
@@ -274,21 +277,52 @@ const RATING_STEPS: readonly [number, number][] = [
   [0, 100], [30, 250], [50, 450], [60, 650], [70, 900], [80, 1250], [85, 1500], [90, 1850], [95, 2300], [98, 2700], [100, 3000]
 ];
 
-/** A rough rating for one game from its accuracy, rounded to 50. An estimate, never exact. */
-export function estimateRating(accuracy: number): number {
+function ratingFromAccuracy(accuracy: number): number {
   const a = Math.max(0, Math.min(100, accuracy));
   for (let i = 1; i < RATING_STEPS.length; i += 1) {
     const [x1, y1] = RATING_STEPS[i]!;
     const [x0, y0] = RATING_STEPS[i - 1]!;
-    if (a <= x1) return Math.round((y0 + ((a - x0) / (x1 - x0)) * (y1 - y0)) / 50) * 50;
+    if (a <= x1) return y0 + ((a - x0) / (x1 - x0)) * (y1 - y0);
   }
   return 3000;
+}
+
+export interface RatingContext {
+  /** The opponent's rating, when known. */
+  opponent?: number;
+  /** This side's score: 1 win, 0.5 draw, 0 loss. */
+  score?: number;
+  /** Moves of this side that were judged (book moves left out). */
+  moves?: number;
+}
+
+/**
+ * A rough rating for one game, rounded to 50. An estimate, never exact. Mostly from the accuracy,
+ * but a game is short: when the opponent's rating and the result are known, the result against that
+ * opponent counts too, and the fewer moves there were to judge, the more it counts.
+ */
+export function estimateRating(accuracy: number, context: RatingContext = {}): number {
+  const fromAccuracy = ratingFromAccuracy(accuracy);
+  const { opponent, score, moves } = context;
+  if (opponent === undefined || score === undefined) return Math.round(fromAccuracy / 50) * 50;
+  const performance = opponent + 400 * (2 * score - 1);
+  const sure = moves === undefined ? 1 : Math.max(0, Math.min(1, moves / 25));
+  // With nothing judged (a game resigned in the opening) the accuracy says nothing at all.
+  const weight = 0.8 * sure;
+  const value = weight * fromAccuracy + (1 - weight) * performance;
+  return Math.round(Math.max(100, Math.min(3000, value)) / 50) * 50;
 }
 
 const KEY_KINDS: readonly MoveKind[] = ['brilliant', 'great', 'miss', 'mistake', 'blunder'];
 
 /** Reviews a whole game. `evals[i]` is the verdict for the position after i moves. */
-export function reviewGame(startFen: string, movesUci: readonly string[], evals: readonly (PositionEval | null | undefined)[], fromStart: boolean): GameReview {
+export function reviewGame(
+  startFen: string,
+  movesUci: readonly string[],
+  evals: readonly (PositionEval | null | undefined)[],
+  fromStart: boolean,
+  players: { ratings?: { w?: number; b?: number }; result?: '1-0' | '0-1' | '1/2' } = {}
+): GameReview {
   const game = new Chess(startFen);
   const { bookPlies, opening } = openingOf(movesUci, fromStart);
   const moves: ReviewedMove[] = [];
@@ -362,13 +396,20 @@ export function reviewGame(startFen: string, movesUci: readonly string[], evals:
     })
   ) as GameReview['phases'];
   const keyMoments = moves.filter((m) => KEY_KINDS.includes(m.kind)).map((m) => m.ply);
+  const rateSide = (side: 'w' | 'b'): number => {
+    const other = side === 'w' ? 'b' : 'w';
+    const r = players.result;
+    const score = r === '1/2' ? 0.5 : r === '1-0' ? (side === 'w' ? 1 : 0) : r === '0-1' ? (side === 'b' ? 1 : 0) : undefined;
+    const judged = moves.filter((m) => m.color === side && m.kind !== 'book').length;
+    return estimateRating(accuracy[side], { opponent: players.ratings?.[other], score, moves: judged });
+  };
   return {
     moves,
     accuracy,
     counts,
     opening,
     graph,
-    rating: { w: estimateRating(accuracy.w), b: estimateRating(accuracy.b) },
+    rating: { w: rateSide('w'), b: rateSide('b') },
     phases,
     keyMoments
   };

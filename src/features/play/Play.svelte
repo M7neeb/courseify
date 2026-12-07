@@ -11,6 +11,7 @@
   import BoardSettings from '../../ui/chess/BoardSettings.svelte';
   import { chess, loadChess } from './chessStore.svelte.ts';
   import { loadEngine } from '../../ui/chess/stockfish.ts';
+  import { loadSounds } from '../../ui/chess/chessSounds.ts';
   import type { ChessView } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -20,6 +21,7 @@
     void loadChess();
     // Start fetching the engine right away, so the first bot move does not wait for it.
     void loadEngine();
+    void loadSounds();
   });
 
   const tabs: { view: ChessView; href: string; key: string }[] = [

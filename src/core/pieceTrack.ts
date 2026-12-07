@@ -17,6 +17,28 @@ export interface TrackResult {
   gone: Tracked[];
   /** Ids of the pieces that changed square. */
   moved: Set<number>;
+  /** How many pieces are new (a captured piece back on the board after stepping back). */
+  added: number;
+  /** A pawn became another piece, or turned back into a pawn. */
+  promoted: boolean;
+}
+
+export type MoveSound = 'move' | 'capture' | 'castle' | 'check' | 'promote';
+
+/** The sound for a change between two positions: null when nothing moved or it was a jump over
+ *  several moves (going to the start of a game), which stays quiet. */
+export function soundFor(r: TrackResult, givesCheck: boolean): MoveSound | null {
+  const moved = r.moved.size;
+  if (moved === 0 || moved > 2 || r.gone.length > 1 || r.added > 1) return null;
+  if (givesCheck) return 'check';
+  if (r.gone.length === 1) return 'capture';
+  if (moved === 2) {
+    // Castling moves a king and a rook of one side; anything else (a take-back of two moves) is a move.
+    const two = r.pieces.filter((p) => r.moved.has(p.id)).map((p) => p.piece).sort();
+    return two[0]?.[0] === two[1]?.[0] && two[0]?.[1] === 'k' && two[1]?.[1] === 'r' ? 'castle' : 'move';
+  }
+  if (r.promoted) return 'promote';
+  return 'move';
 }
 
 const FILES = 'abcdefgh';
@@ -30,6 +52,7 @@ function distance(a: string, b: string): number {
 export function track(prev: readonly Tracked[], next: ReadonlyMap<string, string>, newId: () => number): TrackResult {
   const out: Tracked[] = [];
   const moved = new Set<number>();
+  let promoted = false;
   const free = new Map<string, Tracked>();
   for (const p of prev) free.set(p.square, p);
 
@@ -56,6 +79,7 @@ export function track(prev: readonly Tracked[], next: ReadonlyMap<string, string
       free.delete(p.from.square);
       out.push({ id: p.from.id, square: p.to, piece: p.piece });
       moved.add(p.from.id);
+      if (p.from.piece !== p.piece) promoted = true;
     }
     for (let i = arrived.length - 1; i >= 0; i -= 1) if (takenTo.has(arrived[i]![0])) arrived.splice(i, 1);
   };
@@ -68,5 +92,5 @@ export function track(prev: readonly Tracked[], next: ReadonlyMap<string, string
   // 3. Whatever is left: new pieces, and pieces that are gone.
   for (const [square, piece] of arrived) out.push({ id: newId(), square, piece });
   out.sort((a, b) => a.id - b.id);
-  return { pieces: out, gone: [...free.values()], moved };
+  return { pieces: out, gone: [...free.values()], moved, added: arrived.length, promoted };
 }
