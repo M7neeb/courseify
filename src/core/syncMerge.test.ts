@@ -278,6 +278,19 @@ test('chess: the bot rating comes from the device with more rated games, keeping
   assert.equal(mergeSyncData(data({}), data({})).chess.rating, undefined);
 });
 
+test('chess: each speed rating merges on its own, from the device with more games in it', () => {
+  const pool = (value: number, games: number, peak = value) => ({ value, rd: 80, games, peak, won: 0, lost: 0, drawn: 0, at: '2026-12-01T00:00:00Z', history: [] });
+  const pc = data({ chess: { endgames: {}, ratings: { blitz: pool(1100, 20), rapid: pool(900, 2, 1200) } } });
+  const phone = data({ chess: { endgames: {}, ratings: { blitz: pool(1000, 5, 1300), bullet: pool(700, 3) } } });
+  const r = mergeSyncData(pc, phone).chess.ratings;
+  assert.equal(r?.blitz?.value, 1100);
+  assert.equal(r?.blitz?.peak, 1300);
+  assert.equal(r?.rapid?.peak, 1200);
+  assert.equal(r?.bullet?.value, 700);
+  assert.equal(r?.untimed, undefined);
+  assert.equal(mergeSyncData(data({}), data({})).chess.ratings, undefined);
+});
+
 test('mastery: a review already cleared here does not come back from the other device', () => {
   const base = { courseId: 'c', skills: {}, mistakes: [] };
   // The other device missed q1 on 1 Oct (next try 2 Oct); this device answered it right on 5 Oct.

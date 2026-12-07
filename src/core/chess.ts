@@ -195,6 +195,14 @@ export function legalTargets(game: Chess): Map<string, string[]> {
   return out;
 }
 
+/** The square of the king in check in this position, or null. */
+export function checkedKing(fen: string): string | null {
+  const game = gameAt(fen);
+  if (!game || !game.inCheck()) return null;
+  for (const row of game.board()) for (const sq of row) if (sq && sq.type === 'k' && sq.color === game.turn()) return sq.square;
+  return null;
+}
+
 /** Plain-language name of the piece that makes a move, for hints ("your knight"). */
 export function pieceAt(fen: string, square: string): { type: string; color: Color } | null {
   const game = gameAt(fen);

@@ -118,8 +118,75 @@ test('a game can be aborted before your first move, and a rated game changes you
   await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Resign' }).click();
   await page.getByRole('button', { name: 'Yes, resign' }).click();
-  await expect(page.getByText(/Bot rating: \d+/)).toBeVisible();
-  await expect(page.locator('.cf-rating-change.down')).toBeVisible();
+  // No clock: the game counts for the "No timer" rating, and the loss takes points off.
+  const over = page.locator('.cf-over-pop');
+  await expect(over.locator('.cf-over-pool')).toHaveText('No timer');
+  await expect(over.locator('.cf-rating-change.down')).toBeVisible();
+  const change = Number((await over.locator('.cf-rating-change').textContent())!.replace('−', '-'));
+  expect(change).toBeLessThan(0);
+  // The number counts down to the new rating.
+  await expect(over.locator('.cf-rating-count')).toHaveText(String(800 + change));
+
+  // "My games" shows the rating by speed, and it is still there after a reload.
+  await page.goto('./#/play/games');
+  await expect(page.locator('.cf-pool[aria-pressed="true"] .cf-pool-name')).toHaveText('No timer');
+  await expect(page.locator('.cf-pool-big')).toHaveText(`${800 + change}?`);
+  await expect(page.getByText('1 rated game', { exact: false })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.cf-pool-big')).toHaveText(`${800 + change}?`);
+
+  // Before the next rated game the picker shows what a win, draw or loss would do.
   await page.goto('./#/play');
-  await expect(page.getByText(/Your bot rating: \d+/)).toBeVisible();
+  await page.getByLabel('Hints and take-backs').uncheck();
+  await expect(page.getByText(`counts for your No timer rating (${800 + change}?)`)).toBeVisible();
+  await expect(page.locator('.cf-rating-preview .up')).toHaveText(/^\+\d+$/);
+  await expect(page.locator('.cf-rating-preview .down')).toHaveText(/^−\d+$/);
+});
+
+test('during a game you can step back through the moves and return to the game', async ({ page }) => {
+  test.setTimeout(60_000);
+  await startGame(page);
+  await page.locator('[data-square="e2"]').click();
+  await page.locator('[data-square="e4"]').click();
+  await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'e4', exact: true }).click();
+  await expect(page.getByText('Looking at an earlier move: 1. e4')).toBeVisible();
+  // The board shows the position after 1. e4, and nothing can be moved on it.
+  await expect(page.locator('.cf-pieces .cf-piece[data-on="e4"]')).toHaveCount(1);
+  await expect(page.locator('.cf-sq.movable')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.cf-pieces .cf-piece[data-on="e2"]')).toHaveAttribute('data-piece', 'wp');
+  await expect(page.getByText('Looking at an earlier move: the start')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.locator('.cf-viewing')).toHaveCount(0);
+  await expect(page.locator('.cf-sq.movable').first()).toBeVisible();
+});
+
+test('pieces slide to their new square instead of jumping, and the piece style can be changed', async ({ page }) => {
+  await page.goto('./#/play/board');
+  const pawn = page.locator('.cf-pieces .cf-piece[data-piece="wp"]').nth(4);
+  await expect(pawn).toHaveAttribute('data-on', 'e2');
+  await expect(pawn).toHaveAttribute('data-set', 'classic');
+  // Sample the pawn's position on every frame while it moves from e2 to e4.
+  const sampling = page.evaluate(() => new Promise<number>((done) => {
+    const seen = new Set<string>();
+    const start = performance.now();
+    const tick = () => {
+      const el = document.querySelector('.cf-pieces .cf-piece.moving');
+      if (el) seen.add(getComputedStyle(el).transform);
+      if (performance.now() - start < 500) requestAnimationFrame(tick);
+      else done(seen.size);
+    };
+    requestAnimationFrame(tick);
+  }));
+  await page.locator('[data-square="e2"]').click();
+  await page.locator('[data-square="e4"]').click();
+  expect(await sampling).toBeGreaterThan(3);
+  await expect(pawn).toHaveAttribute('data-on', 'e4');
+
+  await page.locator('.cf-board-settings > summary').click();
+  await page.getByRole('button', { name: 'Simple' }).click();
+  await expect(pawn).toHaveAttribute('data-set', 'simple');
+  await page.reload();
+  await expect(page.locator('.cf-pieces .cf-piece').first()).toHaveAttribute('data-set', 'simple');
 });

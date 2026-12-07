@@ -5,6 +5,7 @@ import { mergeSettings } from './settings.ts';
 import { normalizeProgress } from './progress.ts';
 import { mergeModule } from './course-utils.ts';
 import { validateCourse, type ValidationResult } from './validate.ts';
+import { readPools } from './rating.ts';
 
 export type ImportAnalysis =
   | { kind: 'course'; course: Course; warnings: string[] }
@@ -117,11 +118,13 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
   const games = (Array.isArray(b.games) ? b.games : []).filter(
     (g): g is SavedGame => isObject(g) && typeof g.id === 'string' && typeof g.startFen === 'string' && Array.isArray(g.moves) && typeof g.botId === 'string'
   );
+  const ratings = isObject(b.chess) ? readPools(b.chess.ratings) : undefined;
   const chess: ChessRecord | undefined =
     isObject(b.chess) && isObject(b.chess.endgames)
       ? {
           endgames: b.chess.endgames as ChessRecord['endgames'],
-          ...(isObject(b.chess.rating) && typeof b.chess.rating.value === 'number' ? { rating: b.chess.rating as ChessRecord['rating'] } : {})
+          ...(isObject(b.chess.rating) && typeof b.chess.rating.value === 'number' ? { rating: b.chess.rating as ChessRecord['rating'] } : {}),
+          ...(ratings ? { ratings } : {})
         }
       : undefined;
   const backup: Backup = {

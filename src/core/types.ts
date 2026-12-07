@@ -567,13 +567,40 @@ export interface SavedGame {
   rated?: boolean;
   /** How the rating changed when the game ended. */
   ratingChange?: number;
+  /** The rating after the game, in the pool it counted for. */
+  ratingAfter?: number;
+  /** Which rating the game counted for (bullet, blitz, rapid or untimed). */
+  ratingPool?: RatingPool;
+}
+
+/** Ratings are kept apart by speed, as on chess.com: a bullet win says little about rapid. */
+export type RatingPool = 'bullet' | 'blitz' | 'rapid' | 'untimed';
+
+/** One speed's rating (Glicko): the value, how sure it is (rd), and how it got there. */
+export interface PoolRating {
+  value: number;
+  /** Rating deviation: high while there are few games or after a long break. */
+  rd: number;
+  games: number;
+  peak: number;
+  won: number;
+  lost: number;
+  drawn: number;
+  /** When the last rated game in this pool ended. */
+  at: string;
+  /** The rating after each game, oldest first (the last 300). */
+  history: { at: string; value: number }[];
+  /** The strongest bot beaten in this pool. */
+  bestWin?: { botId: string; elo: number; at: string };
 }
 
 /** Chess progress outside games: endgame drills finished, with the fewest moves needed. */
 export interface ChessRecord {
   endgames: Record<string, { done: boolean; bestMoves?: number; at: string }>;
-  /** Rating against the bots, from rated games. */
+  /** The single rating of older versions. It seeds the per-speed ratings and is no longer changed. */
   rating?: { value: number; games: number; peak: number };
+  /** Ratings against the bots, one per speed. */
+  ratings?: Partial<Record<RatingPool, PoolRating>>;
 }
 
 // ---------- Block rendering contract ----------

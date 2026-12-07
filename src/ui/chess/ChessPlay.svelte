@@ -55,13 +55,6 @@
   const lastMove = $derived<[string, string] | null>(history.length > 0 ? [history.at(-1)!.from, history.at(-1)!.to] : null);
   const myTurn = $derived(!outcome && !thinking && sideToMove(fen) === learner);
   const targets = $derived(myTurn ? legalTargets(new Chess(fen)) : new Map<string, string[]>());
-  const checkSquare = $derived.by(() => {
-    const g = new Chess(fen);
-    if (!g.inCheck()) return {};
-    const turn = g.turn();
-    for (const row of g.board()) for (const sq of row) if (sq && sq.type === 'k' && sq.color === turn) return { [sq.square]: 'bad' as const };
-    return {};
-  });
   const material = $derived.by(() => {
     const values: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
     let score = 0;
@@ -178,7 +171,7 @@
       movable={myTurn ? learner : null}
       {targets}
       {lastMove}
-      marks={checkSquare}
+     
       arrows={hintArrow ? [hintArrow] : []}
       label={t('chess.playBoard')}
       {annotate}

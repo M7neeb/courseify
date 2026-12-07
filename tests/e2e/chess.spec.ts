@@ -81,7 +81,7 @@ test('solve a puzzle by playing the moves, and a wrong move is taken back', asyn
   await expect(page.getByText('Not this move. Try again.')).toBeVisible();
   await expect(page.getByText(/Your opponent|Try again|Not quite/).first()).toBeVisible();
   // The board is back at the puzzle position.
-  await expect(puzzle.locator(`[data-square="${wrong.slice(0, 2)}"] .cf-piece`)).toHaveCount(1, { timeout: 3000 });
+  await expect(puzzle.locator(`.cf-piece[data-on="${wrong.slice(0, 2)}"]`)).toHaveCount(1, { timeout: 3000 });
 
   for (let i = 0; i < line.length; i += 2) {
     await clickMove(page, line[i]!);
@@ -141,9 +141,11 @@ test('play a bot, resign, and review the game move by move', async ({ page }) =>
   await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Resign' }).click();
   await page.getByRole('button', { name: 'Yes, resign' }).click();
-  await expect(page.getByText('You resigned.')).toBeVisible();
+  // The result pops up over the board, as on chess.com.
+  const over = page.locator('.cf-over-pop');
+  await expect(over.getByText('You resigned.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Game review' }).click();
+  await over.getByRole('link', { name: 'Game review' }).click();
   // The review opens on a summary: accuracy, a game rating, move classes and phases.
   await expect(page.locator('.cf-acc-label')).toHaveText('Accuracy', { timeout: 90_000 });
   await expect(page.getByRole('rowheader', { name: 'Game rating' })).toBeVisible();
@@ -221,7 +223,7 @@ test('practising mistakes gives the missed puzzles a fresh board', async ({ page
       const wrong = wrongMove(q);
       await clickMove(page, wrong);
       await expect(page.getByText('Not this move. Try again.')).toBeVisible();
-      await expect(puzzle.locator(`[data-square="${wrong.slice(0, 2)}"] .cf-piece`)).toHaveCount(1, { timeout: 3000 });
+      await expect(puzzle.locator(`.cf-piece[data-on="${wrong.slice(0, 2)}"]`)).toHaveCount(1, { timeout: 3000 });
       first = false;
     }
     await solve(page, q);
@@ -258,7 +260,7 @@ test('a lesson with missed puzzles unlocks the next one through practice sets', 
           const wrong = wrongMove(q);
           await clickMove(page, wrong);
           await expect(page.getByText('Not this move. Try again.')).toBeVisible();
-          await expect(puzzle.locator(`[data-square="${wrong.slice(0, 2)}"] .cf-piece`)).toHaveCount(1, { timeout: 3000 });
+          await expect(puzzle.locator(`.cf-piece[data-on="${wrong.slice(0, 2)}"]`)).toHaveCount(1, { timeout: 3000 });
         }
         await solve(page, q);
       } else {

@@ -6,7 +6,8 @@ import { storage } from '../../core/storage.ts';
 import { SYNCED_EVENT } from '../../core/syncMerge.ts';
 import { terminalEval } from '../../core/review.ts';
 import { bookMove, botById, botSearch, fallbackLevel, lineScore, pickStyledMove, pickWeakMove, styleBonus } from '../../core/bots.ts';
-import { canMate, ratingChange, START_RATING } from '../../core/clock.ts';
+import { canMate } from '../../core/clock.ts';
+import { applyResult, poolFor, poolRating } from '../../core/rating.ts';
 import { START_FEN } from '../../core/chess.ts';
 import type { ChessRecord, PositionEval, SavedGame } from '../../core/types.ts';
 import { analyse, type EngineLine } from '../../ui/chess/stockfish.ts';
@@ -160,22 +161,30 @@ export async function botAcceptsDraw(fen: string, botId: string, botColor: 'w' |
   return score <= ((bot?.elo ?? 1500) < 1000 ? 100 : 30);
 }
 
-/** Counts a finished rated game toward the rating against the bots. Returns the change. */
-export async function applyRating(game: SavedGame): Promise<number | undefined> {
+/** What a finished rated game did to the rating of its speed. */
+export interface RatingOutcome {
+  ratingChange: number;
+  ratingAfter: number;
+  ratingPool: NonNullable<SavedGame['ratingPool']>;
+}
+
+/** Counts a finished rated game toward the rating of its speed. Returns the fields to save on
+ *  the game, or undefined when it does not count or was counted already. */
+export async function applyRating(game: SavedGame): Promise<RatingOutcome | undefined> {
   if (!game.rated || !game.result || game.ratingChange !== undefined) return undefined;
   const bot = botById(game.botId);
   if (!bot) return undefined;
-  const now = chess.record.rating ?? { value: START_RATING, games: 0, peak: START_RATING };
+  const pool = poolFor(game.time);
+  const at = game.finishedAt ?? new Date().toISOString();
   const score = game.result === 'won' ? 1 : game.result === 'draw' ? 0.5 : 0;
-  const change = ratingChange(now.value, bot.elo, score, now.games);
-  const value = Math.max(100, now.value + change);
-  chess.record.rating = { value, games: now.games + 1, peak: Math.max(now.peak, value) };
+  const { next, change } = applyResult(poolRating(chess.record, pool, new Date(at)), { id: bot.id, elo: bot.elo }, score, at);
+  chess.record.ratings = { ...(chess.record.ratings ?? {}), [pool]: next };
   try {
     await storage.saveChess($state.snapshot(chess.record) as ChessRecord);
   } catch {
     /* not kept */
   }
-  return change;
+  return { ratingChange: change, ratingAfter: next.value, ratingPool: pool };
 }
 
 /** The engine's best move for a hint, or null. */

@@ -1,5 +1,6 @@
 /* The chessboard, chess puzzles, worked examples and the practice board.
-   Pieces are the chess glyphs of Noto Sans Symbols 2 (SIL OFL), cut down to those 12 characters. */
+   Pieces are drawn SVGs by default; the "Simple" set uses the chess glyphs of Noto Sans Symbols 2
+   (SIL OFL), cut down to those 12 characters. */
 
 @font-face {
   font-family: 'Courseify Chess';
@@ -70,18 +71,44 @@
 .cf-piece {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 1;
   font-family: 'Courseify Chess', serif; font-size: calc(100cqi / 8 * 0.84); line-height: 1;
+  background: center / 100% 100% no-repeat;
 }
 .cf-piece > span { grid-area: 1 / 1; }
 .cf-piece[data-color='w'] .fill { color: #fff; }
 .cf-piece[data-color='w'] .line { color: #1e1e1e; }
 .cf-piece[data-color='b'] .fill { color: #262421; }
 .cf-piece[data-color='b'] .line { color: #000; }
-.cf-piece[style*='--dx'] { z-index: 3; animation: cf-slide 0.22s ease-out; }
-@keyframes cf-slide {
-  from { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
+/* Drawn pieces (Colin M.L. Burnett's set, BSD licence; see src/assets/pieces/LICENSE.txt). */
+.cf-piece[data-set='classic'][data-piece='wk'] { background-image: url('../assets/pieces/classic/wk.svg'); }
+.cf-piece[data-set='classic'][data-piece='wq'] { background-image: url('../assets/pieces/classic/wq.svg'); }
+.cf-piece[data-set='classic'][data-piece='wr'] { background-image: url('../assets/pieces/classic/wr.svg'); }
+.cf-piece[data-set='classic'][data-piece='wb'] { background-image: url('../assets/pieces/classic/wb.svg'); }
+.cf-piece[data-set='classic'][data-piece='wn'] { background-image: url('../assets/pieces/classic/wn.svg'); }
+.cf-piece[data-set='classic'][data-piece='wp'] { background-image: url('../assets/pieces/classic/wp.svg'); }
+.cf-piece[data-set='classic'][data-piece='bk'] { background-image: url('../assets/pieces/classic/bk.svg'); }
+.cf-piece[data-set='classic'][data-piece='bq'] { background-image: url('../assets/pieces/classic/bq.svg'); }
+.cf-piece[data-set='classic'][data-piece='br'] { background-image: url('../assets/pieces/classic/br.svg'); }
+.cf-piece[data-set='classic'][data-piece='bb'] { background-image: url('../assets/pieces/classic/bb.svg'); }
+.cf-piece[data-set='classic'][data-piece='bn'] { background-image: url('../assets/pieces/classic/bn.svg'); }
+.cf-piece[data-set='classic'][data-piece='bp'] { background-image: url('../assets/pieces/classic/bp.svg'); }
+
+/* The piece layer: every piece is placed by a transform, so a changed square is a slide. */
+.cf-pieces { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cf-pieces .cf-piece {
+  inset: auto; left: 0; top: 0; width: 12.5%; height: 12.5%;
+  transition: transform var(--cf-anim, 200ms) cubic-bezier(0.25, 0.8, 0.35, 1);
+  will-change: transform;
 }
+.cf-pieces .cf-piece.moving { z-index: 2; }
+.cf-pieces .cf-piece.instant { transition: none; }
+.cf-pieces .cf-piece.gone { z-index: 0; animation: cf-fade var(--cf-anim, 200ms) ease-in forwards; }
+@keyframes cf-fade { to { opacity: 0; } }
 .cf-piece.lifted { opacity: 0.35; }
 .cf-floating { inset: auto; left: 0; top: 0; z-index: 6; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3)); }
+/* The square under a dragged piece. */
+.cf-sq.drag-over::before { box-shadow: inset 0 0 0 0.6cqi rgb(255 255 255 / 0.75); }
+/* A king in check glows red from the middle, as on the big sites. */
+.cf-sq.check::before { background: radial-gradient(circle, rgb(255 0 0 / 0.95) 0%, rgb(231 0 0 / 0.75) 30%, rgb(169 0 0 / 0.2) 70%, rgb(158 0 0 / 0) 100%); }
 
 .cf-coord { position: absolute; z-index: 2; font-size: max(9px, 2.4cqi); font-weight: 700; line-height: 1; pointer-events: none; }
 .cf-coord.rank { left: 4%; top: 5%; }
@@ -472,11 +499,10 @@
 .cf-player-text { display: grid; gap: 1px; min-width: 0; flex: 1; }
 .cf-player-text .cf-player-name { line-height: 1.2; }
 .cf-captured { display: flex; flex-wrap: wrap; align-items: center; min-height: 18px; line-height: 1; }
-.cf-cap { font-family: 'Courseify Chess', serif; font-size: 17px; margin-left: -5px; }
+.cf-cap { position: relative; display: inline-block; width: 18px; height: 18px; margin-left: -7px; container-type: inline-size; vertical-align: middle; }
+.cf-cap .cf-piece { font-size: 17px; }
 .cf-cap:first-child { margin-left: 0; }
-.cf-cap.gap { margin-left: 2px; }
-.cf-captured[data-color='w'] .cf-cap { color: #fff; -webkit-text-stroke: 1px #444; }
-.cf-captured[data-color='b'] .cf-cap { color: #333; }
+.cf-cap.gap { margin-left: 1px; }
 .cf-captured .cf-material { margin-left: 6px; font-size: 0.82rem; font-weight: 700; }
 .cf-clock {
   margin-left: auto; min-width: 92px; padding: 6px 12px; border-radius: 8px; text-align: right;
@@ -533,4 +559,98 @@
   .cf-gear-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .cf-board-settings > summary { padding: 8px; }
   .cf-board-settings-panel { left: auto; right: 0; }
+}
+
+/* Board settings: piece set and animation speed. */
+.cf-piece-pick { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.cf-piece-pick legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.cf-piece-set {
+  display: grid; justify-items: center; gap: 4px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.cf-piece-set[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); font-weight: 700; }
+.cf-piece-sample { position: relative; display: block; width: 40px; height: 40px; border-radius: 6px; background: var(--sq-dark); container-type: inline-size; }
+.cf-piece-sample .cf-piece { font-size: 34px; }
+.cf-speed-pick { display: flex; gap: 6px; margin: -2px 0 4px 30px; }
+.cf-speed-pick button {
+  min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.cf-speed-pick button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+/* ---------- game screen: move list you can step through, result pop-up ---------- */
+.cf-score-sheet li { align-items: center; }
+.cf-sheet-move {
+  justify-self: start; padding: 2px 6px; margin: -2px -6px; border: 0; border-radius: 5px; background: none;
+  color: inherit; font: inherit; font-weight: 600; cursor: pointer;
+}
+.cf-sheet-move:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.cf-sheet-move.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.cf-viewing {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 8px 12px;
+  border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-size: 0.92rem;
+}
+.cf-board-stage { position: relative; }
+.cf-over-pop {
+  position: absolute; z-index: 9; left: 50%; top: 50%; width: min(300px, 82%); translate: -50% -50%;
+  display: grid; justify-items: center; gap: 6px; padding: 20px 18px 16px; text-align: center;
+  background: var(--surface); color: var(--ink); border-radius: 12px; border-top: 5px solid var(--muted);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  animation: cf-over-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.cf-over-pop.won { border-top-color: var(--good); }
+.cf-over-pop.lost { border-top-color: var(--bad); }
+.cf-over-pop p { margin: 0; }
+.cf-over-title { font-size: 1.45rem; font-weight: 800; }
+.cf-over-reason { color: var(--muted); font-size: 0.92rem; }
+.cf-over-rating { display: flex; align-items: baseline; gap: 8px; margin-top: 4px !important; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cf-over-pool { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.cf-over-rating .cf-rating-change { font-size: 1rem; }
+.cf-over-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.cf-over-close {
+  position: absolute; top: 4px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none;
+  color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.cf-over-close:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+@keyframes cf-over-in { from { opacity: 0; scale: 0.85; } }
+.cf-pop { display: inline-block; animation: cf-pop-in 0.5s 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes cf-pop-in { from { opacity: 0; scale: 0.5; } }
+.cf-rating-count { font-variant-numeric: tabular-nums; }
+
+/* Rating before a game and on "My games". */
+.cf-my-rating p + p { margin-top: 4px; }
+.cf-rating-preview { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.92rem; }
+.cf-rating-preview b { font-variant-numeric: tabular-nums; }
+.cf-rating-preview .up { color: var(--good); }
+.cf-rating-preview .down { color: var(--bad); }
+.cf-ratings { display: grid; gap: 12px; margin-bottom: 18px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md, 10px); }
+.cf-ratings-title { margin: 0; font-size: 1.1rem; }
+.cf-pool-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cf-pool {
+  display: grid; gap: 2px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--ink); font: inherit; text-align: center; cursor: pointer; min-width: 0;
+}
+.cf-pool[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.cf-pool-name { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-pool-value { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cf-pool-body { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.cf-pool-numbers { display: grid; gap: 4px; }
+.cf-pool-numbers p { margin: 0; }
+.cf-pool-big { font-size: 2.2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.cf-pool-big abbr { text-decoration: none; color: var(--muted); cursor: help; }
+.cf-wdl { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.cf-wdl span { flex-basis: 0; }
+.cf-wdl .won { background: var(--good); }
+.cf-wdl .drawn { background: color-mix(in srgb, var(--ink) 35%, var(--surface)); }
+.cf-wdl .lost { background: var(--bad); }
+.cf-rating-chart { width: 100%; height: auto; display: block; }
+.cf-rating-chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cf-rating-chart .area { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cf-rating-chart .dot { fill: var(--accent); }
+.cf-rating-chart-empty { margin: 0; }
+@media (max-width: 560px) {
+  .cf-pool-body { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-over-pop, .cf-pop { animation: none; }
 }

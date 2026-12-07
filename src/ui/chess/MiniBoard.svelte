@@ -1,11 +1,10 @@
 <script lang="ts">
   // A small picture of a position, for lists. Nothing on it can be clicked.
   import type { Color } from '../../core/chess.ts';
+  import Piece from './Piece.svelte';
 
   let { fen, orientation = 'w' }: { fen: string; orientation?: Color } = $props();
 
-  const FILLED: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-  const OUTLINE: Record<string, string> = { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' };
 
   const cells = $derived.by(() => {
     const grid: (string | null)[][] = [];
@@ -34,7 +33,7 @@
     {#each cells as cell, i (i)}
       <span class="cf-sq" class:dark={cell.dark} class:light={!cell.dark}>
         {#if cell.piece}
-          <span class="cf-piece" data-color={cell.piece[0]}><span class="fill">{FILLED[cell.piece[1] as string]}&#xFE0E;</span><span class="line">{OUTLINE[cell.piece[1] as string]}&#xFE0E;</span></span>
+          <Piece piece={cell.piece} />
         {/if}
       </span>
     {/each}

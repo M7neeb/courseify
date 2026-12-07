@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { chessBlockErrors, chessQuestionErrors, formatLine, gradeChess, judgeMove, playOutcome, readLine, START_FEN } from './chess.ts';
+import { checkedKing, chessBlockErrors, chessQuestionErrors, formatLine, gradeChess, judgeMove, playOutcome, readLine, START_FEN } from './chess.ts';
 import { Position, bestMove, perft } from './chessEngine.ts';
 import { gradeAnswer } from './grade.ts';
 import { validateCourse } from './validate.ts';
@@ -109,4 +109,12 @@ test('a play-out knows when the goal is reached', () => {
   assert.deepEqual(playOutcome(promo, 'promote', 'w', 1, undefined, promo.move('e8=Q')), { result: 'won', reason: 'promoted' });
   const hold = new Chess('8/8/8/8/8/8/k7/4K3 w - - 0 1');
   assert.equal(playOutcome(hold, 'hold', 'w', 20, 20, null)?.result, 'won');
+});
+
+test('checkedKing finds the king in check, for either side, and nothing otherwise', () => {
+  assert.equal(checkedKing(START_FEN), null);
+  assert.equal(checkedKing('4k3/8/8/8/8/8/8/4K2r w - - 0 1'), 'e1');
+  assert.equal(checkedKing('4k3/8/8/8/8/8/8/R3K3 b - - 0 1'), null);
+  assert.equal(checkedKing('4k3/8/8/8/8/8/8/4R1K1 b - - 0 1'), 'e8');
+  assert.equal(checkedKing('not a fen'), null);
 });

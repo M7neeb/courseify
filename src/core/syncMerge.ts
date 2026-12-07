@@ -26,6 +26,7 @@ import { MASTERY } from './mastery.ts';
 import { isExpired } from './trash.ts';
 import { normalizeProgress } from './progress.ts';
 import { DEVICE_SETTINGS } from './settings.ts';
+import { mergePool, RATING_POOLS } from './rating.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
 export const SYNCED_EVENT = 'courseify:synced';
@@ -457,8 +458,16 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
   const rl = l.rating;
   const rr = r.rating;
   const pick = !rl ? rr : !rr ? rl : rr.games > rl.games ? rr : rl;
-  if (!pick) return { endgames };
-  return { endgames, rating: { ...pick, peak: Math.max(rl?.peak ?? 0, rr?.peak ?? 0, pick.value) } };
+  const out: ChessRecord = { endgames };
+  if (pick) out.rating = { ...pick, peak: Math.max(rl?.peak ?? 0, rr?.peak ?? 0, pick.value) };
+  // Each speed's rating on its own.
+  const ratings: NonNullable<ChessRecord['ratings']> = {};
+  for (const pool of RATING_POOLS) {
+    const m = mergePool(l.ratings?.[pool], r.ratings?.[pool]);
+    if (m) ratings[pool] = m;
+  }
+  if (Object.keys(ratings).length > 0) out.ratings = ratings;
+  return out;
 }
 
 function mergeDrills(l: Record<string, SyncDrillStat>, r: Record<string, SyncDrillStat>): Record<string, SyncDrillStat> {

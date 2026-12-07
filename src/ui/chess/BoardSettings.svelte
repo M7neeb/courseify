@@ -1,9 +1,9 @@
 <script lang="ts">
   // The board settings: colours and what the board does, kept on this device.
-  import { BOARD_THEMES, chessPrefs, setChessPref, type ChessPrefs } from './prefs.svelte.ts';
+  import { ANIM_SPEEDS, BOARD_THEMES, PIECE_SETS, chessPrefs, setChessPref } from './prefs.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  const TOGGLES: (keyof Omit<ChessPrefs, 'theme'>)[] = ['legal', 'coords', 'sounds', 'animate', 'premoves', 'autoQueen'];
+  const TOGGLES = ['legal', 'coords', 'sounds', 'animate', 'premoves', 'autoQueen'] as const;
   const SWATCH: Record<string, [string, string]> = {
     green: ['#ebecd0', '#779556'],
     brown: ['#f0d9b5', '#b58863'],
@@ -27,11 +27,29 @@
         </button>
       {/each}
     </fieldset>
+    <fieldset class="cf-piece-pick">
+      <legend>{t('chess.settings.pieces')}</legend>
+      {#each PIECE_SETS as set (set)}
+        <button type="button" class="cf-piece-set" aria-pressed={chessPrefs.pieces === set} onclick={() => setChessPref('pieces', set)}>
+          <span class="cf-piece-sample" data-board-theme={chessPrefs.theme}>
+            <span class="cf-piece" data-set={set} data-piece="wn" data-color="w" aria-hidden="true">{#if set === 'simple'}<span class="fill">♞&#xFE0E;</span><span class="line">♘&#xFE0E;</span>{/if}</span>
+          </span>
+          <span>{t('chess.settings.pieceSet.' + set)}</span>
+        </button>
+      {/each}
+    </fieldset>
     {#each TOGGLES as key (key)}
       <label class="cf-check">
         <input type="checkbox" checked={chessPrefs[key]} onchange={(e) => setChessPref(key, e.currentTarget.checked)} />
         <span>{t('chess.settings.' + key)}</span>
       </label>
+      {#if key === 'animate' && chessPrefs.animate}
+        <div class="cf-speed-pick" role="group" aria-label={t('chess.settings.speed')}>
+          {#each ANIM_SPEEDS as speed (speed)}
+            <button type="button" aria-pressed={chessPrefs.speed === speed} onclick={() => setChessPref('speed', speed)}>{t('chess.settings.speedName.' + speed)}</button>
+          {/each}
+        </div>
+      {/if}
     {/each}
     <p class="muted small">{t('chess.drawTip')}</p>
   </div>

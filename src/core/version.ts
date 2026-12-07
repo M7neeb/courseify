@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.19.0';
+export const VERSION = '1.20.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.20.0',
+    date: '2026-12-07',
+    changes: [
+      'Chess ratings are now kept per speed (bullet, blitz, rapid, no timer). A new rating moves fast and shows a question mark until it settles.',
+      'Before a rated game you see what a win, a draw or a loss would do. My games shows each rating with a graph, your record and your best win.',
+      'New drawn chess pieces, and every move slides smoothly, castling and game review included. Animation speed and the old pieces are in Board settings.',
+      'During a game, tap a move or use the arrow keys to look back, then return with Back to the game. The result pops up over the board.'
+    ]
+  },
   {
     version: '1.19.0',
     date: '2026-11-29',

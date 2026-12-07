@@ -7,6 +7,7 @@ import type { Backup, ChessRecord, Course, CourseMastery, CourseMeta, CourseProg
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
+import { readPools } from './rating.ts';
 
 interface CourseAppDB extends DBSchema {
   courses: { key: string; value: Course };
@@ -164,7 +165,8 @@ export const storage = {
     const saved = (await (await db()).get('kv', 'chess')) as ChessRecord | undefined;
     const r = saved?.rating;
     const rating = r && typeof r.value === 'number' && typeof r.games === 'number' ? { value: r.value, games: r.games, peak: typeof r.peak === 'number' ? r.peak : r.value } : undefined;
-    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}) };
+    const ratings = readPools(saved?.ratings);
+    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}) };
   },
   async saveChess(record: ChessRecord): Promise<void> {
     writes++;

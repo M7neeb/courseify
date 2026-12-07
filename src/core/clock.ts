@@ -1,4 +1,5 @@
-// Chess clocks and the rating against the bots. Pure functions; the game screen ticks the clock.
+// Chess clocks, time controls and captured pieces. Pure functions; the game screen ticks the clock.
+// The rating against the bots is in rating.ts.
 
 import { Chess } from 'chess.js';
 
@@ -21,16 +22,7 @@ export const TIME_CONTROLS: (TimeControl | null)[] = [
   { base: 1800, inc: 0 }
 ];
 
-export type TimeCategory = 'bullet' | 'blitz' | 'rapid' | 'classical';
-
-/** chess.com's grouping by the expected length of a game (base + 40 increments). */
-export function timeCategory(tc: TimeControl): TimeCategory {
-  const total = tc.base + 40 * tc.inc;
-  if (total < 180) return 'bullet';
-  if (total < 600) return 'blitz';
-  if (total < 3600) return 'rapid';
-  return 'classical';
-}
+export { timeCategory, type TimeCategory } from './rating.ts';
 
 /** "3 | 2", "10 min", "1 min". */
 export function timeLabel(tc: TimeControl): string {
@@ -78,17 +70,6 @@ export function canMate(fen: string, color: 'w' | 'b'): boolean {
 export function botThinkTime(remainingMs: number, incSeconds: number, normalMs: number): number {
   const budget = remainingMs / 35 + incSeconds * 800;
   return Math.round(Math.max(80, Math.min(normalMs, budget)));
-}
-
-// ---------- rating against the bots ----------
-
-export const START_RATING = 800;
-
-/** Elo change for a game: score 1 win, 0.5 draw, 0 loss. Moves faster for the first 10 games. */
-export function ratingChange(rating: number, opponent: number, score: number, games: number): number {
-  const k = games < 10 ? 40 : 20;
-  const expected = 1 / (1 + 10 ** ((opponent - rating) / 400));
-  return Math.round(k * (score - expected));
 }
 
 // ---------- captured pieces ----------

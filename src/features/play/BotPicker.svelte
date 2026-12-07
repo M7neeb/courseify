@@ -4,7 +4,8 @@
   import { onDestroy } from 'svelte';
   import { BOTS, CUSTOM_MAX, CUSTOM_MIN, botById, botGroup, customBot, type Bot, type BotGroup } from '../../core/bots.ts';
   import { START_FEN } from '../../core/chess.ts';
-  import { TIME_CONTROLS, sameTime, timeCategory, timeLabel, type TimeControl, START_RATING } from '../../core/clock.ts';
+  import { TIME_CONTROLS, sameTime, timeCategory, timeLabel, type TimeControl } from '../../core/clock.ts';
+  import { isProvisional, poolFor, poolRating, previewChanges, ratingText } from '../../core/rating.ts';
   import { openingOf } from '../../core/openings.ts';
   import { app, navigate } from '../../core/state.svelte.ts';
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
@@ -47,7 +48,10 @@
   const waitingBot = $derived(waiting ? botById(waiting.botId) : undefined);
   const groups: BotGroup[] = ['beginner', 'intermediate', 'advanced', 'master'];
   const lang = $derived(app.settings.uiLanguage === 'de' ? 'de' : 'en');
-  const rating = $derived(chess.record.rating);
+  const pool = $derived(poolFor(time));
+  const rating = $derived(poolRating(chess.record, pool));
+  const preview = $derived(previewChanges(rating, selected.elo));
+  const signed = (n: number) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '±0');
 
   /** Names of the openings a bot likes, from its book. */
   const favourites = $derived.by(() => {
@@ -81,8 +85,8 @@
         await saveGame(given);
         // A rated game given up this way counts like a resignation.
         if (given.rated) {
-          const change = await applyRating(given);
-          if (change !== undefined) await saveGame({ ...given, ratingChange: change });
+          const outcome = await applyRating(given);
+          if (outcome) await saveGame({ ...given, ...outcome });
         }
       }
     }
@@ -194,11 +198,16 @@
     <button type="button" class="btn primary cf-bot-play" onclick={start}>{t('bots.play', { name: selected.custom ? t('bots.customName') : selected.name })}</button>
 
     <div class="cf-my-rating">
-      {#if rating}
-        <p><strong>{t('bots.yourRating', { rating: rating.value })}</strong></p>
-        <p class="muted small">{t('bots.ratingGames', { n: rating.games, peak: rating.peak })}</p>
+      {#if assist}
+        <p class="muted small">{t('rating.casual')}</p>
       {:else}
-        <p class="muted small">{t('bots.ratingStart', { rating: START_RATING })}</p>
+        <p>{t('rating.preview', { pool: t('rating.pool.' + pool), rating: ratingText(rating) })}</p>
+        <p class="cf-rating-preview">
+          <span>{t('rating.win')} <b class="up">{signed(preview.win)}</b></span>
+          <span>{t('rating.draw')} <b>{signed(preview.draw)}</b></span>
+          <span>{t('rating.loss')} <b class="down">{signed(preview.loss)}</b></span>
+        </p>
+        {#if isProvisional(rating)}<p class="muted small">{t('rating.provisional')}</p>{/if}
       {/if}
     </div>
 

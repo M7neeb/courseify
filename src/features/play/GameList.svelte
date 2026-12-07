@@ -1,6 +1,7 @@
 <script lang="ts">
   // Your games against the bots, newest first, with the result and, once reviewed, your accuracy.
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
+  import RatingStats from './RatingStats.svelte';
   import { botById } from '../../core/bots.ts';
   import { reviewGame } from '../../core/review.ts';
   import { START_FEN } from '../../core/chess.ts';
@@ -48,6 +49,8 @@
   }
 </script>
 
+<RatingStats />
+
 {#if games.length === 0}
   <div class="cf-empty">
     <p>{t('games.empty')}</p>
@@ -71,7 +74,7 @@
               {when(g.startedAt)} · {t('games.moves', { n: Math.ceil(g.moves.length / 2) })} · {t(g.color === 'w' ? 'chess.white' : 'chess.black')}
               · {g.time ? timeLabel(g.time) : t('bots.noTimer')}
               {#if acc !== null} · {t('games.accuracy', { n: acc.toFixed(1) })}{/if}
-              {#if g.ratingChange !== undefined} · <span class="cf-rating-change" class:up={g.ratingChange > 0} class:down={g.ratingChange < 0}>{g.ratingChange > 0 ? '+' : ''}{g.ratingChange}</span>{/if}
+              {#if g.ratingChange !== undefined} · {#if g.ratingAfter !== undefined}{g.ratingAfter}&nbsp;{/if}<span class="cf-rating-change" class:up={g.ratingChange > 0} class:down={g.ratingChange < 0}>{g.ratingChange > 0 ? '+' : ''}{g.ratingChange}</span>{/if}
             </p>
           </div>
           <div class="cf-game-actions">

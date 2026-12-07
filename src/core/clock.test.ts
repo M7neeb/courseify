@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess, type Square } from 'chess.js';
 import { BOTS, BOT_STYLES, bookMove, botById, botSearch, customBot, pickStyledMove, styleBonus, weakSearch } from './bots.ts';
-import { TIME_CONTROLS, botThinkTime, canMate, capturedPieces, formatClock, ratingChange, timeCategory, timeLabel } from './clock.ts';
+import { TIME_CONTROLS, botThinkTime, canMate, capturedPieces, formatClock, timeCategory, timeLabel } from './clock.ts';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -98,10 +98,3 @@ test('captured pieces and the material balance', () => {
   assert.equal(up.diff, 3);
 });
 
-test('rating moves toward the result, faster in the first games', () => {
-  assert.equal(ratingChange(800, 800, 1, 20), 10);
-  assert.equal(ratingChange(800, 800, 0, 20), -10);
-  assert.equal(ratingChange(800, 800, 0.5, 20), 0);
-  assert.ok(ratingChange(800, 1600, 1, 20) > 18);
-  assert.ok(ratingChange(800, 800, 1, 0) === 20);
-});

@@ -33,12 +33,6 @@
   const myTurn = $derived(!outcome && !thinking && game.turn() === learner && fen === game.fen());
   const targets = $derived(myTurn ? legalTargets(new Chess(fen)) : new Map<string, string[]>());
   const lastMove = $derived<[string, string] | null>(history.length > 0 ? [history.at(-1)!.from, history.at(-1)!.to] : null);
-  const checkSquare = $derived.by(() => {
-    const g = new Chess(fen);
-    if (!g.inCheck()) return {};
-    for (const row of g.board()) for (const sq of row) if (sq && sq.type === 'k' && sq.color === g.turn()) return { [sq.square]: 'bad' as const };
-    return {};
-  });
   const record = $derived(chess.record.endgames[id]);
 
   function balance(g: Chess): number {
@@ -171,7 +165,7 @@
   <p><a class="link" href="#/play/endgames">{t('endgames.back')}</a></p>
   <div class="cf-chess cf-chess-play">
     <div class="cf-chess-layout">
-      <ChessBoard {fen} orientation={learner} movable={myTurn ? learner : null} {targets} {lastMove} marks={checkSquare} arrows={hintArrow ? [hintArrow] : []} label={t('endgames.name.' + id)} annotate {onmove} />
+      <ChessBoard {fen} orientation={learner} movable={myTurn ? learner : null} {targets} {lastMove} arrows={hintArrow ? [hintArrow] : []} label={t('endgames.name.' + id)} annotate {onmove} />
       <div class="cf-chess-side">
         <h2 class="cf-chess-title">{t('endgames.name.' + id)}</h2>
         <p class="cf-chess-note"><strong>{t('chess.goal')}</strong> {t('endgames.goal.' + drill.goal, { n: drill.maxMoves })}</p>

@@ -8,9 +8,10 @@
   // drawing. With `annotate` on, a long press does the same on a touch screen.
   import { untrack } from 'svelte';
   import { t } from '../../i18n/i18n.ts';
-  import { chessPrefs } from './prefs.svelte.ts';
-
-  import type { BoardArrow as Arrow, Color } from '../../core/chess.ts';
+  import { ANIM_MS, chessPrefs } from './prefs.svelte.ts';
+  import Piece from './Piece.svelte';
+  import { track, type Tracked } from '../../core/pieceTrack.ts';
+  import { checkedKing, type BoardArrow as Arrow, type Color } from '../../core/chess.ts';
 
   type Tone = 'plan' | 'hint' | 'good' | 'bad';
 
@@ -56,8 +57,6 @@
   } = $props();
 
   const FILES = 'abcdefgh';
-  const FILLED: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-  const OUTLINE: Record<string, string> = { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' };
   const NAMES: Record<string, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const TONES: Tone[] = ['hint', 'good', 'bad', 'plan'];
   const uid = Math.random().toString(36).slice(2, 8);
@@ -80,6 +79,19 @@
     return out;
   });
   const turn = $derived<Color>(fen.split(/\s+/)[1] === 'b' ? 'b' : 'w');
+  const check = $derived(checkedKing(fen));
+
+  // Each piece keeps an id from one position to the next, so a move slides the piece (and a
+  // castling rook, and every piece when you jump through a game) instead of redrawing the board.
+  let tracked: Tracked[] = [];
+  let nextId = 0;
+  const layout = $derived.by(() => {
+    const r = track(tracked, pieces, () => ++nextId);
+    tracked = r.pieces;
+    return r;
+  });
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animMs = $derived(animate && chessPrefs.animate && !reducedMotion ? ANIM_MS[chessPrefs.speed] : 0);
 
   /** Squares in display order: rank 8 first for White, rank 1 first for Black. */
   const squares = $derived.by(() => {
@@ -114,6 +126,8 @@
   let frame = 0;
   let nextAt = { x: 0, y: 0 };
   let promotion = $state<{ from: string; to: string } | null>(null);
+  /** The square under a dragged piece, outlined like on chess.com. */
+  let dragOver = $state<string | null>(null);
   let boardEl: HTMLDivElement | undefined = $state();
 
   // The learner's own drawing: arrows and coloured squares.
@@ -123,7 +137,7 @@
   let pressTimer: ReturnType<typeof setTimeout> | undefined;
   let pressAt = { x: 0, y: 0 };
   /** The square a piece was just dropped on: it is already there, so it does not slide in. */
-  let droppedOn: string | null = null;
+  let droppedOn = $state<string | null>(null);
 
   const selectedTargets = $derived(selected ? (targets.get(selected) ?? []) : []);
 
@@ -285,13 +299,16 @@
       dragAt = { x: event.clientX - dragBox.left, y: event.clientY - dragBox.top };
       selected = drag.from;
       drag = { ...drag, moved: true };
+      dragOver = drag.from;
       return;
     }
     nextAt = { x: event.clientX - dragBox.left, y: event.clientY - dragBox.top };
+    const over = squareAt(event.clientX, event.clientY);
     if (!frame) {
       frame = requestAnimationFrame(() => {
         frame = 0;
         dragAt = nextAt;
+        if (dragOver !== over) dragOver = over;
       });
     }
   }
@@ -305,17 +322,30 @@
     if (!drag) return;
     const { from, moved } = drag;
     drag = null;
+    dragOver = null;
     cancelAnimationFrame(frame);
     frame = 0;
     if (!moved) return;
     suppressClick = true;
     const to = squareAt(event.clientX, event.clientY);
     if (to && to !== from) {
-      droppedOn = to;
+      // A premove does not land yet, so it still slides when it is played.
+      droppedOn = movable === turn ? to : null;
       if (attempt(from, to)) return;
     }
     droppedOn = null;
     selected = from;
+    snapBack(from, event.clientX - dragBox.left, event.clientY - dragBox.top);
+  }
+
+  /** A piece dropped where it cannot go flies back from where it was let go. */
+  function snapBack(square: string, x: number, y: number) {
+    const el = boardEl?.querySelector<HTMLElement>(`.cf-pieces .cf-piece[data-on="${square}"]`);
+    if (!el || !animMs || typeof el.animate !== 'function') return;
+    const c = cell(square);
+    const dx = x - (c.col + 0.5) * dragBox.size;
+    const dy = y - (c.row + 0.5) * dragBox.size;
+    el.animate([{ translate: `${dx}px ${dy}px`, zIndex: 4 }, { translate: '0px 0px', zIndex: 4 }], { duration: animMs, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
   }
 
   function onSquareClick(square: string) {
@@ -369,18 +399,17 @@
     if (on) node.focus({ preventScroll: true });
   }
 
-  /** Slide offset (in squares) for the piece that just arrived, for the move animation. */
-  function slide(square: string): string | undefined {
-    if (!animate || !chessPrefs.animate || !lastMove || lastMove[1] !== square || droppedOn === square) return undefined;
-    const from = cell(lastMove[0]);
-    const to = cell(square);
-    return `--dx:${from.col - to.col};--dy:${from.row - to.row}`;
+  /** Where a piece sits, as a shift of whole squares from the top left corner. */
+  function place(square: string): string {
+    const c = cell(square);
+    return `transform: translate(${c.col * 100}%, ${c.row * 100}%)`;
   }
 </script>
 
 <div class="cf-board-wrap" data-board-theme={chessPrefs.theme} class:no-dots={!chessPrefs.legal}>
   <div
     class="cf-board"
+    style:--cf-anim={animMs + 'ms'}
     class:dragging={drag?.moved}
     class:annotate
     bind:this={boardEl}
@@ -412,6 +441,8 @@
         class:target={isTarget}
         class:capture={isTarget && piece !== undefined}
         class:movable={canMove(square)}
+        class:check={check === square}
+        class:drag-over={dragOver === square && drag?.moved}
         data-mark={marks[square]}
         data-user={userMarks[square]}
         data-square={square}
@@ -421,18 +452,29 @@
         onclick={() => onSquareClick(square)}
         onpointerdown={(e) => pointerDown(e, square)}
       >
-        {#if piece}
-          {#key square === lastMove?.[1] ? lastMove.join('') : ''}
-            <span class="cf-piece" data-color={piece[0]} class:lifted={drag?.moved && drag.from === square} style={slide(square)} aria-hidden="true">
-              <span class="fill">{FILLED[piece[1] as string]}&#xFE0E;</span><span class="line">{OUTLINE[piece[1] as string]}&#xFE0E;</span>
-            </span>
-          {/key}
-        {/if}
         {#if badge && badge.square === square}<span class="cf-sq-badge" style:background={badge.color} title={badge.title} aria-hidden="true">{badge.text}</span>{/if}
         {#if chessPrefs.coords && i % 8 === 0}<span class="cf-coord rank" aria-hidden="true">{square[1]}</span>{/if}
         {#if chessPrefs.coords && i >= 56}<span class="cf-coord file" aria-hidden="true">{square[0]}</span>{/if}
       </button>
     {/each}
+
+    {#key orientation}
+      <div class="cf-pieces" aria-hidden="true">
+        {#if animMs}
+          {#each layout.gone as p (p.id)}
+            <Piece piece={p.piece} class="gone" style={place(p.square)} />
+          {/each}
+        {/if}
+        {#each layout.pieces as p (p.id)}
+          <Piece
+            piece={p.piece}
+            on={p.square}
+            class={(layout.moved.has(p.id) ? 'moving ' : '') + (droppedOn === p.square ? 'instant ' : '') + (drag?.moved && drag.from === p.square ? 'lifted' : '')}
+            style={place(p.square)}
+          />
+        {/each}
+      </div>
+    {/key}
 
     {#if shownArrows.length > 0}
       <svg class="cf-arrows" viewBox="0 0 8 8" aria-hidden="true">
@@ -452,16 +494,11 @@
     {#if drag?.moved}
       {@const piece = pieces.get(drag.from)}
       {#if piece}
-        <span
-          class="cf-piece cf-floating"
-          data-color={piece[0]}
-          style:transform={`translate3d(${dragAt.x - dragBox.size / 2}px, ${dragAt.y - dragBox.size / 2}px, 0) scale(1.12)`}
-          style:width={dragBox.size + 'px'}
-          style:height={dragBox.size + 'px'}
-          aria-hidden="true"
-        >
-          <span class="fill">{FILLED[piece[1] as string]}&#xFE0E;</span><span class="line">{OUTLINE[piece[1] as string]}&#xFE0E;</span>
-        </span>
+        <Piece
+          {piece}
+          class="cf-floating"
+          style={`transform: translate3d(${dragAt.x - dragBox.size / 2}px, ${dragAt.y - dragBox.size / 2}px, 0) scale(1.12); width: ${dragBox.size}px; height: ${dragBox.size}px`}
+        />
       {/if}
     {/if}
 
@@ -471,7 +508,7 @@
         <div class="cf-promo-choices">
           {#each ['q', 'r', 'b', 'n'] as p (p)}
             <button type="button" use:focusFirst={p === 'q'} aria-label={t('chess.' + NAMES[p])} onclick={() => choosePromotion(p)}>
-              <span class="cf-piece" data-color={movable ?? 'w'} aria-hidden="true"><span class="fill">{FILLED[p]}&#xFE0E;</span><span class="line">{OUTLINE[p]}&#xFE0E;</span></span>
+              <Piece piece={(movable ?? 'w') + p} />
             </button>
           {/each}
         </div>
