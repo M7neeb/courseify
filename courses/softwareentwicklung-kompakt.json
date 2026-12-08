@@ -1,0 +1,2110 @@
+{
+  "schemaVersion": 2,
+  "id": "softwareentwicklung-kompakt",
+  "title": "Softwareentwicklung kompakt: Regeln und Vorgehensmodelle anwenden",
+  "subject": "Softwareentwicklung",
+  "level": "Wiederholung",
+  "language": "de",
+  "languages": [
+    "de",
+    "en"
+  ],
+  "version": "1.1",
+  "meta": {
+    "tags": [
+      "softwareentwicklung",
+      "ergonomie",
+      "vorgehensmodelle",
+      "wiederholung"
+    ],
+    "description": "Die acht goldenen Regeln, die sieben Grundsätze der Benutzbarkeit und die Wahl des Vorgehensmodells in einer Sitzung, mit Antwortschema und einem Probetest aus Szenarien."
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Kann-Liste in einer Sitzung",
+      "summary": "Regeln nennen und auf Szenarien anwenden, Vorgehensmodell begründet wählen, sauber antworten.",
+      "lessons": [
+        {
+          "id": "m1-l1",
+          "title": "Die 8 goldenen Regeln",
+          "goal": "Du nennst alle acht Regeln mit Beispiel und erkennst sie in einem Szenario.",
+          "blocks": [
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Die 8 goldenen Regeln (Ben Shneiderman)**, je mit Beispiel:\n\n1. **Konsistenz:** Gleiches sieht gleich aus, liegt am gleichen Ort, heißt gleich. *Speichern immer oben rechts.*\n2. **Informatives Feedback:** sofortige Rückmeldung. *„Gespeichert“, Ladebalken.*\n3. **Abgeschlossenheit:** klarer Anfang und klares Ende. *„Schritt 2 von 4“, Bestätigungsseite.*\n4. **Fehler vermeiden:** falsche Eingaben verhindern oder sofort erklären. *Feld rot mit Hinweis.*\n5. **Umkehrbarkeit:** alles rückgängig machbar. *Undo, Papierkorb.*\n6. **Benutzerkontrolle gewährleisten:** der Nutzer startet, unterbricht, stoppt. *Update nur auf Wunsch.*\n7. **Kurzzeitgedächtnis entlasten:** nicht zu viel auf einmal (7 ± 2). *Menü in Gruppen.*\n8. **Universelle Benutzbarkeit:** für Anfänger und Profis. *Maus oder Tastenkürzel.*\n\n**Woran erkennst du die Regel im Szenario?**\n\n- nichts passiert, keine Meldung → **Informatives Feedback**\n- nicht rückgängig zu machen → **Umkehrbarkeit**\n- gleiche Funktion sieht anders aus oder heißt anders → **Konsistenz**\n- zu viel auf dem Bildschirm, man muss sich etwas merken → **Kurzzeitgedächtnis entlasten**\n- System handelt von selbst, kein Abbrechen → **Benutzerkontrolle**\n- man weiß nicht, wo man im Ablauf ist → **Abgeschlossenheit**\n- falsche Eingabe wird angenommen, Fehler kommt zu spät → **Fehler vermeiden**\n- nur Maus, nur für Profis oder nur für Anfänger → **Universelle Benutzbarkeit**",
+                "simple": "8 Regeln: Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Die 8 goldenen Regeln (Ben Shneiderman)**, je mit Beispiel:\n\n1. **Konsistenz:** Gleiches sieht gleich aus, liegt am gleichen Ort, heißt gleich. *Speichern immer oben rechts.*\n2. **Informatives Feedback:** sofortige Rückmeldung. *„Gespeichert“, Ladebalken.*\n3. **Abgeschlossenheit:** klarer Anfang und klares Ende. *„Schritt 2 von 4“, Bestätigungsseite.*\n4. **Fehler vermeiden:** falsche Eingaben verhindern oder sofort erklären. *Feld rot mit Hinweis.*\n5. **Umkehrbarkeit:** alles rückgängig machbar. *Undo, Papierkorb.*\n6. **Benutzerkontrolle gewährleisten:** der Nutzer startet, unterbricht, stoppt. *Update nur auf Wunsch.*\n7. **Kurzzeitgedächtnis entlasten:** nicht zu viel auf einmal (7 ± 2). *Menü in Gruppen.*\n8. **Universelle Benutzbarkeit:** für Anfänger und Profis. *Maus oder Tastenkürzel.*\n\n**Woran erkennst du die Regel im Szenario?**\n\n- nichts passiert, keine Meldung → **Informatives Feedback**\n- nicht rückgängig zu machen → **Umkehrbarkeit**\n- gleiche Funktion sieht anders aus oder heißt anders → **Konsistenz**\n- zu viel auf dem Bildschirm, man muss sich etwas merken → **Kurzzeitgedächtnis entlasten**\n- System handelt von selbst, kein Abbrechen → **Benutzerkontrolle**\n- man weiß nicht, wo man im Ablauf ist → **Abgeschlossenheit**\n- falsche Eingabe wird angenommen, Fehler kommt zu spät → **Fehler vermeiden**\n- nur Maus, nur für Profis oder nur für Anfänger → **Universelle Benutzbarkeit**",
+                  "simple": "8 Regeln: Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit."
+                },
+                "en": {
+                  "normal": "**The 8 golden rules (Ben Shneiderman)**, each with an example:\n\n1. **Konsistenz (consistency):** the same thing looks the same, sits in the same place, has the same name. *Save always at the top right.*\n2. **Informatives Feedback:** immediate feedback. *“Saved”, progress bar.*\n3. **Abgeschlossenheit (closure):** clear start and end. *“Step 2 of 4”, confirmation page.*\n4. **Fehler vermeiden (avoid errors):** prevent wrong input or explain it at once. *Field red with a hint.*\n5. **Umkehrbarkeit (reversibility):** everything can be undone. *Undo, bin.*\n6. **Benutzerkontrolle (user control):** the user starts, pauses, stops. *Update only on request.*\n7. **Kurzzeitgedächtnis entlasten:** not too much at once (7 ± 2). *Menu in groups.*\n8. **Universelle Benutzbarkeit:** for beginners and experts. *Mouse or shortcuts.*\n\n**How to spot the rule in a scenario**\n\n- nothing happens, no message → **informative feedback**\n- cannot be undone → **reversibility**\n- same function looks or is named differently → **consistency**\n- too much on screen, you must remember things → **short-term memory**\n- the system acts by itself, no cancel → **user control**\n- you don't know where you are in a process → **closure**\n- wrong input accepted, error shown too late → **avoid errors**\n- mouse only, only for experts or beginners → **universal usability**",
+                  "simple": "8 rules: consistency, feedback, closure, avoid errors, reversibility, user control, short-term memory, universal usability."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "Konsistenz",
+                  "back": "Gleiches gleich gestalten, z. B. Speichern immer am gleichen Ort"
+                },
+                {
+                  "front": "Informatives Feedback",
+                  "back": "Sofortige Rückmeldung, z. B. „Gespeichert“"
+                },
+                {
+                  "front": "Abgeschlossenheit",
+                  "back": "Klarer Anfang und Ende, z. B. „Schritt 2 von 4“"
+                },
+                {
+                  "front": "Fehler vermeiden",
+                  "back": "Falsche Eingaben verhindern oder erklären"
+                },
+                {
+                  "front": "Umkehrbarkeit",
+                  "back": "Alles rückgängig machbar, z. B. Undo"
+                },
+                {
+                  "front": "Benutzerkontrolle gewährleisten",
+                  "back": "Nutzer startet und stoppt selbst"
+                },
+                {
+                  "front": "Kurzzeitgedächtnis entlasten",
+                  "back": "Nicht zu viel auf einmal, 7 ± 2"
+                },
+                {
+                  "front": "Universelle Benutzbarkeit",
+                  "back": "Für Anfänger und Profis, Maus oder Tastatur"
+                }
+              ],
+              "i18n": {
+                "de": {
+                  "cards": [
+                    {
+                      "front": "Konsistenz",
+                      "back": "Gleiches gleich gestalten, z. B. Speichern immer am gleichen Ort"
+                    },
+                    {
+                      "front": "Informatives Feedback",
+                      "back": "Sofortige Rückmeldung, z. B. „Gespeichert“"
+                    },
+                    {
+                      "front": "Abgeschlossenheit",
+                      "back": "Klarer Anfang und Ende, z. B. „Schritt 2 von 4“"
+                    },
+                    {
+                      "front": "Fehler vermeiden",
+                      "back": "Falsche Eingaben verhindern oder erklären"
+                    },
+                    {
+                      "front": "Umkehrbarkeit",
+                      "back": "Alles rückgängig machbar, z. B. Undo"
+                    },
+                    {
+                      "front": "Benutzerkontrolle gewährleisten",
+                      "back": "Nutzer startet und stoppt selbst"
+                    },
+                    {
+                      "front": "Kurzzeitgedächtnis entlasten",
+                      "back": "Nicht zu viel auf einmal, 7 ± 2"
+                    },
+                    {
+                      "front": "Universelle Benutzbarkeit",
+                      "back": "Für Anfänger und Profis, Maus oder Tastatur"
+                    }
+                  ]
+                },
+                "en": {
+                  "cards": [
+                    {
+                      "front": "Consistency",
+                      "back": "Same things look alike, e.g. save always in the same place"
+                    },
+                    {
+                      "front": "Informative feedback",
+                      "back": "Immediate feedback, e.g. “Saved”"
+                    },
+                    {
+                      "front": "Closure",
+                      "back": "Clear start and end, e.g. “step 2 of 4”"
+                    },
+                    {
+                      "front": "Avoid errors",
+                      "back": "Prevent or explain wrong input"
+                    },
+                    {
+                      "front": "Reversibility",
+                      "back": "Everything can be undone, e.g. undo"
+                    },
+                    {
+                      "front": "User control",
+                      "back": "User starts and stops actions"
+                    },
+                    {
+                      "front": "Reduce short-term memory load",
+                      "back": "Not too much at once, 7 ± 2"
+                    },
+                    {
+                      "front": "Universal usability",
+                      "back": "For beginners and experts, mouse or keyboard"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Online-Shop zeigt nach „Bestellen“ nichts an. Man weiß nicht, ob die Bestellung angekommen ist. Welche Regel ist verletzt?",
+                  "options": [
+                    "Konsistenz",
+                    "Umkehrbarkeit",
+                    "Informatives Feedback",
+                    "Kurzzeitgedächtnis entlasten"
+                  ],
+                  "answer": 2,
+                  "explanation": "Verletzt: Informatives Feedback.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Online-Shop zeigt nach „Bestellen“ nichts an. Man weiß nicht, ob die Bestellung angekommen ist. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Informatives Feedback.",
+                      "options": [
+                        "Konsistenz",
+                        "Umkehrbarkeit",
+                        "Informatives Feedback",
+                        "Kurzzeitgedächtnis entlasten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "An online shop shows nothing after “Order”. You don't know if the order arrived. Which rule is violated?",
+                      "explanation": "Violated: Informative feedback.",
+                      "options": [
+                        "Consistency",
+                        "Reversibility",
+                        "Informative feedback",
+                        "Reduce short-term memory load"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine Foto-App löscht Bilder endgültig, ohne Papierkorb. Welche Regel ist verletzt?",
+                  "options": [
+                    "Umkehrbarkeit",
+                    "Konsistenz",
+                    "Fehler vermeiden",
+                    "Universelle Benutzbarkeit"
+                  ],
+                  "answer": 0,
+                  "explanation": "Verletzt: Umkehrbarkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Foto-App löscht Bilder endgültig, ohne Papierkorb. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Umkehrbarkeit.",
+                      "options": [
+                        "Umkehrbarkeit",
+                        "Konsistenz",
+                        "Fehler vermeiden",
+                        "Universelle Benutzbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A photo app deletes pictures permanently, without a bin. Which rule is violated?",
+                      "explanation": "Violated: Reversibility.",
+                      "options": [
+                        "Reversibility",
+                        "Consistency",
+                        "Avoid errors",
+                        "Universal usability"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q2"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "In einer App heißt der Knopf einmal „Abschicken“, auf der nächsten Seite „Senden“ und sieht anders aus. Welche Regel ist verletzt?",
+                  "options": [
+                    "Abgeschlossenheit",
+                    "Benutzerkontrolle gewährleisten",
+                    "Kurzzeitgedächtnis entlasten",
+                    "Konsistenz"
+                  ],
+                  "answer": 3,
+                  "explanation": "Verletzt: Konsistenz.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "In einer App heißt der Knopf einmal „Abschicken“, auf der nächsten Seite „Senden“ und sieht anders aus. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Konsistenz.",
+                      "options": [
+                        "Abgeschlossenheit",
+                        "Benutzerkontrolle gewährleisten",
+                        "Kurzzeitgedächtnis entlasten",
+                        "Konsistenz"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In an app the button is called “Submit” on one page and “Send” on the next and looks different. Which rule is violated?",
+                      "explanation": "Violated: Consistency.",
+                      "options": [
+                        "Closure",
+                        "User control",
+                        "Reduce short-term memory load",
+                        "Consistency"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Navi startet nach jedem Halt von selbst eine neue Route. Abschalten geht nicht. Welche Regel ist verletzt?",
+                  "options": [
+                    "Informatives Feedback",
+                    "Benutzerkontrolle gewährleisten",
+                    "Abgeschlossenheit",
+                    "Universelle Benutzbarkeit"
+                  ],
+                  "answer": 1,
+                  "explanation": "Verletzt: Benutzerkontrolle gewährleisten.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Navi startet nach jedem Halt von selbst eine neue Route. Abschalten geht nicht. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Benutzerkontrolle gewährleisten.",
+                      "options": [
+                        "Informatives Feedback",
+                        "Benutzerkontrolle gewährleisten",
+                        "Abgeschlossenheit",
+                        "Universelle Benutzbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A satnav starts a new route by itself after every stop. It can't be switched off. Which rule is violated?",
+                      "explanation": "Violated: User control.",
+                      "options": [
+                        "Informative feedback",
+                        "User control",
+                        "Closure",
+                        "Universal usability"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q4"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Formular hat keine Schrittanzeige; nach Seite 3 weiß keiner, ob die Anmeldung fertig ist. Welche Regel ist verletzt?",
+                  "options": [
+                    "Konsistenz",
+                    "Abgeschlossenheit",
+                    "Fehler vermeiden",
+                    "Kurzzeitgedächtnis entlasten"
+                  ],
+                  "answer": 1,
+                  "explanation": "Verletzt: Abgeschlossenheit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Formular hat keine Schrittanzeige; nach Seite 3 weiß keiner, ob die Anmeldung fertig ist. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Abgeschlossenheit.",
+                      "options": [
+                        "Konsistenz",
+                        "Abgeschlossenheit",
+                        "Fehler vermeiden",
+                        "Kurzzeitgedächtnis entlasten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A form has no step indicator; after page 3 nobody knows if registration is finished. Which rule is violated?",
+                      "explanation": "Violated: Closure.",
+                      "options": [
+                        "Consistency",
+                        "Closure",
+                        "Avoid errors",
+                        "Reduce short-term memory load"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q5"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Formular nimmt Buchstaben im Feld „Postleitzahl“ an und meldet erst am Ende „Fehler“. Welche Regel ist verletzt?",
+                  "options": [
+                    "Informatives Feedback",
+                    "Umkehrbarkeit",
+                    "Benutzerkontrolle gewährleisten",
+                    "Fehler vermeiden"
+                  ],
+                  "answer": 3,
+                  "explanation": "Verletzt: Fehler vermeiden.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Formular nimmt Buchstaben im Feld „Postleitzahl“ an und meldet erst am Ende „Fehler“. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Fehler vermeiden.",
+                      "options": [
+                        "Informatives Feedback",
+                        "Umkehrbarkeit",
+                        "Benutzerkontrolle gewährleisten",
+                        "Fehler vermeiden"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A form accepts letters in the “postcode” field and only says “error” at the end. Which rule is violated?",
+                      "explanation": "Violated: Avoid errors.",
+                      "options": [
+                        "Informative feedback",
+                        "Reversibility",
+                        "User control",
+                        "Avoid errors"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q6"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine Startseite zeigt 45 gleich große Links ohne Gruppen. Welche Regel ist verletzt?",
+                  "options": [
+                    "Kurzzeitgedächtnis entlasten",
+                    "Konsistenz",
+                    "Abgeschlossenheit",
+                    "Umkehrbarkeit"
+                  ],
+                  "answer": 0,
+                  "explanation": "Verletzt: Kurzzeitgedächtnis entlasten.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Startseite zeigt 45 gleich große Links ohne Gruppen. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Kurzzeitgedächtnis entlasten.",
+                      "options": [
+                        "Kurzzeitgedächtnis entlasten",
+                        "Konsistenz",
+                        "Abgeschlossenheit",
+                        "Umkehrbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A home page shows 45 equal links without groups. Which rule is violated?",
+                      "explanation": "Violated: Reduce short-term memory load.",
+                      "options": [
+                        "Reduce short-term memory load",
+                        "Consistency",
+                        "Closure",
+                        "Reversibility"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q7"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Programm lässt sich nur per Maus bedienen, es gibt keine Tastenkürzel. Welche Regel ist verletzt?",
+                  "options": [
+                    "Konsistenz",
+                    "Informatives Feedback",
+                    "Universelle Benutzbarkeit",
+                    "Kurzzeitgedächtnis entlasten"
+                  ],
+                  "answer": 2,
+                  "explanation": "Verletzt: Universelle Benutzbarkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Programm lässt sich nur per Maus bedienen, es gibt keine Tastenkürzel. Welche Regel ist verletzt?",
+                      "explanation": "Verletzt: Universelle Benutzbarkeit.",
+                      "options": [
+                        "Konsistenz",
+                        "Informatives Feedback",
+                        "Universelle Benutzbarkeit",
+                        "Kurzzeitgedächtnis entlasten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A program can only be used with the mouse; there are no shortcuts. Which rule is violated?",
+                      "explanation": "Violated: Universal usability.",
+                      "options": [
+                        "Consistency",
+                        "Informative feedback",
+                        "Universal usability",
+                        "Reduce short-term memory load"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q8"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Die 8 goldenen Regeln",
+              "goal": "Du nennst alle acht Regeln mit Beispiel und erkennst sie in einem Szenario."
+            },
+            "en": {
+              "title": "The 8 golden rules",
+              "goal": "You name all eight rules with an example and spot them in a scenario."
+            }
+          }
+        },
+        {
+          "id": "m1-l2",
+          "title": "Die 7 Grundsätze der Benutzbarkeit",
+          "goal": "Du nennst die sieben Grundsätze (ISO 9241-110) und wendest sie auf Szenarien an.",
+          "blocks": [
+            {
+              "id": "m1-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Regeln der Benutzbarkeit = 7 Grundsätze der Dialoggestaltung (EN ISO 9241-110).** Eselsbrücke **A-S-S-E-F-I-L**:\n\n1. **Aufgabenangemessenheit:** keine unnötigen Schritte, passende Funktionen. *Verletzt: 9 sinnlose Bildschirme beim Ticketkauf.*\n2. **Selbstbeschreibungsfähigkeit:** das System erklärt sich selbst. *Verletzt: „Fehler 0x80041“, Symbole ohne Beschriftung.*\n3. **Steuerbarkeit:** der Nutzer bestimmt Ablauf, Tempo, Abbruch. *Verletzt: Upload lässt sich nicht abbrechen.*\n4. **Erwartungskonformität:** verhält sich wie gewohnt und einheitlich. *Verletzt: Strg+S druckt.*\n5. **Fehlertoleranz:** ein Fehler zerstört nicht die Arbeit, Korrektur leicht. *Verletzt: Tippfehler leert das ganze Formular.*\n6. **Individualisierbarkeit:** anpassbar an den Nutzer. *Verletzt: Schriftgröße fest.*\n7. **Lernförderlichkeit:** leicht zu lernen, Hilfe, Beispiele. *Verletzt: kein Tutorial, keine Hilfe.*\n\n**Achtung:** Fehlendes „Rückgängig“ ist bei den goldenen Regeln **Umkehrbarkeit**, bei den Grundsätzen **Fehlertoleranz**. Lies genau, welches Regelwerk gefragt ist.\n\n**Gebrauchstauglichkeit** heißt: Der Nutzer erreicht sein Ziel **effektiv** (richtig), **effizient** (wenig Aufwand) und **zufriedenstellend**.",
+                "simple": "A-S-S-E-F-I-L: Aufgabenangemessenheit, Selbstbeschreibung, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Regeln der Benutzbarkeit = 7 Grundsätze der Dialoggestaltung (EN ISO 9241-110).** Eselsbrücke **A-S-S-E-F-I-L**:\n\n1. **Aufgabenangemessenheit:** keine unnötigen Schritte, passende Funktionen. *Verletzt: 9 sinnlose Bildschirme beim Ticketkauf.*\n2. **Selbstbeschreibungsfähigkeit:** das System erklärt sich selbst. *Verletzt: „Fehler 0x80041“, Symbole ohne Beschriftung.*\n3. **Steuerbarkeit:** der Nutzer bestimmt Ablauf, Tempo, Abbruch. *Verletzt: Upload lässt sich nicht abbrechen.*\n4. **Erwartungskonformität:** verhält sich wie gewohnt und einheitlich. *Verletzt: Strg+S druckt.*\n5. **Fehlertoleranz:** ein Fehler zerstört nicht die Arbeit, Korrektur leicht. *Verletzt: Tippfehler leert das ganze Formular.*\n6. **Individualisierbarkeit:** anpassbar an den Nutzer. *Verletzt: Schriftgröße fest.*\n7. **Lernförderlichkeit:** leicht zu lernen, Hilfe, Beispiele. *Verletzt: kein Tutorial, keine Hilfe.*\n\n**Achtung:** Fehlendes „Rückgängig“ ist bei den goldenen Regeln **Umkehrbarkeit**, bei den Grundsätzen **Fehlertoleranz**. Lies genau, welches Regelwerk gefragt ist.\n\n**Gebrauchstauglichkeit** heißt: Der Nutzer erreicht sein Ziel **effektiv** (richtig), **effizient** (wenig Aufwand) und **zufriedenstellend**.",
+                  "simple": "A-S-S-E-F-I-L: Aufgabenangemessenheit, Selbstbeschreibung, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit."
+                },
+                "en": {
+                  "normal": "**Usability rules = the 7 dialogue principles (EN ISO 9241-110).** Mnemonic **A-S-S-E-F-I-L** (German initials):\n\n1. **Aufgabenangemessenheit (suitability for the task):** no unnecessary steps. *Broken: 9 pointless screens to buy a ticket.*\n2. **Selbstbeschreibungsfähigkeit (self-descriptiveness):** the system explains itself. *Broken: “Error 0x80041”, unlabelled icons.*\n3. **Steuerbarkeit (controllability):** the user decides flow, pace, cancel. *Broken: an upload can't be cancelled.*\n4. **Erwartungskonformität (conformity with expectations):** behaves as usual and consistently. *Broken: Ctrl+S prints.*\n5. **Fehlertoleranz (error tolerance):** a mistake doesn't destroy the work. *Broken: a typo empties the whole form.*\n6. **Individualisierbarkeit (individualisation):** adaptable. *Broken: fixed font size.*\n7. **Lernförderlichkeit (suitability for learning):** easy to learn. *Broken: no tutorial, no help.*\n\n**Careful:** a missing “undo” is **Umkehrbarkeit** in the golden rules but **Fehlertoleranz** in the principles. Read which rule set is asked for.\n\n**Usability** means the user reaches the goal **effectively** (correctly), **efficiently** (little effort) and **satisfied**.",
+                  "simple": "A-S-S-E-F-I-L: task suitability, self-description, controllability, expectations, error tolerance, individualisation, learnability."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b2",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "Aufgabenangemessenheit",
+                  "back": "Keine unnötigen Schritte"
+                },
+                {
+                  "front": "Selbstbeschreibungsfähigkeit",
+                  "back": "System erklärt sich selbst"
+                },
+                {
+                  "front": "Steuerbarkeit",
+                  "back": "Nutzer steuert Ablauf und Abbruch"
+                },
+                {
+                  "front": "Erwartungskonformität",
+                  "back": "Verhält sich wie gewohnt"
+                },
+                {
+                  "front": "Fehlertoleranz",
+                  "back": "Fehler zerstören die Arbeit nicht"
+                },
+                {
+                  "front": "Individualisierbarkeit",
+                  "back": "Anpassbar, z. B. Schriftgröße"
+                },
+                {
+                  "front": "Lernförderlichkeit",
+                  "back": "Leicht zu lernen, Hilfe"
+                }
+              ],
+              "i18n": {
+                "de": {
+                  "cards": [
+                    {
+                      "front": "Aufgabenangemessenheit",
+                      "back": "Keine unnötigen Schritte"
+                    },
+                    {
+                      "front": "Selbstbeschreibungsfähigkeit",
+                      "back": "System erklärt sich selbst"
+                    },
+                    {
+                      "front": "Steuerbarkeit",
+                      "back": "Nutzer steuert Ablauf und Abbruch"
+                    },
+                    {
+                      "front": "Erwartungskonformität",
+                      "back": "Verhält sich wie gewohnt"
+                    },
+                    {
+                      "front": "Fehlertoleranz",
+                      "back": "Fehler zerstören die Arbeit nicht"
+                    },
+                    {
+                      "front": "Individualisierbarkeit",
+                      "back": "Anpassbar, z. B. Schriftgröße"
+                    },
+                    {
+                      "front": "Lernförderlichkeit",
+                      "back": "Leicht zu lernen, Hilfe"
+                    }
+                  ]
+                },
+                "en": {
+                  "cards": [
+                    {
+                      "front": "Suitability for the task",
+                      "back": "No unnecessary steps"
+                    },
+                    {
+                      "front": "Self-descriptiveness",
+                      "back": "System explains itself"
+                    },
+                    {
+                      "front": "Controllability",
+                      "back": "User controls flow and cancel"
+                    },
+                    {
+                      "front": "Conformity with expectations",
+                      "back": "Behaves as expected"
+                    },
+                    {
+                      "front": "Error tolerance",
+                      "back": "Mistakes don't destroy the work"
+                    },
+                    {
+                      "front": "Individualisation",
+                      "back": "Adjustable, e.g. font size"
+                    },
+                    {
+                      "front": "Suitability for learning",
+                      "back": "Easy to learn, help"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Für eine Paketverfolgung muss man erst ein Konto anlegen und eine Umfrage ausfüllen. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Erwartungskonformität",
+                    "Individualisierbarkeit",
+                    "Lernförderlichkeit",
+                    "Aufgabenangemessenheit"
+                  ],
+                  "answer": 3,
+                  "explanation": "Verletzt: Aufgabenangemessenheit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Für eine Paketverfolgung muss man erst ein Konto anlegen und eine Umfrage ausfüllen. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Aufgabenangemessenheit.",
+                      "options": [
+                        "Erwartungskonformität",
+                        "Individualisierbarkeit",
+                        "Lernförderlichkeit",
+                        "Aufgabenangemessenheit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "To track a parcel you first have to create an account and fill in a survey. Which principle is violated?",
+                      "explanation": "Violated: Suitability for the task.",
+                      "options": [
+                        "Conformity with expectations",
+                        "Individualisation",
+                        "Suitability for learning",
+                        "Suitability for the task"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine Meldung lautet nur „Error -1“. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Steuerbarkeit",
+                    "Selbstbeschreibungsfähigkeit",
+                    "Fehlertoleranz",
+                    "Individualisierbarkeit"
+                  ],
+                  "answer": 1,
+                  "explanation": "Verletzt: Selbstbeschreibungsfähigkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Meldung lautet nur „Error -1“. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Selbstbeschreibungsfähigkeit.",
+                      "options": [
+                        "Steuerbarkeit",
+                        "Selbstbeschreibungsfähigkeit",
+                        "Fehlertoleranz",
+                        "Individualisierbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A message only says “Error -1”. Which principle is violated?",
+                      "explanation": "Violated: Self-descriptiveness.",
+                      "options": [
+                        "Controllability",
+                        "Self-descriptiveness",
+                        "Error tolerance",
+                        "Individualisation"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q2"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Video-Export lässt sich nicht pausieren oder abbrechen. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Aufgabenangemessenheit",
+                    "Selbstbeschreibungsfähigkeit",
+                    "Steuerbarkeit",
+                    "Lernförderlichkeit"
+                  ],
+                  "answer": 2,
+                  "explanation": "Verletzt: Steuerbarkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Video-Export lässt sich nicht pausieren oder abbrechen. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Steuerbarkeit.",
+                      "options": [
+                        "Aufgabenangemessenheit",
+                        "Selbstbeschreibungsfähigkeit",
+                        "Steuerbarkeit",
+                        "Lernförderlichkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A video export can be neither paused nor cancelled. Which principle is violated?",
+                      "explanation": "Violated: Controllability.",
+                      "options": [
+                        "Suitability for the task",
+                        "Self-descriptiveness",
+                        "Controllability",
+                        "Suitability for learning"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Der Zurück-Knopf führt zur Startseite statt zur vorigen Seite. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Erwartungskonformität",
+                    "Aufgabenangemessenheit",
+                    "Fehlertoleranz",
+                    "Lernförderlichkeit"
+                  ],
+                  "answer": 0,
+                  "explanation": "Verletzt: Erwartungskonformität.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Der Zurück-Knopf führt zur Startseite statt zur vorigen Seite. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Erwartungskonformität.",
+                      "options": [
+                        "Erwartungskonformität",
+                        "Aufgabenangemessenheit",
+                        "Fehlertoleranz",
+                        "Lernförderlichkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "The back button goes to the home page instead of the previous page. Which principle is violated?",
+                      "explanation": "Violated: Conformity with expectations.",
+                      "options": [
+                        "Conformity with expectations",
+                        "Suitability for the task",
+                        "Error tolerance",
+                        "Suitability for learning"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q4"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Absturz beim Speichern zerstört das ganze Dokument. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Selbstbeschreibungsfähigkeit",
+                    "Erwartungskonformität",
+                    "Fehlertoleranz",
+                    "Individualisierbarkeit"
+                  ],
+                  "answer": 2,
+                  "explanation": "Verletzt: Fehlertoleranz.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Absturz beim Speichern zerstört das ganze Dokument. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Fehlertoleranz.",
+                      "options": [
+                        "Selbstbeschreibungsfähigkeit",
+                        "Erwartungskonformität",
+                        "Fehlertoleranz",
+                        "Individualisierbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A crash while saving destroys the whole document. Which principle is violated?",
+                      "explanation": "Violated: Error tolerance.",
+                      "options": [
+                        "Self-descriptiveness",
+                        "Conformity with expectations",
+                        "Error tolerance",
+                        "Individualisation"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q5"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "In einer Lese-App kann man weder Schriftgröße noch Farben ändern. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Individualisierbarkeit",
+                    "Aufgabenangemessenheit",
+                    "Steuerbarkeit",
+                    "Erwartungskonformität"
+                  ],
+                  "answer": 0,
+                  "explanation": "Verletzt: Individualisierbarkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "In einer Lese-App kann man weder Schriftgröße noch Farben ändern. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Individualisierbarkeit.",
+                      "options": [
+                        "Individualisierbarkeit",
+                        "Aufgabenangemessenheit",
+                        "Steuerbarkeit",
+                        "Erwartungskonformität"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In a reading app you can change neither font size nor colours. Which principle is violated?",
+                      "explanation": "Violated: Individualisation.",
+                      "options": [
+                        "Individualisation",
+                        "Suitability for the task",
+                        "Controllability",
+                        "Conformity with expectations"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q6"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine neue Software hat nur Symbole ohne Text, keine Hilfe und kein Tutorial. Welcher Grundsatz ist verletzt?",
+                  "options": [
+                    "Aufgabenangemessenheit",
+                    "Steuerbarkeit",
+                    "Fehlertoleranz",
+                    "Lernförderlichkeit"
+                  ],
+                  "answer": 3,
+                  "explanation": "Verletzt: Lernförderlichkeit.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine neue Software hat nur Symbole ohne Text, keine Hilfe und kein Tutorial. Welcher Grundsatz ist verletzt?",
+                      "explanation": "Verletzt: Lernförderlichkeit.",
+                      "options": [
+                        "Aufgabenangemessenheit",
+                        "Steuerbarkeit",
+                        "Fehlertoleranz",
+                        "Lernförderlichkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "New software has only icons without text, no help and no tutorial. Which principle is violated?",
+                      "explanation": "Violated: Suitability for learning.",
+                      "options": [
+                        "Suitability for the task",
+                        "Controllability",
+                        "Error tolerance",
+                        "Suitability for learning"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q7"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine App hat kein „Rückgängig“. Welcher **Grundsatz der Benutzbarkeit** passt?",
+                  "options": [
+                    "Umkehrbarkeit",
+                    "Fehlertoleranz",
+                    "Konsistenz",
+                    "Steuerbarkeit"
+                  ],
+                  "answer": 1,
+                  "explanation": "Umkehrbarkeit ist die goldene Regel; beim Grundsatz heißt es Fehlertoleranz.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine App hat kein „Rückgängig“. Welcher **Grundsatz der Benutzbarkeit** passt?",
+                      "explanation": "Umkehrbarkeit ist die goldene Regel; beim Grundsatz heißt es Fehlertoleranz.",
+                      "options": [
+                        "Umkehrbarkeit",
+                        "Fehlertoleranz",
+                        "Konsistenz",
+                        "Steuerbarkeit"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "An app has no “undo”. Which **usability principle** fits?",
+                      "explanation": "Reversibility is the golden rule; as a principle it is error tolerance.",
+                      "options": [
+                        "Reversibility (golden rule!)",
+                        "Error tolerance",
+                        "Consistency",
+                        "Controllability"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q8"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Die 7 Grundsätze der Benutzbarkeit",
+              "goal": "Du nennst die sieben Grundsätze (ISO 9241-110) und wendest sie auf Szenarien an."
+            },
+            "en": {
+              "title": "The 7 usability principles",
+              "goal": "You name the seven principles (ISO 9241-110) and apply them to scenarios."
+            }
+          }
+        },
+        {
+          "id": "m1-l3",
+          "title": "Das passende Vorgehensmodell wählen",
+          "goal": "Du wählst zu einem Projekt das passende Vorgehensmodell und begründest es.",
+          "blocks": [
+            {
+              "id": "m1-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Welches Merkmal → welches Modell**\n\n- Anforderungen **klar und fest**, Festpreis, überschaubar → **Wasserfallmodell** (Phasen nacheinander, gut planbar, Änderungen spät teuer)\n- Kunde weiß **nicht genau, was er will**, wenig Fachwissen → **Prototyping** (früh ein Muster zeigen, Feedback)\n- **Groß, teuer, riskant**, neue Technik → **Spiralmodell** (Zyklen mit Risikoanalyse)\n- **Sicherheitskritisch** (Medizin, Bahn, Auto), Testnachweise → **V-Modell** (jede Phase hat ihre Teststufe)\n- **Kleines Team**, Kunde **immer erreichbar**, Codequalität → **XP** (Pair Programming, Tests zuerst, kleine Releases)\n- Anforderungen **ändern sich**, **schnell** lauffähige Teile, Team → **Scrum** (Sprints 1 bis 4 Wochen)\n\n**Scrum kurz:** Rollen Product Owner (Kunde, Prioritäten), Scrum Master (Hindernisse), Entwicklungsteam. Product Backlog (alle Anforderungen), Sprint Backlog, Inkrement. Sprint Planning, Daily Scrum (15 min), Sprint Review, Retrospektive.\n\n**V-Modell kurz:** Anforderungen ↔ Abnahmetest, Systementwurf ↔ Systemtest, Grobentwurf ↔ Integrationstest, Feinentwurf ↔ Modultest.\n\n**Phasen und Dokumente:** Analyse (Lastenheft vom **Kunden**: WAS; Pflichtenheft vom **Entwickler**: WIE) → Entwurf → Implementierung → Test → Pflege. Die meisten Fehler entstehen in der **Analyse**."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Welches Merkmal → welches Modell**\n\n- Anforderungen **klar und fest**, Festpreis, überschaubar → **Wasserfallmodell** (Phasen nacheinander, gut planbar, Änderungen spät teuer)\n- Kunde weiß **nicht genau, was er will**, wenig Fachwissen → **Prototyping** (früh ein Muster zeigen, Feedback)\n- **Groß, teuer, riskant**, neue Technik → **Spiralmodell** (Zyklen mit Risikoanalyse)\n- **Sicherheitskritisch** (Medizin, Bahn, Auto), Testnachweise → **V-Modell** (jede Phase hat ihre Teststufe)\n- **Kleines Team**, Kunde **immer erreichbar**, Codequalität → **XP** (Pair Programming, Tests zuerst, kleine Releases)\n- Anforderungen **ändern sich**, **schnell** lauffähige Teile, Team → **Scrum** (Sprints 1 bis 4 Wochen)\n\n**Scrum kurz:** Rollen Product Owner (Kunde, Prioritäten), Scrum Master (Hindernisse), Entwicklungsteam. Product Backlog (alle Anforderungen), Sprint Backlog, Inkrement. Sprint Planning, Daily Scrum (15 min), Sprint Review, Retrospektive.\n\n**V-Modell kurz:** Anforderungen ↔ Abnahmetest, Systementwurf ↔ Systemtest, Grobentwurf ↔ Integrationstest, Feinentwurf ↔ Modultest.\n\n**Phasen und Dokumente:** Analyse (Lastenheft vom **Kunden**: WAS; Pflichtenheft vom **Entwickler**: WIE) → Entwurf → Implementierung → Test → Pflege. Die meisten Fehler entstehen in der **Analyse**."
+                },
+                "en": {
+                  "normal": "**Which feature → which model**\n\n- requirements **clear and fixed**, fixed price, manageable → **waterfall** (phases in order, easy to plan, changes expensive late)\n- customer **doesn't know exactly what he wants**, little expertise → **prototyping** (show a sample early, feedback)\n- **large, expensive, risky**, new technology → **spiral model** (cycles with risk analysis)\n- **safety-critical** (medicine, rail, cars), test proof → **V-model** (each phase has its test level)\n- **small team**, customer **always reachable**, code quality → **XP** (pair programming, tests first, small releases)\n- requirements **change**, running parts needed **quickly**, team → **Scrum** (sprints of 1 to 4 weeks)\n\n**Scrum in brief:** roles product owner (customer, priorities), scrum master (obstacles), development team. Product backlog (all requirements), sprint backlog, increment. Sprint planning, daily scrum (15 min), sprint review, retrospective.\n\n**V-model in brief:** requirements ↔ acceptance test, system design ↔ system test, architecture ↔ integration test, detailed design ↔ module test.\n\n**Phases and documents:** analysis (Lastenheft by the **customer**: WHAT; Pflichtenheft by the **developer**: HOW) → design → implementation → test → maintenance. Most mistakes arise in the **analysis**."
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Tierarzt will eine Termin-App, weiß aber nicht, was sie können soll, und kennt sich mit IT nicht aus. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Wasserfallmodell",
+                    "Prototyping",
+                    "V-Modell",
+                    "Spiralmodell"
+                  ],
+                  "answer": 1,
+                  "explanation": "Prototyping passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Tierarzt will eine Termin-App, weiß aber nicht, was sie können soll, und kennt sich mit IT nicht aus. Welches Vorgehensmodell passt?",
+                      "explanation": "Prototyping passt.",
+                      "options": [
+                        "Wasserfallmodell",
+                        "Prototyping",
+                        "V-Modell",
+                        "Spiralmodell"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A vet wants an appointment app but doesn't know what it should do and knows nothing about IT. Which process model fits?",
+                      "explanation": "Prototyping fits.",
+                      "options": [
+                        "Waterfall model",
+                        "Prototyping",
+                        "V-model",
+                        "Spiral model"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Software für eine Herz-Lungen-Maschine; jede Funktion braucht einen Testnachweis. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Prototyping",
+                    "Extreme Programming (XP)",
+                    "Scrum",
+                    "V-Modell"
+                  ],
+                  "answer": 3,
+                  "explanation": "V-Modell passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Software für eine Herz-Lungen-Maschine; jede Funktion braucht einen Testnachweis. Welches Vorgehensmodell passt?",
+                      "explanation": "V-Modell passt.",
+                      "options": [
+                        "Prototyping",
+                        "Extreme Programming (XP)",
+                        "Scrum",
+                        "V-Modell"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Software for a heart-lung machine; every function needs test proof. Which process model fits?",
+                      "explanation": "V-model fits.",
+                      "options": [
+                        "Prototyping",
+                        "Extreme Programming (XP)",
+                        "Scrum",
+                        "V-model"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q2"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Streamingdienst soll schnell starten und alle zwei Wochen neue Funktionen bekommen; Prioritäten ändern sich oft. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Scrum",
+                    "Wasserfallmodell",
+                    "Spiralmodell",
+                    "V-Modell"
+                  ],
+                  "answer": 0,
+                  "explanation": "Scrum passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Streamingdienst soll schnell starten und alle zwei Wochen neue Funktionen bekommen; Prioritäten ändern sich oft. Welches Vorgehensmodell passt?",
+                      "explanation": "Scrum passt.",
+                      "options": [
+                        "Scrum",
+                        "Wasserfallmodell",
+                        "Spiralmodell",
+                        "V-Modell"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A streaming service must launch fast and get new features every two weeks; priorities change often. Which process model fits?",
+                      "explanation": "Scrum fits.",
+                      "options": [
+                        "Scrum",
+                        "Waterfall model",
+                        "Spiral model",
+                        "V-model"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine Bank baut ein neues Zahlungssystem mit unerprobter Technik; sehr hohes Budget und Risiko. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Wasserfallmodell",
+                    "Prototyping",
+                    "Spiralmodell",
+                    "Scrum"
+                  ],
+                  "answer": 2,
+                  "explanation": "Spiralmodell passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Bank baut ein neues Zahlungssystem mit unerprobter Technik; sehr hohes Budget und Risiko. Welches Vorgehensmodell passt?",
+                      "explanation": "Spiralmodell passt.",
+                      "options": [
+                        "Wasserfallmodell",
+                        "Prototyping",
+                        "Spiralmodell",
+                        "Scrum"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A bank builds a new payment system with untested technology; very high budget and risk. Which process model fits?",
+                      "explanation": "Spiral model fits.",
+                      "options": [
+                        "Waterfall model",
+                        "Prototyping",
+                        "Spiral model",
+                        "Scrum"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q4"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Eine Behörde: Anforderungen per Gesetz festgelegt, ändern sich nicht, Festpreis. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Prototyping",
+                    "Extreme Programming (XP)",
+                    "Scrum",
+                    "Wasserfallmodell"
+                  ],
+                  "answer": 3,
+                  "explanation": "Wasserfallmodell passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Behörde: Anforderungen per Gesetz festgelegt, ändern sich nicht, Festpreis. Welches Vorgehensmodell passt?",
+                      "explanation": "Wasserfallmodell passt.",
+                      "options": [
+                        "Prototyping",
+                        "Extreme Programming (XP)",
+                        "Scrum",
+                        "Wasserfallmodell"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "An authority: requirements fixed by law, unchanging, fixed price. Which process model fits?",
+                      "explanation": "Waterfall model fits.",
+                      "options": [
+                        "Prototyping",
+                        "Extreme Programming (XP)",
+                        "Scrum",
+                        "Waterfall model"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q5"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Drei Entwickler, der Kunde sitzt mit im Büro, Anforderungen ändern sich wöchentlich, Code soll sehr sauber sein. Welches Vorgehensmodell passt?",
+                  "options": [
+                    "Wasserfallmodell",
+                    "Extreme Programming (XP)",
+                    "Spiralmodell",
+                    "V-Modell"
+                  ],
+                  "answer": 1,
+                  "explanation": "Extreme Programming (XP) passt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Drei Entwickler, der Kunde sitzt mit im Büro, Anforderungen ändern sich wöchentlich, Code soll sehr sauber sein. Welches Vorgehensmodell passt?",
+                      "explanation": "Extreme Programming (XP) passt.",
+                      "options": [
+                        "Wasserfallmodell",
+                        "Extreme Programming (XP)",
+                        "Spiralmodell",
+                        "V-Modell"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Three developers, the customer sits in the office, requirements change weekly, code must be very clean. Which process model fits?",
+                      "explanation": "Extreme Programming (XP) fits.",
+                      "options": [
+                        "Waterfall model",
+                        "Extreme Programming (XP)",
+                        "Spiral model",
+                        "V-model"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q6"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "**Situation:** Die Bäckerei Krume möchte eine App, mit der Kunden Brötchen vorbestellen können. Die Inhaberin hat nur eine grobe Vorstellung, wie die App aussehen soll, und kennt sich mit Computern kaum aus. Sie möchte möglichst bald eine erste Version ausprobieren, um zu sehen, ob ihre Kunden damit klarkommen.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                  "answer": "Ich wähle Prototyping, weil die Inhaberin nur eine grobe Vorstellung hat und sich kaum mit Computern auskennt. Mit einem Prototyp sieht sie früh, wie die App aussieht, und kann sagen, was sie ändern möchte. Außerdem kann sie bald eine erste Version ausprobieren. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht und erst am Ende etwas Lauffähiges liefert.",
+                  "points": [
+                    "Prototyping gewählt",
+                    "Merkmal: grobe Vorstellung / wenig Fachwissen",
+                    "Merkmal: bald etwas ausprobieren",
+                    "Wasserfall mit Grund ausgeschlossen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "**Situation:** Die Bäckerei Krume möchte eine App, mit der Kunden Brötchen vorbestellen können. Die Inhaberin hat nur eine grobe Vorstellung, wie die App aussehen soll, und kennt sich mit Computern kaum aus. Sie möchte möglichst bald eine erste Version ausprobieren, um zu sehen, ob ihre Kunden damit klarkommen.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                      "answer": "Ich wähle Prototyping, weil die Inhaberin nur eine grobe Vorstellung hat und sich kaum mit Computern auskennt. Mit einem Prototyp sieht sie früh, wie die App aussieht, und kann sagen, was sie ändern möchte. Außerdem kann sie bald eine erste Version ausprobieren. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht und erst am Ende etwas Lauffähiges liefert.",
+                      "points": [
+                        "Prototyping gewählt",
+                        "Merkmal: grobe Vorstellung / wenig Fachwissen",
+                        "Merkmal: bald etwas ausprobieren",
+                        "Wasserfall mit Grund ausgeschlossen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "**Situation:** the Krume bakery wants an app for customers to pre-order rolls. The owner only has a rough idea of what the app should look like and knows little about computers. She wants to try a first version as soon as possible to see whether her customers cope with it.\n\n**Task:** choose a process model and justify it with features from the situation. Rule out another model with a reason.",
+                      "answer": "I choose prototyping because the owner only has a rough idea and knows little about computers. With a prototype she sees early what the app looks like and can say what to change. She can also try a first version soon. The waterfall model does not fit because it needs fixed requirements at the start and delivers something running only at the end.",
+                      "points": [
+                        "prototyping chosen",
+                        "feature: rough idea / little expertise",
+                        "feature: try something soon",
+                        "waterfall ruled out with a reason"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q7"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "**Situation:** Die Firma MedTec entwickelt die Software für eine Insulinpumpe. Ein Fehler könnte Patienten gefährden. Die Zulassungsbehörde verlangt, dass jede Anforderung nachweisbar getestet und dokumentiert wird. Die Anforderungen sind von Anfang an genau festgelegt.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                  "answer": "Ich wähle das V-Modell, weil die Software sicherheitskritisch ist und jede Anforderung nachweisbar getestet werden muss. Im V-Modell gehört zu jeder Entwicklungsstufe eine Teststufe, zum Beispiel Anforderungen und Abnahmetest, und alles wird dokumentiert. Weil die Anforderungen fest sind, stört die geringe Flexibilität nicht. Scrum passt weniger, weil dort Dokumentation und Testnachweise nicht im Mittelpunkt stehen.",
+                  "points": [
+                    "V-Modell gewählt",
+                    "Merkmal: sicherheitskritisch / Testnachweis",
+                    "Eigenschaft: Teststufe je Phase, Dokumentation",
+                    "anderes Modell mit Grund ausgeschlossen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "**Situation:** Die Firma MedTec entwickelt die Software für eine Insulinpumpe. Ein Fehler könnte Patienten gefährden. Die Zulassungsbehörde verlangt, dass jede Anforderung nachweisbar getestet und dokumentiert wird. Die Anforderungen sind von Anfang an genau festgelegt.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                      "answer": "Ich wähle das V-Modell, weil die Software sicherheitskritisch ist und jede Anforderung nachweisbar getestet werden muss. Im V-Modell gehört zu jeder Entwicklungsstufe eine Teststufe, zum Beispiel Anforderungen und Abnahmetest, und alles wird dokumentiert. Weil die Anforderungen fest sind, stört die geringe Flexibilität nicht. Scrum passt weniger, weil dort Dokumentation und Testnachweise nicht im Mittelpunkt stehen.",
+                      "points": [
+                        "V-Modell gewählt",
+                        "Merkmal: sicherheitskritisch / Testnachweis",
+                        "Eigenschaft: Teststufe je Phase, Dokumentation",
+                        "anderes Modell mit Grund ausgeschlossen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "**Situation:** MedTec develops the software for an insulin pump. A mistake could endanger patients. The approval authority requires every requirement to be provably tested and documented. The requirements are exactly fixed from the start.\n\n**Task:** choose a process model and justify it with features from the situation. Rule out another model with a reason.",
+                      "answer": "I choose the V-model because the software is safety-critical and every requirement must be provably tested. In the V-model each development level has a test level, e.g. requirements and acceptance test, and everything is documented. Because the requirements are fixed, the low flexibility does not hurt. Scrum fits less because documentation and test proof are not its focus.",
+                      "points": [
+                        "V-model chosen",
+                        "feature: safety-critical / test proof",
+                        "property: test level per phase, documentation",
+                        "another model ruled out with a reason"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q8"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "**Situation:** Das Start-up StreamNow baut einen Streamingdienst. Konkurrenten bringen ständig neue Funktionen heraus. Der Auftraggeber will alle zwei Wochen etwas Lauffähiges sehen und ändert seine Prioritäten oft. Ein Team aus sieben Entwicklern arbeitet am Projekt.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                  "answer": "Ich wähle Scrum, weil sich die Prioritäten oft ändern: Der Product Owner ordnet das Product Backlog vor jedem Sprint neu. Der Kunde will alle zwei Wochen etwas sehen: Jeder Sprint endet mit einem lauffähigen Inkrement und einem Sprint Review. Sieben Entwickler passen gut zur Teamgröße von Scrum. Das Wasserfallmodell passt nicht, weil Änderungen dort spät teuer sind und der Kunde erst am Ende etwas sieht.",
+                  "points": [
+                    "Scrum gewählt",
+                    "Merkmal: Prioritäten ändern sich",
+                    "Merkmal: alle zwei Wochen etwas sehen (Sprint/Inkrement)",
+                    "Wasserfall mit Grund ausgeschlossen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "**Situation:** Das Start-up StreamNow baut einen Streamingdienst. Konkurrenten bringen ständig neue Funktionen heraus. Der Auftraggeber will alle zwei Wochen etwas Lauffähiges sehen und ändert seine Prioritäten oft. Ein Team aus sieben Entwicklern arbeitet am Projekt.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                      "answer": "Ich wähle Scrum, weil sich die Prioritäten oft ändern: Der Product Owner ordnet das Product Backlog vor jedem Sprint neu. Der Kunde will alle zwei Wochen etwas sehen: Jeder Sprint endet mit einem lauffähigen Inkrement und einem Sprint Review. Sieben Entwickler passen gut zur Teamgröße von Scrum. Das Wasserfallmodell passt nicht, weil Änderungen dort spät teuer sind und der Kunde erst am Ende etwas sieht.",
+                      "points": [
+                        "Scrum gewählt",
+                        "Merkmal: Prioritäten ändern sich",
+                        "Merkmal: alle zwei Wochen etwas sehen (Sprint/Inkrement)",
+                        "Wasserfall mit Grund ausgeschlossen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "**Situation:** the start-up StreamNow builds a streaming service. Competitors keep releasing new features. The client wants to see something running every two weeks and often changes his priorities. A team of seven developers works on the project.\n\n**Task:** choose a process model and justify it with features from the situation. Rule out another model with a reason.",
+                      "answer": "I choose Scrum because priorities change often: the product owner reorders the product backlog before every sprint. The customer wants to see something every two weeks: each sprint ends with a working increment and a sprint review. Seven developers fit Scrum's team size well. The waterfall model does not fit because changes are expensive late and the customer only sees something at the end.",
+                      "points": [
+                        "Scrum chosen",
+                        "feature: priorities change",
+                        "feature: see something every two weeks (sprint/increment)",
+                        "waterfall ruled out with a reason"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q9"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "**Situation:** Eine Bank will ein völlig neues Bezahlsystem mit einer Technik bauen, die noch nie eingesetzt wurde. Das Projekt ist sehr groß und teuer. Ob die Technik überhaupt funktioniert, ist unklar.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                  "answer": "Ich wähle das Spiralmodell, weil das Projekt groß, teuer und riskant ist und unklar ist, ob die neue Technik funktioniert. Im Spiralmodell gibt es in jeder Runde eine Risikoanalyse, oft mit Prototypen, so werden Probleme früh erkannt. Das Wasserfallmodell passt nicht, weil man dort erst bei der Implementierung merkt, dass ein Konzept nicht umsetzbar ist, und das ist sehr teuer.",
+                  "points": [
+                    "Spiralmodell gewählt",
+                    "Merkmal: groß, teuer, riskant / neue Technik",
+                    "Eigenschaft: Risikoanalyse in jeder Runde",
+                    "anderes Modell mit Grund ausgeschlossen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "**Situation:** Eine Bank will ein völlig neues Bezahlsystem mit einer Technik bauen, die noch nie eingesetzt wurde. Das Projekt ist sehr groß und teuer. Ob die Technik überhaupt funktioniert, ist unklar.\n\n**Aufgabe:** Wähle ein Vorgehensmodell und begründe deine Wahl mit Merkmalen aus der Situation. Schließe ein anderes Modell begründet aus.",
+                      "answer": "Ich wähle das Spiralmodell, weil das Projekt groß, teuer und riskant ist und unklar ist, ob die neue Technik funktioniert. Im Spiralmodell gibt es in jeder Runde eine Risikoanalyse, oft mit Prototypen, so werden Probleme früh erkannt. Das Wasserfallmodell passt nicht, weil man dort erst bei der Implementierung merkt, dass ein Konzept nicht umsetzbar ist, und das ist sehr teuer.",
+                      "points": [
+                        "Spiralmodell gewählt",
+                        "Merkmal: groß, teuer, riskant / neue Technik",
+                        "Eigenschaft: Risikoanalyse in jeder Runde",
+                        "anderes Modell mit Grund ausgeschlossen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "**Situation:** a bank wants to build a completely new payment system with technology that has never been used. The project is very large and expensive. Whether the technology works at all is unclear.\n\n**Task:** choose a process model and justify it with features from the situation. Rule out another model with a reason.",
+                      "answer": "I choose the spiral model because the project is large, expensive and risky and it is unclear whether the new technology works. In the spiral model every round has a risk analysis, often with prototypes, so problems are found early. The waterfall model does not fit because there you only notice during implementation that a concept cannot be realised, which is very expensive.",
+                      "points": [
+                        "spiral model chosen",
+                        "feature: large, expensive, risky / new technology",
+                        "property: risk analysis every round",
+                        "another model ruled out with a reason"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q10"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Wer schreibt das Lastenheft?",
+                  "options": [
+                    "Der Auftragnehmer",
+                    "Der Tester",
+                    "Der Auftraggeber (Kunde)",
+                    "Der Scrum Master"
+                  ],
+                  "answer": 2,
+                  "explanation": "Lastenheft: WAS der Kunde will.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wer schreibt das Lastenheft?",
+                      "explanation": "Lastenheft: WAS der Kunde will.",
+                      "options": [
+                        "Der Auftragnehmer",
+                        "Der Tester",
+                        "Der Auftraggeber (Kunde)",
+                        "Der Scrum Master"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Who writes the Lastenheft?",
+                      "explanation": "Lastenheft: WHAT the customer wants.",
+                      "options": [
+                        "The contractor",
+                        "The tester",
+                        "The client (customer)",
+                        "The scrum master"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q11"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Das passende Vorgehensmodell wählen",
+              "goal": "Du wählst zu einem Projekt das passende Vorgehensmodell und begründest es."
+            },
+            "en": {
+              "title": "Choosing the right process model",
+              "goal": "You choose the fitting process model for a project and justify it."
+            }
+          }
+        },
+        {
+          "id": "m1-l4",
+          "title": "So schreibst du die Antwort",
+          "goal": "Du schreibst vollständige Antworten mit Regel, Begründung und Verbesserung.",
+          "blocks": [
+            {
+              "id": "m1-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Hier gibt es die Punkte.** Nur den Namen hinschreiben reicht nie.\n\n**Vorlage für Regeln und Grundsätze**\n\n> Die Regel **[Name]** ist verletzt, **weil** [Detail aus dem Text]. **Verbesserung:** [konkreter Vorschlag].\n\n*Beispiel:* Die Regel **Informatives Feedback** ist verletzt, weil nach dem Bezahlen keine Meldung kommt. Verbesserung: „Zahlung erfolgreich“ mit Betrag anzeigen.\n\n**Vorlage für das Vorgehensmodell**\n\n> Ich wähle **[Modell]**, **weil** [Merkmal 1 aus dem Text] und [Merkmal 2]. [Wie das Modell das löst]. Das **Wasserfallmodell** passt nicht, weil Änderungen dort spät teuer sind und der Kunde erst am Ende etwas sieht.\n\n*Beispiel:* Ich wähle **Prototyping**, weil der Kunde seine Anforderungen nicht genau kennt und wenig Fachwissen hat. Mit einem Prototyp sieht er früh etwas und kann reagieren. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht.\n\n**Checkliste:** ☐ genauer Name ☐ „weil“ + Detail aus dem Szenario ☐ Verbesserung bzw. anderes Modell ausgeschlossen ☐ bei mehreren Problemen jedes einzeln"
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Hier gibt es die Punkte.** Nur den Namen hinschreiben reicht nie.\n\n**Vorlage für Regeln und Grundsätze**\n\n> Die Regel **[Name]** ist verletzt, **weil** [Detail aus dem Text]. **Verbesserung:** [konkreter Vorschlag].\n\n*Beispiel:* Die Regel **Informatives Feedback** ist verletzt, weil nach dem Bezahlen keine Meldung kommt. Verbesserung: „Zahlung erfolgreich“ mit Betrag anzeigen.\n\n**Vorlage für das Vorgehensmodell**\n\n> Ich wähle **[Modell]**, **weil** [Merkmal 1 aus dem Text] und [Merkmal 2]. [Wie das Modell das löst]. Das **Wasserfallmodell** passt nicht, weil Änderungen dort spät teuer sind und der Kunde erst am Ende etwas sieht.\n\n*Beispiel:* Ich wähle **Prototyping**, weil der Kunde seine Anforderungen nicht genau kennt und wenig Fachwissen hat. Mit einem Prototyp sieht er früh etwas und kann reagieren. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht.\n\n**Checkliste:** ☐ genauer Name ☐ „weil“ + Detail aus dem Szenario ☐ Verbesserung bzw. anderes Modell ausgeschlossen ☐ bei mehreren Problemen jedes einzeln"
+                },
+                "en": {
+                  "normal": "**This is where the points are.** Writing only the name is never enough.\n\n**Template for rules and principles**\n\n> The rule **[name]** is violated **because** [detail from the text]. **Improvement:** [concrete suggestion].\n\n*Example:* the rule **informative feedback** is violated because no message appears after paying. Improvement: show “payment successful” with the amount.\n\n**Template for the process model**\n\n> I choose **[model]** **because** [feature 1 from the text] and [feature 2]. [How the model solves it]. The **waterfall model** does not fit because changes are expensive late and the customer only sees something at the end.\n\n*Example:* I choose **prototyping** because the customer doesn't know his requirements exactly and has little expertise. With a prototype he sees something early and can react. Waterfall doesn't fit because it needs fixed requirements at the start.\n\n**Checklist:** ☐ exact name ☐ “because” + detail from the scenario ☐ improvement or another model ruled out ☐ several problems: each one separately"
+                }
+              }
+            },
+            {
+              "id": "m1-l4-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "written",
+                  "prompt": "Szenario: Eine Kino-App reagiert 10 Sekunden lang nicht auf „Bezahlen“; viele tippen zweimal und zahlen doppelt. Nenne zwei verletzte goldene Regeln mit Begründung und Verbesserung.",
+                  "answer": "Informatives Feedback ist verletzt, weil der Nutzer 10 Sekunden nicht sieht, ob gezahlt wird. Verbesserung: Ladeanzeige „Zahlung läuft“. Fehler vermeiden ist verletzt, weil doppeltes Bezahlen möglich ist. Verbesserung: Knopf nach dem ersten Tippen sperren.",
+                  "points": [
+                    "Informatives Feedback + weil + Verbesserung",
+                    "Fehler vermeiden + weil + Verbesserung"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Szenario: Eine Kino-App reagiert 10 Sekunden lang nicht auf „Bezahlen“; viele tippen zweimal und zahlen doppelt. Nenne zwei verletzte goldene Regeln mit Begründung und Verbesserung.",
+                      "answer": "Informatives Feedback ist verletzt, weil der Nutzer 10 Sekunden nicht sieht, ob gezahlt wird. Verbesserung: Ladeanzeige „Zahlung läuft“. Fehler vermeiden ist verletzt, weil doppeltes Bezahlen möglich ist. Verbesserung: Knopf nach dem ersten Tippen sperren.",
+                      "points": [
+                        "Informatives Feedback + weil + Verbesserung",
+                        "Fehler vermeiden + weil + Verbesserung"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Scenario: a cinema app doesn't react to “Pay” for 10 seconds; many tap twice and pay twice. Name two violated golden rules with reasons and improvements.",
+                      "answer": "Informative feedback is violated because for 10 seconds the user can't see whether payment is running. Improvement: show “payment in progress”. Avoid errors is violated because paying twice is possible. Improvement: disable the button after the first tap.",
+                      "points": [
+                        "informative feedback + because + improvement",
+                        "avoid errors + because + improvement"
+                      ]
+                    }
+                  },
+                  "id": "m1-l4-q1"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "Szenario: Ein Fitnessstudio will eine App, der Besitzer hat nur eine grobe Idee und will bald etwas ausprobieren. Wähle ein Vorgehensmodell und begründe.",
+                  "answer": "Ich wähle Prototyping, weil der Besitzer nur eine grobe Idee hat und bald etwas ausprobieren will. Ein Prototyp klärt die Anforderungen früh. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht und erst am Ende etwas liefert.",
+                  "points": [
+                    "Modell genannt",
+                    "zwei Merkmale aus dem Text",
+                    "Wasserfall begründet ausgeschlossen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Szenario: Ein Fitnessstudio will eine App, der Besitzer hat nur eine grobe Idee und will bald etwas ausprobieren. Wähle ein Vorgehensmodell und begründe.",
+                      "answer": "Ich wähle Prototyping, weil der Besitzer nur eine grobe Idee hat und bald etwas ausprobieren will. Ein Prototyp klärt die Anforderungen früh. Das Wasserfallmodell passt nicht, weil es feste Anforderungen am Anfang braucht und erst am Ende etwas liefert.",
+                      "points": [
+                        "Modell genannt",
+                        "zwei Merkmale aus dem Text",
+                        "Wasserfall begründet ausgeschlossen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Scenario: a gym wants an app; the owner only has a rough idea and wants to try something soon. Choose a process model and justify it.",
+                      "answer": "I choose prototyping because the owner only has a rough idea and wants to try something soon. A prototype clarifies the requirements early. Waterfall doesn't fit because it needs fixed requirements at the start and delivers only at the end.",
+                      "points": [
+                        "model named",
+                        "two features from the text",
+                        "waterfall ruled out with a reason"
+                      ]
+                    }
+                  },
+                  "id": "m1-l4-q2"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "So schreibst du die Antwort",
+              "goal": "Du schreibst vollständige Antworten mit Regel, Begründung und Verbesserung."
+            },
+            "en": {
+              "title": "How to write the answer",
+              "goal": "You write complete answers with rule, reason and improvement."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "Kann-Liste in einer Sitzung",
+          "summary": "Regeln nennen und auf Szenarien anwenden, Vorgehensmodell begründet wählen, sauber antworten."
+        },
+        "en": {
+          "title": "Everything in one sitting",
+          "summary": "Name the rules and apply them to scenarios, choose a process model with reasons, answer cleanly."
+        }
+      },
+      "test": {
+        "id": "m1-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "kind": "written",
+            "prompt": "Nenne die acht goldenen Regeln.",
+            "answer": "Konsistenz, Informatives Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle gewährleisten, Kurzzeitgedächtnis entlasten, Universelle Benutzbarkeit.",
+            "points": [
+              "Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden",
+              "Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Nenne die acht goldenen Regeln.",
+                "answer": "Konsistenz, Informatives Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle gewährleisten, Kurzzeitgedächtnis entlasten, Universelle Benutzbarkeit.",
+                "points": [
+                  "Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden",
+                  "Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit"
+                ]
+              },
+              "en": {
+                "prompt": "Name the eight golden rules.",
+                "answer": "Consistency, informative feedback, closure, avoid errors, reversibility, user control, reduce short-term memory load, universal usability.",
+                "points": [
+                  "consistency, feedback, closure, avoid errors",
+                  "reversibility, user control, short-term memory, universal usability"
+                ]
+              }
+            },
+            "id": "m1-t1",
+            "skillId": "m1-l1"
+          },
+          {
+            "kind": "written",
+            "prompt": "Nenne die sieben Grundsätze der Benutzbarkeit (Dialoggestaltung).",
+            "answer": "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit.",
+            "points": [
+              "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit",
+              "Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Nenne die sieben Grundsätze der Benutzbarkeit (Dialoggestaltung).",
+                "answer": "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit.",
+                "points": [
+                  "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit",
+                  "Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit"
+                ]
+              },
+              "en": {
+                "prompt": "Name the seven usability (dialogue) principles.",
+                "answer": "Suitability for the task, self-descriptiveness, controllability, conformity with expectations, error tolerance, individualisation, suitability for learning.",
+                "points": [
+                  "task, self-description, controllability",
+                  "expectations, error tolerance, individualisation, learnability"
+                ]
+              }
+            },
+            "id": "m1-t2",
+            "skillId": "m1-l2"
+          },
+          {
+            "kind": "multiple-choice",
+            "prompt": "Ein Spiel speichert nur beim Beenden; stürzt es ab, ist der Fortschritt weg und es gibt kein Laden. Welche goldene Regel ist verletzt?",
+            "options": [
+              "Umkehrbarkeit",
+              "Konsistenz",
+              "Abgeschlossenheit",
+              "Kurzzeitgedächtnis entlasten"
+            ],
+            "answer": 0,
+            "explanation": "Umkehrbarkeit.",
+            "i18n": {
+              "de": {
+                "prompt": "Ein Spiel speichert nur beim Beenden; stürzt es ab, ist der Fortschritt weg und es gibt kein Laden. Welche goldene Regel ist verletzt?",
+                "explanation": "Umkehrbarkeit.",
+                "options": [
+                  "Umkehrbarkeit",
+                  "Konsistenz",
+                  "Abgeschlossenheit",
+                  "Kurzzeitgedächtnis entlasten"
+                ]
+              },
+              "en": {
+                "prompt": "A game saves only on exit; if it crashes, progress is lost and there is no load. Which golden rule is violated?",
+                "explanation": "Reversibility.",
+                "options": [
+                  "Reversibility",
+                  "Consistency",
+                  "Closure",
+                  "Reduce short-term memory load"
+                ]
+              }
+            },
+            "id": "m1-t3",
+            "skillId": "m1-l1"
+          },
+          {
+            "kind": "multiple-choice",
+            "prompt": "Eine Steuer-Software zeigt auf einer Seite 60 Eingabefelder. Welche goldene Regel ist verletzt?",
+            "options": [
+              "Konsistenz",
+              "Informatives Feedback",
+              "Kurzzeitgedächtnis entlasten",
+              "Universelle Benutzbarkeit"
+            ],
+            "answer": 2,
+            "explanation": "Kurzzeitgedächtnis entlasten.",
+            "i18n": {
+              "de": {
+                "prompt": "Eine Steuer-Software zeigt auf einer Seite 60 Eingabefelder. Welche goldene Regel ist verletzt?",
+                "explanation": "Kurzzeitgedächtnis entlasten.",
+                "options": [
+                  "Konsistenz",
+                  "Informatives Feedback",
+                  "Kurzzeitgedächtnis entlasten",
+                  "Universelle Benutzbarkeit"
+                ]
+              },
+              "en": {
+                "prompt": "Tax software shows 60 input fields on one page. Which golden rule is violated?",
+                "explanation": "Reduce short-term memory load.",
+                "options": [
+                  "Consistency",
+                  "Informative feedback",
+                  "Reduce short-term memory load",
+                  "Universal usability"
+                ]
+              }
+            },
+            "id": "m1-t4",
+            "skillId": "m1-l1"
+          },
+          {
+            "kind": "multiple-choice",
+            "prompt": "Ein Drucker druckt nach Klick, ohne Anzeige, ob der Auftrag angekommen ist. Welche goldene Regel ist verletzt?",
+            "options": [
+              "Informatives Feedback",
+              "Abgeschlossenheit",
+              "Benutzerkontrolle gewährleisten",
+              "Universelle Benutzbarkeit"
+            ],
+            "answer": 0,
+            "explanation": "Informatives Feedback.",
+            "i18n": {
+              "de": {
+                "prompt": "Ein Drucker druckt nach Klick, ohne Anzeige, ob der Auftrag angekommen ist. Welche goldene Regel ist verletzt?",
+                "explanation": "Informatives Feedback.",
+                "options": [
+                  "Informatives Feedback",
+                  "Abgeschlossenheit",
+                  "Benutzerkontrolle gewährleisten",
+                  "Universelle Benutzbarkeit"
+                ]
+              },
+              "en": {
+                "prompt": "A printer prints after a click with no sign the job arrived. Which golden rule is violated?",
+                "explanation": "Informative feedback.",
+                "options": [
+                  "Informative feedback",
+                  "Closure",
+                  "User control",
+                  "Universal usability"
+                ]
+              }
+            },
+            "id": "m1-t5",
+            "skillId": "m1-l1"
+          },
+          {
+            "kind": "multiple-choice",
+            "prompt": "Eine Smart-Home-App schaltet nachts selbst das Licht aus, ohne Einstellmöglichkeit. Welche goldene Regel ist verletzt?",
+            "options": [
+              "Konsistenz",
+              "Fehler vermeiden",
+              "Umkehrbarkeit",
+              "Benutzerkontrolle gewährleisten"
+            ],
+            "answer": 3,
+            "explanation": "Benutzerkontrolle gewährleisten.",
+            "i18n": {
+              "de": {
+                "prompt": "Eine Smart-Home-App schaltet nachts selbst das Licht aus, ohne Einstellmöglichkeit. Welche goldene Regel ist verletzt?",
+                "explanation": "Benutzerkontrolle gewährleisten.",
+                "options": [
+                  "Konsistenz",
+                  "Fehler vermeiden",
+                  "Umkehrbarkeit",
+                  "Benutzerkontrolle gewährleisten"
+                ]
+              },
+              "en": {
+                "prompt": "A smart home app turns off the light at night by itself, with no setting. Which golden rule is violated?",
+                "explanation": "User control.",
+                "options": [
+                  "Consistency",
+                  "Avoid errors",
+                  "Reversibility",
+                  "User control"
+                ]
+              }
+            },
+            "id": "m1-t6",
+            "skillId": "m1-l1"
+          }
+        ]
+      }
+    }
+  ],
+  "finalExam": {
+    "id": "final-exam",
+    "type": "final-exam",
+    "questions": [
+      {
+        "kind": "written",
+        "prompt": "Nenne die acht goldenen Regeln.",
+        "answer": "Konsistenz, Informatives Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle gewährleisten, Kurzzeitgedächtnis entlasten, Universelle Benutzbarkeit.",
+        "points": [
+          "Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden",
+          "Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Nenne die acht goldenen Regeln.",
+            "answer": "Konsistenz, Informatives Feedback, Abgeschlossenheit, Fehler vermeiden, Umkehrbarkeit, Benutzerkontrolle gewährleisten, Kurzzeitgedächtnis entlasten, Universelle Benutzbarkeit.",
+            "points": [
+              "Konsistenz, Feedback, Abgeschlossenheit, Fehler vermeiden",
+              "Umkehrbarkeit, Benutzerkontrolle, Kurzzeitgedächtnis, universelle Benutzbarkeit"
+            ]
+          },
+          "en": {
+            "prompt": "Name the eight golden rules.",
+            "answer": "Consistency, informative feedback, closure, avoid errors, reversibility, user control, reduce short-term memory load, universal usability.",
+            "points": [
+              "consistency, feedback, closure, avoid errors",
+              "reversibility, user control, short-term memory, universal usability"
+            ]
+          }
+        },
+        "id": "final-1",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "written",
+        "prompt": "Nenne die sieben Grundsätze der Benutzbarkeit (Dialoggestaltung).",
+        "answer": "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit.",
+        "points": [
+          "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit",
+          "Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Nenne die sieben Grundsätze der Benutzbarkeit (Dialoggestaltung).",
+            "answer": "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit, Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit.",
+            "points": [
+              "Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Steuerbarkeit",
+              "Erwartungskonformität, Fehlertoleranz, Individualisierbarkeit, Lernförderlichkeit"
+            ]
+          },
+          "en": {
+            "prompt": "Name the seven usability (dialogue) principles.",
+            "answer": "Suitability for the task, self-descriptiveness, controllability, conformity with expectations, error tolerance, individualisation, suitability for learning.",
+            "points": [
+              "task, self-description, controllability",
+              "expectations, error tolerance, individualisation, learnability"
+            ]
+          }
+        },
+        "id": "final-2",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Spiel speichert nur beim Beenden; stürzt es ab, ist der Fortschritt weg und es gibt kein Laden. Welche goldene Regel ist verletzt?",
+        "options": [
+          "Umkehrbarkeit",
+          "Konsistenz",
+          "Abgeschlossenheit",
+          "Kurzzeitgedächtnis entlasten"
+        ],
+        "answer": 0,
+        "explanation": "Umkehrbarkeit.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Spiel speichert nur beim Beenden; stürzt es ab, ist der Fortschritt weg und es gibt kein Laden. Welche goldene Regel ist verletzt?",
+            "explanation": "Umkehrbarkeit.",
+            "options": [
+              "Umkehrbarkeit",
+              "Konsistenz",
+              "Abgeschlossenheit",
+              "Kurzzeitgedächtnis entlasten"
+            ]
+          },
+          "en": {
+            "prompt": "A game saves only on exit; if it crashes, progress is lost and there is no load. Which golden rule is violated?",
+            "explanation": "Reversibility.",
+            "options": [
+              "Reversibility",
+              "Consistency",
+              "Closure",
+              "Reduce short-term memory load"
+            ]
+          }
+        },
+        "id": "final-3",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Eine Steuer-Software zeigt auf einer Seite 60 Eingabefelder. Welche goldene Regel ist verletzt?",
+        "options": [
+          "Konsistenz",
+          "Informatives Feedback",
+          "Kurzzeitgedächtnis entlasten",
+          "Universelle Benutzbarkeit"
+        ],
+        "answer": 2,
+        "explanation": "Kurzzeitgedächtnis entlasten.",
+        "i18n": {
+          "de": {
+            "prompt": "Eine Steuer-Software zeigt auf einer Seite 60 Eingabefelder. Welche goldene Regel ist verletzt?",
+            "explanation": "Kurzzeitgedächtnis entlasten.",
+            "options": [
+              "Konsistenz",
+              "Informatives Feedback",
+              "Kurzzeitgedächtnis entlasten",
+              "Universelle Benutzbarkeit"
+            ]
+          },
+          "en": {
+            "prompt": "Tax software shows 60 input fields on one page. Which golden rule is violated?",
+            "explanation": "Reduce short-term memory load.",
+            "options": [
+              "Consistency",
+              "Informative feedback",
+              "Reduce short-term memory load",
+              "Universal usability"
+            ]
+          }
+        },
+        "id": "final-4",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Drucker druckt nach Klick, ohne Anzeige, ob der Auftrag angekommen ist. Welche goldene Regel ist verletzt?",
+        "options": [
+          "Informatives Feedback",
+          "Abgeschlossenheit",
+          "Benutzerkontrolle gewährleisten",
+          "Universelle Benutzbarkeit"
+        ],
+        "answer": 0,
+        "explanation": "Informatives Feedback.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Drucker druckt nach Klick, ohne Anzeige, ob der Auftrag angekommen ist. Welche goldene Regel ist verletzt?",
+            "explanation": "Informatives Feedback.",
+            "options": [
+              "Informatives Feedback",
+              "Abgeschlossenheit",
+              "Benutzerkontrolle gewährleisten",
+              "Universelle Benutzbarkeit"
+            ]
+          },
+          "en": {
+            "prompt": "A printer prints after a click with no sign the job arrived. Which golden rule is violated?",
+            "explanation": "Informative feedback.",
+            "options": [
+              "Informative feedback",
+              "Closure",
+              "User control",
+              "Universal usability"
+            ]
+          }
+        },
+        "id": "final-5",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Eine Smart-Home-App schaltet nachts selbst das Licht aus, ohne Einstellmöglichkeit. Welche goldene Regel ist verletzt?",
+        "options": [
+          "Konsistenz",
+          "Fehler vermeiden",
+          "Umkehrbarkeit",
+          "Benutzerkontrolle gewährleisten"
+        ],
+        "answer": 3,
+        "explanation": "Benutzerkontrolle gewährleisten.",
+        "i18n": {
+          "de": {
+            "prompt": "Eine Smart-Home-App schaltet nachts selbst das Licht aus, ohne Einstellmöglichkeit. Welche goldene Regel ist verletzt?",
+            "explanation": "Benutzerkontrolle gewährleisten.",
+            "options": [
+              "Konsistenz",
+              "Fehler vermeiden",
+              "Umkehrbarkeit",
+              "Benutzerkontrolle gewährleisten"
+            ]
+          },
+          "en": {
+            "prompt": "A smart home app turns off the light at night by itself, with no setting. Which golden rule is violated?",
+            "explanation": "User control.",
+            "options": [
+              "Consistency",
+              "Avoid errors",
+              "Reversibility",
+              "User control"
+            ]
+          }
+        },
+        "id": "final-6",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Beim Online-Banking muss man für jede Überweisung neu alle Kontodaten eingeben, obwohl sie gespeichert sind. Welcher Grundsatz ist verletzt?",
+        "options": [
+          "Erwartungskonformität",
+          "Aufgabenangemessenheit",
+          "Individualisierbarkeit",
+          "Lernförderlichkeit"
+        ],
+        "answer": 1,
+        "explanation": "Aufgabenangemessenheit.",
+        "i18n": {
+          "de": {
+            "prompt": "Beim Online-Banking muss man für jede Überweisung neu alle Kontodaten eingeben, obwohl sie gespeichert sind. Welcher Grundsatz ist verletzt?",
+            "explanation": "Aufgabenangemessenheit.",
+            "options": [
+              "Erwartungskonformität",
+              "Aufgabenangemessenheit",
+              "Individualisierbarkeit",
+              "Lernförderlichkeit"
+            ]
+          },
+          "en": {
+            "prompt": "Online banking makes you enter all account data for every transfer although it is stored. Which principle is violated?",
+            "explanation": "Suitability for the task.",
+            "options": [
+              "Conformity with expectations",
+              "Suitability for the task",
+              "Individualisation",
+              "Suitability for learning"
+            ]
+          }
+        },
+        "id": "final-7",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Symbol ohne Text, das niemand versteht. Welcher Grundsatz ist verletzt?",
+        "options": [
+          "Aufgabenangemessenheit",
+          "Selbstbeschreibungsfähigkeit",
+          "Erwartungskonformität",
+          "Individualisierbarkeit"
+        ],
+        "answer": 1,
+        "explanation": "Selbstbeschreibungsfähigkeit.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Symbol ohne Text, das niemand versteht. Welcher Grundsatz ist verletzt?",
+            "explanation": "Selbstbeschreibungsfähigkeit.",
+            "options": [
+              "Aufgabenangemessenheit",
+              "Selbstbeschreibungsfähigkeit",
+              "Erwartungskonformität",
+              "Individualisierbarkeit"
+            ]
+          },
+          "en": {
+            "prompt": "An icon without text that nobody understands. Which principle is violated?",
+            "explanation": "Self-descriptiveness.",
+            "options": [
+              "Suitability for the task",
+              "Self-descriptiveness",
+              "Conformity with expectations",
+              "Individualisation"
+            ]
+          }
+        },
+        "id": "final-8",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Assistent erlaubt weder Zurück noch Überspringen. Welcher Grundsatz ist verletzt?",
+        "options": [
+          "Aufgabenangemessenheit",
+          "Selbstbeschreibungsfähigkeit",
+          "Individualisierbarkeit",
+          "Steuerbarkeit"
+        ],
+        "answer": 3,
+        "explanation": "Steuerbarkeit.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Assistent erlaubt weder Zurück noch Überspringen. Welcher Grundsatz ist verletzt?",
+            "explanation": "Steuerbarkeit.",
+            "options": [
+              "Aufgabenangemessenheit",
+              "Selbstbeschreibungsfähigkeit",
+              "Individualisierbarkeit",
+              "Steuerbarkeit"
+            ]
+          },
+          "en": {
+            "prompt": "A wizard allows neither going back nor skipping. Which principle is violated?",
+            "explanation": "Controllability.",
+            "options": [
+              "Suitability for the task",
+              "Self-descriptiveness",
+              "Individualisation",
+              "Controllability"
+            ]
+          }
+        },
+        "id": "final-9",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Die Steuerung einer Ampelanlage: sicherheitskritisch, jede Anforderung muss getestet nachgewiesen werden. Welches Vorgehensmodell passt?",
+        "options": [
+          "V-Modell",
+          "Prototyping",
+          "Extreme Programming (XP)",
+          "Scrum"
+        ],
+        "answer": 0,
+        "explanation": "V-Modell.",
+        "i18n": {
+          "de": {
+            "prompt": "Die Steuerung einer Ampelanlage: sicherheitskritisch, jede Anforderung muss getestet nachgewiesen werden. Welches Vorgehensmodell passt?",
+            "explanation": "V-Modell.",
+            "options": [
+              "V-Modell",
+              "Prototyping",
+              "Extreme Programming (XP)",
+              "Scrum"
+            ]
+          },
+          "en": {
+            "prompt": "Traffic light control: safety-critical, every requirement must be provably tested. Which process model fits?",
+            "explanation": "V-model.",
+            "options": [
+              "V-model",
+              "Prototyping",
+              "Extreme Programming (XP)",
+              "Scrum"
+            ]
+          }
+        },
+        "id": "final-10",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Verein möchte eine Webseite, weiß aber nicht, was darauf soll. Welches Vorgehensmodell passt?",
+        "options": [
+          "Wasserfallmodell",
+          "Spiralmodell",
+          "Prototyping",
+          "V-Modell"
+        ],
+        "answer": 2,
+        "explanation": "Prototyping.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Verein möchte eine Webseite, weiß aber nicht, was darauf soll. Welches Vorgehensmodell passt?",
+            "explanation": "Prototyping.",
+            "options": [
+              "Wasserfallmodell",
+              "Spiralmodell",
+              "Prototyping",
+              "V-Modell"
+            ]
+          },
+          "en": {
+            "prompt": "A club wants a website but doesn't know what should be on it. Which process model fits?",
+            "explanation": "Prototyping.",
+            "options": [
+              "Waterfall model",
+              "Spiral model",
+              "Prototyping",
+              "V-model"
+            ]
+          }
+        },
+        "id": "final-11",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Onlineshop soll alle paar Wochen neue Funktionen bekommen, je nach Verkaufszahlen. Welches Vorgehensmodell passt?",
+        "options": [
+          "Wasserfallmodell",
+          "Spiralmodell",
+          "V-Modell",
+          "Scrum"
+        ],
+        "answer": 3,
+        "explanation": "Scrum.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Onlineshop soll alle paar Wochen neue Funktionen bekommen, je nach Verkaufszahlen. Welches Vorgehensmodell passt?",
+            "explanation": "Scrum.",
+            "options": [
+              "Wasserfallmodell",
+              "Spiralmodell",
+              "V-Modell",
+              "Scrum"
+            ]
+          },
+          "en": {
+            "prompt": "An online shop should get new features every few weeks, depending on sales. Which process model fits?",
+            "explanation": "Scrum.",
+            "options": [
+              "Waterfall model",
+              "Spiral model",
+              "V-model",
+              "Scrum"
+            ]
+          }
+        },
+        "id": "final-12",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "written",
+        "prompt": "Szenario: Eine Lieferdienst-App: Bestellung startet sofort beim Tippen ohne Bestätigung, ein Abbrechen ist nicht möglich, Fehlermeldungen lauten nur „Code 17“. Wende zwei goldene Regeln und einen Grundsatz an, mit Begründung und Verbesserung.",
+        "answer": "Benutzerkontrolle gewährleisten ist verletzt, weil die Bestellung ohne Bestätigung startet; besser: „Jetzt bestellen?“ abfragen. Umkehrbarkeit ist verletzt, weil man nicht abbrechen kann; besser: Stornieren bis zur Zubereitung. Grundsatz Selbstbeschreibungsfähigkeit: „Code 17“ erklärt nichts; besser: verständliche Meldung.",
+        "points": [
+          "zwei goldene Regeln mit weil",
+          "ein Grundsatz mit weil",
+          "Verbesserungen"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Szenario: Eine Lieferdienst-App: Bestellung startet sofort beim Tippen ohne Bestätigung, ein Abbrechen ist nicht möglich, Fehlermeldungen lauten nur „Code 17“. Wende zwei goldene Regeln und einen Grundsatz an, mit Begründung und Verbesserung.",
+            "answer": "Benutzerkontrolle gewährleisten ist verletzt, weil die Bestellung ohne Bestätigung startet; besser: „Jetzt bestellen?“ abfragen. Umkehrbarkeit ist verletzt, weil man nicht abbrechen kann; besser: Stornieren bis zur Zubereitung. Grundsatz Selbstbeschreibungsfähigkeit: „Code 17“ erklärt nichts; besser: verständliche Meldung.",
+            "points": [
+              "zwei goldene Regeln mit weil",
+              "ein Grundsatz mit weil",
+              "Verbesserungen"
+            ]
+          },
+          "en": {
+            "prompt": "Scenario: a delivery app: the order starts at once on tapping without confirmation, cancelling is impossible, error messages only say “Code 17”. Apply two golden rules and one principle, with reasons and improvements.",
+            "answer": "User control is violated because the order starts without confirmation; better: ask “order now?”. Reversibility is violated because you can't cancel; better: allow cancelling until preparation. Principle self-descriptiveness: “Code 17” explains nothing; better: a clear message.",
+            "points": [
+              "two golden rules with because",
+              "one principle with because",
+              "improvements"
+            ]
+          }
+        },
+        "id": "final-13",
+        "skillId": "m1-l4"
+      },
+      {
+        "kind": "written",
+        "prompt": "Szenario: Ein Krankenhaus lässt eine Software zur Medikamentendosierung entwickeln; Fehler gefährden Patienten. Wähle ein Vorgehensmodell, begründe es und schließe ein anderes aus.",
+        "answer": "Ich wähle das V-Modell, weil die Software sicherheitskritisch ist und jede Funktion nachweisbar getestet werden muss. Im V-Modell hat jede Entwicklungsstufe eine passende Teststufe und alles wird dokumentiert. Scrum passt weniger, weil Dokumentation und Testnachweise dort nicht im Mittelpunkt stehen.",
+        "points": [
+          "V-Modell",
+          "sicherheitskritisch / Testnachweise",
+          "Teststufen je Phase",
+          "anderes Modell ausgeschlossen"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Szenario: Ein Krankenhaus lässt eine Software zur Medikamentendosierung entwickeln; Fehler gefährden Patienten. Wähle ein Vorgehensmodell, begründe es und schließe ein anderes aus.",
+            "answer": "Ich wähle das V-Modell, weil die Software sicherheitskritisch ist und jede Funktion nachweisbar getestet werden muss. Im V-Modell hat jede Entwicklungsstufe eine passende Teststufe und alles wird dokumentiert. Scrum passt weniger, weil Dokumentation und Testnachweise dort nicht im Mittelpunkt stehen.",
+            "points": [
+              "V-Modell",
+              "sicherheitskritisch / Testnachweise",
+              "Teststufen je Phase",
+              "anderes Modell ausgeschlossen"
+            ]
+          },
+          "en": {
+            "prompt": "Scenario: a hospital commissions medication dosing software; mistakes endanger patients. Choose a process model, justify it and rule out another.",
+            "answer": "I choose the V-model because the software is safety-critical and every function must be provably tested. In the V-model every development level has a matching test level and everything is documented. Scrum fits less because documentation and test proof are not its focus.",
+            "points": [
+              "V-model",
+              "safety-critical / test proof",
+              "test level per phase",
+              "another model ruled out"
+            ]
+          }
+        },
+        "id": "final-14",
+        "skillId": "m1-l4"
+      }
+    ]
+  }
+}

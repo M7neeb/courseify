@@ -54,6 +54,14 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 23
   },
   {
+    id: 'softwareentwicklung-kompakt',
+    title: 'Softwareentwicklung kompakt: Regeln und Vorgehensmodelle anwenden',
+    subject: 'Softwareentwicklung',
+    summary: 'Die acht goldenen Regeln, die sieben Grundsätze der Benutzbarkeit und die Wahl des Vorgehensmodells in einer Sitzung, mit Antwortschema und einem Probetest aus Szenarien.',
+    version: '1.1',
+    lessons: 4
+  },
+  {
     id: 'datenbanken-erm',
     title: 'Datenbanken: ER-Modell, Schlüssel und Tabellen',
     subject: 'Datenbanken',
