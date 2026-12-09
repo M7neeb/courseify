@@ -28,6 +28,8 @@
   import Sheet from './features/sheet/Sheet.svelte';
   import Play from './features/play/Play.svelte';
   import GamesHub from './features/games/GamesHub.svelte';
+  import Arcade from './features/games/Arcade.svelte';
+  import AchievementToast from './features/play/AchievementToast.svelte';
   import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
   import Drills from './features/drills/Drills.svelte';
   import MockExam from './features/challenge/MockExam.svelte';
@@ -291,6 +293,8 @@
           <Trash />
         {:else if route.name === 'drills'}
           {#key route.id}<Drills id={route.id} />{/key}
+        {:else if route.name === 'games' && route.game}
+          <Arcade game={route.game} daily={route.daily} />
         {:else if route.name === 'games'}
           <GamesHub />
         {:else if route.name === 'play'}
@@ -305,6 +309,10 @@
 
 {#if !courseRoute && !app.focusMode && app.ready && !hidesTabBar(route)}
   <TabBar />
+{/if}
+
+{#if isGamesRoute(route)}
+  <AchievementToast />
 {/if}
 
 {#if app.toast}

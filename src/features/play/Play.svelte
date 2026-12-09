@@ -11,7 +11,6 @@
   import Analysis from './Analysis.svelte';
   import FriendGame from './FriendGame.svelte';
   import Achievements from './Achievements.svelte';
-  import AchievementToast from './AchievementToast.svelte';
   import Puzzles from './Puzzles.svelte';
   import Rush from './Rush.svelte';
   import DailyPuzzle from './DailyPuzzle.svelte';
@@ -91,5 +90,3 @@
     <BotPicker />
   {/if}
 </section>
-
-<AchievementToast />

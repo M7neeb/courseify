@@ -62,3 +62,16 @@ test('the games hub has its own route', () => {
   assert.equal(formatHash({ name: 'games' }), '#/games');
   assert.deepEqual(parseHash('#/play/review/x'), { name: 'play', view: 'review', id: 'x' });
 });
+
+test('Minesweeper, Sudoku, the daily Sudoku and 2048 have their own addresses', () => {
+  for (const route of [
+    { name: 'games', game: 'minesweeper' },
+    { name: 'games', game: 'sudoku' },
+    { name: 'games', game: 'sudoku', daily: true },
+    { name: 'games', game: '2048' }
+  ] as const) {
+    assert.deepEqual(parseHash(formatHash(route)), route);
+  }
+  assert.equal(formatHash({ name: 'games', game: 'sudoku', daily: true }), '#/games/sudoku/daily');
+  assert.deepEqual(parseHash('#/games/tetris'), { name: 'games' });
+});

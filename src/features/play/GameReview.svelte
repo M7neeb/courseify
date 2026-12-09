@@ -3,6 +3,7 @@
   // game graph with its key moments, accuracy, a game rating, how many moves of each class, and a
   // grade per phase. Then move by move: the coach explains every move, shows the best move and
   // what happens next, and lets you retry your own mistakes.
+  import { typingIn } from '../../ui/keys.ts';
   import { onDestroy, onMount } from 'svelte';
   import { Chess, type Square } from 'chess.js';
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
@@ -119,8 +120,7 @@
     else go(ply + by);
   }
   function onKey(event: KeyboardEvent) {
-    const target = event.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+    if (typingIn(event.target)) return;
     // Alt+arrow is the browser's back and forward.
     if (event.altKey || event.ctrlKey || event.metaKey || !review) return;
     if (event.key === 'ArrowLeft') {

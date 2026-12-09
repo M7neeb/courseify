@@ -49,7 +49,7 @@ test('two players finish a game on one device; it is saved, reviewable and earns
   await expect(page.locator('.cf-sum-player').nth(1)).toContainText('Alex');
 
   await page.goto('./#/play/achievements');
-  await expect(page.getByTestId('achievement-count')).toHaveText('1 of 31 earned');
+  await expect(page.getByTestId('achievement-count')).toHaveText('1 of 40 earned');
   await expect(page.locator('li[data-id="friend-game"]')).toHaveClass(/earned/);
 });
 
@@ -87,4 +87,15 @@ test('the analysis board shows engine lines and can hand its position to a bot g
   await page.locator('.cf-bot-play').click();
   await expect(page.locator('.cf-pieces .cf-piece[data-on="c5"]')).toBeAttached();
   await expect(page.getByText('Rated', { exact: true })).toHaveCount(0);
+});
+
+test('arrow keys still step through moves after a board switch was tapped', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await page.goto('./#/play/analysis');
+  await move(page, 'e2', 'e4');
+  await move(page, 'e7', 'e5');
+  await page.locator('.cf-board-settings > summary').click();
+  await page.getByRole('checkbox', { name: 'Show coordinates' }).click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.cf-pieces .cf-piece[data-on="e7"]')).toBeAttached();
 });

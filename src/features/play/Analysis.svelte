@@ -2,6 +2,7 @@
   // The analysis board: move either side's pieces freely, from the start, a pasted position or a
   // saved game, with the engine's view of the position (eval bar and its three best lines).
   // Playing a different move from the middle of the line replaces the rest of the line.
+  import { typingIn } from '../../ui/keys.ts';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { Chess } from 'chess.js';
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
@@ -144,7 +145,7 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if ((e.target as HTMLElement | null)?.closest('input, textarea')) return;
+    if (typingIn(e.target)) return;
     if (e.key === 'ArrowLeft') go(ply - 1);
     else if (e.key === 'ArrowRight') go(ply + 1);
     else if (e.key === 'Home') go(0);

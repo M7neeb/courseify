@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The Games page: one card per game. Chess is the only one so far; the others get their own
-  // card when they are ready.
+  // The Games page: chess first, then Minesweeper, Sudoku and 2048, each with its best result and
+  // a way back into an unfinished game.
   import { onMount } from 'svelte';
   import MiniBoard from '../../ui/chess/MiniBoard.svelte';
   import { START_FEN } from '../../core/chess.ts';
@@ -9,6 +9,8 @@
   import { chess, gameFens, loadChess, unfinishedGame } from '../play/chessStore.svelte.ts';
   import { dailyStreak, dayKey } from '../../core/puzzles.ts';
   import { t } from '../../i18n/i18n.ts';
+  import { formatTime } from '../../core/arcade.ts';
+  import { isOver } from '../../core/minesweeper.ts';
 
   onMount(() => void loadChess());
 
@@ -19,6 +21,12 @@
   const daily = $derived(chess.record.puzzles?.daily ?? {});
   const streak = $derived(dailyStreak(daily, today));
   const puzzleRating = $derived(chess.record.puzzles?.rating);
+  const arc = $derived(chess.record.arcade);
+  const minesWaiting = $derived(!!arc?.mines.current && arc.mines.current.board.mines.length > 0 && !isOver(arc.mines.current.board));
+  const minesBest = $derived(arc ? (['hard', 'medium', 'easy'] as const).find((l) => arc.mines.best[l] !== undefined) : undefined);
+  const sudokuBest = $derived(arc ? (['expert', 'hard', 'medium', 'easy'] as const).find((l) => arc.sudoku.best[l] !== undefined) : undefined);
+  const sudokuToday = $derived(arc?.sudoku.daily[today]);
+  const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
   const pools = $derived(RATING_POOLS.filter((p) => (chess.record.ratings?.[p]?.games ?? 0) > 0));
 </script>
 
@@ -84,4 +92,41 @@
     {#if streak > 0}<span class="cf-daily-card-streak">{t('daily.streak', { n: streak })}</span>{/if}
     <span class="btn" class:primary={!daily[today]}>{daily[today] ? t('daily.view') : t('daily.play')}</span>
   </a>
+  <div class="cf-arcade-cards">
+    <article class="cf-arcade-card" aria-labelledby="cf-card-mines" data-testid="card-minesweeper">
+      <a class="cf-arcade-card-art" href="#/games/minesweeper" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-mines">{#each [0, 1, 2, 3] as r (r)}{#each [0, 1, 2, 3] as c (c)}<rect x={4 + c * 13.5} y={4 + r * 13.5} width="12" height="12" rx="2" class:open={(r + c) % 3 !== 0 || r === 3} />{/each}{/each}<path class="cf-art-flag" d="M21 21V9l7 3.2-7 3.2" /><text x="10" y="56">1</text><text x="37" y="29">2</text></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-mines">{t('mines.title')}</h2>
+        <p>{minesBest && arc ? t('arcade.bestAt', { level: t('mines.level.' + minesBest), time: formatTime(arc.mines.best[minesBest]!) }) : t('mines.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/minesweeper">{minesWaiting ? t('arcade.continue') : t('arcade.play')}</a>
+    </article>
+
+    <article class="cf-arcade-card" aria-labelledby="cf-card-sudoku" data-testid="card-sudoku">
+      <a class="cf-arcade-card-art" href="#/games/sudoku" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-sudoku"><rect x="4" y="4" width="52" height="52" rx="3" /><path d="M21.3 4v52M38.6 4v52M4 21.3h52M4 38.6h52" /><text x="8" y="18">5</text><text x="43" y="18">3</text><text x="26" y="35">9</text><text x="8" y="52">7</text><text x="43" y="52">1</text></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-sudoku">{t('sudoku.title')}</h2>
+        <p>{sudokuBest && arc ? t('arcade.bestAt', { level: t('sudoku.level.' + sudokuBest), time: formatTime(arc.sudoku.best[sudokuBest]!) }) : t('sudoku.text')}</p>
+      </div>
+      <div class="cf-arcade-card-actions">
+        <a class="btn primary" href="#/games/sudoku">{arc?.sudoku.current ? t('arcade.continue') : t('arcade.play')}</a>
+        <a class="btn" href="#/games/sudoku/daily" data-testid="sudoku-daily-link">{sudokuToday ? t('sudoku.dailyDoneShort') : t('sudoku.dailyTitle')}</a>
+      </div>
+    </article>
+
+    <article class="cf-arcade-card" aria-labelledby="cf-card-2048" data-testid="card-2048">
+      <a class="cf-arcade-card-art" href="#/games/2048" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-2048"><rect class="t2" x="4" y="4" width="24" height="24" rx="3" /><rect class="t8" x="32" y="4" width="24" height="24" rx="3" /><rect class="t64" x="4" y="32" width="24" height="24" rx="3" /><rect class="t2048" x="32" y="32" width="24" height="24" rx="3" /><text x="16" y="21">2</text><text x="44" y="21">8</text><text x="16" y="49">64</text><text x="44" y="48" class="small">2048</text></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-2048">{t('g2048.title')}</h2>
+        <p>{arc?.g2048.best ? t('g2048.bestLine', { score: arc.g2048.best, tile: arc.g2048.bestTile }) : t('g2048.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/2048">{g2048Waiting ? t('arcade.continue') : t('arcade.play')}</a>
+    </article>
+  </div>
 </section>

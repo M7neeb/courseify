@@ -36,6 +36,21 @@
       <path d="M19 27h26" fill="none" stroke-width="3" />
       <path d="M25 17v6M39 17v6" fill="none" stroke-width="3" stroke-linecap="round" />
       <path d="m26 35 4 4 8-8" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    {:else if category === 'mines'}
+      <!-- a mine -->
+      <circle cx="32" cy="32" r="8.5" />
+      <path d="M32 18v6M32 40v6M18 32h6M40 32h6M22 22l4 4M38 38l4 4M42 22l-4 4M26 38l-4 4" fill="none" stroke-width="3" stroke-linecap="round" />
+    {:else if category === 'sudoku'}
+      <!-- a grid with a number -->
+      <rect x="18" y="18" width="28" height="28" rx="2" fill="none" stroke-width="2.6" />
+      <path d="M27.3 18v28M36.6 18v28M18 27.3h28M18 36.6h28" fill="none" stroke-width="1.6" />
+      <path d="M30 21.5h4.5l-3 4.2" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    {:else if category === 'g2048'}
+      <!-- four tiles -->
+      <rect x="18" y="18" width="12.5" height="12.5" rx="2" />
+      <rect x="33.5" y="18" width="12.5" height="12.5" rx="2" />
+      <rect x="18" y="33.5" width="12.5" height="12.5" rx="2" />
+      <rect x="33.5" y="33.5" width="12.5" height="12.5" rx="2" fill="none" stroke-width="2.4" />
     {:else}
       <!-- two pawns -->
       <circle cx="25" cy="25" r="4.5" />

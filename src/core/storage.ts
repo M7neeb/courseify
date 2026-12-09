@@ -3,6 +3,7 @@
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ActivityDay } from './activity.ts';
+import { readArcade } from './arcade.ts';
 import type { Backup, ChessRecord, Course, CourseMastery, CourseMeta, CourseProgress, SavedGame, Settings, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
@@ -170,7 +171,8 @@ export const storage = {
     const ratings = readPools(saved?.ratings);
     const puzzles = readPuzzleRecord(saved?.puzzles);
     const achievements = readAchievements(saved?.achievements);
-    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}), ...(puzzles ? { puzzles } : {}), ...(achievements ? { achievements } : {}) };
+    const arcade = readArcade(saved?.arcade);
+    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}), ...(puzzles ? { puzzles } : {}), ...(achievements ? { achievements } : {}), ...(arcade ? { arcade } : {}) };
   },
   async saveChess(record: ChessRecord): Promise<void> {
     writes++;

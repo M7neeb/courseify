@@ -498,3 +498,207 @@ html:root[data-area='games'][data-area] {
   .cf-friend-names { grid-template-columns: 1fr; }
   .cf-friend-start { justify-self: stretch; }
 }
+
+/* ---------- Minesweeper, Sudoku, 2048: shared ---------- */
+.cf-arcade { display: grid; gap: 14px; justify-items: start; }
+.cf-arcade > * { max-width: 100%; }
+.cf-arcade-head { width: 100%; }
+.cf-arcade-head h1 { margin: 0; }
+.cf-arcade-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-chip.confirm { background: var(--g-warn); color: #1f1e1c; }
+.cf-arcade-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cf-arcade-stat {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px;
+  background: var(--g-panel); border-radius: 6px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.cf-arcade-stat svg { width: 16px; height: 16px; color: var(--g-bad); }
+.cf-arcade-time { min-width: 72px; justify-content: center; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+.cf-arcade-best { color: var(--g-muted); font-size: 0.9rem; }
+.cf-arcade-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-arcade-controls .btn svg { width: 16px; height: 16px; }
+.cf-arcade-result {
+  display: grid; gap: 6px; padding: 14px 16px; border-radius: 8px; background: var(--g-panel);
+  border-left: 4px solid var(--g-bad); width: min(100%, 460px);
+}
+.cf-arcade-result[data-won='true'] { border-left-color: var(--g-go); }
+.cf-arcade-result p { margin: 0; }
+.cf-arcade-result-title { font-size: 1.25rem; font-weight: 800; }
+.cf-arcade-newbest { color: var(--g-go); font-weight: 800; }
+.cf-arcade-result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cf-arcade .cf-help-switch { margin-top: 4px; }
+.cf-arcade > p.muted { margin: 0; max-width: 60ch; }
+.cf-arcade-howto { margin-top: 4px !important; }
+
+/* ---------- Minesweeper ---------- */
+.cf-mines-scroll { max-width: 100%; overflow-x: auto; }
+.cf-mines-board {
+  /* Fits the screen width (page padding and the board's own padding taken off), between 18 and 36px. */
+  --cell: clamp(18px, calc((100vw - 48px) / var(--cols)), 36px);
+  display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); gap: 0;
+  padding: 6px; background: var(--g-panel); border-radius: 8px; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.cf-mine-cell {
+  width: var(--cell); height: var(--cell); padding: 0; border: 0; margin: 0;
+  display: grid; place-items: center; font: inherit; font-weight: 900; font-size: calc(var(--cell) * 0.58); line-height: 1;
+  background: #5d6b4a; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 3px; outline-offset: -2px; cursor: pointer; -webkit-touch-callout: none;
+}
+.cf-mine-cell.alt { background: #66754f; }
+.cf-mine-cell:not(.open):hover { filter: brightness(1.12); }
+.cf-mine-cell.open { background: #2b2a27; box-shadow: none; cursor: default; }
+.cf-mine-cell.open.alt { background: #302f2c; }
+.cf-mine-cell.hint { box-shadow: inset 0 0 0 3px var(--g-go); animation: cf-pulse 1s ease-in-out infinite; }
+.cf-mine-cell.boom { background: var(--g-bad) !important; }
+.cf-mine-cell:focus-visible { outline: 2px solid #fff; }
+.cf-mine-cell[data-n='1'] { color: #7fb2e5; }
+.cf-mine-cell[data-n='2'] { color: #8fc760; }
+.cf-mine-cell[data-n='3'] { color: #ef7a6e; }
+.cf-mine-cell[data-n='4'] { color: #c49be8; }
+.cf-mine-cell[data-n='5'] { color: #f0b24a; }
+.cf-mine-cell[data-n='6'] { color: #5fd0c8; }
+.cf-mine-cell[data-n='7'] { color: #f2f2f2; }
+.cf-mine-cell[data-n='8'] { color: #9c9a97; }
+.cf-mine-cell svg { width: 70%; height: 70%; }
+.cf-mine-flag { fill: #ef5b4f; stroke: #f5f0e8; }
+.cf-mine-bomb { fill: #151412; stroke: #151412; }
+.cf-mine-cell.boom .cf-mine-bomb { fill: #fff; stroke: #fff; }
+.cf-mine-wrong { stroke: #ef5b4f; fill: none; }
+.cf-mines-flagmode[aria-pressed='true'] { background: #ef5b4f; color: #fff; }
+.cf-mines-flagmode svg { color: #ef5b4f; }
+.cf-mines-flagmode[aria-pressed='true'] svg { color: #fff; }
+@keyframes cf-pulse { 50% { box-shadow: inset 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .cf-mine-cell.hint { animation: none; } }
+
+/* ---------- Sudoku ---------- */
+.cf-sudoku-layout { display: grid; grid-template-columns: minmax(0, min(520px, 100dvh - 280px)) minmax(240px, 320px); gap: 24px; align-items: start; width: 100%; }
+.cf-sudoku-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 3px; aspect-ratio: 1; width: 100%; box-sizing: border-box;
+  background: #6b6863; border: 3px solid #6b6863; border-radius: 6px; overflow: hidden;
+}
+.cf-sudoku-box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1px; background: #b9b6b0; min-width: 0; }
+.cf-sudoku-cell {
+  position: relative; display: grid; place-items: center; padding: 0; border: 0; min-width: 0; min-height: 0;
+  background: #f3f1ec; color: #2f6fb3; font: inherit; font-size: clamp(1.1rem, 5.2vw, 1.7rem); font-weight: 600; cursor: pointer;
+}
+.cf-sudoku-cell.given { color: #1f1e1c; font-weight: 800; }
+.cf-sudoku-cell.peer { background: #e3e7d9; }
+.cf-sudoku-cell.same { background: #cfe0b4; }
+.cf-sudoku-cell.sel { background: #a9cf7e; }
+.cf-sudoku-cell.wrong { color: #c62f26; background: #f6d4cf; }
+.cf-sudoku-cell.wrong.sel { background: #efb9b1; }
+.cf-sudoku-cell:focus-visible { outline: 3px solid var(--g-go-edge); outline-offset: -3px; z-index: 1; }
+.cf-sudoku-notes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 2px; font-size: clamp(0.5rem, 2vw, 0.68rem); font-weight: 700; color: #6b6863; }
+.cf-sudoku-notes span { display: grid; place-items: center; }
+.cf-sudoku-grid[data-state='solved'] .cf-sudoku-cell { cursor: default; }
+.cf-sudoku-side { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.cf-sudoku-side p { margin: 0; }
+.cf-sudoku-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cf-sudoku-key {
+  min-width: 0; display: grid; justify-items: center; gap: 0; padding: 8px 0 6px; border: 0; border-radius: 6px;
+  background: var(--g-raised); color: var(--g-text); font: inherit; cursor: pointer;
+}
+.cf-sudoku-key:hover:not(:disabled) { background: var(--g-raised-hover); }
+.cf-sudoku-key:disabled { opacity: 0.35; cursor: default; }
+.cf-sudoku-key-n { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.cf-sudoku-key-left { color: var(--g-muted); font-size: 0.72rem; font-weight: 700; }
+.cf-sudoku-tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.cf-sudoku-tools .btn { justify-content: center; }
+.cf-sudoku-tools .btn[aria-pressed='true'] { background: var(--g-go); color: #fff; }
+.cf-sudoku-check { padding: 10px 12px; border-radius: 6px; background: rgba(212, 71, 63, 0.18); color: #ffb3ab; font-weight: 700; }
+.cf-sudoku-new { justify-self: start; }
+
+/* ---------- 2048 ---------- */
+.cf-2048-score { display: grid; justify-items: center; min-width: 96px; padding: 6px 14px; background: var(--g-panel); border-radius: 6px; }
+.cf-2048-score-label { color: var(--g-muted); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.cf-2048-score strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.cf-2048-board {
+  --gap: 10px;
+  position: relative; width: min(100%, 460px); aspect-ratio: 1; padding: var(--gap);
+  background: #1f1e1c; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-sizing: border-box;
+}
+.cf-2048-slot, .cf-2048-tile {
+  position: absolute; top: var(--gap); left: var(--gap);
+  width: calc((100% - 5 * var(--gap)) / 4); height: calc((100% - 5 * var(--gap)) / 4);
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+}
+.cf-2048-slot { background: #2f2d2a; border-radius: 6px; }
+.cf-2048-tile { transition: transform 110ms ease-out; z-index: 1; }
+.cf-2048-tile > span {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6px;
+  background: var(--tile, #4a4744); color: var(--ink, #fff); font-weight: 900; font-size: clamp(1.2rem, 7vw, 2.3rem);
+  font-variant-numeric: tabular-nums;
+}
+.cf-2048-tile.fresh > span { animation: cf-tile-in 160ms 90ms ease-out backwards; }
+.cf-2048-tile.merged > span { animation: cf-tile-pop 180ms ease-out; }
+.cf-2048-tile[data-v='2'] { --tile: #4a4744; }
+.cf-2048-tile[data-v='4'] { --tile: #5b5751; }
+.cf-2048-tile[data-v='8'] { --tile: #5e7a3a; }
+.cf-2048-tile[data-v='16'] { --tile: #6f9142; }
+.cf-2048-tile[data-v='32'] { --tile: #81b64c; }
+.cf-2048-tile[data-v='64'] { --tile: #9bcc5e; --ink: #1f1e1c; }
+.cf-2048-tile[data-v='128'] { --tile: #e5a33d; --ink: #1f1e1c; }
+.cf-2048-tile[data-v='256'] { --tile: #ea8f33; }
+.cf-2048-tile[data-v='512'] { --tile: #e5712f; }
+.cf-2048-tile[data-v='1024'] { --tile: #d4473f; }
+.cf-2048-tile[data-v='1024'] > span, .cf-2048-tile[data-v='2048'] > span, .cf-2048-tile[data-v='4096'] > span, .cf-2048-tile[data-v='big'] > span { font-size: clamp(0.95rem, 5.4vw, 1.8rem); }
+.cf-2048-tile[data-v='2048'] { --tile: #f2c94c; --ink: #1f1e1c; }
+.cf-2048-tile[data-v='4096'] { --tile: #f5f2ea; --ink: #1f1e1c; }
+.cf-2048-tile[data-v='big'] { --tile: #ffffff; --ink: #1f1e1c; }
+.cf-2048-over {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center;
+  background: rgba(31, 30, 28, 0.82); border-radius: 10px; padding: 16px;
+}
+.cf-2048-over p { margin: 0; }
+@keyframes cf-tile-in { from { transform: scale(0.2); opacity: 0; } }
+@keyframes cf-tile-pop { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-2048-tile { transition: none; }
+  .cf-2048-tile > span { animation: none !important; }
+}
+
+/* ---------- the three cards on the Games page ---------- */
+.cf-arcade-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cf-arcade-card {
+  display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 16px;
+  background: var(--g-panel); border-radius: 10px;
+}
+.cf-arcade-card-art { display: block; width: 72px; }
+.cf-arcade-card-art svg { display: block; width: 72px; height: 72px; }
+.cf-arcade-card-text { display: grid; gap: 4px; align-content: start; }
+.cf-arcade-card-text h2 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.cf-arcade-card-text p { margin: 0; color: var(--g-muted); font-size: 0.92rem; line-height: 1.4; }
+.cf-arcade-card > .btn, .cf-arcade-card-actions .btn { justify-content: center; }
+.cf-arcade-card-actions { display: grid; gap: 8px; }
+.cf-art-mines rect { fill: #66754f; }
+.cf-art-mines rect.open { fill: #2b2a27; }
+.cf-art-mines text { fill: #7fb2e5; font-size: 11px; font-weight: 900; }
+.cf-art-mines text + text { fill: #8fc760; }
+.cf-art-flag { fill: #ef5b4f; }
+.cf-art-sudoku rect { fill: #f3f1ec; }
+.cf-art-sudoku path { stroke: #8d8a85; stroke-width: 1.5; fill: none; }
+.cf-art-sudoku text { fill: #1f1e1c; font-size: 11px; font-weight: 800; }
+.cf-art-2048 rect { fill: #4a4744; }
+.cf-art-2048 .t8 { fill: #5e7a3a; }
+.cf-art-2048 .t64 { fill: #9bcc5e; }
+.cf-art-2048 .t2048 { fill: #f2c94c; }
+.cf-art-2048 text { fill: #fff; font-size: 11px; font-weight: 900; text-anchor: middle; }
+.cf-art-2048 text.small { font-size: 8px; fill: #1f1e1c; }
+.cf-art-2048 text:nth-of-type(3) { fill: #1f1e1c; }
+
+@media (max-width: 900px) {
+  .cf-sudoku-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .cf-sudoku-pad { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .cf-sudoku-key { padding: 6px 0 4px; }
+  .cf-sudoku-key-n { font-size: 1.3rem; }
+  .cf-sudoku-tools { grid-template-columns: repeat(4, 1fr); }
+  .cf-sudoku-tools .btn { padding-inline: 4px; font-size: 0.85rem; }
+}
+@media (max-width: 720px) {
+  .cf-arcade-cards { grid-template-columns: minmax(0, 1fr); }
+  .cf-arcade-card { grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 14px; padding: 14px; }
+  .cf-arcade-card-art, .cf-arcade-card-art svg { width: 60px; height: 60px; }
+  .cf-arcade-card > .btn, .cf-arcade-card-actions { grid-column: 1 / -1; }
+  .cf-arcade-card-actions { grid-template-columns: 1fr 1fr; }
+}

@@ -10,6 +10,7 @@ import { bookMove, botById, botSearch, fallbackLevel, lineScore, pickStyledMove,
 import { canMate } from '../../core/clock.ts';
 import { applyResult, poolFor, poolRating } from '../../core/rating.ts';
 import { START_FEN } from '../../core/chess.ts';
+import { emptyArcade, type ArcadeRecord } from '../../core/arcade.ts';
 import type { ChessRecord, PositionEval, PuzzleRecord, SavedGame } from '../../core/types.ts';
 import { analyse, type EngineLine } from '../../ui/chess/stockfish.ts';
 import { think } from '../../ui/chess/engine.ts';
@@ -344,6 +345,22 @@ export async function runReview(id: string): Promise<boolean> {
 }
 
 /** Saves puzzle progress (rated puzzles, Puzzle Rush, the daily puzzle). */
+/** The record of Minesweeper, Sudoku and 2048 (empty until one is played). */
+export function arcadeRecord(): ArcadeRecord {
+  return chess.record.arcade ?? emptyArcade();
+}
+
+/** Saves it; a finished game or a new best also checks the achievements. */
+export async function saveArcade(next: ArcadeRecord, check = false): Promise<void> {
+  chess.record.arcade = next;
+  try {
+    await storage.saveChess($state.snapshot(chess.record) as ChessRecord);
+  } catch {
+    /* the next save tries again */
+  }
+  if (check) await checkAchievements();
+}
+
 export async function savePuzzles(next: PuzzleRecord): Promise<void> {
   chess.record.puzzles = next;
   try {

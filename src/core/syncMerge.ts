@@ -19,6 +19,7 @@ import type {
   SkillMastery,
   TrashedCourse
 } from './types.ts';
+import { mergeArcade } from './arcade.ts';
 import { analyzeImport } from './import.ts';
 import { reviewInterval } from './exercise.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
@@ -483,6 +484,8 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
   if (puzzles) out.puzzles = puzzles;
   const achievements = mergeAchievements(l.achievements, r.achievements);
   if (achievements) out.achievements = achievements;
+  const arcade = mergeArcade(l.arcade, r.arcade);
+  if (arcade) out.arcade = arcade;
   return out;
 }
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   // A game against a bot. Every move is saved, so a game can be left and continued later (the
   // clocks stop while you are away). With a clock you can premove while the bot thinks.
+  import { typingIn } from '../../ui/keys.ts';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { Chess, type Move, type Square } from 'chess.js';
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
@@ -475,8 +476,7 @@
   }
 
   function onKey(event: KeyboardEvent) {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable]')) return;
+    if (typingIn(event.target)) return;
     if (event.key === 'ArrowLeft') view(activePly - 1);
     else if (event.key === 'ArrowRight') view(activePly + 1);
     else if (event.key === 'ArrowUp' || event.key === 'Home') view(0);

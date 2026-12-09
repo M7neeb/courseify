@@ -1,6 +1,8 @@
 // All shared data shapes live here. Content (Course) is read-only; user data
 // (progress, settings, library meta) is stored separately and refers to content by stable ids.
 
+import type { ArcadeRecord } from './arcade.ts';
+
 import type { ColorTheme } from './themes.ts';
 import type { ActivityDay } from './activity.ts';
 
@@ -611,6 +613,8 @@ export interface ChessRecord {
   puzzles?: PuzzleRecord;
   /** Achievements earned, by id: when each was first earned. */
   achievements?: Record<string, string>;
+  /** Minesweeper, Sudoku and 2048. Kept here so they share the chess record's saving, backup and sync. */
+  arcade?: ArcadeRecord;
 }
 
 export type RushMode = 'three' | 'five' | 'survival';
@@ -699,6 +703,9 @@ export interface BlockContext {
 /** Pages of the Chess section: bots (default), a game, its review, games, endgames, free board. */
 export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board' | 'puzzles' | 'rush' | 'daily' | 'analysis' | 'friend' | 'achievements';
 
+/** The games beside chess, as they appear in the address: #/games/minesweeper and so on. */
+export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048';
+
 export type Route =
   | { name: 'home' }
   | { name: 'library' }
@@ -707,7 +714,7 @@ export type Route =
   | { name: 'import' }
   | { name: 'prompt' }
   | { name: 'settings'; courseId?: string }
-  | { name: 'games' }
+  | { name: 'games'; game?: ArcadeGame; daily?: boolean }
   | { name: 'play'; view?: ChessView; id?: string }
   | { name: 'drills'; id?: string }
   | { name: 'profile' }

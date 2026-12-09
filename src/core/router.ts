@@ -1,4 +1,4 @@
-import type { ChessView, Route } from './types.ts';
+import type { ArcadeGame, ChessView, Route } from './types.ts';
 
 export function formatHash(route: Route): string {
   switch (route.name) {
@@ -19,7 +19,8 @@ export function formatHash(route: Route): string {
     case 'review':
       return '#/review';
     case 'games':
-      return '#/games';
+      if (!route.game) return '#/games';
+      return route.daily ? `#/games/${route.game}/daily` : `#/games/${route.game}`;
     case 'play':
       if (!route.view || route.view === 'bots') return '#/play';
       return route.id ? `#/play/${route.view}/${encodeURIComponent(route.id)}` : `#/play/${route.view}`;
@@ -62,7 +63,11 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'trash') return { name: 'trash' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
-  if (first === 'games') return { name: 'games' };
+  if (first === 'games') {
+    const game = second as ArcadeGame;
+    if (game !== 'minesweeper' && game !== 'sudoku' && game !== '2048') return { name: 'games' };
+    return game === 'sudoku' && third === 'daily' ? { name: 'games', game, daily: true } : { name: 'games', game };
+  }
   if (first === 'play') {
     const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board', 'puzzles', 'rush', 'daily', 'analysis', 'friend', 'achievements'];
     const view = views.find((v) => v === second);

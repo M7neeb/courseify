@@ -241,6 +241,13 @@ test('achievements from two devices keep the earliest date of each', () => {
   assert.deepEqual(merged.chess.achievements, { 'first-win': '2026-12-02', 'beat-500': '2026-12-03' });
 });
 
+test('game records from two devices keep the best of each', () => {
+  const arc = (easy: number, best: number) => ({ mines: { best: { easy }, cleared: { easy: 1 }, played: 1 }, sudoku: { best: {}, solved: {}, daily: {} }, g2048: { best, bestTile: 256, games: 1 } });
+  const merged = mergeSyncData(data({ chess: { endgames: {}, arcade: arc(40000, 3000) } }), data({ chess: { endgames: {}, arcade: arc(35000, 1000) } }), NOW);
+  assert.equal(merged.chess.arcade?.mines.best.easy, 35000);
+  assert.equal(merged.chess.arcade?.g2048.best, 3000);
+});
+
 test('a pass and play game keeps both names through a sync', () => {
   const g = { id: 'f1', botId: 'friend', color: 'w' as const, startFen: 'x', moves: ['e2e4'], startedAt: '2026-12-09T10:00:00Z', players: { w: 'Ann', b: 'Ben' } };
   const merged = mergeSyncData(data({ games: [g] }), data({}), NOW);

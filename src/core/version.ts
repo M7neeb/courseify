@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.24.0';
+export const VERSION = '1.25.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,19 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.25.0',
+    date: '2026-12-09',
+    changes: [
+      'Three new games on the Games page: Minesweeper, Sudoku and 2048.',
+      'Minesweeper has Easy, Medium and Hard. Your first tap is always safe. Hold a square or switch on Flag to mark a mine.',
+      "Sudoku has four levels with pencil notes, plus a daily Sudoku that is the same for everyone. Without help, mistakes show once the grid is full.",
+      'In 2048, swipe or use the arrow keys. You can keep going after 2048.',
+      "Each game has a help mode (a safe square, a hint or an undo). Help games don't count for records or achievements.",
+      'Unfinished games are saved, so you can close the app and carry on later. Nine new achievements for the three games.',
+      'Fixed: the arrow keys stopped stepping through chess moves after you tapped a board setting switch.'
+    ]
+  },
   {
     version: '1.24.0',
     date: '2026-12-09',

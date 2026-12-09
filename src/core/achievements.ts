@@ -1,4 +1,4 @@
-// Chess achievements. They are worked out from what is already saved (games, puzzle progress,
+// Achievements for chess and the other games. They are worked out from what is already saved (games, puzzle progress,
 // endgames), so they can never disagree with it; only the date each was first earned is stored.
 // Games played with help mode on never count.
 
@@ -9,8 +9,8 @@ import type { ChessRecord, PuzzleRecord, SavedGame } from './types.ts';
 /** The botId of a pass and play game. */
 export const FRIEND = 'friend';
 
-export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more';
-export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more'];
+export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048';
+export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048'];
 
 export interface Achievement {
   id: string;
@@ -52,7 +52,16 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a('daily-7', 'daily', 1),
   a('daily-30', 'daily', 3),
   a('friend-game', 'more', 1),
-  a('endgames-all', 'more', 2)
+  a('endgames-all', 'more', 2),
+  a('mines-easy', 'mines', 1),
+  a('mines-medium', 'mines', 2),
+  a('mines-hard', 'mines', 3),
+  a('sudoku-first', 'sudoku', 1),
+  a('sudoku-hard', 'sudoku', 2),
+  a('sudoku-expert', 'sudoku', 3),
+  a('tile-512', 'g2048', 1),
+  a('tile-2048', 'g2048', 2),
+  a('tile-4096', 'g2048', 3)
 ];
 
 const KNOWN = new Set(ACHIEVEMENTS.map((x) => x.id));
@@ -140,6 +149,17 @@ export function earnedAchievements(
 
   if (games.some((g) => g.botId === FRIEND && !!g.result)) out.add('friend-game');
   if (ENDGAMES.every((d) => record.endgames[d.id]?.done)) out.add('endgames-all');
+
+  // The other games keep only help-free results in these counts, so help never earns these.
+  const arc = record.arcade;
+  if (arc) {
+    for (const level of ['easy', 'medium', 'hard'] as const) if ((arc.mines.cleared[level] ?? 0) > 0) out.add(`mines-${level}`);
+    const solved = arc.sudoku.solved;
+    if (Object.values(solved).some((n) => (n ?? 0) > 0)) out.add('sudoku-first');
+    if ((solved.hard ?? 0) > 0 || (solved.expert ?? 0) > 0) out.add('sudoku-hard');
+    if ((solved.expert ?? 0) > 0) out.add('sudoku-expert');
+    for (const tile of [512, 2048, 4096]) if (arc.g2048.bestTile >= tile) out.add(`tile-${tile}`);
+  }
   return out;
 }
 

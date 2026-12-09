@@ -129,6 +129,19 @@ test('backups keep achievements and pass and play games', () => {
   assert.deepEqual(r.backup.games?.[0]?.players, { w: 'Ann', b: 'Ben' });
 });
 
+test('backups keep Minesweeper, Sudoku and 2048 records', () => {
+  const backup = {
+    kind: 'course-app-backup', schemaVersion: 3, exportedAt: '2026-12-10T00:00:00Z',
+    courses: [], progress: [], courseMeta: [], settings: {},
+    chess: { endgames: {}, arcade: { mines: { best: { hard: 200000 }, cleared: { hard: 1 }, played: 3 }, g2048: { best: 9000, bestTile: 1024, games: 4 } } }
+  };
+  const r = analyzeImport(JSON.stringify(backup));
+  assert.equal(r.kind, 'backup');
+  if (r.kind !== 'backup') return;
+  assert.equal(r.backup.chess?.arcade?.mines.best.hard, 200000);
+  assert.equal(r.backup.chess?.arcade?.g2048.bestTile, 1024);
+});
+
 test('parseLooseJson reports failure for text with no object', () => {
   assert.equal(parseLooseJson('hello').ok, false);
 });
