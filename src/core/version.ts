@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.22.0';
+export const VERSION = '1.23.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.23.0',
+    date: '2026-12-09',
+    changes: [
+      'Chess has puzzles: about 4,000 of them from the free Lichess puzzle collection, with your own puzzle rating.',
+      'Pick a theme (mate in 1, 2 or 3, forks, pins, endgames) or take them as they come.',
+      'Puzzle Rush: solve as many as you can in 3 or 5 minutes, or without a clock, until three mistakes end the run.',
+      'A daily puzzle, the same for everyone, with a count of the days you solved it in a row. It is on the Games page.'
+    ]
+  },
   {
     version: '1.22.0',
     date: '2026-12-09',

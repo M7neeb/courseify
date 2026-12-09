@@ -27,6 +27,7 @@ import { isExpired } from './trash.ts';
 import { normalizeProgress } from './progress.ts';
 import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
+import { mergePuzzles } from './puzzles.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
 export const SYNCED_EVENT = 'courseify:synced';
@@ -477,6 +478,8 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
     if (m) ratings[pool] = m;
   }
   if (Object.keys(ratings).length > 0) out.ratings = ratings;
+  const puzzles = mergePuzzles(l.puzzles, r.puzzles);
+  if (puzzles) out.puzzles = puzzles;
   return out;
 }
 

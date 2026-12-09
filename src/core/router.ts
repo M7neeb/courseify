@@ -64,7 +64,7 @@ export function parseHash(hash: string): Route {
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') return { name: 'games' };
   if (first === 'play') {
-    const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board'];
+    const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board', 'puzzles', 'rush', 'daily'];
     const view = views.find((v) => v === second);
     if (!view || view === 'bots') return { name: 'play' };
     // A game, a review and an endgame drill need their id; without one, show the list.

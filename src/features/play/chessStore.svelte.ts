@@ -9,7 +9,7 @@ import { bookMove, botById, botSearch, fallbackLevel, lineScore, pickStyledMove,
 import { canMate } from '../../core/clock.ts';
 import { applyResult, poolFor, poolRating } from '../../core/rating.ts';
 import { START_FEN } from '../../core/chess.ts';
-import type { ChessRecord, PositionEval, SavedGame } from '../../core/types.ts';
+import type { ChessRecord, PositionEval, PuzzleRecord, SavedGame } from '../../core/types.ts';
 import { analyse, type EngineLine } from '../../ui/chess/stockfish.ts';
 import { think } from '../../ui/chess/engine.ts';
 import { chessPrefs, type ReviewDepth } from '../../ui/chess/prefs.svelte.ts';
@@ -298,4 +298,14 @@ export async function runReview(id: string): Promise<boolean> {
     chess.analysing[id] = { done: done(), total, failed: !ok };
   }
   return ok;
+}
+
+/** Saves puzzle progress (rated puzzles, Puzzle Rush, the daily puzzle). */
+export async function savePuzzles(next: PuzzleRecord): Promise<void> {
+  chess.record.puzzles = next;
+  try {
+    await storage.saveChess($state.snapshot(chess.record) as ChessRecord);
+  } catch {
+    /* kept for this visit only */
+  }
 }

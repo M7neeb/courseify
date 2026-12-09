@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Chess section: play the bots, review games, endgame drills and a free board.
+  // The Chess section: play the bots, puzzles, review games, endgame drills and a free board.
   import { onMount } from 'svelte';
   import BotPicker from './BotPicker.svelte';
   import BotGame from './BotGame.svelte';
@@ -8,6 +8,9 @@
   import Endgames from './Endgames.svelte';
   import EndgameDrill from './EndgameDrill.svelte';
   import FreeBoard from './FreeBoard.svelte';
+  import Puzzles from './Puzzles.svelte';
+  import Rush from './Rush.svelte';
+  import DailyPuzzle from './DailyPuzzle.svelte';
   import BoardSettings from '../../ui/chess/BoardSettings.svelte';
   import { chess, loadChess } from './chessStore.svelte.ts';
   import { loadEngine } from '../../ui/chess/stockfish.ts';
@@ -26,11 +29,12 @@
 
   const tabs: { view: ChessView; href: string; key: string }[] = [
     { view: 'bots', href: '#/play', key: 'play.tab.bots' },
+    { view: 'puzzles', href: '#/play/puzzles', key: 'play.tab.puzzles' },
     { view: 'games', href: '#/play/games', key: 'play.tab.games' },
     { view: 'endgames', href: '#/play/endgames', key: 'play.tab.endgames' },
     { view: 'board', href: '#/play/board', key: 'play.tab.board' }
   ];
-  const tabOf = (v: ChessView): ChessView => (v === 'game' ? 'bots' : v === 'review' ? 'games' : v === 'endgame' ? 'endgames' : v);
+  const tabOf = (v: ChessView): ChessView => (v === 'game' ? 'bots' : v === 'review' ? 'games' : v === 'endgame' ? 'endgames' : v === 'rush' || v === 'daily' ? 'puzzles' : v);
 </script>
 
 <section class="stack cf-chess-section" data-view={view}>
@@ -65,6 +69,12 @@
     <Endgames />
   {:else if view === 'endgame' && id}
     {#key id}<EndgameDrill {id} />{/key}
+  {:else if view === 'puzzles'}
+    <Puzzles />
+  {:else if view === 'rush'}
+    <Rush />
+  {:else if view === 'daily'}
+    <DailyPuzzle />
   {:else if view === 'board'}
     <FreeBoard />
   {:else}

@@ -41,6 +41,13 @@ test('the old dashboard link still opens Home', () => {
   assert.equal(formatHash({ name: 'home' }), '#/home');
 });
 
+test('puzzles, Puzzle Rush and the daily puzzle have their own routes', () => {
+  for (const view of ['puzzles', 'rush', 'daily'] as const) {
+    assert.deepEqual(parseHash(`#/play/${view}`), { name: 'play', view });
+    assert.equal(formatHash({ name: 'play', view }), `#/play/${view}`);
+  }
+});
+
 test('the games hub has its own route', () => {
   assert.deepEqual(parseHash('#/games'), { name: 'games' });
   assert.equal(formatHash({ name: 'games' }), '#/games');

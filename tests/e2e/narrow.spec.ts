@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // the side of the screen there: a page that scrolls sideways or a tab you cannot see is a bug.
 test.use({ viewport: { width: 360, height: 740 } });
 
-for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile']) {
+for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/puzzles', 'play/rush', 'play/daily', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile']) {
   test(`#/${route} does not scroll sideways on a 360 px phone`, async ({ page }) => {
     await page.goto(`./#/${route}`);
     await expect(page.locator('main')).toBeVisible();
@@ -24,7 +24,7 @@ test('every chess tab is fully on screen on a 360 px phone, in English and Germa
       await expect(page.locator('.cf-chess-tabs a').first()).toHaveText('Gegen Bots');
     }
     const tabs = page.locator('.cf-chess-tabs a');
-    await expect(tabs).toHaveCount(4);
+    await expect(tabs).toHaveCount(5);
     for (const box of await tabs.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().toJSON()))) {
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(360);

@@ -603,6 +603,23 @@ export interface ChessRecord {
   rating?: { value: number; games: number; peak: number };
   /** Ratings against the bots, one per speed. */
   ratings?: Partial<Record<RatingPool, PoolRating>>;
+  /** Puzzles, Puzzle Rush and the daily puzzle. */
+  puzzles?: PuzzleRecord;
+}
+
+export type RushMode = 'three' | 'five' | 'survival';
+
+export interface PuzzleRecord {
+  /** The puzzle rating (rated puzzles only). */
+  rating?: PoolRating;
+  solved: number;
+  failed: number;
+  /** Puzzles already tried, by Lichess id: solved or not, and when. Keeps rated puzzles from repeating. */
+  seen: Record<string, { ok: boolean; at: string }>;
+  /** Best Puzzle Rush score per mode. */
+  rush: Partial<Record<RushMode, { best: number; at: string; runs: number }>>;
+  /** Daily puzzle results by UTC day (YYYY-MM-DD). The first try of a day counts. */
+  daily: Record<string, 'solved' | 'failed'>;
 }
 
 // ---------- Block rendering contract ----------
@@ -674,7 +691,7 @@ export interface BlockContext {
 // ---------- Routing ----------
 
 /** Pages of the Chess section: bots (default), a game, its review, games, endgames, free board. */
-export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board';
+export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board' | 'puzzles' | 'rush' | 'daily';
 
 export type Route =
   | { name: 'home' }

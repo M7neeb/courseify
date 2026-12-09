@@ -219,6 +219,19 @@ test('chess endgames and drills keep the best of both', () => {
   assert.ok(merged.drills.hex);
 });
 
+test('puzzle progress from two devices is joined, not overwritten', () => {
+  const merged = mergeSyncData(
+    data({ chess: { endgames: {}, puzzles: { solved: 5, failed: 1, seen: { a: { ok: true, at: '2026-12-08' } }, rush: { three: { best: 18, at: '2026-12-08', runs: 3 } }, daily: { '2026-12-08': 'solved' } } } }),
+    data({ chess: { endgames: {}, puzzles: { solved: 2, failed: 0, seen: { b: { ok: false, at: '2026-12-09' } }, rush: { three: { best: 11, at: '2026-12-09', runs: 1 } }, daily: { '2026-12-09': 'solved' } } } }),
+    NOW
+  );
+  const p = merged.chess.puzzles;
+  assert.equal(p?.solved, 5);
+  assert.equal(p?.rush.three?.best, 18);
+  assert.deepEqual(Object.keys(p?.seen ?? {}).sort(), ['a', 'b']);
+  assert.deepEqual(Object.keys(p?.daily ?? {}).sort(), ['2026-12-08', '2026-12-09']);
+});
+
 test('milestones keep the earliest date they were earned', () => {
   const merged = mergeSyncData(data({ milestones: { m1: '2026-10-05' } }), data({ milestones: { m1: '2026-10-01', m2: '2026-10-03' } }), NOW);
   assert.deepEqual(merged.milestones, { m1: '2026-10-01', m2: '2026-10-03' });

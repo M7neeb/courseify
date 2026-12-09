@@ -7,6 +7,7 @@
   import { botById } from '../../core/bots.ts';
   import { RATING_POOLS, ratingText, poolRating } from '../../core/rating.ts';
   import { chess, gameFens, loadChess, unfinishedGame } from '../play/chessStore.svelte.ts';
+  import { dailyStreak, dayKey } from '../../core/puzzles.ts';
   import { t } from '../../i18n/i18n.ts';
 
   onMount(() => void loadChess());
@@ -14,6 +15,10 @@
   const waiting = $derived(chess.loaded ? unfinishedGame() : undefined);
   const lastGame = $derived(waiting ?? chess.games.find((g) => g.result));
   const shownFen = $derived(lastGame ? (gameFens(lastGame).at(-1) ?? START_FEN) : START_FEN);
+  const today = dayKey();
+  const daily = $derived(chess.record.puzzles?.daily ?? {});
+  const streak = $derived(dailyStreak(daily, today));
+  const puzzleRating = $derived(chess.record.puzzles?.rating);
   const pools = $derived(RATING_POOLS.filter((p) => (chess.record.ratings?.[p]?.games ?? 0) > 0));
 </script>
 
@@ -39,6 +44,14 @@
             </div>
           {/each}
         </dl>
+        {#if puzzleRating}
+          <dl class="cf-hub-ratings">
+            <div>
+              <dt>{t('puzzles.rating')}</dt>
+              <dd>{Math.round(puzzleRating.value)}</dd>
+            </div>
+          </dl>
+        {/if}
       {:else if chess.loaded}
         <p class="cf-game-card-note">{t('games.chess.notRated')}</p>
       {/if}
@@ -52,10 +65,21 @@
         {:else}
           <a class="btn primary" href="#/play">{t('games.chess.play')}</a>
         {/if}
+        <a class="btn" href="#/play/puzzles">{t('play.tab.puzzles')}</a>
         <a class="btn" href="#/play/games">{t('play.tab.games')}</a>
         <a class="btn" href="#/play/endgames">{t('play.tab.endgames')}</a>
         <a class="btn" href="#/play/board">{t('play.tab.board')}</a>
       </div>
     </div>
   </article>
+
+  <a class="cf-daily-card" href="#/play/daily" data-testid="daily-card">
+    <svg class="cf-daily-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    <span class="cf-daily-card-text">
+      <strong>{t('daily.title')}</strong>
+      <span>{daily[today] === 'solved' ? t('daily.solvedToday') : daily[today] === 'failed' ? t('daily.failedToday') : t('daily.text')}</span>
+    </span>
+    {#if streak > 0}<span class="cf-daily-card-streak">{t('daily.streak', { n: streak })}</span>{/if}
+    <span class="btn" class:primary={!daily[today]}>{daily[today] ? t('daily.view') : t('daily.play')}</span>
+  </a>
 </section>

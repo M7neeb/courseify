@@ -33,10 +33,12 @@ export interface ChessPrefs {
   premoves: boolean;
   /** How far the game review looks ahead. */
   reviewDepth: ReviewDepth;
+  /** Hints in rated puzzles (a puzzle with a hint is unrated). */
+  puzzleHelp: boolean;
 }
 
 const KEY = 'courseify:chessPrefs';
-const DEFAULTS: ChessPrefs = { theme: 'green', pieces: 'classic', speed: 'normal', legal: true, coords: true, sounds: true, autoQueen: false, animate: true, premoves: true, reviewDepth: 'deep' };
+const DEFAULTS: ChessPrefs = { theme: 'green', pieces: 'classic', speed: 'normal', legal: true, coords: true, sounds: true, autoQueen: false, animate: true, premoves: true, reviewDepth: 'deep', puzzleHelp: false };
 
 function read(): ChessPrefs {
   try {
@@ -46,7 +48,7 @@ function read(): ChessPrefs {
     if (PIECE_SETS.includes(raw.pieces as PieceSet)) out.pieces = raw.pieces as PieceSet;
     if (ANIM_SPEEDS.includes(raw.speed as AnimSpeed)) out.speed = raw.speed as AnimSpeed;
     if (REVIEW_DEPTHS.includes(raw.reviewDepth as ReviewDepth)) out.reviewDepth = raw.reviewDepth as ReviewDepth;
-    for (const k of ['legal', 'coords', 'sounds', 'autoQueen', 'animate', 'premoves'] as const) {
+    for (const k of ['legal', 'coords', 'sounds', 'autoQueen', 'animate', 'premoves', 'puzzleHelp'] as const) {
       if (typeof raw[k] === 'boolean') out[k] = raw[k] as boolean;
     }
     return out;

@@ -107,7 +107,7 @@ html:root[data-area='games'][data-area] {
   .cf-game-card { grid-template-columns: 104px minmax(0, 1fr); grid-template-areas: 'board head' 'body body'; column-gap: 14px; padding: 14px; }
   .cf-game-card-head h2 { font-size: 1.35rem; }
   .cf-game-card-head .cf-game-card-text { font-size: 0.92rem; line-height: 1.4; }
-  .cf-game-card-actions { grid-template-columns: 1fr; }
+  .cf-game-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- game screen ---------- */
@@ -248,4 +248,132 @@ html:root[data-area='games'][data-area] {
 
 @media (min-width: 901px) {
   .cf-chess-section[data-view='board'] .cf-board-wrap { max-width: min(560px, max(280px, 100dvh - 330px)); }
+}
+
+/* ---------- puzzles, Puzzle Rush, daily puzzle ---------- */
+.cf-puzzles, .cf-rush {
+  display: grid; grid-template-columns: minmax(0, min(640px, max(280px, 100dvh - 310px))) minmax(260px, 340px);
+  gap: 20px; align-items: start;
+}
+.cf-puzzles-board, .cf-rush-board { min-width: 0; }
+.cf-puzzle { display: grid; gap: 10px; }
+.cf-puzzle-status {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px;
+  background: var(--g-panel); border-radius: 6px; font-weight: 700;
+}
+.cf-puzzle-status.good { background: color-mix(in srgb, var(--g-go) 28%, var(--g-panel)); }
+.cf-puzzle-status.bad { background: color-mix(in srgb, var(--g-bad) 30%, var(--g-panel)); }
+.cf-puzzle-status .cf-turn { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #1f1e1c; }
+.cf-puzzle-status .cf-turn[data-color='w'] { background: #ffffff; }
+.cf-puzzle-status .cf-turn[data-color='b'] { background: #1f1e1c; border-color: var(--g-muted); }
+
+.cf-puzzles-side, .cf-rush-side { display: grid; gap: 14px; padding: 16px; background: var(--g-panel); border-radius: 8px; }
+.cf-puzzles-side p { margin: 0; }
+.cf-puzzle-rating { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
+.cf-puzzle-rating-label { grid-column: 1 / -1; color: var(--g-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-puzzle-rating-value { font-size: 2.4rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cf-puzzle-rating .cf-rating-change { font-size: 1.1rem; }
+.cf-puzzle-rating-count { grid-column: 1 / -1; color: var(--g-muted); font-size: 0.9rem; }
+.cf-daily-date { grid-column: 1 / -1; font-size: 1.25rem; font-weight: 800; }
+.cf-puzzle-result { font-weight: 800; font-size: 1.05rem; }
+.cf-puzzle-result.good { color: var(--g-go); }
+.cf-puzzle-result.bad { color: var(--g-bad); }
+:root[data-area='games'] .cf-rating-change.up { color: var(--g-go); }
+:root[data-area='games'] .cf-rating-change.down { color: var(--g-bad); }
+.cf-puzzle-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.cf-puzzle-actions .btn { justify-content: center; text-align: center; }
+.cf-puzzle-actions .btn.primary { grid-column: 1 / -1; }
+
+.cf-puzzle-themes { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.cf-puzzle-themes legend { padding: 0; margin-bottom: 8px; color: var(--g-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-chip {
+  min-height: 34px; padding: 6px 12px; border: 0; border-radius: 4px; cursor: pointer;
+  background: var(--g-raised); color: var(--g-muted); font: inherit; font-size: 0.9rem; font-weight: 700;
+}
+.cf-chip:hover { background: var(--g-raised-hover); color: var(--g-text); }
+.cf-chip[aria-pressed='true'] { background: var(--g-text); color: #1f1e1c; }
+.cf-chip:focus-visible { outline: 2px solid var(--g-go); outline-offset: 2px; }
+
+.cf-puzzle-more { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--g-line); }
+.cf-puzzle-link {
+  display: grid; gap: 2px; padding: 10px 12px; border-radius: 6px; text-decoration: none;
+  background: var(--g-raised); color: var(--g-text);
+}
+.cf-puzzle-link:hover { background: var(--g-raised-hover); }
+.cf-puzzle-link span { color: var(--g-muted); font-size: 0.88rem; }
+
+/* Puzzle Rush */
+.cf-rush-pick { display: grid; gap: 14px; max-width: 560px; }
+.cf-rush-pick h2, .cf-rush-pick p { margin: 0; }
+.cf-rush-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cf-rush-mode {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 64px; padding: 12px 18px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--g-panel); color: var(--g-text); font: inherit; text-align: left;
+  box-shadow: inset 0 -4px 0 var(--g-line);
+}
+.cf-rush-mode strong { font-size: 1.2rem; }
+.cf-rush-mode span { color: var(--g-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-rush-mode:hover:not(:disabled) { background: var(--g-raised); }
+.cf-rush-mode:disabled { opacity: 0.6; cursor: progress; }
+.cf-rush-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cf-rush-stats > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 6px; background: var(--g-raised); }
+.cf-rush-label { color: var(--g-muted); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-rush-value { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cf-rush-clock.low { background: var(--g-warn) !important; color: #1f1e1c; }
+.cf-rush-clock.low .cf-rush-label { color: #1f1e1c; }
+.cf-rush-strikes { display: flex; gap: 8px; }
+.cf-strike { width: 30px; height: 30px; padding: 4px; border-radius: 6px; background: var(--g-raised); color: var(--g-line); }
+.cf-strike.used { background: var(--g-bad); color: #ffffff; }
+.cf-rush-results { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.cf-rush-results li {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px;
+  background: var(--g-bad); color: #ffffff; font-size: 0.72rem; font-weight: 800;
+}
+.cf-rush-results li.ok { background: var(--g-go); }
+.cf-rush-over { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--g-line); text-align: center; }
+.cf-rush-over p { margin: 0; }
+.cf-rush-over-reason { font-weight: 800; color: var(--g-muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
+.cf-rush-over-score { font-size: 3.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.cf-rush-over .cf-puzzle-actions { margin-top: 8px; }
+
+/* the daily puzzle on the Games page */
+.cf-daily-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  padding: 14px 20px; background: var(--g-panel); border-radius: 10px; color: var(--g-text); text-decoration: none;
+}
+.cf-daily-card:hover { background: color-mix(in srgb, var(--g-raised) 60%, var(--g-panel)); }
+.cf-daily-icon { width: 30px; height: 30px; color: var(--g-go); }
+.cf-daily-card-text { display: grid; gap: 2px; }
+.cf-daily-card-text strong { font-size: 1.1rem; }
+.cf-daily-card-text span { color: var(--g-muted); font-size: 0.92rem; }
+.cf-daily-card-streak { color: var(--g-warn); font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .cf-puzzles, .cf-rush { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cf-chess-section:is([data-view='puzzles'], [data-view='rush'], [data-view='daily']) .cf-chess-head h1 { display: none; }
+  .cf-puzzles-board .cf-board-wrap, .cf-rush-board .cf-board-wrap { max-width: none; }
+  .cf-puzzles-board .cf-puzzle, .cf-rush-board .cf-puzzle { margin: 0 -16px; }
+  .cf-puzzles-board .cf-puzzle-status, .cf-rush-board .cf-puzzle-status { margin: 0 16px; }
+  /* A run takes the whole screen: the board must fit without scrolling. */
+  .cf-chess-section:has(.cf-rush) > :is(.cf-chess-head, .cf-chess-tabbar) { display: none; }
+  .cf-page:has(.cf-rush) .cf-main { padding-top: 8px; }
+  .cf-rush-side { order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; }
+  .cf-rush-stats { display: flex; gap: 6px; flex: 1; }
+  .cf-rush-stats > div { padding: 4px 10px; }
+  .cf-rush-label { font-size: 0.66rem; }
+  .cf-rush-value { font-size: 1.35rem; }
+  .cf-rush-strikes { gap: 4px; }
+  .cf-strike { width: 24px; height: 24px; padding: 3px; }
+  .cf-rush-side > .btn { min-height: 36px; padding: 6px 10px; font-size: 0.85rem; }
+  .cf-rush-results { flex-basis: 100%; }
+  .cf-rush-results:empty { display: none; }
+  .cf-rush-results li { width: 22px; height: 22px; }
+  .cf-rush-side .cf-rush-over { flex-basis: 100%; }
+}
+@media (max-width: 640px) {
+  .cf-daily-card { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .cf-daily-card .btn { grid-column: 1 / -1; justify-content: center; }
+  .cf-daily-card-streak { grid-column: 2; }
 }

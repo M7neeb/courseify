@@ -102,6 +102,19 @@ test('backups keep the per-speed chess ratings and drop broken ones', () => {
   assert.equal(r.backup.chess?.ratings?.rapid, undefined);
 });
 
+test('backups keep puzzle progress', () => {
+  const backup = {
+    kind: 'course-app-backup', schemaVersion: 3, exportedAt: '2026-12-01T00:00:00Z',
+    courses: [], progress: [], courseMeta: [], settings: {},
+    chess: { endgames: {}, puzzles: { solved: 40, failed: 9, seen: {}, rush: { five: { best: 22, at: '2026-12-01', runs: 4 } }, daily: { '2026-12-01': 'solved' } } }
+  };
+  const r = analyzeImport(JSON.stringify(backup));
+  assert.equal(r.kind, 'backup');
+  if (r.kind !== 'backup') return;
+  assert.equal(r.backup.chess?.puzzles?.solved, 40);
+  assert.equal(r.backup.chess?.puzzles?.rush.five?.best, 22);
+});
+
 test('parseLooseJson reports failure for text with no object', () => {
   assert.equal(parseLooseJson('hello').ok, false);
 });
