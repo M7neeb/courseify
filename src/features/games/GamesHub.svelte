@@ -66,9 +66,11 @@
           <a class="btn primary" href="#/play">{t('games.chess.play')}</a>
         {/if}
         <a class="btn" href="#/play/puzzles">{t('play.tab.puzzles')}</a>
+        <a class="btn" href="#/play/friend">{t('friend.title')}</a>
+        <a class="btn" href="#/play/analysis">{t('play.tab.analysis')}</a>
         <a class="btn" href="#/play/games">{t('play.tab.games')}</a>
         <a class="btn" href="#/play/endgames">{t('play.tab.endgames')}</a>
-        <a class="btn" href="#/play/board">{t('play.tab.board')}</a>
+        <a class="btn" href="#/play/achievements">{t('achievements.title')}</a>
       </div>
     </div>
   </article>

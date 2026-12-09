@@ -232,6 +232,21 @@ test('puzzle progress from two devices is joined, not overwritten', () => {
   assert.deepEqual(Object.keys(p?.daily ?? {}).sort(), ['2026-12-08', '2026-12-09']);
 });
 
+test('achievements from two devices keep the earliest date of each', () => {
+  const merged = mergeSyncData(
+    data({ chess: { endgames: {}, achievements: { 'first-win': '2026-12-05' } } }),
+    data({ chess: { endgames: {}, achievements: { 'first-win': '2026-12-02', 'beat-500': '2026-12-03' } } }),
+    NOW
+  );
+  assert.deepEqual(merged.chess.achievements, { 'first-win': '2026-12-02', 'beat-500': '2026-12-03' });
+});
+
+test('a pass and play game keeps both names through a sync', () => {
+  const g = { id: 'f1', botId: 'friend', color: 'w' as const, startFen: 'x', moves: ['e2e4'], startedAt: '2026-12-09T10:00:00Z', players: { w: 'Ann', b: 'Ben' } };
+  const merged = mergeSyncData(data({ games: [g] }), data({}), NOW);
+  assert.deepEqual(merged.games[0]?.players, { w: 'Ann', b: 'Ben' });
+});
+
 test('milestones keep the earliest date they were earned', () => {
   const merged = mergeSyncData(data({ milestones: { m1: '2026-10-05' } }), data({ milestones: { m1: '2026-10-01', m2: '2026-10-03' } }), NOW);
   assert.deepEqual(merged.milestones, { m1: '2026-10-01', m2: '2026-10-03' });

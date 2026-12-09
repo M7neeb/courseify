@@ -48,6 +48,15 @@ test('puzzles, Puzzle Rush and the daily puzzle have their own routes', () => {
   }
 });
 
+test('pass and play and the analysis board open with or without a game id', () => {
+  for (const view of ['friend', 'analysis'] as const) {
+    assert.deepEqual(parseHash(`#/play/${view}`), { name: 'play', view });
+    assert.deepEqual(parseHash(`#/play/${view}/g12`), { name: 'play', view, id: 'g12' });
+    assert.equal(formatHash({ name: 'play', view, id: 'g12' }), `#/play/${view}/g12`);
+  }
+  assert.deepEqual(parseHash('#/play/achievements'), { name: 'play', view: 'achievements' });
+});
+
 test('the games hub has its own route', () => {
   assert.deepEqual(parseHash('#/games'), { name: 'games' });
   assert.equal(formatHash({ name: 'games' }), '#/games');

@@ -64,11 +64,12 @@ export function parseHash(hash: string): Route {
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') return { name: 'games' };
   if (first === 'play') {
-    const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board', 'puzzles', 'rush', 'daily'];
+    const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board', 'puzzles', 'rush', 'daily', 'analysis', 'friend', 'achievements'];
     const view = views.find((v) => v === second);
     if (!view || view === 'bots') return { name: 'play' };
     // A game, a review and an endgame drill need their id; without one, show the list.
     if (view === 'game' || view === 'review') return third ? { name: 'play', view, id: decodeURIComponent(third) } : { name: 'play', view: 'games' };
+    if (view === 'friend' || view === 'analysis') return third ? { name: 'play', view, id: decodeURIComponent(third) } : { name: 'play', view };
     if (view === 'endgame') return third ? { name: 'play', view, id: decodeURIComponent(third) } : { name: 'play', view: 'endgames' };
     return { name: 'play', view };
   }

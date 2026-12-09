@@ -573,6 +573,10 @@ export interface SavedGame {
   ratingAfter?: number;
   /** Which rating the game counted for (bullet, blitz, rapid or untimed). */
   ratingPool?: RatingPool;
+  /** Pass and play (botId "friend"): the two players' names. Results are from White's side. */
+  players?: { w: string; b: string };
+  /** Pass and play: the board turns to the side to move after each move. */
+  autoFlip?: boolean;
 }
 
 /** Ratings are kept apart by speed, as on chess.com: a bullet win says little about rapid. */
@@ -605,6 +609,8 @@ export interface ChessRecord {
   ratings?: Partial<Record<RatingPool, PoolRating>>;
   /** Puzzles, Puzzle Rush and the daily puzzle. */
   puzzles?: PuzzleRecord;
+  /** Achievements earned, by id: when each was first earned. */
+  achievements?: Record<string, string>;
 }
 
 export type RushMode = 'three' | 'five' | 'survival';
@@ -691,7 +697,7 @@ export interface BlockContext {
 // ---------- Routing ----------
 
 /** Pages of the Chess section: bots (default), a game, its review, games, endgames, free board. */
-export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board' | 'puzzles' | 'rush' | 'daily';
+export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board' | 'puzzles' | 'rush' | 'daily' | 'analysis' | 'friend' | 'achievements';
 
 export type Route =
   | { name: 'home' }

@@ -4,7 +4,8 @@
 import { Chess, type Square } from 'chess.js';
 import { storage } from '../../core/storage.ts';
 import { SYNCED_EVENT } from '../../core/syncMerge.ts';
-import { terminalEval } from '../../core/review.ts';
+import { reviewGame, terminalEval } from '../../core/review.ts';
+import { FRIEND, earnedAchievements, unlock, type ReviewSummary } from '../../core/achievements.ts';
 import { bookMove, botById, botSearch, fallbackLevel, lineScore, pickStyledMove, pickWeakMove, styleBonus } from '../../core/bots.ts';
 import { canMate } from '../../core/clock.ts';
 import { applyResult, poolFor, poolRating } from '../../core/rating.ts';
@@ -28,7 +29,11 @@ export const chess = $state({
   games: [] as SavedGame[],
   record: { endgames: {} } as ChessRecord,
   /** Review progress per game id: positions done and total. */
-  analysing: {} as Record<string, { done: number; total: number; failed?: boolean; running?: boolean }>
+  analysing: {} as Record<string, { done: number; total: number; failed?: boolean; running?: boolean }>,
+  /** Achievements just earned, waiting to be shown. */
+  fresh: [] as string[],
+  /** A position sent from the analysis board, to start the next bot game from. */
+  startFen: null as string | null
 });
 
 let loading: Promise<void> | null = null;
@@ -39,6 +44,8 @@ export function loadChess(): Promise<void> {
       const [games, record] = await Promise.all([storage.listGames(), storage.getChess()]);
       chess.games = games.sort((a, b) => (b.startedAt < a.startedAt ? -1 : 1));
       chess.record = record;
+      // The first time achievements exist, everything already earned is dated quietly.
+      if (!record.achievements) await checkAchievements(true);
     } catch {
       // Storage blocked: the section still works, games are just not kept.
     }
@@ -60,9 +67,42 @@ export function gameById(id: string): SavedGame | undefined {
   return chess.games.find((g) => g.id === id);
 }
 
-/** The unfinished game, if one is waiting to be continued. */
+/** The unfinished game against a bot, if one is waiting to be continued. */
 export function unfinishedGame(): SavedGame | undefined {
-  return chess.games.find((g) => !g.result);
+  return chess.games.find((g) => !g.result && g.botId !== FRIEND);
+}
+
+/** The unfinished pass and play game, if any. */
+export function unfinishedFriendGame(): SavedGame | undefined {
+  return chess.games.find((g) => !g.result && g.botId === FRIEND);
+}
+
+// Reviews worked out for the achievements, kept until the game's verdicts change.
+const reviewCache = new Map<string, { key: string; review: ReviewSummary }>();
+
+function reviewFor(g: SavedGame): ReviewSummary | null {
+  if (!isReviewed(g)) return null;
+  const key = `${g.moves.length}:${(g.evals ?? []).reduce((sum, e) => sum + evalDepth(e), 0)}`;
+  const hit = reviewCache.get(g.id);
+  if (hit?.key === key) return hit.review;
+  const full = reviewGame(g.startFen, g.moves, g.evals ?? [], g.startFen === START_FEN);
+  const review: ReviewSummary = { moves: full.moves.map((m) => ({ color: m.color, kind: m.kind })), accuracy: full.accuracy };
+  reviewCache.set(g.id, { key, review });
+  return review;
+}
+
+/** Dates newly earned achievements and queues them for the pop-up. */
+export async function checkAchievements(quiet = false): Promise<void> {
+  const earned = earnedAchievements(chess.games, chess.record, reviewFor);
+  const { next, fresh } = unlock(chess.record.achievements, earned, new Date().toISOString());
+  if (fresh.length === 0 && chess.record.achievements) return;
+  chess.record.achievements = next;
+  if (!quiet) chess.fresh = [...chess.fresh, ...fresh];
+  try {
+    await storage.saveChess($state.snapshot(chess.record) as ChessRecord);
+  } catch {
+    /* shown, but not kept */
+  }
 }
 
 export async function saveGame(game: SavedGame): Promise<void> {
@@ -75,6 +115,7 @@ export async function saveGame(game: SavedGame): Promise<void> {
   } catch {
     /* not kept, but the game goes on */
   }
+  if (plain.result && plain.finishedAt) await checkAchievements();
 }
 
 export async function deleteGame(id: string): Promise<void> {
@@ -95,6 +136,7 @@ export async function recordEndgame(id: string, moves: number): Promise<void> {
   } catch {
     /* not kept */
   }
+  await checkAchievements();
 }
 
 export function newGameId(): string {
@@ -297,6 +339,7 @@ export async function runReview(id: string): Promise<boolean> {
     running.delete(id);
     chess.analysing[id] = { done: done(), total, failed: !ok };
   }
+  if (ok) await checkAchievements();
   return ok;
 }
 
@@ -308,4 +351,5 @@ export async function savePuzzles(next: PuzzleRecord): Promise<void> {
   } catch {
     /* kept for this visit only */
   }
+  await checkAchievements();
 }

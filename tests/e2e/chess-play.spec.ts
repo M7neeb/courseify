@@ -101,7 +101,7 @@ test('a custom bot at any strength', async ({ page }) => {
 });
 
 test('board settings change the colours and stay after a reload', async ({ page }) => {
-  await page.goto('./#/play/board');
+  await page.goto('./#/play/analysis');
   await page.locator('.cf-board-settings summary').click();
   await page.getByRole('button', { name: 'Brown' }).click();
   await expect(page.locator('.cf-board-wrap').first()).toHaveAttribute('data-board-theme', 'brown');
@@ -172,7 +172,9 @@ test('during a game you can step back through the moves and return to the game',
 });
 
 test('pieces slide to their new square instead of jumping, and the piece style can be changed', async ({ page }) => {
-  await page.goto('./#/play/board');
+  await page.goto('./#/play/analysis');
+  // Let the engine finish starting up first, so its loading doesn't take the frames being counted.
+  await expect(page.locator('.cf-engine-line')).toHaveCount(3, { timeout: 60_000 });
   const pawn = page.locator('.cf-pieces .cf-piece[data-piece="wp"]').nth(4);
   await expect(pawn).toHaveAttribute('data-on', 'e2');
   await expect(pawn).toHaveAttribute('data-set', 'classic');
@@ -212,25 +214,24 @@ test('a move plays the recorded wooden knock, and the board sound switch turns i
     };
   });
   const played = () => page.evaluate(() => (window as unknown as { __played: number[] }).__played);
-  await page.goto('./#/play/board');
+  await page.goto('./#/play/analysis');
   // No switch in the app's Settings is needed: the board's own one is on by default.
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
   await expect.poll(played).toContain(137);
-  // Wait for the engine's reply, then switch the sounds off and play on.
-  await expect(page.locator('.cf-sq.movable').first()).toBeVisible({ timeout: 15_000 });
+  // Switch the sounds off and play Black's reply.
   await page.locator('.cf-board-settings > summary').click();
   await page.getByRole('checkbox', { name: 'Sounds' }).uncheck();
   await page.locator('.cf-board-settings > summary').click();
   const before = (await played()).length;
-  await page.locator('[data-square="d2"]').click();
-  await page.locator('[data-square="d3"]').click();
+  await page.locator('[data-square="e7"]').click();
+  await page.locator('[data-square="e5"]').click();
   await page.waitForTimeout(400);
   expect((await played()).length).toBe(before);
 });
 
 test('new board colours and the modern pieces are kept after a reload', async ({ page }) => {
-  await page.goto('./#/play/board');
+  await page.goto('./#/play/analysis');
   await page.locator('.cf-board-settings > summary').click();
   await page.getByRole('button', { name: 'Wood', exact: true }).click();
   await page.getByRole('button', { name: 'Modern', exact: true }).click();

@@ -115,6 +115,20 @@ test('backups keep puzzle progress', () => {
   assert.equal(r.backup.chess?.puzzles?.rush.five?.best, 22);
 });
 
+test('backups keep achievements and pass and play games', () => {
+  const backup = {
+    kind: 'course-app-backup', schemaVersion: 3, exportedAt: '2026-12-01T00:00:00Z',
+    courses: [], progress: [], courseMeta: [], settings: {},
+    games: [{ id: 'f1', botId: 'friend', color: 'w', startFen: 'x', moves: [], startedAt: '2026-12-01', players: { w: 'Ann', b: 'Ben' } }],
+    chess: { endgames: {}, achievements: { 'first-win': '2026-12-01', nonsense: 'x' } }
+  };
+  const r = analyzeImport(JSON.stringify(backup));
+  assert.equal(r.kind, 'backup');
+  if (r.kind !== 'backup') return;
+  assert.deepEqual(r.backup.chess?.achievements, { 'first-win': '2026-12-01' });
+  assert.deepEqual(r.backup.games?.[0]?.players, { w: 'Ann', b: 'Ben' });
+});
+
 test('parseLooseJson reports failure for text with no object', () => {
   assert.equal(parseLooseJson('hello').ok, false);
 });

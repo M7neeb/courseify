@@ -9,6 +9,7 @@ import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
 import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
+import { readAchievements } from './achievements.ts';
 
 interface CourseAppDB extends DBSchema {
   courses: { key: string; value: Course };
@@ -168,7 +169,8 @@ export const storage = {
     const rating = r && typeof r.value === 'number' && typeof r.games === 'number' ? { value: r.value, games: r.games, peak: typeof r.peak === 'number' ? r.peak : r.value } : undefined;
     const ratings = readPools(saved?.ratings);
     const puzzles = readPuzzleRecord(saved?.puzzles);
-    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}), ...(puzzles ? { puzzles } : {}) };
+    const achievements = readAchievements(saved?.achievements);
+    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}), ...(puzzles ? { puzzles } : {}), ...(achievements ? { achievements } : {}) };
   },
   async saveChess(record: ChessRecord): Promise<void> {
     writes++;

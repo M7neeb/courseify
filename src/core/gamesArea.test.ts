@@ -15,6 +15,8 @@ test('board screens with their own action bar hide the tab bar', () => {
   assert.equal(hidesTabBar({ name: 'play', view: 'game', id: 'g' }), true);
   assert.equal(hidesTabBar({ name: 'play', view: 'review', id: 'g' }), true);
   assert.equal(hidesTabBar({ name: 'play', view: 'endgame', id: 'kq-k' }), true);
+  assert.equal(hidesTabBar({ name: 'play', view: 'friend', id: 'g' }), true);
+  assert.equal(hidesTabBar({ name: 'play', view: 'friend' }), false);
   assert.equal(hidesTabBar({ name: 'play' }), false);
   assert.equal(hidesTabBar({ name: 'play', view: 'games' }), false);
   assert.equal(hidesTabBar({ name: 'games' }), false);

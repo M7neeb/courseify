@@ -127,14 +127,10 @@ test('play a position out against the computer, and the practice board', async (
   await play.getByRole('button', { name: 'Take back' }).click();
   await expect(play.getByText('No moves yet.')).toBeVisible();
 
+  // The old free board link now opens the analysis board.
   await page.goto('./#/play/board');
-  await expect(page.getByRole('heading', { name: 'Chess', exact: true })).toBeVisible();
-  await page.locator('[data-square="e2"]').click();
-  await page.locator('[data-square="e4"]').click();
-  await expect(page.locator('.cf-chess-moves')).toHaveText(/^1\. e4 \S+/, { timeout: 6000 });
-  await page.getByRole('button', { name: 'New game as Black' }).click();
-  // As Black, the computer opens.
-  await expect(page.locator('.cf-chess-moves')).toHaveText(/^1\. \S+$/, { timeout: 6000 });
+  await expect(page.getByTestId('analysis-moves')).toBeAttached();
+  await expect(page.getByRole('link', { name: 'Analysis' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('play a bot, resign, and review the game move by move', async ({ page }) => {

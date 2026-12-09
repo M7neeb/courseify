@@ -9,6 +9,7 @@
   import { openingOf } from '../../core/openings.ts';
   import { app, navigate } from '../../core/state.svelte.ts';
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
+  import MiniBoard from '../../ui/chess/MiniBoard.svelte';
   import { newGame, watchEngineStatus, type EngineStatus } from '../../ui/chess/stockfish.ts';
   import { applyRating, chess, deleteGame, newGameId, saveGame, unfinishedGame } from './chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -92,15 +93,18 @@
     }
     const id = newGameId();
     newGame();
+    // A game from a position set up on the analysis board is never rated.
+    const startFen = chess.startFen ?? START_FEN;
+    chess.startFen = null;
     await saveGame({
       id,
       botId: bot.id,
       color,
-      startFen: START_FEN,
+      startFen,
       moves: [],
       startedAt: new Date().toISOString(),
       assist,
-      rated: !assist,
+      rated: !assist && startFen === START_FEN,
       ...(time ? { time, clock: { w: time.base * 1000, b: time.base * 1000 } } : {})
     });
     navigate({ name: 'play', view: 'game', id });
@@ -114,6 +118,19 @@
     <a class="btn primary" href={'#/play/game/' + encodeURIComponent(waiting.id)}>{t('bots.continue')}</a>
   </div>
 {/if}
+
+{#if chess.startFen}
+  <div class="cf-continue cf-from-position" data-testid="from-position">
+    <span class="cf-from-board"><MiniBoard fen={chess.startFen} orientation={chess.startFen.split(' ')[1] === 'b' ? 'b' : 'w'} /></span>
+    <p>{t('bots.fromPosition', { side: t(chess.startFen.split(' ')[1] === 'b' ? 'chess.black' : 'chess.white') })}</p>
+    <button type="button" class="btn" onclick={() => (chess.startFen = null)}>{t('bots.fromStart')}</button>
+  </div>
+{/if}
+
+<a class="cf-friend-link" href="#/play/friend">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" /><circle cx="16.5" cy="9" r="2.6" /><path d="M2.5 19c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.2 0 4 1.5 4.5 4.5" /></svg>
+  <span><strong>{t('friend.title')}</strong><span>{t('friend.short')}</span></span>
+</a>
 
 <div class="cf-bots-layout">
   <section class="cf-bot-stage" id="cf-bot-detail" aria-live="polite" aria-labelledby="cf-bot-stage-name">
@@ -198,7 +215,9 @@
     <p class="muted small">{assist ? t('bots.assistOn') : t('bots.assistOff')}</p>
 
     <div class="cf-my-rating">
-      {#if assist}
+      {#if chess.startFen}
+        <p class="muted small">{t('bots.positionUnrated')}</p>
+      {:else if assist}
         <p class="muted small">{t('rating.casual')}</p>
       {:else}
         <p>{t('rating.preview', { pool: t('rating.pool.' + pool), rating: ratingText(rating) })}</p>

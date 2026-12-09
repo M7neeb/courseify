@@ -377,3 +377,124 @@ html:root[data-area='games'][data-area] {
   .cf-daily-card .btn { grid-column: 1 / -1; justify-content: center; }
   .cf-daily-card-streak { grid-column: 2; }
 }
+
+/* ---------- pass and play ---------- */
+.cf-friend-setup { display: grid; gap: 16px; max-width: 560px; }
+.cf-friend-setup h2, .cf-friend-setup p { margin: 0; }
+.cf-friend-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cf-friend-names label { display: grid; gap: 6px; font-weight: 700; }
+.cf-friend-names label > span { display: flex; align-items: center; gap: 8px; }
+.cf-friend-names input {
+  min-height: 46px; padding: 0 12px; border: 1px solid var(--g-line); border-radius: 6px;
+  background: var(--g-panel); color: var(--g-text); font: inherit;
+}
+.cf-friend-names input:focus-visible { outline: 2px solid var(--g-go); outline-offset: 1px; }
+.cf-friend-time { margin: 0; padding: 0; border: 0; }
+.cf-friend-time legend { padding: 0; margin-bottom: 8px; color: var(--g-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-friend-start { justify-self: start; min-width: 200px; }
+.cf-friend-avatar { width: 34px; height: 34px; }
+.cf-friend-setup .cf-friend-avatar { width: 18px; height: 18px; border-radius: 4px; }
+.cf-friend-avatar[data-color='w'] { background: #e8e6e1; color: #1f1e1c; }
+.cf-friend-avatar[data-color='b'] { background: #1f1e1c; color: #ffffff; box-shadow: inset 0 0 0 1px var(--g-line); }
+.cf-friend-pair { display: flex; gap: 2px; flex: none; }
+.cf-game-list li[data-result='friend'] { border-left-color: var(--g-muted); }
+.cf-result[data-result='friend'] { color: var(--g-text); }
+.cf-friend-link {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px;
+  background: var(--g-panel); border-radius: 8px; color: var(--g-text); text-decoration: none;
+}
+.cf-friend-link:hover { background: var(--g-raised); }
+.cf-friend-link svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--g-go); stroke-width: 2; stroke-linecap: round; }
+.cf-friend-link > span { display: grid; gap: 1px; }
+.cf-friend-link > span > span { color: var(--g-muted); font-size: 0.9rem; }
+.cf-from-position { align-items: center; }
+.cf-from-board { display: block; width: 64px; flex: none; border-radius: 3px; overflow: hidden; }
+
+/* ---------- analysis board ---------- */
+.cf-analysis {
+  display: grid; grid-template-columns: minmax(0, min(620px, max(280px, 100dvh - 260px))) minmax(260px, 360px);
+  gap: 20px; align-items: start;
+}
+.cf-analysis-board { display: grid; gap: 8px; min-width: 0; }
+.cf-analysis-nav { display: flex; gap: 6px; }
+.cf-analysis-nav .btn { flex: 1; justify-content: center; }
+.cf-analysis-nav .btn:last-child { flex: 0 0 auto; white-space: nowrap; }
+.cf-analysis-side { display: grid; gap: 14px; padding: 16px; background: var(--g-panel); border-radius: 8px; min-width: 0; }
+.cf-analysis-side section { display: grid; gap: 8px; }
+.cf-analysis-side p { margin: 0; }
+.cf-analysis-h { margin: 0; color: var(--g-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-engine-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cf-engine-line {
+  width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border: 0; border-radius: 5px;
+  background: var(--g-raised); color: var(--g-text); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+}
+.cf-engine-line:hover { background: var(--g-raised-hover); }
+.cf-engine-score {
+  flex: none; min-width: 52px; padding: 2px 6px; border-radius: 4px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: #e8e6e1; color: #1f1e1c;
+}
+.cf-engine-score[data-side='b'] { background: #1f1e1c; color: #ffffff; }
+.cf-engine-moves { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--g-muted); }
+.cf-analysis-sheet { max-height: 220px; overflow-y: auto; }
+.cf-analysis-fen { display: grid; gap: 8px; }
+.cf-analysis-fen summary { cursor: pointer; font-weight: 700; }
+.cf-analysis-fen[open] { gap: 8px; }
+.cf-analysis-fen input {
+  width: 100%; min-height: 42px; padding: 0 10px; border: 1px solid var(--g-line); border-radius: 6px;
+  background: var(--g-bg); color: var(--g-text); font: inherit; font-size: 0.85rem;
+}
+.cf-analysis-current code { overflow-wrap: anywhere; font-size: 0.78rem; }
+
+/* ---------- achievements ---------- */
+.cf-achievements { display: grid; gap: 22px; }
+.cf-achievements-head { display: grid; gap: 8px; max-width: 520px; }
+.cf-achievements-head h2, .cf-achievements-head p { margin: 0; }
+.cf-achievements-count { font-size: 1.3rem; font-weight: 800; }
+.cf-achievements-meter { height: 10px; border-radius: 5px; background: var(--g-raised); overflow: hidden; }
+.cf-achievements-meter span { display: block; height: 100%; background: var(--g-go); border-radius: 5px; }
+.cf-achievement-group h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.cf-achievement-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.cf-achievement-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--g-panel); border-radius: 8px; }
+.cf-achievement-list li:not(.earned) .cf-achievement-name { color: var(--g-muted); }
+.cf-achievement-text { display: grid; gap: 2px; min-width: 0; }
+.cf-achievement-text p { margin: 0; }
+.cf-achievement-name { font-weight: 800; }
+.cf-achievement-how { color: var(--g-muted); font-size: 0.88rem; line-height: 1.35; }
+.cf-achievement-date { color: var(--g-go); font-size: 0.8rem; font-weight: 700; }
+
+.cf-badge { flex: none; }
+.cf-badge-shield { fill: #8a5a2b; }
+.cf-badge-rim { fill: #b9773a; }
+.cf-badge-art { fill: #fff3df; stroke: #fff3df; stroke-width: 0; }
+.cf-badge-art [fill='none'] { fill: none; }
+.cf-badge[data-tier='2'] .cf-badge-shield { fill: #7b8189; }
+.cf-badge[data-tier='2'] .cf-badge-rim { fill: #b4bac2; }
+.cf-badge[data-tier='2'] .cf-badge-art { fill: #ffffff; stroke: #ffffff; }
+.cf-badge[data-tier='3'] .cf-badge-shield { fill: #a87a12; }
+.cf-badge[data-tier='3'] .cf-badge-rim { fill: #e5b23a; }
+.cf-badge[data-tier='3'] .cf-badge-art { fill: #fff8e1; stroke: #fff8e1; }
+.cf-badge.locked .cf-badge-shield { fill: #3a3835; }
+.cf-badge.locked .cf-badge-rim { fill: #4a4845; }
+.cf-badge.locked .cf-badge-art { fill: #6b6863; stroke: #6b6863; }
+
+.cf-achievement-toast {
+  position: fixed; z-index: 60; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; width: min(360px, calc(100vw - 24px)); padding: 10px 10px 10px 12px;
+  background: #ffffff; color: #1f1e1c; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  animation: cf-toast-in 0.3s ease-out;
+}
+.cf-achievement-toast-text { flex: 1; display: grid; gap: 1px; color: inherit; text-decoration: none; }
+.cf-achievement-toast-label { color: #5f5c57; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-achievement-toast .cf-icon-btn { color: #5f5c57; }
+@keyframes cf-toast-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+@media (prefers-reduced-motion: reduce) { .cf-achievement-toast { animation: none; } }
+
+@media (max-width: 900px) {
+  .cf-analysis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cf-chess-section[data-view='analysis'] .cf-chess-head h1 { display: none; }
+  .cf-analysis-board .cf-board-wrap { max-width: none; }
+}
+@media (max-width: 560px) {
+  .cf-friend-names { grid-template-columns: 1fr; }
+  .cf-friend-start { justify-self: stretch; }
+}

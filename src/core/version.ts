@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.23.0';
+export const VERSION = '1.24.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.24.0',
+    date: '2026-12-09',
+    changes: [
+      'Play a friend on one device. Pick names and a clock, and the board turns to whoever is to move. These games are saved and can be reviewed.',
+      "The free board is now an analysis board: move both sides, see the engine's three best lines, step back and try other moves, paste a position, or play a bot from there.",
+      "31 achievements for beating bots, wins, brilliant moves, puzzles, Puzzle Rush and daily streaks. Games with help mode on don't count."
+    ]
+  },
   {
     version: '1.23.0',
     date: '2026-12-09',

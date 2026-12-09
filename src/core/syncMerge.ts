@@ -28,6 +28,7 @@ import { normalizeProgress } from './progress.ts';
 import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
+import { mergeAchievements } from './achievements.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
 export const SYNCED_EVENT = 'courseify:synced';
@@ -480,6 +481,8 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
   if (Object.keys(ratings).length > 0) out.ratings = ratings;
   const puzzles = mergePuzzles(l.puzzles, r.puzzles);
   if (puzzles) out.puzzles = puzzles;
+  const achievements = mergeAchievements(l.achievements, r.achievements);
+  if (achievements) out.achievements = achievements;
   return out;
 }
 

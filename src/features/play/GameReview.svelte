@@ -10,7 +10,8 @@
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
   import { GRADE_STYLE, KIND_STYLE } from '../../ui/chess/moveKinds.ts';
   import { legalTargets, START_FEN, type BoardArrow } from '../../core/chess.ts';
-  import { botById } from '../../core/bots.ts';
+  import { botById, type Bot } from '../../core/bots.ts';
+  import { FRIEND } from '../../core/achievements.ts';
   import {
     BAD_KINDS,
     MOVE_KINDS,
@@ -33,7 +34,11 @@
   let { id }: { id: string } = $props();
 
   const game = $derived(gameById(id));
-  const bot = $derived(game ? botById(game.botId) : undefined);
+  // In a pass and play game, Black takes the bot's place and White the player's.
+  const friend = $derived(game?.botId === FRIEND);
+  const bot = $derived<Bot | undefined>(
+    !game ? undefined : friend ? { id: FRIEND, name: game.players?.b ?? t('chess.black'), elo: 0, color: '#1f1e1c', piece: 'k', style: 'balanced' } : botById(game.botId)
+  );
   const reviewed = $derived(game ? isReviewed(game) : false);
   const progress = $derived(chess.analysing[id]);
   const review = $derived.by(() => {
@@ -48,7 +53,7 @@
   });
   const me = $derived(game?.color ?? 'w');
   const them = $derived(me === 'w' ? 'b' : 'w');
-  const profileName = $derived(app.settings.profileName?.trim() || t('bots.you'));
+  const profileName = $derived(friend ? (game?.players?.w ?? t('chess.white')) : app.settings.profileName?.trim() || t('bots.you'));
   const german = $derived(app.settings.uiLanguage === 'de');
   const sides = $derived<('w' | 'b')[]>([me, them]);
 
@@ -455,7 +460,7 @@
       <div class="cf-player-bar">
         {#if them === game.color}<span class="cf-you-dot" data-color={them} aria-hidden="true"></span>{/if}
         <BotAvatar {bot} size={28} />
-        <span class="cf-player-name">{bot.name} <span class="muted">({bot.elo})</span></span>
+        <span class="cf-player-name">{bot.name}{#if !friend} <span class="muted">({bot.elo})</span>{/if}</span>
       </div>
       <div class="cf-review-boardrow">
         <div class="cf-evalbar" class:flip={me === 'b'} aria-label={t('review.evalLabel', { value: formatEval(evalNow) })} role="img">
@@ -478,7 +483,7 @@
         </div>
       </div>
       <div class="cf-player-bar">
-        <YouAvatar size={28} />
+        <YouAvatar size={28} name={friend ? profileName : undefined} color={friend ? '#e8e6e1' : undefined} ink={friend ? '#1f1e1c' : undefined} />
         <span class="cf-player-name">{profileName}</span>
       </div>
       <div class="cf-review-nav" role="group" aria-label={t('review.navLabel')}>
@@ -506,7 +511,7 @@
           <table class="cf-sum-table">
             <thead>
               <tr>
-                <th scope="col"><span class="cf-sum-player"><YouAvatar size={22} />{profileName}</span></th>
+                <th scope="col"><span class="cf-sum-player"><YouAvatar size={22} name={friend ? profileName : undefined} color={friend ? '#e8e6e1' : undefined} ink={friend ? '#1f1e1c' : undefined} />{profileName}</span></th>
                 <th scope="col"><span class="sr-only">{t('review.players')}</span></th>
                 <th scope="col"><span class="cf-sum-player"><BotAvatar {bot} size={22} />{bot.name}</span></th>
               </tr>

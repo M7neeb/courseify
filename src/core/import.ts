@@ -7,6 +7,7 @@ import { mergeModule } from './course-utils.ts';
 import { validateCourse, type ValidationResult } from './validate.ts';
 import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
+import { readAchievements } from './achievements.ts';
 
 export type ImportAnalysis =
   | { kind: 'course'; course: Course; warnings: string[] }
@@ -121,13 +122,15 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
   );
   const ratings = isObject(b.chess) ? readPools(b.chess.ratings) : undefined;
   const puzzles = isObject(b.chess) ? readPuzzleRecord(b.chess.puzzles) : undefined;
+  const achievements = isObject(b.chess) ? readAchievements(b.chess.achievements) : undefined;
   const chess: ChessRecord | undefined =
     isObject(b.chess) && isObject(b.chess.endgames)
       ? {
           endgames: b.chess.endgames as ChessRecord['endgames'],
           ...(isObject(b.chess.rating) && typeof b.chess.rating.value === 'number' ? { rating: b.chess.rating as ChessRecord['rating'] } : {}),
           ...(ratings ? { ratings } : {}),
-          ...(puzzles ? { puzzles } : {})
+          ...(puzzles ? { puzzles } : {}),
+          ...(achievements ? { achievements } : {})
         }
       : undefined;
   const backup: Backup = {

@@ -8,5 +8,5 @@ export function isGamesRoute(route: Route): boolean {
 
 /** Board screens bring their own bottom bar on phones, so the app's tab bar steps aside. */
 export function hidesTabBar(route: Route): boolean {
-  return route.name === 'play' && (route.view === 'game' || route.view === 'review' || route.view === 'endgame');
+  return route.name === 'play' && (route.view === 'game' || route.view === 'review' || route.view === 'endgame' || (route.view === 'friend' && !!route.id));
 }
