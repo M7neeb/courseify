@@ -54,6 +54,14 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 23
   },
   {
+    id: 'hardware-datendarstellung-uebung',
+    title: 'Hardware und Datendarstellung: Übungsaufgaben mit Lösungsweg',
+    subject: 'Hardware',
+    summary: '17 typische Aufgaben zu Eingabegeräten, Druckern, Farben, Zweierkomplement, ASCII und Hexadezimal. Zu jeder Aufgabe: so gehst du vor, dann die vollständige Lösung. Zum Schluss eine Runde mit neuen Zahlen.',
+    version: '1.0',
+    lessons: 4
+  },
+  {
     id: 'softwareentwicklung-kompakt',
     title: 'Softwareentwicklung kompakt: Regeln und Vorgehensmodelle anwenden',
     subject: 'Softwareentwicklung',

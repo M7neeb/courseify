@@ -1,0 +1,1500 @@
+{
+  "schemaVersion": 2,
+  "id": "hardware-datendarstellung-uebung",
+  "title": "Hardware und Datendarstellung: Übungsaufgaben mit Lösungsweg",
+  "subject": "Hardware",
+  "level": "Wiederholung",
+  "language": "de",
+  "languages": [
+    "de",
+    "en"
+  ],
+  "version": "1.0",
+  "meta": {
+    "tags": [
+      "hardware",
+      "zweierkomplement",
+      "ascii",
+      "drucker",
+      "wiederholung"
+    ],
+    "description": "17 typische Aufgaben zu Eingabegeräten, Druckern, Farben, Zweierkomplement, ASCII und Hexadezimal. Zu jeder Aufgabe: so gehst du vor, dann die vollständige Lösung. Zum Schluss eine Runde mit neuen Zahlen."
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Übungsaufgaben mit Lösungsweg",
+      "summary": "Aufgabe lesen, Vorgehen anwenden, Lösung vergleichen.",
+      "lessons": [
+        {
+          "id": "m1-l1",
+          "title": "Teil A: Eingabegeräte",
+          "goal": "Du beantwortest die typischen Fragen zu Tastatur, Maus und Scanner und rechnest die Scangröße aus.",
+          "blocks": [
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**So gehst du vor**\n\n- **Eingabe oder Ausgabe?** Frag dich: Geht Information **in** den Computer oder **heraus**? Der Touchscreen ist **beides**.\n- **Lernfragen** (Tastatur, Stecker, Tasten): kurz und genau antworten, ein Satz reicht.\n- **„Erkläre die Funktionsweise“:** als Kette Schritt für Schritt. Kugelmaus: Kugel → Lochscheiben → Licht → Lichtschranken → Bewegung.\n- **Scannerarten:** der Unterschied ist immer, **ob das Papier oder der Scanner sich bewegt**.\n- **Weg des Lichts im Scanner:** Lampe → Umlenkspiegel → Fokussierlinsen → CCD-Sensoren → A/D-Wandler.\n\n**Scangröße in 3 Schritten**\n\n1. **Pixel:** cm ÷ 2,54 × dpi, für Breite und Höhe, dann malnehmen\n2. **Bit:** × Bit pro Pixel (Schwarz-Weiß = 1, Farbe = 24)\n3. **Byte:** ÷ 8",
+                "simple": "Eingabe = hinein, Ausgabe = heraus. Scangröße: cm ÷ 2,54 × dpi, mal Bit pro Pixel, ÷ 8."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**So gehst du vor**\n\n- **Eingabe oder Ausgabe?** Frag dich: Geht Information **in** den Computer oder **heraus**? Der Touchscreen ist **beides**.\n- **Lernfragen** (Tastatur, Stecker, Tasten): kurz und genau antworten, ein Satz reicht.\n- **„Erkläre die Funktionsweise“:** als Kette Schritt für Schritt. Kugelmaus: Kugel → Lochscheiben → Licht → Lichtschranken → Bewegung.\n- **Scannerarten:** der Unterschied ist immer, **ob das Papier oder der Scanner sich bewegt**.\n- **Weg des Lichts im Scanner:** Lampe → Umlenkspiegel → Fokussierlinsen → CCD-Sensoren → A/D-Wandler.\n\n**Scangröße in 3 Schritten**\n\n1. **Pixel:** cm ÷ 2,54 × dpi, für Breite und Höhe, dann malnehmen\n2. **Bit:** × Bit pro Pixel (Schwarz-Weiß = 1, Farbe = 24)\n3. **Byte:** ÷ 8",
+                  "simple": "Eingabe = hinein, Ausgabe = heraus. Scangröße: cm ÷ 2,54 × dpi, mal Bit pro Pixel, ÷ 8."
+                },
+                "en": {
+                  "normal": "**How to approach it**\n\n- **Input or output?** Ask: does information go **into** the computer or come **out**? A touchscreen is **both**.\n- **Facts to learn** (keyboard, plugs, keys): answer short and exact, one sentence is enough.\n- **“Explain how it works”:** as a chain, step by step. Ball mouse: ball → slotted discs → light → light barriers → movement.\n- **Scanner types:** the difference is always **whether the paper or the scanner moves**.\n- **Path of the light in a scanner:** lamp → deflecting mirrors → focusing lenses → CCD sensors → A/D converter.\n\n**Scan size in 3 steps**\n\n1. **Pixels:** cm ÷ 2.54 × dpi, for width and height, then multiply\n2. **Bits:** × bits per pixel (black and white = 1, colour = 24)\n3. **Bytes:** ÷ 8",
+                  "simple": "Input = in, output = out. Scan size: cm ÷ 2.54 × dpi, times bits per pixel, ÷ 8."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "example",
+              "markdown": "**Aufgabe 1 (3 P):** Ordne zu: Tastatur, Monitor, Scanner, Drucker, Maus, Touchscreen.\n\nEingabe: Tastatur, Scanner, Maus · Ausgabe: Monitor, Drucker · Touchscreen: **beides**, er zeigt etwas an und reagiert auf den Finger.\n\n**Aufgabe 2 (4 P):** a) Tastenblöcke der MF2-Tastatur b) Backspace und Entf c) Alt + Druck d) Farbe des PS/2-Steckers der Tastatur\n\na) alphanumerischer Tastenblock, Ziffernblock, Cursorsteuerung, Funktionstasten F1–F12\nb) Backspace löscht das Zeichen **vor** dem Cursor, Entf das Zeichen **nach** dem Cursor\nc) Bildschirmfoto nur vom **aktiven Fenster** (Druck allein: ganzer Bildschirm)\nd) **violett** (Maus: grün)",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 1 (3 P):** Ordne zu: Tastatur, Monitor, Scanner, Drucker, Maus, Touchscreen.\n\nEingabe: Tastatur, Scanner, Maus · Ausgabe: Monitor, Drucker · Touchscreen: **beides**, er zeigt etwas an und reagiert auf den Finger.\n\n**Aufgabe 2 (4 P):** a) Tastenblöcke der MF2-Tastatur b) Backspace und Entf c) Alt + Druck d) Farbe des PS/2-Steckers der Tastatur\n\na) alphanumerischer Tastenblock, Ziffernblock, Cursorsteuerung, Funktionstasten F1–F12\nb) Backspace löscht das Zeichen **vor** dem Cursor, Entf das Zeichen **nach** dem Cursor\nc) Bildschirmfoto nur vom **aktiven Fenster** (Druck allein: ganzer Bildschirm)\nd) **violett** (Maus: grün)"
+                },
+                "en": {
+                  "markdown": "**Task 1 (3 P):** Sort: keyboard, monitor, scanner, printer, mouse, touchscreen.\n\nInput: keyboard, scanner, mouse · Output: monitor, printer · Touchscreen: **both**, it shows things and reacts to your finger.\n\n**Task 2 (4 P):** a) key blocks of the MF2 keyboard b) Backspace and Entf c) Alt + Druck d) colour of the keyboard's PS/2 plug\n\na) alphanumeric block (alphanumerischer Tastenblock), number pad (Ziffernblock), arrow keys (Cursorsteuerung), function keys F1–F12\nb) Backspace deletes the character **before** the cursor, Entf the one **after** it\nc) screenshot of only the **active window** (Druck alone: whole screen)\nd) **purple, violett** (mouse: green)"
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "example",
+              "markdown": "**Aufgabe 3 (5 P):** a) Funktionsweise der Kugelmaus b) zwei Vorteile der optischen Maus c) Problem-Oberfläche und Lösung d) warum Gamer Kabel nehmen\n\na) Die Kugel rollt und dreht zwei **Lochscheiben** (x und y). Licht fällt durch die Löcher auf **Lichtschranken**, daraus berechnet der Computer die Bewegung.\nb) genauer, keine Teile, die verschleißen, keine Reinigung (zwei davon)\nc) Glas und Spiegel, weil sie keine Unebenheiten haben → **Darkfield** (Logitech, Licht von der Seite) oder BlueTrack\nd) weniger Verzögerung (**Latenz**)\n\n**Aufgabe 4 (5 P):** a) drei Scannerarten b) Weg des Lichts c) „9600 dpi interpoliert, 1200 dpi optisch“: echte Auflösung? d) OCR\n\na) **Flachbettscanner:** Papier liegt still, Scaneinheit bewegt sich. **Einzugscanner:** Papier wird durchgezogen, Scaneinheit steht. **Handscanner:** man bewegt den Scanner mit der Hand.\nb) Lampe → Umlenkspiegel → Fokussierlinsen → CCD-Sensoren (Licht zu Ladung) → A/D-Wandler (digital)\nc) **1200 dpi**, der Rest ist nur berechnet\nd) Optical Character Recognition: gescannter Text wird bearbeitbarer Text",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 3 (5 P):** a) Funktionsweise der Kugelmaus b) zwei Vorteile der optischen Maus c) Problem-Oberfläche und Lösung d) warum Gamer Kabel nehmen\n\na) Die Kugel rollt und dreht zwei **Lochscheiben** (x und y). Licht fällt durch die Löcher auf **Lichtschranken**, daraus berechnet der Computer die Bewegung.\nb) genauer, keine Teile, die verschleißen, keine Reinigung (zwei davon)\nc) Glas und Spiegel, weil sie keine Unebenheiten haben → **Darkfield** (Logitech, Licht von der Seite) oder BlueTrack\nd) weniger Verzögerung (**Latenz**)\n\n**Aufgabe 4 (5 P):** a) drei Scannerarten b) Weg des Lichts c) „9600 dpi interpoliert, 1200 dpi optisch“: echte Auflösung? d) OCR\n\na) **Flachbettscanner:** Papier liegt still, Scaneinheit bewegt sich. **Einzugscanner:** Papier wird durchgezogen, Scaneinheit steht. **Handscanner:** man bewegt den Scanner mit der Hand.\nb) Lampe → Umlenkspiegel → Fokussierlinsen → CCD-Sensoren (Licht zu Ladung) → A/D-Wandler (digital)\nc) **1200 dpi**, der Rest ist nur berechnet\nd) Optical Character Recognition: gescannter Text wird bearbeitbarer Text"
+                },
+                "en": {
+                  "markdown": "**Task 3 (5 P):** a) how a ball mouse works b) two advantages of the optical mouse c) problem surface and the fix d) why gamers use a cable\n\na) The ball rolls and turns two **slotted discs, Lochscheiben** (x and y). Light passes through the holes onto **light barriers, Lichtschranken**; the computer calculates the movement from that.\nb) more precise, no parts that wear out, no cleaning (any two)\nc) glass and mirrors, because they have no bumps → **Darkfield** (Logitech, light from the side) or BlueTrack\nd) less delay (**latency, Latenz**)\n\n**Task 4 (5 P):** a) three scanner types b) path of the light c) “9600 dpi interpolated, 1200 dpi optical”: real resolution? d) OCR\n\na) **Flatbed (Flachbettscanner):** paper still, scan unit moves. **Sheet-fed (Einzugscanner):** paper pulled through, scan unit still. **Hand scanner (Handscanner):** you move it by hand.\nb) lamp → mirrors → lenses → CCD sensors (light to charge) → A/D converter (digital)\nc) **1200 dpi**, the rest is only calculated\nd) Optical Character Recognition: scanned text becomes editable text"
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b4",
+              "type": "example",
+              "markdown": "**Aufgabe 5 (6 P):** Ein Foto 10 cm × 15 cm wird mit 300 dpi in Farbe (24 Bit) gescannt. Dateigröße in Byte und MB?\n\n1. Breite: 10 ÷ 2,54 × 300 = **1181 px**\n2. Höhe: 15 ÷ 2,54 × 300 = **1772 px**\n3. Pixel: 1181 × 1772 = **2 092 732**\n4. Bit: × 24 = **50 225 568 Bit**\n5. Byte: ÷ 8 = **6 278 196 Byte ≈ 6,3 MB**\n\nJeden Schritt hinschreiben: so gibt es auch bei einem kleinen Rechenfehler noch Punkte.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 5 (6 P):** Ein Foto 10 cm × 15 cm wird mit 300 dpi in Farbe (24 Bit) gescannt. Dateigröße in Byte und MB?\n\n1. Breite: 10 ÷ 2,54 × 300 = **1181 px**\n2. Höhe: 15 ÷ 2,54 × 300 = **1772 px**\n3. Pixel: 1181 × 1772 = **2 092 732**\n4. Bit: × 24 = **50 225 568 Bit**\n5. Byte: ÷ 8 = **6 278 196 Byte ≈ 6,3 MB**\n\nJeden Schritt hinschreiben: so gibt es auch bei einem kleinen Rechenfehler noch Punkte."
+                },
+                "en": {
+                  "markdown": "**Task 5 (6 P):** A photo 10 cm × 15 cm is scanned at 300 dpi in colour (24 bit). File size in bytes and MB?\n\n1. Width: 10 ÷ 2.54 × 300 = **1181 px**\n2. Height: 15 ÷ 2.54 × 300 = **1772 px**\n3. Pixels: 1181 × 1772 = **2,092,732**\n4. Bits: × 24 = **50,225,568 bits**\n5. Bytes: ÷ 8 = **6,278,196 bytes ≈ 6.3 MB**\n\nWrite every step down: that still earns points if you slip on one number."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b5",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "**Falle:** Erst durch 2,54 teilen (Zoll), dann mal dpi. Und am Ende durch 8, nicht durch 1024.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Falle:** Erst durch 2,54 teilen (Zoll), dann mal dpi. Und am Ende durch 8, nicht durch 1024."
+                },
+                "en": {
+                  "markdown": "**Trap:** divide by 2.54 first (inches), then times dpi. And at the end divide by 8, not by 1024."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b6",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Gerät ist Ein- und Ausgabegerät zugleich?",
+                  "options": [
+                    "Scanner",
+                    "Drucker",
+                    "Touchscreen",
+                    "Tastatur"
+                  ],
+                  "answer": 2,
+                  "explanation": "Der Touchscreen zeigt an (Ausgabe) und reagiert auf Berührung (Eingabe).",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Gerät ist Ein- und Ausgabegerät zugleich?",
+                      "explanation": "Der Touchscreen zeigt an (Ausgabe) und reagiert auf Berührung (Eingabe).",
+                      "options": [
+                        "Scanner",
+                        "Drucker",
+                        "Touchscreen",
+                        "Tastatur"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which device is both input and output?",
+                      "explanation": "The touchscreen shows (output) and reacts to touch (input).",
+                      "options": [
+                        "Scanner",
+                        "Printer",
+                        "Touchscreen",
+                        "Keyboard"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Taste löscht das Zeichen NACH dem Cursor?",
+                  "options": [
+                    "Entf",
+                    "Backspace",
+                    "Einfügen",
+                    "Pos 1"
+                  ],
+                  "answer": 0,
+                  "explanation": "Entf löscht nach, Backspace vor dem Cursor.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Taste löscht das Zeichen NACH dem Cursor?",
+                      "explanation": "Entf löscht nach, Backspace vor dem Cursor.",
+                      "options": [
+                        "Entf",
+                        "Backspace",
+                        "Einfügen",
+                        "Pos 1"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which key deletes the character AFTER the cursor?",
+                      "explanation": "Entf deletes after, Backspace before the cursor.",
+                      "options": [
+                        "Entf",
+                        "Backspace",
+                        "Einfügen (insert)",
+                        "Pos 1"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q2"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Maustechnik funktioniert auch auf Glas?",
+                  "options": [
+                    "Kugelmaus",
+                    "Speckle-Effekt allein",
+                    "PS/2",
+                    "Darkfield"
+                  ],
+                  "answer": 3,
+                  "explanation": "Darkfield beleuchtet von der Seite, so werden selbst kleine Kratzer auf Glas sichtbar.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Maustechnik funktioniert auch auf Glas?",
+                      "explanation": "Darkfield beleuchtet von der Seite, so werden selbst kleine Kratzer auf Glas sichtbar.",
+                      "options": [
+                        "Kugelmaus",
+                        "Speckle-Effekt allein",
+                        "PS/2",
+                        "Darkfield"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which mouse technique also works on glass?",
+                      "explanation": "Darkfield lights from the side, so even tiny scratches on glass become visible.",
+                      "options": [
+                        "Ball mouse",
+                        "Speckle effect alone",
+                        "PS/2",
+                        "Darkfield"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Bei welchem Scanner wird das Papier bewegt?",
+                  "options": [
+                    "Flachbettscanner",
+                    "Einzugscanner",
+                    "Handscanner",
+                    "Bei keinem"
+                  ],
+                  "answer": 1,
+                  "explanation": "Beim Einzugscanner wird das Papier durchgezogen, die Scaneinheit steht still.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Bei welchem Scanner wird das Papier bewegt?",
+                      "explanation": "Beim Einzugscanner wird das Papier durchgezogen, die Scaneinheit steht still.",
+                      "options": [
+                        "Flachbettscanner",
+                        "Einzugscanner",
+                        "Handscanner",
+                        "Bei keinem"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In which scanner does the paper move?",
+                      "explanation": "In the sheet-fed scanner the paper is pulled through; the scan unit stands still.",
+                      "options": [
+                        "Flatbed scanner",
+                        "Sheet-fed scanner",
+                        "Hand scanner",
+                        "None"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q4"
+                },
+                {
+                  "kind": "ordering",
+                  "prompt": "Bringe den Weg des Lichts im Flachbettscanner in die richtige Reihenfolge.",
+                  "items": [
+                    "Lampe",
+                    "Umlenkspiegel",
+                    "Fokussierlinsen",
+                    "CCD-Sensoren",
+                    "A/D-Wandler"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Bringe den Weg des Lichts im Flachbettscanner in die richtige Reihenfolge.",
+                      "items": [
+                        "Lampe",
+                        "Umlenkspiegel",
+                        "Fokussierlinsen",
+                        "CCD-Sensoren",
+                        "A/D-Wandler"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Put the path of the light in a flatbed scanner in order.",
+                      "items": [
+                        "Lamp",
+                        "Deflecting mirrors",
+                        "Focusing lenses",
+                        "CCD sensors",
+                        "A/D converter"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q5"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Ein Foto 10 cm × 15 cm wird mit 300 dpi in Farbe (24 Bit) gescannt. Wie viele Byte hat die Datei (gerundet)?",
+                  "answer": 6278196,
+                  "tolerance": 20000,
+                  "explanation": "1181 × 1772 = 2 092 732 Pixel; × 24 = 50 225 568 Bit; ÷ 8 = 6 278 196 Byte ≈ 6,3 MB.",
+                  "hint": "cm ÷ 2,54 × dpi für beide Seiten, malnehmen, × 24, ÷ 8",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Foto 10 cm × 15 cm wird mit 300 dpi in Farbe (24 Bit) gescannt. Wie viele Byte hat die Datei (gerundet)?",
+                      "explanation": "1181 × 1772 = 2 092 732 Pixel; × 24 = 50 225 568 Bit; ÷ 8 = 6 278 196 Byte ≈ 6,3 MB.",
+                      "hint": "cm ÷ 2,54 × dpi für beide Seiten, malnehmen, × 24, ÷ 8"
+                    },
+                    "en": {
+                      "prompt": "A 10 cm × 15 cm photo is scanned at 300 dpi in colour (24 bit). How many bytes is the file (rounded)?",
+                      "explanation": "1181 × 1772 = 2,092,732 pixels; × 24 = 50,225,568 bits; ÷ 8 = 6,278,196 bytes ≈ 6.3 MB.",
+                      "hint": "cm ÷ 2.54 × dpi for both sides, multiply, × 24, ÷ 8"
+                    }
+                  },
+                  "id": "m1-l1-q6"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "Erkläre die Funktionsweise einer Kugelmaus.",
+                  "answer": "Die Kugel rollt über den Tisch und dreht zwei Lochscheiben (x- und y-Richtung). Licht fällt durch die Löcher auf Lichtschranken. Aus den Lichtimpulsen berechnet der Computer die Bewegung.",
+                  "points": [
+                    "Kugel dreht Lochscheiben",
+                    "Licht durch die Löcher",
+                    "Lichtschranken",
+                    "Bewegung berechnet"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Erkläre die Funktionsweise einer Kugelmaus.",
+                      "answer": "Die Kugel rollt über den Tisch und dreht zwei Lochscheiben (x- und y-Richtung). Licht fällt durch die Löcher auf Lichtschranken. Aus den Lichtimpulsen berechnet der Computer die Bewegung.",
+                      "points": [
+                        "Kugel dreht Lochscheiben",
+                        "Licht durch die Löcher",
+                        "Lichtschranken",
+                        "Bewegung berechnet"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Explain how a ball mouse works.",
+                      "answer": "The ball rolls over the desk and turns two slotted discs (x and y). Light passes through the holes onto light barriers. From the light pulses the computer calculates the movement.",
+                      "points": [
+                        "ball turns slotted discs",
+                        "light through the holes",
+                        "light barriers",
+                        "movement calculated"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q7"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Teil A: Eingabegeräte",
+              "goal": "Du beantwortest die typischen Fragen zu Tastatur, Maus und Scanner und rechnest die Scangröße aus."
+            },
+            "en": {
+              "title": "Part A: input devices",
+              "goal": "You answer the typical questions on keyboard, mouse and scanner and calculate the scan size."
+            }
+          }
+        },
+        {
+          "id": "m1-l2",
+          "title": "Teil B: Drucker, Farben, Plotter",
+          "goal": "Du erklärst die Druckverfahren, die sechs Schritte des Laserdruckers und rechnest Farbtöne aus.",
+          "blocks": [
+            {
+              "id": "m1-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**So gehst du vor**\n\n- **Impact / Non-Impact:** Impact = mechanischer Anschlag (Nadeldrucker). Immer ein Beispiel dazuschreiben.\n- **Durchschläge:** nur der **Nadeldrucker**, weil die Nadeln wirklich auf das Papier schlagen.\n- **Tintenstrahl:** Piezo arbeitet mit **Form** (Kristall verformt sich), Bubble-Jet mit **Hitze** (Blase). Piezo verschleißt weniger.\n- **Laserdrucker:** die Merkkette **laden, Laser, Toner, Papier, Hitze, reinigen**. Zu jedem Schritt einen Satz.\n- **Farben:** Bildschirm **leuchtet** → RGB additiv. Papier **reflektiert** → CMY subtraktiv. K = echtes Schwarz.\n- **Anzahl Farbtöne:** Stufen hoch 3.",
+                "simple": "Durchschläge = Nadeldrucker. Laser: laden, Laser, Toner, Papier, Hitze, reinigen. RGB additiv, CMY subtraktiv."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**So gehst du vor**\n\n- **Impact / Non-Impact:** Impact = mechanischer Anschlag (Nadeldrucker). Immer ein Beispiel dazuschreiben.\n- **Durchschläge:** nur der **Nadeldrucker**, weil die Nadeln wirklich auf das Papier schlagen.\n- **Tintenstrahl:** Piezo arbeitet mit **Form** (Kristall verformt sich), Bubble-Jet mit **Hitze** (Blase). Piezo verschleißt weniger.\n- **Laserdrucker:** die Merkkette **laden, Laser, Toner, Papier, Hitze, reinigen**. Zu jedem Schritt einen Satz.\n- **Farben:** Bildschirm **leuchtet** → RGB additiv. Papier **reflektiert** → CMY subtraktiv. K = echtes Schwarz.\n- **Anzahl Farbtöne:** Stufen hoch 3.",
+                  "simple": "Durchschläge = Nadeldrucker. Laser: laden, Laser, Toner, Papier, Hitze, reinigen. RGB additiv, CMY subtraktiv."
+                },
+                "en": {
+                  "normal": "**How to approach it**\n\n- **Impact / non-impact:** impact = mechanical hit (dot matrix). Always add an example.\n- **Carbon copies (Durchschläge):** only the **dot matrix printer (Nadeldrucker)**, because the needles really hit the paper.\n- **Inkjet:** piezo works by **shape** (a crystal deforms), bubble jet by **heat** (a bubble). Piezo wears less.\n- **Laser printer:** the chain **charge, laser, toner, paper, heat, clean**. One sentence per step.\n- **Colours:** a screen **shines** → RGB additive. Paper **reflects** → CMY subtractive. K = real black.\n- **Number of shades:** levels to the power of 3.",
+                  "simple": "Carbon copies = dot matrix. Laser: charge, laser, toner, paper, heat, clean. RGB additive, CMY subtractive."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b2",
+              "type": "example",
+              "markdown": "**Aufgabe 6 (4 P):** a) Impact und Non-Impact mit Beispiel b) Welcher Drucker kann Durchschläge, warum?\n\na) Impact druckt durch mechanischen Anschlag, z. B. Nadeldrucker. Non-Impact ohne Anschlag, z. B. Tintenstrahl- oder Laserdrucker.\nb) Der **Nadeldrucker**, weil die Nadeln auf das Papier schlagen und der Schlag bis zur Kopie durchgeht.\n\n**Aufgabe 7 (4 P):** Piezo und Bubble-Jet erklären. Welches verschleißt weniger?\n\n**Piezo:** Ein Kristall verformt sich bei Spannung und drückt den Tropfen heraus. **Bubble-Jet:** Ein Heizelement (über 500 °C) bringt die Tinte zum Kochen, eine Blase drückt den Tropfen heraus. **Piezo** verschleißt weniger.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 6 (4 P):** a) Impact und Non-Impact mit Beispiel b) Welcher Drucker kann Durchschläge, warum?\n\na) Impact druckt durch mechanischen Anschlag, z. B. Nadeldrucker. Non-Impact ohne Anschlag, z. B. Tintenstrahl- oder Laserdrucker.\nb) Der **Nadeldrucker**, weil die Nadeln auf das Papier schlagen und der Schlag bis zur Kopie durchgeht.\n\n**Aufgabe 7 (4 P):** Piezo und Bubble-Jet erklären. Welches verschleißt weniger?\n\n**Piezo:** Ein Kristall verformt sich bei Spannung und drückt den Tropfen heraus. **Bubble-Jet:** Ein Heizelement (über 500 °C) bringt die Tinte zum Kochen, eine Blase drückt den Tropfen heraus. **Piezo** verschleißt weniger."
+                },
+                "en": {
+                  "markdown": "**Task 6 (4 P):** a) impact and non-impact with an example b) Which printer makes carbon copies, and why?\n\na) Impact prints by a mechanical hit, e.g. the dot matrix printer. Non-impact prints without a hit, e.g. inkjet or laser.\nb) The **dot matrix printer (Nadeldrucker)**, because the needles hit the paper and the hit goes through to the copy.\n\n**Task 7 (4 P):** Explain piezo and bubble jet. Which wears less?\n\n**Piezo:** a crystal changes shape under voltage and squeezes the drop out. **Bubble jet:** a heater (over 500 °C) boils the ink, a bubble pushes the drop out. **Piezo** wears less."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b3",
+              "type": "example",
+              "markdown": "**Aufgabe 8 (6 P):** a) Funktionsweise des Laserdruckers in der richtigen Reihenfolge b) Warum mehr Strom als Tintenstrahl?\n\n1. Die **Trommel** wird elektrisch aufgeladen.\n2. Der Laser schreibt das Bild auf die Trommel, dort verschwindet die Ladung.\n3. Der **Toner** haftet nur an diesen Stellen.\n4. Das Papier wird entgegengesetzt geladen und zieht den Toner an.\n5. In der **Fixiereinheit** brennt Hitze den Toner ein.\n6. Die Trommel wird gereinigt.\n\nb) Die Fixiereinheit muss heiß werden.\n\n**Aufgabe 9 (5 P):** a) RGB und CMY b) warum CMYK c) Farbtöne bei 8 Stufen\n\na) RGB ist **additiv** (Monitor mischt Licht), CMY ist **subtraktiv** (Drucker mischt Farbe auf Papier).\nb) C + M + Y ergeben kein sattes Schwarz und Mischen verschwendet Tinte, darum echtes Schwarz **K**.\nc) 8³ = **512**. Bei 256 Stufen: 256³ ≈ **16,8 Millionen**.\n\n**Aufgabe 10 (2 P):** Plotter: Vorteil und Einsatz.\n\nDurchgehende Linien statt Punkte, also **kein Treppeneffekt**. Für technische Zeichnungen und große Formate wie A0.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 8 (6 P):** a) Funktionsweise des Laserdruckers in der richtigen Reihenfolge b) Warum mehr Strom als Tintenstrahl?\n\n1. Die **Trommel** wird elektrisch aufgeladen.\n2. Der Laser schreibt das Bild auf die Trommel, dort verschwindet die Ladung.\n3. Der **Toner** haftet nur an diesen Stellen.\n4. Das Papier wird entgegengesetzt geladen und zieht den Toner an.\n5. In der **Fixiereinheit** brennt Hitze den Toner ein.\n6. Die Trommel wird gereinigt.\n\nb) Die Fixiereinheit muss heiß werden.\n\n**Aufgabe 9 (5 P):** a) RGB und CMY b) warum CMYK c) Farbtöne bei 8 Stufen\n\na) RGB ist **additiv** (Monitor mischt Licht), CMY ist **subtraktiv** (Drucker mischt Farbe auf Papier).\nb) C + M + Y ergeben kein sattes Schwarz und Mischen verschwendet Tinte, darum echtes Schwarz **K**.\nc) 8³ = **512**. Bei 256 Stufen: 256³ ≈ **16,8 Millionen**.\n\n**Aufgabe 10 (2 P):** Plotter: Vorteil und Einsatz.\n\nDurchgehende Linien statt Punkte, also **kein Treppeneffekt**. Für technische Zeichnungen und große Formate wie A0."
+                },
+                "en": {
+                  "markdown": "**Task 8 (6 P):** a) how a laser printer works, in order b) why it uses more electricity than an inkjet\n\n1. The **drum (Trommel)** is charged.\n2. The laser writes the image onto the drum; there the charge disappears.\n3. The **toner** sticks only to those spots.\n4. The paper is charged the opposite way and attracts the toner.\n5. In the **fusing unit (Fixiereinheit)** heat fuses the toner in.\n6. The drum is cleaned.\n\nb) The fusing unit has to get hot.\n\n**Task 9 (5 P):** a) RGB and CMY b) why CMYK c) shades with 8 levels\n\na) RGB is **additive** (the monitor mixes light), CMY is **subtractive** (the printer mixes colour on paper).\nb) C + M + Y give no deep black and mixing wastes ink, so real black **K** is added.\nc) 8³ = **512**. With 256 levels: 256³ ≈ **16.8 million**.\n\n**Task 10 (2 P):** Plotter: advantage and use.\n\nContinuous lines instead of dots, so **no staircase effect (kein Treppeneffekt)**. Used for technical drawings and large formats like A0."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "ordering",
+                  "prompt": "Bringe die Schritte des Laserdruckers in die richtige Reihenfolge.",
+                  "items": [
+                    "Trommel aufladen",
+                    "Laser schreibt das Bild",
+                    "Toner haftet an den Stellen",
+                    "Papier zieht den Toner an",
+                    "Hitze brennt den Toner ein",
+                    "Trommel reinigen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Bringe die Schritte des Laserdruckers in die richtige Reihenfolge.",
+                      "items": [
+                        "Trommel aufladen",
+                        "Laser schreibt das Bild",
+                        "Toner haftet an den Stellen",
+                        "Papier zieht den Toner an",
+                        "Hitze brennt den Toner ein",
+                        "Trommel reinigen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Put the laser printer steps in order.",
+                      "items": [
+                        "Charge the drum",
+                        "Laser writes the image",
+                        "Toner sticks to the spots",
+                        "Paper attracts the toner",
+                        "Heat fuses the toner",
+                        "Clean the drum"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Drucker kann Durchschläge erstellen?",
+                  "options": [
+                    "Laserdrucker",
+                    "Nadeldrucker",
+                    "Tintenstrahldrucker",
+                    "Thermosublimationsdrucker"
+                  ],
+                  "answer": 1,
+                  "explanation": "Nur der Nadeldrucker schlägt mechanisch auf das Papier.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Drucker kann Durchschläge erstellen?",
+                      "explanation": "Nur der Nadeldrucker schlägt mechanisch auf das Papier.",
+                      "options": [
+                        "Laserdrucker",
+                        "Nadeldrucker",
+                        "Tintenstrahldrucker",
+                        "Thermosublimationsdrucker"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which printer can make carbon copies?",
+                      "explanation": "Only the dot matrix printer hits the paper mechanically.",
+                      "options": [
+                        "Laser printer",
+                        "Dot matrix printer",
+                        "Inkjet printer",
+                        "Thermal sublimation printer"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q2"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Tintenstrahlverfahren verschleißt weniger?",
+                  "options": [
+                    "Bubble-Jet",
+                    "Beide gleich",
+                    "Thermotransfer",
+                    "Piezo"
+                  ],
+                  "answer": 3,
+                  "explanation": "Piezo arbeitet ohne Hitze, darum weniger Verschleiß.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Tintenstrahlverfahren verschleißt weniger?",
+                      "explanation": "Piezo arbeitet ohne Hitze, darum weniger Verschleiß.",
+                      "options": [
+                        "Bubble-Jet",
+                        "Beide gleich",
+                        "Thermotransfer",
+                        "Piezo"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which inkjet method wears less?",
+                      "explanation": "Piezo works without heat, so less wear.",
+                      "options": [
+                        "Bubble jet",
+                        "Both the same",
+                        "Thermal transfer",
+                        "Piezo"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Wie mischt ein Drucker Farben?",
+                  "options": [
+                    "Subtraktiv mit CMY(K)",
+                    "Additiv mit RGB",
+                    "Additiv mit CMY",
+                    "Subtraktiv mit RGB"
+                  ],
+                  "answer": 0,
+                  "explanation": "Papier leuchtet nicht, es reflektiert: subtraktive Mischung mit Cyan, Magenta, Gelb (und Schwarz).",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie mischt ein Drucker Farben?",
+                      "explanation": "Papier leuchtet nicht, es reflektiert: subtraktive Mischung mit Cyan, Magenta, Gelb (und Schwarz).",
+                      "options": [
+                        "Subtraktiv mit CMY(K)",
+                        "Additiv mit RGB",
+                        "Additiv mit CMY",
+                        "Subtraktiv mit RGB"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "How does a printer mix colours?",
+                      "explanation": "Paper doesn't shine, it reflects: subtractive mixing with cyan, magenta, yellow (and black).",
+                      "options": [
+                        "Subtractive with CMY(K)",
+                        "Additive with RGB",
+                        "Additive with CMY",
+                        "Subtractive with RGB"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q4"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Wie viele Farbtöne ergeben sich bei 8 Stufen pro Grundfarbe?",
+                  "answer": 512,
+                  "explanation": "8³ = 8 × 8 × 8 = 512.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele Farbtöne ergeben sich bei 8 Stufen pro Grundfarbe?",
+                      "explanation": "8³ = 8 × 8 × 8 = 512."
+                    },
+                    "en": {
+                      "prompt": "How many shades do 8 levels per primary colour give?",
+                      "explanation": "8³ = 8 × 8 × 8 = 512."
+                    }
+                  },
+                  "id": "m1-l2-q5"
+                },
+                {
+                  "kind": "written",
+                  "prompt": "Warum verbraucht ein Laserdrucker mehr Strom als ein Tintenstrahldrucker?",
+                  "answer": "Weil die Fixiereinheit heiß werden muss, um den Toner auf das Papier einzubrennen.",
+                  "points": [
+                    "Fixiereinheit",
+                    "Hitze"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Warum verbraucht ein Laserdrucker mehr Strom als ein Tintenstrahldrucker?",
+                      "answer": "Weil die Fixiereinheit heiß werden muss, um den Toner auf das Papier einzubrennen.",
+                      "points": [
+                        "Fixiereinheit",
+                        "Hitze"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Why does a laser printer use more electricity than an inkjet printer?",
+                      "answer": "Because the fusing unit has to get hot to fuse the toner onto the paper.",
+                      "points": [
+                        "fusing unit",
+                        "heat"
+                      ]
+                    }
+                  },
+                  "id": "m1-l2-q6"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Teil B: Drucker, Farben, Plotter",
+              "goal": "Du erklärst die Druckverfahren, die sechs Schritte des Laserdruckers und rechnest Farbtöne aus."
+            },
+            "en": {
+              "title": "Part B: printers, colours, plotters",
+              "goal": "You explain the printing methods and the six laser printer steps, and calculate colour shades."
+            }
+          }
+        },
+        {
+          "id": "m1-l3",
+          "title": "Teil C: Zweierkomplement rechnen",
+          "goal": "Du bildest negative Zahlen im Zweierkomplement und rechnest Subtraktionen mit 8 Bit.",
+          "blocks": [
+            {
+              "id": "m1-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**So gehst du vor**\n\n**Negative Zahl bilden (3 Schritte)**\n\n1. Positive Zahl in **8 Bit** schreiben (Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1)\n2. Alle Bits **invertieren** (0 wird 1, 1 wird 0)\n3. **+1** rechnen\n\nProbe mit der Abkürzung: von rechts alles bis einschließlich zur ersten 1 abschreiben, links davon alles umdrehen.\n\n**Subtraktion a − b**\n\n1. a binär schreiben\n2. Zweierkomplement von b bilden\n3. Beide addieren\n4. Das 9. Bit (Übertrag ganz links) **weglassen**\n5. Beginnt das Ergebnis mit **1**, ist es **negativ**: davon nochmal das Zweierkomplement bilden, das ist der Betrag.\n\n**Bereich mit 8 Bit:** −128 bis +127. Erstes Bit 1 = negativ (**Vorzeichenbit**). Zu großes Ergebnis = **Überlauf**.",
+                "simple": "8 Bit schreiben, invertieren, +1. Subtraktion = Addition des Zweierkomplements, 9. Bit weg."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**So gehst du vor**\n\n**Negative Zahl bilden (3 Schritte)**\n\n1. Positive Zahl in **8 Bit** schreiben (Stellenwerte 128, 64, 32, 16, 8, 4, 2, 1)\n2. Alle Bits **invertieren** (0 wird 1, 1 wird 0)\n3. **+1** rechnen\n\nProbe mit der Abkürzung: von rechts alles bis einschließlich zur ersten 1 abschreiben, links davon alles umdrehen.\n\n**Subtraktion a − b**\n\n1. a binär schreiben\n2. Zweierkomplement von b bilden\n3. Beide addieren\n4. Das 9. Bit (Übertrag ganz links) **weglassen**\n5. Beginnt das Ergebnis mit **1**, ist es **negativ**: davon nochmal das Zweierkomplement bilden, das ist der Betrag.\n\n**Bereich mit 8 Bit:** −128 bis +127. Erstes Bit 1 = negativ (**Vorzeichenbit**). Zu großes Ergebnis = **Überlauf**.",
+                  "simple": "8 Bit schreiben, invertieren, +1. Subtraktion = Addition des Zweierkomplements, 9. Bit weg."
+                },
+                "en": {
+                  "normal": "**How to approach it**\n\n**Building a negative number (3 steps)**\n\n1. Write the positive number in **8 bits** (place values 128, 64, 32, 16, 8, 4, 2, 1)\n2. **Invert** every bit (0 becomes 1, 1 becomes 0)\n3. **Add 1**\n\nCheck with the shortcut: from the right, copy everything up to and including the first 1, flip everything to its left.\n\n**Subtraction a − b**\n\n1. Write a in binary\n2. Build the two's complement of b\n3. Add the two\n4. **Drop** the 9th bit (the carry on the far left)\n5. If the result starts with **1**, it is **negative**: take its two's complement again to get the size.\n\n**Range with 8 bits:** −128 to +127. First bit 1 = negative (**sign bit, Vorzeichenbit**). A result that's too big = **overflow (Überlauf)**.",
+                  "simple": "Write 8 bits, invert, add 1. Subtraction = adding the two's complement, drop the 9th bit."
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b2",
+              "type": "example",
+              "markdown": "**Aufgabe 11 (3 P):** −45 als 8-Bit-Zweierkomplement\n\n- 45 = 32 + 8 + 4 + 1 → **0010 1101**\n- invertiert: **1101 0010**\n- +1: **1101 0011** ✓\n\n**Aufgabe 12 (5 P):** 75 − 28\n\n- 75 = 64 + 8 + 2 + 1 → **0100 1011**\n- 28 = 16 + 8 + 4 → 0001 1100 → invertiert 1110 0011 → +1 → **1110 0100**\n\n```\n  0100 1011\n+ 1110 0100\n-----------\n1 0010 1111\n```\n\n9. Bit weg → **0010 1111** = 32 + 8 + 4 + 2 + 1 = **47** ✓",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 11 (3 P):** −45 als 8-Bit-Zweierkomplement\n\n- 45 = 32 + 8 + 4 + 1 → **0010 1101**\n- invertiert: **1101 0010**\n- +1: **1101 0011** ✓\n\n**Aufgabe 12 (5 P):** 75 − 28\n\n- 75 = 64 + 8 + 2 + 1 → **0100 1011**\n- 28 = 16 + 8 + 4 → 0001 1100 → invertiert 1110 0011 → +1 → **1110 0100**\n\n```\n  0100 1011\n+ 1110 0100\n-----------\n1 0010 1111\n```\n\n9. Bit weg → **0010 1111** = 32 + 8 + 4 + 2 + 1 = **47** ✓"
+                },
+                "en": {
+                  "markdown": "**Task 11 (3 P):** −45 as 8-bit two's complement\n\n- 45 = 32 + 8 + 4 + 1 → **0010 1101**\n- inverted: **1101 0010**\n- +1: **1101 0011** ✓\n\n**Task 12 (5 P):** 75 − 28\n\n- 75 = 64 + 8 + 2 + 1 → **0100 1011**\n- 28 = 16 + 8 + 4 → 0001 1100 → inverted 1110 0011 → +1 → **1110 0100**\n\n```\n  0100 1011\n+ 1110 0100\n-----------\n1 0010 1111\n```\n\nDrop the 9th bit → **0010 1111** = 32 + 8 + 4 + 2 + 1 = **47** ✓"
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b3",
+              "type": "example",
+              "markdown": "**Aufgabe 13 (5 P):** 20 − 50, Ergebnis dezimal\n\n- 20 = **0001 0100**\n- 50 = 0011 0010 → invertiert 1100 1101 → +1 → **1100 1110**\n\n```\n  0001 0100\n+ 1100 1110\n-----------\n  1110 0010\n```\n\nErstes Bit 1 → **negativ**. Zweierkomplement davon: 0001 1101 + 1 = 0001 1110 = 30 → Ergebnis **−30** ✓\n\n**Aufgabe 14 (3 P):** a) Bereich mit 8 Bit b) negative Zahl erkennen c) 100 + 100\n\na) **−128 bis +127** b) erstes Bit (**Vorzeichenbit**) ist 1 c) 200 > 127 → **Überlauf**, falsches Ergebnis",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 13 (5 P):** 20 − 50, Ergebnis dezimal\n\n- 20 = **0001 0100**\n- 50 = 0011 0010 → invertiert 1100 1101 → +1 → **1100 1110**\n\n```\n  0001 0100\n+ 1100 1110\n-----------\n  1110 0010\n```\n\nErstes Bit 1 → **negativ**. Zweierkomplement davon: 0001 1101 + 1 = 0001 1110 = 30 → Ergebnis **−30** ✓\n\n**Aufgabe 14 (3 P):** a) Bereich mit 8 Bit b) negative Zahl erkennen c) 100 + 100\n\na) **−128 bis +127** b) erstes Bit (**Vorzeichenbit**) ist 1 c) 200 > 127 → **Überlauf**, falsches Ergebnis"
+                },
+                "en": {
+                  "markdown": "**Task 13 (5 P):** 20 − 50, result in decimal\n\n- 20 = **0001 0100**\n- 50 = 0011 0010 → inverted 1100 1101 → +1 → **1100 1110**\n\n```\n  0001 0100\n+ 1100 1110\n-----------\n  1110 0010\n```\n\nFirst bit 1 → **negative**. Its two's complement: 0001 1101 + 1 = 0001 1110 = 30 → result **−30** ✓\n\n**Task 14 (3 P):** a) range with 8 bits b) spotting a negative number c) 100 + 100\n\na) **−128 to +127** b) the first bit (**sign bit**) is 1 c) 200 > 127 → **overflow (Überlauf)**, wrong result"
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b4",
+              "type": "callout",
+              "style": "tip",
+              "markdown": "**Immer die Probe dezimal:** 75 − 28 = 47? Das dauert zehn Sekunden und findet fast jeden Fehler.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Immer die Probe dezimal:** 75 − 28 = 47? Das dauert zehn Sekunden und findet fast jeden Fehler."
+                },
+                "en": {
+                  "markdown": "**Always check in decimal:** 75 − 28 = 47? It takes ten seconds and catches almost every slip."
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b5",
+              "type": "drill",
+              "drill": "dec-bin",
+              "level": 2,
+              "count": 5
+            },
+            {
+              "id": "m1-l3-b6",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "short-answer",
+                  "prompt": "Schreibe −45 als 8-Bit-Zweierkomplement.",
+                  "answer": [
+                    "11010011",
+                    "1101 0011"
+                  ],
+                  "explanation": "45 = 0010 1101 → invertiert 1101 0010 → +1 → 1101 0011.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Schreibe −45 als 8-Bit-Zweierkomplement.",
+                      "explanation": "45 = 0010 1101 → invertiert 1101 0010 → +1 → 1101 0011.",
+                      "answer": [
+                        "11010011",
+                        "1101 0011"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Write −45 as 8-bit two's complement.",
+                      "explanation": "45 = 0010 1101 → inverted 1101 0010 → +1 → 1101 0011.",
+                      "answer": [
+                        "11010011",
+                        "1101 0011"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q1"
+                },
+                {
+                  "kind": "short-answer",
+                  "prompt": "Berechne 75 − 28 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+                  "answer": [
+                    "00101111",
+                    "0010 1111"
+                  ],
+                  "explanation": "0100 1011 + 1110 0100 = 1 0010 1111, 9. Bit weg → 0010 1111 = 47.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Berechne 75 − 28 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+                      "explanation": "0100 1011 + 1110 0100 = 1 0010 1111, 9. Bit weg → 0010 1111 = 47.",
+                      "answer": [
+                        "00101111",
+                        "0010 1111"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Calculate 75 − 28 in 8-bit two's complement. Give the 8-bit result.",
+                      "explanation": "0100 1011 + 1110 0100 = 1 0010 1111, drop the 9th bit → 0010 1111 = 47.",
+                      "answer": [
+                        "00101111",
+                        "0010 1111"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "20 − 50 im Zweierkomplement ergibt 1110 0010. Welche Dezimalzahl ist das?",
+                  "answer": -30,
+                  "explanation": "Erstes Bit 1 → negativ. Zweierkomplement: 0001 1110 = 30 → −30.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "20 − 50 im Zweierkomplement ergibt 1110 0010. Welche Dezimalzahl ist das?",
+                      "explanation": "Erstes Bit 1 → negativ. Zweierkomplement: 0001 1110 = 30 → −30."
+                    },
+                    "en": {
+                      "prompt": "20 − 50 in two's complement gives 1110 0010. Which decimal number is that?",
+                      "explanation": "First bit 1 → negative. Two's complement: 0001 1110 = 30 → −30."
+                    }
+                  },
+                  "id": "m1-l3-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Bereich ist mit 8 Bit im Zweierkomplement darstellbar?",
+                  "options": [
+                    "−127 bis +127",
+                    "0 bis 255",
+                    "−128 bis +127",
+                    "−128 bis +128"
+                  ],
+                  "answer": 2,
+                  "explanation": "256 Muster: 128 negative, die Null, 127 positive.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Bereich ist mit 8 Bit im Zweierkomplement darstellbar?",
+                      "explanation": "256 Muster: 128 negative, die Null, 127 positive.",
+                      "options": [
+                        "−127 bis +127",
+                        "0 bis 255",
+                        "−128 bis +127",
+                        "−128 bis +128"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which range fits in 8-bit two's complement?",
+                      "explanation": "256 patterns: 128 negative, zero, 127 positive.",
+                      "options": [
+                        "−127 to +127",
+                        "0 to 255",
+                        "−128 to +127",
+                        "−128 to +128"
+                      ]
+                    }
+                  },
+                  "id": "m1-l3-q4"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Teil C: Zweierkomplement rechnen",
+              "goal": "Du bildest negative Zahlen im Zweierkomplement und rechnest Subtraktionen mit 8 Bit."
+            },
+            "en": {
+              "title": "Part C: calculating with two's complement",
+              "goal": "You build negative numbers in two's complement and do subtractions with 8 bits."
+            }
+          }
+        },
+        {
+          "id": "m1-l4",
+          "title": "Teil D: ASCII und Hexadezimal",
+          "goal": "Du codierst Wörter in ASCII (dezimal und hex) und liest einen Hexdump.",
+          "blocks": [
+            {
+              "id": "m1-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**So gehst du vor**\n\n**Ankerwerte merken:** Leerzeichen = 32 · Ziffer 0 = 48 · A = 65 · a = 97 (Kleinbuchstabe = Großbuchstabe + 32)\n\n- Buchstabe = Anker + Stelle im Alphabet − 1. K ist der 11. Buchstabe: 65 + 10 = 75.\n- **Dezimal → hex:** durch 16 teilen. Ergebnis = erste Ziffer, Rest = zweite Ziffer (10 = A … 15 = F).\n- **Hex → dezimal:** erste Ziffer × 16 + zweite Ziffer.\n- **Hexdump lesen:** immer 2 Hex-Ziffern = 1 Byte = 1 Zeichen. 20 ist ein Leerzeichen.\n\n**Steuerzeichen** (0–31 und 127) sieht man nicht, sie *tun* etwas (Zeilenumbruch). **Darstellbare Zeichen** (32–126) sieht man. 7 Bit = 128 Zeichen, 8 Bit = 256.",
+                "simple": "A = 65, a = 97, Leerzeichen = 32, 0 = 48. Hex: ÷ 16, Ergebnis und Rest."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**So gehst du vor**\n\n**Ankerwerte merken:** Leerzeichen = 32 · Ziffer 0 = 48 · A = 65 · a = 97 (Kleinbuchstabe = Großbuchstabe + 32)\n\n- Buchstabe = Anker + Stelle im Alphabet − 1. K ist der 11. Buchstabe: 65 + 10 = 75.\n- **Dezimal → hex:** durch 16 teilen. Ergebnis = erste Ziffer, Rest = zweite Ziffer (10 = A … 15 = F).\n- **Hex → dezimal:** erste Ziffer × 16 + zweite Ziffer.\n- **Hexdump lesen:** immer 2 Hex-Ziffern = 1 Byte = 1 Zeichen. 20 ist ein Leerzeichen.\n\n**Steuerzeichen** (0–31 und 127) sieht man nicht, sie *tun* etwas (Zeilenumbruch). **Darstellbare Zeichen** (32–126) sieht man. 7 Bit = 128 Zeichen, 8 Bit = 256.",
+                  "simple": "A = 65, a = 97, Leerzeichen = 32, 0 = 48. Hex: ÷ 16, Ergebnis und Rest."
+                },
+                "en": {
+                  "normal": "**How to approach it**\n\n**Learn the anchors:** space = 32 · digit 0 = 48 · A = 65 · a = 97 (small letter = capital + 32)\n\n- Letter = anchor + position in the alphabet − 1. K is the 11th letter: 65 + 10 = 75.\n- **Decimal → hex:** divide by 16. Result = first digit, remainder = second digit (10 = A … 15 = F).\n- **Hex → decimal:** first digit × 16 + second digit.\n- **Reading a hex dump:** always 2 hex digits = 1 byte = 1 character. 20 is a space.\n\n**Control characters (Steuerzeichen)** (0–31 and 127) are invisible, they *do* something (line break). **Printable characters (darstellbare Zeichen)** (32–126) are visible. 7 bit = 128 characters, 8 bit = 256.",
+                  "simple": "A = 65, a = 97, space = 32, 0 = 48. Hex: ÷ 16, result and remainder."
+                }
+              }
+            },
+            {
+              "id": "m1-l4-b2",
+              "type": "example",
+              "markdown": "**Aufgabe 15 (4 P):** „Hi!“ in ASCII, dezimal und hex\n\n- H = 65 + 7 = **72** → 72 ÷ 16 = 4 Rest 8 → **48**\n- i = 97 + 8 = **105** → 6 Rest 9 → **69**\n- ! = **33** → 2 Rest 1 → **21**\n\n**Aufgabe 16 (4 P):** Hexdump `42 53 4E 20 31` entschlüsseln\n\n- 42 = 4 × 16 + 2 = 66 → **B**\n- 53 = 83 → **S**\n- 4E = 4 × 16 + 14 = 78 → **N**\n- 20 = 32 → **Leerzeichen**\n- 31 = 49 → Ziffer **1**\n\nErgebnis: **„BSN 1“**\n\n**Aufgabe 17 (3 P):** a) Zeichen bei 7 und 8 Bit b) Steuerzeichen und darstellbare Zeichen\n\na) 2⁷ = **128**, 2⁸ = **256** (Erweiterung für Umlaute und ß)\nb) Steuerzeichen (0–31, 127) sind unsichtbar und steuern etwas; darstellbare Zeichen (32–126) sind sichtbar.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Aufgabe 15 (4 P):** „Hi!“ in ASCII, dezimal und hex\n\n- H = 65 + 7 = **72** → 72 ÷ 16 = 4 Rest 8 → **48**\n- i = 97 + 8 = **105** → 6 Rest 9 → **69**\n- ! = **33** → 2 Rest 1 → **21**\n\n**Aufgabe 16 (4 P):** Hexdump `42 53 4E 20 31` entschlüsseln\n\n- 42 = 4 × 16 + 2 = 66 → **B**\n- 53 = 83 → **S**\n- 4E = 4 × 16 + 14 = 78 → **N**\n- 20 = 32 → **Leerzeichen**\n- 31 = 49 → Ziffer **1**\n\nErgebnis: **„BSN 1“**\n\n**Aufgabe 17 (3 P):** a) Zeichen bei 7 und 8 Bit b) Steuerzeichen und darstellbare Zeichen\n\na) 2⁷ = **128**, 2⁸ = **256** (Erweiterung für Umlaute und ß)\nb) Steuerzeichen (0–31, 127) sind unsichtbar und steuern etwas; darstellbare Zeichen (32–126) sind sichtbar."
+                },
+                "en": {
+                  "markdown": "**Task 15 (4 P):** “Hi!” in ASCII, decimal and hex\n\n- H = 65 + 7 = **72** → 72 ÷ 16 = 4 remainder 8 → **48**\n- i = 97 + 8 = **105** → 6 remainder 9 → **69**\n- ! = **33** → 2 remainder 1 → **21**\n\n**Task 16 (4 P):** decode the hex dump `42 53 4E 20 31`\n\n- 42 = 4 × 16 + 2 = 66 → **B**\n- 53 = 83 → **S**\n- 4E = 4 × 16 + 14 = 78 → **N**\n- 20 = 32 → **space**\n- 31 = 49 → digit **1**\n\nResult: **“BSN 1”**\n\n**Task 17 (3 P):** a) characters with 7 and 8 bits b) control and printable characters\n\na) 2⁷ = **128**, 2⁸ = **256** (extension for umlauts and ß)\nb) control characters (0–31, 127) are invisible and control something; printable characters (32–126) are visible."
+                }
+              }
+            },
+            {
+              "id": "m1-l4-b3",
+              "type": "drill",
+              "drill": "dec-hex",
+              "level": 2,
+              "count": 5
+            },
+            {
+              "id": "m1-l4-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "Welchen ASCII-Code (dezimal) hat das „i“?",
+                  "answer": 105,
+                  "explanation": "a = 97, i ist der 9. Buchstabe: 97 + 8 = 105.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welchen ASCII-Code (dezimal) hat das „i“?",
+                      "explanation": "a = 97, i ist der 9. Buchstabe: 97 + 8 = 105."
+                    },
+                    "en": {
+                      "prompt": "What is the ASCII code (decimal) of “i”?",
+                      "explanation": "a = 97, i is the 9th letter: 97 + 8 = 105."
+                    }
+                  },
+                  "id": "m1-l4-q1"
+                },
+                {
+                  "kind": "short-answer",
+                  "prompt": "Wie lautet „H“ (72) in hexadezimal?",
+                  "answer": [
+                    "48"
+                  ],
+                  "explanation": "72 ÷ 16 = 4 Rest 8 → 48.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie lautet „H“ (72) in hexadezimal?",
+                      "explanation": "72 ÷ 16 = 4 Rest 8 → 48.",
+                      "answer": [
+                        "48"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is “H” (72) in hexadecimal?",
+                      "explanation": "72 ÷ 16 = 4 remainder 8 → 48.",
+                      "answer": [
+                        "48"
+                      ]
+                    }
+                  },
+                  "id": "m1-l4-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Welche Dezimalzahl ist hex 4E?",
+                  "answer": 78,
+                  "explanation": "4 × 16 + 14 = 78, das ist N.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Dezimalzahl ist hex 4E?",
+                      "explanation": "4 × 16 + 14 = 78, das ist N."
+                    },
+                    "en": {
+                      "prompt": "Which decimal number is hex 4E?",
+                      "explanation": "4 × 16 + 14 = 78, that's N."
+                    }
+                  },
+                  "id": "m1-l4-q3"
+                },
+                {
+                  "kind": "short-answer",
+                  "prompt": "Entschlüssle den Hexdump 42 53 4E.",
+                  "answer": [
+                    "BSN"
+                  ],
+                  "explanation": "42 = 66 = B, 53 = 83 = S, 4E = 78 = N.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Entschlüssle den Hexdump 42 53 4E.",
+                      "explanation": "42 = 66 = B, 53 = 83 = S, 4E = 78 = N.",
+                      "answer": [
+                        "BSN"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Decode the hex dump 42 53 4E.",
+                      "explanation": "42 = 66 = B, 53 = 83 = S, 4E = 78 = N.",
+                      "answer": [
+                        "BSN"
+                      ]
+                    }
+                  },
+                  "id": "m1-l4-q4"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Codes sind Steuerzeichen?",
+                  "options": [
+                    "32 bis 126",
+                    "65 bis 90",
+                    "128 bis 255",
+                    "0 bis 31 und 127"
+                  ],
+                  "answer": 3,
+                  "explanation": "Steuerzeichen sind unsichtbar: 0–31 und 127.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Codes sind Steuerzeichen?",
+                      "explanation": "Steuerzeichen sind unsichtbar: 0–31 und 127.",
+                      "options": [
+                        "32 bis 126",
+                        "65 bis 90",
+                        "128 bis 255",
+                        "0 bis 31 und 127"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which codes are control characters?",
+                      "explanation": "Control characters are invisible: 0–31 and 127.",
+                      "options": [
+                        "32 to 126",
+                        "65 to 90",
+                        "128 to 255",
+                        "0 to 31 and 127"
+                      ]
+                    }
+                  },
+                  "id": "m1-l4-q5"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Teil D: ASCII und Hexadezimal",
+              "goal": "Du codierst Wörter in ASCII (dezimal und hex) und liest einen Hexdump."
+            },
+            "en": {
+              "title": "Part D: ASCII and hexadecimal",
+              "goal": "You encode words in ASCII (decimal and hex) and read a hex dump."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "Übungsaufgaben mit Lösungsweg",
+          "summary": "Aufgabe lesen, Vorgehen anwenden, Lösung vergleichen."
+        },
+        "en": {
+          "title": "Practice tasks with worked solutions",
+          "summary": "Read the task, apply the method, compare with the solution."
+        }
+      },
+      "test": {
+        "id": "m1-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "kind": "short-answer",
+            "prompt": "Schreibe −37 als 8-Bit-Zweierkomplement.",
+            "answer": [
+              "11011011",
+              "1101 1011"
+            ],
+            "explanation": "37 = 0010 0101 → invertiert 1101 1010 → +1 → 1101 1011.",
+            "i18n": {
+              "de": {
+                "prompt": "Schreibe −37 als 8-Bit-Zweierkomplement.",
+                "explanation": "37 = 0010 0101 → invertiert 1101 1010 → +1 → 1101 1011.",
+                "answer": [
+                  "11011011",
+                  "1101 1011"
+                ]
+              },
+              "en": {
+                "prompt": "Write −37 as 8-bit two's complement.",
+                "explanation": "37 = 0010 0101 → inverted 1101 1010 → +1 → 1101 1011.",
+                "answer": [
+                  "11011011",
+                  "1101 1011"
+                ]
+              }
+            },
+            "id": "m1-t1",
+            "skillId": "m1-l3"
+          },
+          {
+            "kind": "short-answer",
+            "prompt": "Berechne 90 − 45 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+            "answer": [
+              "00101101",
+              "0010 1101"
+            ],
+            "explanation": "90 = 0101 1010, −45 = 1101 0011. Summe 1 0010 1101, 9. Bit weg → 0010 1101 = 45.",
+            "i18n": {
+              "de": {
+                "prompt": "Berechne 90 − 45 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+                "explanation": "90 = 0101 1010, −45 = 1101 0011. Summe 1 0010 1101, 9. Bit weg → 0010 1101 = 45.",
+                "answer": [
+                  "00101101",
+                  "0010 1101"
+                ]
+              },
+              "en": {
+                "prompt": "Calculate 90 − 45 in 8-bit two's complement. Give the 8-bit result.",
+                "explanation": "90 = 0101 1010, −45 = 1101 0011. Sum 1 0010 1101, drop the 9th bit → 0010 1101 = 45.",
+                "answer": [
+                  "00101101",
+                  "0010 1101"
+                ]
+              }
+            },
+            "id": "m1-t2",
+            "skillId": "m1-l3"
+          },
+          {
+            "kind": "numeric",
+            "prompt": "Berechne 15 − 60 im 8-Bit-Zweierkomplement. Welche Dezimalzahl kommt heraus?",
+            "answer": -45,
+            "explanation": "15 = 0000 1111, −60 = 1100 0100. Summe 1101 0011, erstes Bit 1 → negativ; Zweierkomplement 0010 1101 = 45 → −45.",
+            "i18n": {
+              "de": {
+                "prompt": "Berechne 15 − 60 im 8-Bit-Zweierkomplement. Welche Dezimalzahl kommt heraus?",
+                "explanation": "15 = 0000 1111, −60 = 1100 0100. Summe 1101 0011, erstes Bit 1 → negativ; Zweierkomplement 0010 1101 = 45 → −45."
+              },
+              "en": {
+                "prompt": "Calculate 15 − 60 in 8-bit two's complement. Which decimal number results?",
+                "explanation": "15 = 0000 1111, −60 = 1100 0100. Sum 1101 0011, first bit 1 → negative; two's complement 0010 1101 = 45 → −45."
+              }
+            },
+            "id": "m1-t3",
+            "skillId": "m1-l3"
+          },
+          {
+            "kind": "numeric",
+            "prompt": "Ein Bild 5 cm × 5 cm wird mit 600 dpi schwarz-weiß (1 Bit) gescannt. Wie viele Byte (gerundet)?",
+            "answer": 174345,
+            "tolerance": 1000,
+            "explanation": "5 ÷ 2,54 × 600 = 1181 px je Seite; 1181 × 1181 = 1 394 761 Bit; ÷ 8 ≈ 174 345 Byte ≈ 174 KB.",
+            "i18n": {
+              "de": {
+                "prompt": "Ein Bild 5 cm × 5 cm wird mit 600 dpi schwarz-weiß (1 Bit) gescannt. Wie viele Byte (gerundet)?",
+                "explanation": "5 ÷ 2,54 × 600 = 1181 px je Seite; 1181 × 1181 = 1 394 761 Bit; ÷ 8 ≈ 174 345 Byte ≈ 174 KB."
+              },
+              "en": {
+                "prompt": "A 5 cm × 5 cm image is scanned at 600 dpi black and white (1 bit). How many bytes (rounded)?",
+                "explanation": "5 ÷ 2.54 × 600 = 1181 px per side; 1181 × 1181 = 1,394,761 bits; ÷ 8 ≈ 174,345 bytes ≈ 174 KB."
+              }
+            },
+            "id": "m1-t4",
+            "skillId": "m1-l1"
+          },
+          {
+            "kind": "short-answer",
+            "prompt": "Entschlüssle den Hexdump 48 61 6C 6C 6F.",
+            "answer": [
+              "Hallo"
+            ],
+            "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+            "i18n": {
+              "de": {
+                "prompt": "Entschlüssle den Hexdump 48 61 6C 6C 6F.",
+                "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+                "answer": [
+                  "Hallo"
+                ]
+              },
+              "en": {
+                "prompt": "Decode the hex dump 48 61 6C 6C 6F.",
+                "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+                "answer": [
+                  "Hallo"
+                ]
+              }
+            },
+            "id": "m1-t5",
+            "skillId": "m1-l4"
+          },
+          {
+            "kind": "short-answer",
+            "prompt": "Wie lautet „k“ in hexadezimal?",
+            "answer": [
+              "6B",
+              "6b"
+            ],
+            "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 Rest 11 = B → 6B.",
+            "i18n": {
+              "de": {
+                "prompt": "Wie lautet „k“ in hexadezimal?",
+                "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 Rest 11 = B → 6B.",
+                "answer": [
+                  "6B",
+                  "6b"
+                ]
+              },
+              "en": {
+                "prompt": "What is “k” in hexadecimal?",
+                "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 remainder 11 = B → 6B.",
+                "answer": [
+                  "6B",
+                  "6b"
+                ]
+              }
+            },
+            "id": "m1-t6",
+            "skillId": "m1-l4"
+          }
+        ]
+      }
+    }
+  ],
+  "finalExam": {
+    "id": "final-exam",
+    "type": "final-exam",
+    "questions": [
+      {
+        "kind": "short-answer",
+        "prompt": "Schreibe −37 als 8-Bit-Zweierkomplement.",
+        "answer": [
+          "11011011",
+          "1101 1011"
+        ],
+        "explanation": "37 = 0010 0101 → invertiert 1101 1010 → +1 → 1101 1011.",
+        "i18n": {
+          "de": {
+            "prompt": "Schreibe −37 als 8-Bit-Zweierkomplement.",
+            "explanation": "37 = 0010 0101 → invertiert 1101 1010 → +1 → 1101 1011.",
+            "answer": [
+              "11011011",
+              "1101 1011"
+            ]
+          },
+          "en": {
+            "prompt": "Write −37 as 8-bit two's complement.",
+            "explanation": "37 = 0010 0101 → inverted 1101 1010 → +1 → 1101 1011.",
+            "answer": [
+              "11011011",
+              "1101 1011"
+            ]
+          }
+        },
+        "id": "final-1",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "short-answer",
+        "prompt": "Berechne 90 − 45 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+        "answer": [
+          "00101101",
+          "0010 1101"
+        ],
+        "explanation": "90 = 0101 1010, −45 = 1101 0011. Summe 1 0010 1101, 9. Bit weg → 0010 1101 = 45.",
+        "i18n": {
+          "de": {
+            "prompt": "Berechne 90 − 45 im 8-Bit-Zweierkomplement. Gib das 8-Bit-Ergebnis an.",
+            "explanation": "90 = 0101 1010, −45 = 1101 0011. Summe 1 0010 1101, 9. Bit weg → 0010 1101 = 45.",
+            "answer": [
+              "00101101",
+              "0010 1101"
+            ]
+          },
+          "en": {
+            "prompt": "Calculate 90 − 45 in 8-bit two's complement. Give the 8-bit result.",
+            "explanation": "90 = 0101 1010, −45 = 1101 0011. Sum 1 0010 1101, drop the 9th bit → 0010 1101 = 45.",
+            "answer": [
+              "00101101",
+              "0010 1101"
+            ]
+          }
+        },
+        "id": "final-2",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "numeric",
+        "prompt": "Berechne 15 − 60 im 8-Bit-Zweierkomplement. Welche Dezimalzahl kommt heraus?",
+        "answer": -45,
+        "explanation": "15 = 0000 1111, −60 = 1100 0100. Summe 1101 0011, erstes Bit 1 → negativ; Zweierkomplement 0010 1101 = 45 → −45.",
+        "i18n": {
+          "de": {
+            "prompt": "Berechne 15 − 60 im 8-Bit-Zweierkomplement. Welche Dezimalzahl kommt heraus?",
+            "explanation": "15 = 0000 1111, −60 = 1100 0100. Summe 1101 0011, erstes Bit 1 → negativ; Zweierkomplement 0010 1101 = 45 → −45."
+          },
+          "en": {
+            "prompt": "Calculate 15 − 60 in 8-bit two's complement. Which decimal number results?",
+            "explanation": "15 = 0000 1111, −60 = 1100 0100. Sum 1101 0011, first bit 1 → negative; two's complement 0010 1101 = 45 → −45."
+          }
+        },
+        "id": "final-3",
+        "skillId": "m1-l3"
+      },
+      {
+        "kind": "numeric",
+        "prompt": "Ein Bild 5 cm × 5 cm wird mit 600 dpi schwarz-weiß (1 Bit) gescannt. Wie viele Byte (gerundet)?",
+        "answer": 174345,
+        "tolerance": 1000,
+        "explanation": "5 ÷ 2,54 × 600 = 1181 px je Seite; 1181 × 1181 = 1 394 761 Bit; ÷ 8 ≈ 174 345 Byte ≈ 174 KB.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Bild 5 cm × 5 cm wird mit 600 dpi schwarz-weiß (1 Bit) gescannt. Wie viele Byte (gerundet)?",
+            "explanation": "5 ÷ 2,54 × 600 = 1181 px je Seite; 1181 × 1181 = 1 394 761 Bit; ÷ 8 ≈ 174 345 Byte ≈ 174 KB."
+          },
+          "en": {
+            "prompt": "A 5 cm × 5 cm image is scanned at 600 dpi black and white (1 bit). How many bytes (rounded)?",
+            "explanation": "5 ÷ 2.54 × 600 = 1181 px per side; 1181 × 1181 = 1,394,761 bits; ÷ 8 ≈ 174,345 bytes ≈ 174 KB."
+          }
+        },
+        "id": "final-4",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "short-answer",
+        "prompt": "Entschlüssle den Hexdump 48 61 6C 6C 6F.",
+        "answer": [
+          "Hallo"
+        ],
+        "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+        "i18n": {
+          "de": {
+            "prompt": "Entschlüssle den Hexdump 48 61 6C 6C 6F.",
+            "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+            "answer": [
+              "Hallo"
+            ]
+          },
+          "en": {
+            "prompt": "Decode the hex dump 48 61 6C 6C 6F.",
+            "explanation": "48 = 72 = H, 61 = 97 = a, 6C = 108 = l, 6F = 111 = o.",
+            "answer": [
+              "Hallo"
+            ]
+          }
+        },
+        "id": "final-5",
+        "skillId": "m1-l4"
+      },
+      {
+        "kind": "short-answer",
+        "prompt": "Wie lautet „k“ in hexadezimal?",
+        "answer": [
+          "6B",
+          "6b"
+        ],
+        "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 Rest 11 = B → 6B.",
+        "i18n": {
+          "de": {
+            "prompt": "Wie lautet „k“ in hexadezimal?",
+            "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 Rest 11 = B → 6B.",
+            "answer": [
+              "6B",
+              "6b"
+            ]
+          },
+          "en": {
+            "prompt": "What is “k” in hexadecimal?",
+            "explanation": "k = 97 + 10 = 107; 107 ÷ 16 = 6 remainder 11 = B → 6B.",
+            "answer": [
+              "6B",
+              "6b"
+            ]
+          }
+        },
+        "id": "final-6",
+        "skillId": "m1-l4"
+      },
+      {
+        "kind": "numeric",
+        "prompt": "Wie viele Farbtöne ergeben 16 Stufen pro Grundfarbe?",
+        "answer": 4096,
+        "explanation": "16³ = 4096.",
+        "i18n": {
+          "de": {
+            "prompt": "Wie viele Farbtöne ergeben 16 Stufen pro Grundfarbe?",
+            "explanation": "16³ = 4096."
+          },
+          "en": {
+            "prompt": "How many shades do 16 levels per primary colour give?",
+            "explanation": "16³ = 4096."
+          }
+        },
+        "id": "final-7",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Welcher Schritt kommt beim Laserdrucker direkt nach „Toner haftet an den entladenen Stellen“?",
+        "options": [
+          "Trommel wird gereinigt",
+          "Papier zieht den Toner an",
+          "Hitze brennt den Toner ein",
+          "Laser schreibt das Bild"
+        ],
+        "answer": 1,
+        "explanation": "Laden, Laser, Toner, **Papier**, Hitze, reinigen.",
+        "i18n": {
+          "de": {
+            "prompt": "Welcher Schritt kommt beim Laserdrucker direkt nach „Toner haftet an den entladenen Stellen“?",
+            "explanation": "Laden, Laser, Toner, **Papier**, Hitze, reinigen.",
+            "options": [
+              "Trommel wird gereinigt",
+              "Papier zieht den Toner an",
+              "Hitze brennt den Toner ein",
+              "Laser schreibt das Bild"
+            ]
+          },
+          "en": {
+            "prompt": "Which laser printer step comes right after “toner sticks to the discharged spots”?",
+            "explanation": "Charge, laser, toner, **paper**, heat, clean.",
+            "options": [
+              "Drum is cleaned",
+              "Paper attracts the toner",
+              "Heat fuses the toner",
+              "Laser writes the image"
+            ]
+          }
+        },
+        "id": "final-8",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Eine Maus soll auf einem Glastisch funktionieren. Welche Technik?",
+        "options": [
+          "Kugelmaus",
+          "PS/2",
+          "Darkfield",
+          "Bluetooth"
+        ],
+        "answer": 2,
+        "explanation": "Darkfield beleuchtet von der Seite und sieht so selbst kleinste Kratzer.",
+        "i18n": {
+          "de": {
+            "prompt": "Eine Maus soll auf einem Glastisch funktionieren. Welche Technik?",
+            "explanation": "Darkfield beleuchtet von der Seite und sieht so selbst kleinste Kratzer.",
+            "options": [
+              "Kugelmaus",
+              "PS/2",
+              "Darkfield",
+              "Bluetooth"
+            ]
+          },
+          "en": {
+            "prompt": "A mouse must work on a glass table. Which technique?",
+            "explanation": "Darkfield lights from the side and so sees even the tiniest scratches.",
+            "options": [
+              "Ball mouse",
+              "PS/2",
+              "Darkfield",
+              "Bluetooth"
+            ]
+          }
+        },
+        "id": "final-9",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "multiple-choice",
+        "prompt": "Ein Scanner wirbt mit „4800 dpi interpoliert, 600 dpi optisch“. Wie hoch ist die echte Auflösung?",
+        "options": [
+          "600 dpi",
+          "4800 dpi",
+          "2700 dpi",
+          "5400 dpi"
+        ],
+        "answer": 0,
+        "explanation": "Nur die optische Auflösung ist echt, der Rest ist berechnet.",
+        "i18n": {
+          "de": {
+            "prompt": "Ein Scanner wirbt mit „4800 dpi interpoliert, 600 dpi optisch“. Wie hoch ist die echte Auflösung?",
+            "explanation": "Nur die optische Auflösung ist echt, der Rest ist berechnet.",
+            "options": [
+              "600 dpi",
+              "4800 dpi",
+              "2700 dpi",
+              "5400 dpi"
+            ]
+          },
+          "en": {
+            "prompt": "A scanner advertises “4800 dpi interpolated, 600 dpi optical”. What is the real resolution?",
+            "explanation": "Only the optical resolution is real; the rest is calculated.",
+            "options": [
+              "600 dpi",
+              "4800 dpi",
+              "2700 dpi",
+              "5400 dpi"
+            ]
+          }
+        },
+        "id": "final-10",
+        "skillId": "m1-l1"
+      },
+      {
+        "kind": "written",
+        "prompt": "Erkläre den Unterschied zwischen RGB und CMYK und warum Drucker K verwenden.",
+        "answer": "RGB ist additiv: der Monitor leuchtet und mischt Licht. CMY ist subtraktiv: Papier reflektiert, der Drucker mischt Farbe. C + M + Y ergeben kein sattes Schwarz und verschwenden Tinte, deshalb kommt echtes Schwarz (K) dazu.",
+        "points": [
+          "RGB additiv",
+          "CMY subtraktiv",
+          "kein sattes Schwarz / Tinte sparen"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Erkläre den Unterschied zwischen RGB und CMYK und warum Drucker K verwenden.",
+            "answer": "RGB ist additiv: der Monitor leuchtet und mischt Licht. CMY ist subtraktiv: Papier reflektiert, der Drucker mischt Farbe. C + M + Y ergeben kein sattes Schwarz und verschwenden Tinte, deshalb kommt echtes Schwarz (K) dazu.",
+            "points": [
+              "RGB additiv",
+              "CMY subtraktiv",
+              "kein sattes Schwarz / Tinte sparen"
+            ]
+          },
+          "en": {
+            "prompt": "Explain the difference between RGB and CMYK and why printers use K.",
+            "answer": "RGB is additive: the monitor shines and mixes light. CMY is subtractive: paper reflects, the printer mixes colour. C + M + Y give no deep black and waste ink, so real black (K) is added.",
+            "points": [
+              "RGB additive",
+              "CMY subtractive",
+              "no deep black / save ink"
+            ]
+          }
+        },
+        "id": "final-11",
+        "skillId": "m1-l2"
+      },
+      {
+        "kind": "written",
+        "prompt": "Nenne die drei Scannerarten und erkläre den Unterschied.",
+        "answer": "Flachbettscanner: Papier liegt still, die Scaneinheit bewegt sich. Einzugscanner: Papier wird durchgezogen, die Scaneinheit steht still. Handscanner: man bewegt den Scanner mit der Hand über das Papier.",
+        "points": [
+          "Flachbett",
+          "Einzug",
+          "Hand",
+          "was sich bewegt"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Nenne die drei Scannerarten und erkläre den Unterschied.",
+            "answer": "Flachbettscanner: Papier liegt still, die Scaneinheit bewegt sich. Einzugscanner: Papier wird durchgezogen, die Scaneinheit steht still. Handscanner: man bewegt den Scanner mit der Hand über das Papier.",
+            "points": [
+              "Flachbett",
+              "Einzug",
+              "Hand",
+              "was sich bewegt"
+            ]
+          },
+          "en": {
+            "prompt": "Name the three scanner types and explain the difference.",
+            "answer": "Flatbed: the paper lies still, the scan unit moves. Sheet-fed: the paper is pulled through, the scan unit stands still. Hand scanner: you move the scanner by hand over the paper.",
+            "points": [
+              "flatbed",
+              "sheet-fed",
+              "hand",
+              "what moves"
+            ]
+          }
+        },
+        "id": "final-12",
+        "skillId": "m1-l1"
+      }
+    ]
+  }
+}
