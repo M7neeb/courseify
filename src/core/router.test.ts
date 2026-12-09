@@ -40,3 +40,9 @@ test('the old dashboard link still opens Home', () => {
   assert.deepEqual(parseHash('#/dashboard'), { name: 'home' });
   assert.equal(formatHash({ name: 'home' }), '#/home');
 });
+
+test('the games hub has its own route', () => {
+  assert.deepEqual(parseHash('#/games'), { name: 'games' });
+  assert.equal(formatHash({ name: 'games' }), '#/games');
+  assert.deepEqual(parseHash('#/play/review/x'), { name: 'play', view: 'review', id: 'x' });
+});

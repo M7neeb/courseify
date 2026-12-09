@@ -245,25 +245,41 @@
 }
 .cf-continue p { flex: 1 1 200px; margin: 0; font-weight: 700; }
 
-.cf-bots-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; align-items: start; }
-.cf-bot-groups { display: grid; gap: 18px; min-width: 0; }
-.cf-bot-group h2 { margin: 0 0 8px; font-size: 1rem; color: var(--muted); }
+/* Bot picker: the chosen bot on a stage, the ladder of bots, then the game options. */
+.cf-bots-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  grid-template-areas: 'groups stage' 'groups options'; grid-template-rows: auto 1fr; gap: 16px 24px; align-items: start;
+}
+.cf-bot-stage {
+  grid-area: stage; display: flex; align-items: flex-start; gap: 14px; padding: 18px;
+  background: var(--surface); border-radius: 10px;
+}
+.cf-bot-stage-text { display: grid; gap: 6px; min-width: 0; }
+.cf-bot-stage h2 { margin: 0; font-size: 1.45rem; font-weight: 800; }
+.cf-bot-stage-elo { color: var(--muted); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.cf-bot-bubble {
+  position: relative; margin: 0 0 4px; padding: 8px 12px; border-radius: 10px; background: #ffffff; color: #1f1e1c;
+  font-weight: 600; font-size: 0.95rem; line-height: 1.35; justify-self: start;
+}
+.cf-bot-bubble::before {
+  content: ''; position: absolute; left: -7px; top: 14px; border: 7px solid transparent; border-left: 0; border-right-color: #ffffff;
+}
+.cf-bot-groups { grid-area: groups; display: grid; gap: 18px; min-width: 0; }
+.cf-bot-group h2 { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .cf-bot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .cf-bot-card {
-  display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; border: 2px solid var(--line); border-radius: var(--radius-md, 10px);
+  display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; border: 2px solid transparent; border-radius: 8px;
   background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
 }
-.cf-bot-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.cf-bot-card:hover { background: color-mix(in srgb, var(--surface) 70%, var(--ink) 8%); }
 .cf-bot-card[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
 .cf-bot-name { font-weight: 700; }
 .cf-bot-elo { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cf-bot-detail {
-  position: sticky; top: calc(var(--cf-header-h, 64px) + 12px); display: grid; gap: 12px; padding: 18px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md, 10px);
+  grid-area: options; display: grid; gap: 14px; padding: 18px;
+  background: var(--surface); border-radius: 10px;
 }
-.cf-bot-hero { display: flex; align-items: center; gap: 14px; }
-.cf-bot-hero h2 { margin: 0; font-size: 1.4rem; }
-.cf-bot-rating { margin: 2px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cf-play-bar { display: grid; }
 .cf-bot-style { margin: 0; }
 .cf-color-pick { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .cf-color-pick legend { margin-bottom: 6px; font-weight: 700; padding: 0; }
@@ -487,7 +503,14 @@
 
 @media (max-width: 900px) {
   .cf-bots-layout, .cf-game, .cf-review { grid-template-columns: minmax(0, 1fr); }
-  .cf-bot-detail { position: static; }
+  .cf-bots-layout { grid-template-areas: 'stage' 'groups' 'options'; }
+  .cf-bot-stage { scroll-margin-top: calc(var(--cf-header-h, 60px) + 8px); }
+  /* The Play button stays in reach above the tab bar while the list scrolls. */
+  .cf-play-bar {
+    position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    padding: 10px 16px; background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .cf-bots-layout { padding-bottom: 76px; }
 }
 @media (max-width: 600px) {
   .cf-chess-tabs a { padding: 10px 10px; font-size: 0.92rem; }

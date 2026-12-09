@@ -318,3 +318,11 @@ export function courseHasChess(course: Course): boolean {
     (m) => hasPuzzle(m.test?.questions) || m.lessons.some((l) => l.blocks.some((b) => b.type === 'chess' || hasPuzzle(b.questions)))
   );
 }
+
+/** A move in figurine notation: the piece letter drawn as an icon, the rest kept as text. Pawn
+ *  moves, castling and promotions start with no piece letter and stay text as they are. */
+export function sanParts(san: string): { piece: 'K' | 'Q' | 'R' | 'B' | 'N' | null; text: string } {
+  const first = san.charAt(0);
+  if (first === 'K' || first === 'Q' || first === 'R' || first === 'B' || first === 'N') return { piece: first, text: san.slice(1) };
+  return { piece: null, text: san };
+}

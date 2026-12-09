@@ -6,6 +6,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { Chess, type Square } from 'chess.js';
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
+  import YouAvatar from '../../ui/chess/YouAvatar.svelte';
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
   import { GRADE_STYLE, KIND_STYLE } from '../../ui/chess/moveKinds.ts';
   import { legalTargets, START_FEN, type BoardArrow } from '../../core/chess.ts';
@@ -477,7 +478,7 @@
         </div>
       </div>
       <div class="cf-player-bar">
-        <span class="cf-you-dot" data-color={me} aria-hidden="true"></span>
+        <YouAvatar size={28} />
         <span class="cf-player-name">{profileName}</span>
       </div>
       <div class="cf-review-nav" role="group" aria-label={t('review.navLabel')}>
@@ -505,7 +506,7 @@
           <table class="cf-sum-table">
             <thead>
               <tr>
-                <th scope="col"><span class="cf-sum-player"><span class="cf-you-dot" data-color={me} aria-hidden="true"></span>{profileName}</span></th>
+                <th scope="col"><span class="cf-sum-player"><YouAvatar size={22} />{profileName}</span></th>
                 <th scope="col"><span class="sr-only">{t('review.players')}</span></th>
                 <th scope="col"><span class="cf-sum-player"><BotAvatar {bot} size={22} />{bot.name}</span></th>
               </tr>

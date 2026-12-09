@@ -6,6 +6,9 @@
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
   import Piece from '../../ui/chess/Piece.svelte';
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
+  import YouAvatar from '../../ui/chess/YouAvatar.svelte';
+  import SanText from '../../ui/chess/SanText.svelte';
+  import BoardSettings from '../../ui/chess/BoardSettings.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
   import { playCelebrate } from '../../ui/sound.ts';
   import { playBoardSound, playGameEnd, playGameStart, playLowTime } from '../../ui/chess/chessSounds.ts';
@@ -46,6 +49,8 @@
   let chat = $state('');
   let drawState = $state<'idle' | 'asking' | 'declined'>('idle');
   let lastOfferPly = $state(-99);
+  /** The phone game menu (draw, resign, flip, settings). */
+  let menuOpen = $state(false);
   let generation = 0;
   let destroyed = false;
 
@@ -120,6 +125,11 @@
   function followMove(node: HTMLElement, on: boolean) {
     const go = (yes: boolean) => {
       if (!yes) return;
+      const strip = node.closest('.cf-move-strip') as HTMLElement | null;
+      if (strip) {
+        strip.scrollTo({ left: node.offsetLeft - strip.clientWidth / 2 + node.offsetWidth / 2, behavior: 'smooth' });
+        return;
+      }
       const list = node.closest('.cf-score-sheet') as HTMLElement | null;
       if (!list) return;
       const top = node.offsetTop - list.offsetTop;
@@ -471,7 +481,10 @@
     else if (event.key === 'ArrowRight') view(activePly + 1);
     else if (event.key === 'ArrowUp' || event.key === 'Home') view(0);
     else if (event.key === 'ArrowDown' || event.key === 'End') view(history.length);
-    else if (event.key === 'Escape') premove = null;
+    else if (event.key === 'Escape') {
+      if (menuOpen) menuOpen = false;
+      else premove = null;
+    }
     else return;
     if (event.key !== 'Escape') event.preventDefault();
   }
@@ -517,7 +530,7 @@
 
 {#snippet myBar()}
   <div class="cf-player-bar">
-    <span class="cf-you-dot" data-color={learner} aria-hidden="true"></span>
+    <YouAvatar />
     <div class="cf-player-text">
       <span class="cf-player-name">{profileName}{#if record?.rated}<span class="muted">&nbsp;({ratingText(poolRating(chess.record, poolFor(tc)))})</span>{/if}</span>
       {@render takenBy(learner)}
@@ -532,6 +545,17 @@
 {:else}
   <div class="cf-game">
     <div class="cf-game-board">
+      <ol class="cf-move-strip" aria-label={t('bots.moves')}>
+        {#each rows as row, i (i)}
+          <li>
+            <span class="n">{row.n}.</span>
+            {#if row.w}<button type="button" class:on={activePly === row.w.ply} use:followMove={activePly === row.w.ply} onclick={() => view(row.w!.ply)}><SanText san={row.w.san} color="w" /></button>{:else}<span class="dots">…</span>{/if}
+            {#if row.b}<button type="button" class:on={activePly === row.b.ply} use:followMove={activePly === row.b.ply} onclick={() => view(row.b!.ply)}><SanText san={row.b.san} color="b" /></button>{/if}
+          </li>
+        {:else}
+          <li class="muted">{t('chess.noMovesYet')}</li>
+        {/each}
+      </ol>
       {#if orientation === learner}{@render botBar()}{:else}{@render myBar()}{/if}
       <div class="cf-board-stage">
       <ChessBoard
@@ -552,6 +576,11 @@
         <div class="cf-over-pop" class:won={record.result === 'won'} class:lost={record.result === 'lost'} role="dialog" aria-labelledby="cf-over-title">
           <button type="button" class="cf-over-close" aria-label={t('common.dismiss')} onclick={() => (overClosed = true)}>×</button>
           <p class="cf-over-title" id="cf-over-title">{t('bots.end.' + record.result)}</p>
+          <div class="cf-over-vs" aria-hidden="true">
+            <YouAvatar size={56} />
+            <span class="cf-over-vs-word">vs</span>
+            <BotAvatar {bot} size={56} />
+          </div>
           <p class="cf-over-reason">{t('bots.reason.' + (record.reason ?? 'mate') + '.' + record.result, { name: bot.name })}</p>
           {#if record.ratingChange !== undefined}
             {@const after = record.ratingAfter ?? Math.round(poolRating(chess.record, poolFor(tc)).value)}
@@ -564,6 +593,7 @@
           <div class="cf-over-actions">
             <a class="btn primary" href={'#/play/review/' + encodeURIComponent(record.id)}>{t('bots.review')}</a>
             <button type="button" class="btn" onclick={rematch}>{t('bots.rematch')}</button>
+            <a class="btn" href="#/play">{t('bots.newBot')}</a>
           </div>
         </div>
       {/if}
@@ -612,12 +642,12 @@
         <p class="cf-bot-says">{myTurn ? t('chess.yourMove') : t('bots.thinking')}</p>
       {/if}
 
-      <ol class="cf-score-sheet" aria-label={t('bots.moves')}>
+      <ol class="cf-score-sheet cf-wide-only" aria-label={t('bots.moves')}>
         {#each rows as row, i (i)}
           <li>
             <span class="n">{row.n}.</span>
-            {#if row.w}<button type="button" class="cf-sheet-move" class:on={activePly === row.w.ply} aria-current={activePly === row.w.ply ? 'step' : undefined} use:followMove={activePly === row.w.ply} onclick={() => view(row.w!.ply)}>{row.w.san}</button>{:else}<span>…</span>{/if}
-            {#if row.b}<button type="button" class="cf-sheet-move" class:on={activePly === row.b.ply} aria-current={activePly === row.b.ply ? 'step' : undefined} use:followMove={activePly === row.b.ply} onclick={() => view(row.b!.ply)}>{row.b.san}</button>{:else}<span></span>{/if}
+            {#if row.w}<button type="button" class="cf-sheet-move" class:on={activePly === row.w.ply} aria-current={activePly === row.w.ply ? 'step' : undefined} use:followMove={activePly === row.w.ply} onclick={() => view(row.w!.ply)}><SanText san={row.w.san} color="w" /></button>{:else}<span>…</span>{/if}
+            {#if row.b}<button type="button" class="cf-sheet-move" class:on={activePly === row.b.ply} aria-current={activePly === row.b.ply ? 'step' : undefined} use:followMove={activePly === row.b.ply} onclick={() => view(row.b!.ply)}><SanText san={row.b.san} color="b" /></button>{:else}<span></span>{/if}
           </li>
         {:else}
           <li class="muted">{t('chess.noMovesYet')}</li>
@@ -625,7 +655,7 @@
       </ol>
 
       {#if !record.result}
-        <div class="cf-chess-controls">
+        <div class="cf-chess-controls cf-wide-only">
           {#if record.assist}
             <button type="button" class="btn" onclick={hint} disabled={!myTurn || hinting}>{hinting ? t('chess.hintThinking') : t('chess.hint')}</button>
             <button type="button" class="btn" onclick={takeBack} disabled={thinking || !history.some((m) => m.color === learner)}>{t('chess.takeBack')}</button>
@@ -639,7 +669,7 @@
           {/if}
         </div>
       {/if}
-      <div class="cf-chess-controls cf-board-tools">
+      <div class="cf-chess-controls cf-board-tools cf-wide-only">
         <button type="button" class="btn" onclick={() => view(0)} disabled={history.length === 0 || activePly === 0} aria-label={t('chess.first')}>«</button>
         <button type="button" class="btn" onclick={() => view(activePly - 1)} disabled={activePly === 0} aria-label={t('chess.back')}>‹</button>
         <button type="button" class="btn" onclick={() => view(activePly + 1)} disabled={!viewing} aria-label={t('chess.next')}>›</button>
@@ -647,7 +677,61 @@
         <button type="button" class="btn" onclick={() => (flipped = !flipped)}>{t('chess.flip')}</button>
         {#if premove}<button type="button" class="link small" onclick={() => (premove = null)}>{t('bots.cancelPremove')}</button>{/if}
       </div>
-      <p class="muted small cf-draw-tip">{t('chess.drawTip')}</p>
+      <p class="muted small cf-draw-tip cf-wide-only">{t('chess.drawTip')}</p>
     </div>
   </div>
+
+  <div class="cf-action-bar" role="toolbar" aria-label={t('bots.actions')}>
+    <button type="button" class="cf-action" aria-haspopup="dialog" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <span>{t('bots.menu')}</span>
+    </button>
+    {#if record.assist && !record.result}
+      <button type="button" class="cf-action" onclick={hint} disabled={!myTurn || hinting}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" /></svg>
+        <span>{t('bots.hintShort')}</span>
+      </button>
+      <button type="button" class="cf-action" onclick={takeBack} disabled={thinking || !history.some((m) => m.color === learner)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+        <span>{t('chess.takeBack')}</span>
+      </button>
+    {:else if record.result}
+      <a class="cf-action" href={'#/play/review/' + encodeURIComponent(record.id)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6" /></svg>
+        <span>{t('bots.review')}</span>
+      </a>
+    {/if}
+    <button type="button" class="cf-action" onclick={() => view(activePly - 1)} disabled={activePly === 0} aria-label={t('chess.back')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="cf-action" onclick={() => view(activePly + 1)} disabled={!viewing} aria-label={t('chess.next')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
+  {#if menuOpen}
+    <div class="cf-sheet-backdrop" role="presentation" onclick={() => (menuOpen = false)}></div>
+    <div class="cf-sheet" role="dialog" aria-modal="true" aria-label={t('bots.menu')}>
+      <div class="cf-sheet-head">
+        <p>{t('bots.menu')}</p>
+        <button type="button" class="cf-icon-btn" aria-label={t('common.dismiss')} onclick={() => (menuOpen = false)}>×</button>
+      </div>
+      <div class="cf-sheet-actions">
+        {#if !record.result}
+          {#if myMoves === 0}
+            <button type="button" class="btn" onclick={() => { menuOpen = false; void abort(); }}>{t('bots.abort')}</button>
+          {:else}
+            <button type="button" class="btn" onclick={() => { menuOpen = false; void offerDraw(); }} disabled={drawState === 'asking' || history.length - lastOfferPly < 10}>{t('bots.offerDraw')}</button>
+            <button type="button" class="btn" class:danger={confirmResign} onclick={() => { resign(); if (!confirmResign) menuOpen = false; }}>{confirmResign ? t('bots.resignConfirm') : t('bots.resign')}</button>
+          {/if}
+        {:else}
+          <button type="button" class="btn" onclick={() => { menuOpen = false; void rematch(); }}>{t('bots.rematch')}</button>
+        {/if}
+        <button type="button" class="btn" onclick={() => { flipped = !flipped; menuOpen = false; }}>{t('chess.flip')}</button>
+        {#if premove}<button type="button" class="btn" onclick={() => { premove = null; menuOpen = false; }}>{t('bots.cancelPremove')}</button>{/if}
+        <a class="btn" href="#/play">{t('bots.newBot')}</a>
+      </div>
+      <BoardSettings />
+    </div>
+  {/if}
 {/if}

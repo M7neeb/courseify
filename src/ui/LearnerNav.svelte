@@ -3,6 +3,7 @@
   // blue bar on the current page. Shared by every learner screen so the navigation never moves.
   import { app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
+  import { isGamesRoute } from '../core/gamesArea.ts';
   import { t } from '../i18n/i18n.ts';
 
   const reviewCount = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage).length);
@@ -15,7 +16,7 @@
         { route: 'review', href: '#/review', key: 'home.nav.review' },
         { route: 'library', href: '#/library', key: 'home.nav.library' },
         { route: 'drills', href: '#/drills', key: 'drills.nav' },
-        { route: 'play', href: '#/play', key: 'play.nav' }
+        { route: 'games', href: '#/games', key: 'games.nav' }
       ]
     },
     {
@@ -41,7 +42,7 @@
     <p class="cf-learner-group">{t(group.key)}</p>
     <ul>
       {#each group.links as link (link.route)}
-        {@const current = app.route.name === link.route}
+        {@const current = link.route === 'games' ? isGamesRoute(app.route) : app.route.name === link.route}
         <li>
           <a href={link.href} class:active={current} aria-current={current ? 'page' : undefined}>
             {t(link.key)}

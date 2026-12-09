@@ -33,9 +33,13 @@
   const tabOf = (v: ChessView): ChessView => (v === 'game' ? 'bots' : v === 'review' ? 'games' : v === 'endgame' ? 'endgames' : v);
 </script>
 
-<section class="stack cf-chess-section">
-  <div class="page-head">
+<section class="stack cf-chess-section" data-view={view}>
+  <div class="page-head cf-chess-head">
     <div class="page-title-group">
+      <a class="cf-games-back" href="#/games">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        {t('games.back')}
+      </a>
       <h1>{t('play.title')}</h1>
     </div>
     <BoardSettings />

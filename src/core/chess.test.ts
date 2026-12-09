@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { checkedKing, chessBlockErrors, chessQuestionErrors, formatLine, gradeChess, judgeMove, playOutcome, readLine, START_FEN } from './chess.ts';
+import { checkedKing, chessBlockErrors, chessQuestionErrors, formatLine, gradeChess, judgeMove, playOutcome, readLine, sanParts, START_FEN } from './chess.ts';
 import { Position, bestMove, perft } from './chessEngine.ts';
 import { gradeAnswer } from './grade.ts';
 import { validateCourse } from './validate.ts';
@@ -117,4 +117,16 @@ test('checkedKing finds the king in check, for either side, and nothing otherwis
   assert.equal(checkedKing('4k3/8/8/8/8/8/8/R3K3 b - - 0 1'), null);
   assert.equal(checkedKing('4k3/8/8/8/8/8/8/4R1K1 b - - 0 1'), 'e8');
   assert.equal(checkedKing('not a fen'), null);
+});
+
+test('sanParts splits off a leading piece letter for figurine notation', () => {
+  assert.deepEqual(sanParts('Nf3'), { piece: 'N', text: 'f3' });
+  assert.deepEqual(sanParts('Qxe7#'), { piece: 'Q', text: 'xe7#' });
+  assert.deepEqual(sanParts('Raxd1+'), { piece: 'R', text: 'axd1+' });
+  assert.deepEqual(sanParts('exd5'), { piece: null, text: 'exd5' });
+  assert.deepEqual(sanParts('e8=Q+'), { piece: null, text: 'e8=Q+' });
+  assert.deepEqual(sanParts('O-O'), { piece: null, text: 'O-O' });
+  assert.deepEqual(sanParts('O-O-O#'), { piece: null, text: 'O-O-O#' });
+  assert.deepEqual(sanParts('Kh1'), { piece: 'K', text: 'h1' });
+  assert.deepEqual(sanParts('Bb5'), { piece: 'B', text: 'b5' });
 });

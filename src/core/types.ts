@@ -684,6 +684,7 @@ export type Route =
   | { name: 'import' }
   | { name: 'prompt' }
   | { name: 'settings'; courseId?: string }
+  | { name: 'games' }
   | { name: 'play'; view?: ChessView; id?: string }
   | { name: 'drills'; id?: string }
   | { name: 'profile' }

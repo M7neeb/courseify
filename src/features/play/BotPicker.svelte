@@ -65,7 +65,7 @@
 
   function choose(id: string) {
     selectedId = id;
-    // On a phone the details sit under the list: bring them into view.
+    // On a phone the chosen bot is shown above the list: bring it into view.
     requestAnimationFrame(() => document.getElementById('cf-bot-detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   }
 
@@ -116,6 +116,23 @@
 {/if}
 
 <div class="cf-bots-layout">
+  <section class="cf-bot-stage" id="cf-bot-detail" aria-live="polite" aria-labelledby="cf-bot-stage-name">
+    <BotAvatar bot={selected} size={76} />
+    <div class="cf-bot-stage-text">
+      <p class="cf-bot-bubble">{t('bots.greet.' + (selected.custom ? 'custom' : selected.style))}</p>
+      <h2 id="cf-bot-stage-name">{selected.custom ? t('bots.customName') : selected.name} <span class="cf-bot-stage-elo">{selected.elo}</span></h2>
+      {#if !selected.custom}
+        <p class="cf-bot-style">{t('bots.style.' + selected.id)}</p>
+        <p class="cf-bot-tags">
+          <span class="cf-tag">{t('bots.styleName.' + selected.style)}</span>
+          {#each favourites as name (name)}<span class="cf-tag soft">{name}</span>{/each}
+        </p>
+      {:else}
+        <p class="cf-bot-style">{t('bots.style.custom')}</p>
+      {/if}
+    </div>
+  </section>
+
   <div class="cf-bot-groups">
     {#each groups as group (group)}
       <section class="cf-bot-group" aria-labelledby={'cf-bots-' + group}>
@@ -123,7 +140,7 @@
         <div class="cf-bot-grid">
           {#each BOTS.filter((b) => botGroup(b) === group) as bot (bot.id)}
             <button type="button" class="cf-bot-card" aria-pressed={selectedId === bot.id} onclick={() => choose(bot.id)}>
-              <BotAvatar {bot} size={40} />
+              <BotAvatar {bot} size={48} />
               <span class="cf-bot-name">{bot.name}</span>
               <span class="cf-bot-elo">{bot.elo}</span>
             </button>
@@ -135,7 +152,7 @@
       <h2 id="cf-bots-custom">{t('bots.group.custom')}</h2>
       <div class="cf-bot-grid">
         <button type="button" class="cf-bot-card" aria-pressed={selectedId === 'custom'} onclick={() => choose('custom')}>
-          <BotAvatar bot={customBot(customElo)} size={40} />
+          <BotAvatar bot={customBot(customElo)} size={48} />
           <span class="cf-bot-name">{t('bots.customName')}</span>
           <span class="cf-bot-elo">{CUSTOM_MIN}-{CUSTOM_MAX}</span>
         </button>
@@ -143,39 +160,13 @@
     </section>
   </div>
 
-  <aside class="cf-bot-detail" id="cf-bot-detail" aria-live="polite">
-    <div class="cf-bot-hero">
-      <BotAvatar bot={selected} size={72} />
-      <div>
-        <h2>{selected.custom ? t('bots.customName') : selected.name}</h2>
-        <p class="cf-bot-rating">{t('bots.rating', { elo: selected.elo })}</p>
-      </div>
-    </div>
-
+  <aside class="cf-bot-detail" aria-label={t('bots.optionsLabel')}>
     {#if selected.custom}
       <label class="cf-custom-elo">
         <span>{t('bots.customStrength', { elo: selected.elo })}</span>
         <input type="range" min={CUSTOM_MIN} max={CUSTOM_MAX} step="50" bind:value={customElo} />
       </label>
-      <p class="cf-bot-style">{t('bots.style.custom')}</p>
-    {:else}
-      <p class="cf-bot-style">{t('bots.style.' + selected.id)}</p>
-      <p class="cf-bot-tags">
-        <span class="cf-tag">{t('bots.styleName.' + selected.style)}</span>
-        {#each favourites as name (name)}<span class="cf-tag soft">{name}</span>{/each}
-      </p>
     {/if}
-
-    <fieldset class="cf-color-pick">
-      <legend>{t('bots.playAs')}</legend>
-      {#each ['w', 'random', 'b'] as c (c)}
-        <label class:on={colorChoice === c}>
-          <input type="radio" name="cf-color" value={c} bind:group={colorChoice} />
-          <span class="cf-color-dot" data-c={c} aria-hidden="true"></span>
-          {t('bots.color.' + c)}
-        </label>
-      {/each}
-    </fieldset>
 
     <fieldset class="cf-time-pick">
       <legend>{t('bots.time')}</legend>
@@ -189,13 +180,22 @@
       </div>
     </fieldset>
 
-    <label class="cf-check">
-      <input type="checkbox" bind:checked={assist} />
+    <fieldset class="cf-color-pick">
+      <legend>{t('bots.playAs')}</legend>
+      {#each ['w', 'random', 'b'] as c (c)}
+        <label class:on={colorChoice === c}>
+          <input type="radio" name="cf-color" value={c} bind:group={colorChoice} />
+          <span class="cf-color-dot" data-c={c} aria-hidden="true"></span>
+          {t('bots.color.' + c)}
+        </label>
+      {/each}
+    </fieldset>
+
+    <label class="cf-check cf-help-switch">
+      <input type="checkbox" role="switch" bind:checked={assist} />
       <span>{t('bots.assist')}</span>
     </label>
     <p class="muted small">{assist ? t('bots.assistOn') : t('bots.assistOff')}</p>
-
-    <button type="button" class="btn primary cf-bot-play" onclick={start}>{t('bots.play', { name: selected.custom ? t('bots.customName') : selected.name })}</button>
 
     <div class="cf-my-rating">
       {#if assist}
@@ -216,5 +216,9 @@
     {:else if engine === 'failed'}
       <p class="muted small" role="status">{t('bots.engineFailed')}</p>
     {/if}
+
+    <div class="cf-play-bar">
+      <button type="button" class="btn primary cf-bot-play" onclick={start}>{t('bots.play', { name: selected.custom ? t('bots.customName') : selected.name })}</button>
+    </div>
   </aside>
 </div>

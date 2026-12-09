@@ -1,5 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 
+/** Resign, Abort and Offer draw sit in the side panel on wide screens and in the game menu on phones. */
+async function gameButton(page: Page, name: string) {
+  const side = page.locator('.cf-game-side').getByRole('button', { name, exact: true });
+  if (await side.isVisible()) return side;
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  if (!(await menu.isVisible())) await page.locator('.cf-action-bar').getByRole('button', { name: 'Menu' }).click();
+  return menu.getByRole('button', { name, exact: true });
+}
+
 // Playing the bots like on chess.com: drawing on the board, clocks, a custom bot, board settings,
 // aborting, and a rated game.
 
@@ -7,7 +16,7 @@ async function startGame(page: Page, opts: { bot?: string; time?: string; rated?
   await page.goto('./#/play');
   await page.getByRole('button', { name: opts.bot ?? 'Pip 250' }).click();
   if (opts.time) await page.getByRole('button', { name: opts.time }).click();
-  if (opts.rated) await page.getByLabel('Hints and take-backs').uncheck();
+  if (opts.rated) await page.getByLabel('Help mode').uncheck();
   await page.locator('.cf-bot-play').click();
   await expect(page.locator('.cf-board')).toBeVisible();
 }
@@ -106,7 +115,7 @@ test('board settings change the colours and stay after a reload', async ({ page 
 test('a game can be aborted before your first move, and a rated game changes your rating', async ({ page }) => {
   test.setTimeout(90_000);
   await startGame(page);
-  await page.getByRole('button', { name: 'Abort' }).click();
+  await (await gameButton(page, 'Abort')).click();
   await expect(page.locator('.cf-bot-play')).toBeVisible();
   await page.goto('./#/play/games');
   await expect(page.getByText('No games yet', { exact: false })).toBeVisible();
@@ -116,8 +125,8 @@ test('a game can be aborted before your first move, and a rated game changes you
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
   await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Resign' }).click();
-  await page.getByRole('button', { name: 'Yes, resign' }).click();
+  await (await gameButton(page, 'Resign')).click();
+  await (await gameButton(page, 'Yes, resign')).click();
   // No clock: the game counts for the "No timer" rating, and the loss takes points off.
   const over = page.locator('.cf-over-pop');
   await expect(over.locator('.cf-over-pool')).toHaveText('No timer');
@@ -137,7 +146,7 @@ test('a game can be aborted before your first move, and a rated game changes you
 
   // Before the next rated game the picker shows what a win, draw or loss would do.
   await page.goto('./#/play');
-  await page.getByLabel('Hints and take-backs').uncheck();
+  await page.getByLabel('Help mode').uncheck();
   await expect(page.getByText(`counts for your No timer rating (${800 + change}?)`)).toBeVisible();
   await expect(page.locator('.cf-rating-preview .up')).toHaveText(/^\+\d+$/);
   await expect(page.locator('.cf-rating-preview .down')).toHaveText(/^−\d+$/);

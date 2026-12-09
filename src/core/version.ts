@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.21.0';
+export const VERSION = '1.22.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.22.0',
+    date: '2026-12-09',
+    changes: [
+      'Chess now lives in a new Games section. Open it from Games in the menu.',
+      'Every chess screen has a new dark look, with the board first and bigger buttons.',
+      'On a phone a game fills the screen: the moves run along the top, and a bar at the bottom holds the menu, hints and the arrows to step through moves.',
+      'Moves are written with small piece pictures, and each bot says hello before you start.',
+      '"Hints and take-backs" is now called Help mode.'
+    ]
+  },
   {
     version: '1.21.0',
     date: '2026-12-07',

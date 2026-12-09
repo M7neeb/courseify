@@ -27,6 +27,8 @@
   import Shortcuts from './ui/Shortcuts.svelte';
   import Sheet from './features/sheet/Sheet.svelte';
   import Play from './features/play/Play.svelte';
+  import GamesHub from './features/games/GamesHub.svelte';
+  import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
   import Drills from './features/drills/Drills.svelte';
   import MockExam from './features/challenge/MockExam.svelte';
   import NavIcon from './ui/NavIcon.svelte';
@@ -100,6 +102,13 @@
     root.dataset.layout = app.settings.layout;
   });
 
+  // The Games area has its own dark look, header and menu included.
+  $effect(() => {
+    const root = document.documentElement;
+    if (isGamesRoute(route)) root.dataset.area = 'games';
+    else delete root.dataset.area;
+  });
+
   // "Always use the desktop layout": render the page 1100px wide on small screens and let the
   // browser scale it down, the way "request desktop site" works.
   $effect(() => {
@@ -163,7 +172,7 @@
 <svelte:window onkeydown={onKeydown} />
 <Shortcuts bind:open={app.shortcutsOpen} />
 
-<div class="cf-app" class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode}>
+<div class="cf-app" class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
   {#if !app.focusMode}
     <header class="cf-header">
       <div class="cf-header-inner">
@@ -199,7 +208,7 @@
               <a href="#/import" onclick={closeProfileMenu}>{t('home.nav.import')}</a>
               <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
               <a href="#/drills" onclick={closeProfileMenu}>{t('drills.nav')}</a>
-              <a href="#/play" onclick={closeProfileMenu}>{t('play.nav')}</a>
+              <a href="#/games" onclick={closeProfileMenu}>{t('games.nav')}</a>
               <a href="#/trash" onclick={closeProfileMenu}>{t('nav.trash')}</a>
             </div>
           </details>
@@ -282,6 +291,8 @@
           <Trash />
         {:else if route.name === 'drills'}
           {#key route.id}<Drills id={route.id} />{/key}
+        {:else if route.name === 'games'}
+          <GamesHub />
         {:else if route.name === 'play'}
           <Play view={route.view} id={route.id} />
         {:else}
@@ -292,7 +303,7 @@
   {/if}
 </div>
 
-{#if !courseRoute && !app.focusMode && app.ready}
+{#if !courseRoute && !app.focusMode && app.ready && !hidesTabBar(route)}
   <TabBar />
 {/if}
 

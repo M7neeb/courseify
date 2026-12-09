@@ -18,6 +18,8 @@ export function formatHash(route: Route): string {
       return '#/stats';
     case 'review':
       return '#/review';
+    case 'games':
+      return '#/games';
     case 'play':
       if (!route.view || route.view === 'bots') return '#/play';
       return route.id ? `#/play/${route.view}/${encodeURIComponent(route.id)}` : `#/play/${route.view}`;
@@ -60,6 +62,7 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'trash') return { name: 'trash' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
+  if (first === 'games') return { name: 'games' };
   if (first === 'play') {
     const views: ChessView[] = ['bots', 'game', 'review', 'games', 'endgames', 'endgame', 'board'];
     const view = views.find((v) => v === second);

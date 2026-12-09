@@ -1,0 +1,251 @@
+/* The Games area: a dark, board-first look that is the same in every app theme. App.svelte sets
+   data-area="games" on <html> while a Games screen is open. The extra [data-area] makes this rule
+   win over the theme palettes (:root[data-color-theme][data-theme]), which have the same shape. */
+
+html:root[data-area='games'][data-area] {
+  --g-bg: #302e2b;
+  --g-panel: #262522;
+  --g-raised: #3c3a37;
+  --g-raised-hover: #4a4845;
+  --g-line: #45423e;
+  --g-text: #ffffff;
+  --g-muted: #bab9b8;
+  --g-go: #81b64c;
+  --g-go-hover: #95c45f;
+  --g-go-edge: #45753c;
+  --g-warn: #e5a33d;
+  --g-bad: #d4473f;
+
+  --bg: var(--g-bg);
+  --surface: var(--g-panel);
+  --ink: var(--g-text);
+  --muted: var(--g-muted);
+  --line: var(--g-line);
+  --accent: var(--g-go);
+  --accent-ink: #ffffff;
+  --accent-soft: #3a4a2c;
+  --good: var(--g-go);
+  --good-soft: #2f3d24;
+  --bad: #f07a72;
+  --bad-soft: #4a2826;
+  --mark: #5c4b14;
+  --mark-ink: #ffeaa8;
+  --focus: #ffffff;
+  --marker: transparent;
+  --cf-band: var(--g-panel);
+  --shadow-float: 0 14px 36px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+/* ---------- frame ---------- */
+:root[data-area='games'] body { background: var(--g-bg); }
+:root[data-area='games'] .cf-header { background: var(--g-panel); border-bottom-color: #1f1e1c; }
+:root[data-area='games'] .cf-learner-nav a.active { background: var(--g-raised); color: var(--g-text); }
+:root[data-area='games'] .cf-learner-nav a:hover { background: color-mix(in srgb, var(--g-raised) 60%, transparent); color: var(--g-text); }
+:root[data-area='games'] .cf-tabbar { background: var(--g-panel); border-top-color: #1f1e1c; }
+:root[data-area='games'] .cf-tabbar a.active { color: var(--g-text); }
+:root[data-area='games'] :focus-visible { outline-color: #ffffff; }
+:root[data-area='games'] .page-head h1,
+:root[data-area='games'] .page-title-group h1 { text-decoration: none; background: none; }
+
+/* ---------- buttons ---------- */
+:root[data-area='games'] .btn,
+:root[data-area='games'] .cf-btn {
+  background: var(--g-raised); border: 0; color: var(--g-text);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.28); border-radius: 6px;
+}
+:root[data-area='games'] .btn:hover:not(:disabled) { background: var(--g-raised-hover); }
+:root[data-area='games'] .btn.primary,
+:root[data-area='games'] .cf-btn-primary {
+  background: var(--g-go); color: #ffffff; min-height: 48px; font-size: 1.05rem; font-weight: 800;
+  box-shadow: inset 0 -4px 0 var(--g-go-edge); text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+:root[data-area='games'] .btn.primary:hover:not(:disabled) { background: var(--g-go-hover); }
+:root[data-area='games'] .btn.danger { background: var(--g-bad); }
+:root[data-area='games'] .btn:disabled { opacity: 0.45; }
+:root[data-area='games'] .btn.small { min-height: 0; font-size: 0.86rem; }
+:root[data-area='games'] .link { color: var(--g-muted); }
+:root[data-area='games'] .link:hover { color: var(--g-text); }
+:root[data-area='games'] input[type='checkbox'],
+:root[data-area='games'] input[type='radio'],
+:root[data-area='games'] input[type='range'] { accent-color: var(--g-go); }
+
+/* ---------- chess section tabs ---------- */
+:root[data-area='games'] .cf-chess-tabbar { border-bottom: 0; background: var(--g-panel); border-radius: 8px; padding: 4px; align-items: center; }
+:root[data-area='games'] .cf-chess-tabs { gap: 2px; }
+:root[data-area='games'] .cf-chess-tabs a { border: 0; border-radius: 6px; color: var(--g-muted); font-weight: 700; }
+:root[data-area='games'] .cf-chess-tabs a:hover { color: var(--g-text); background: color-mix(in srgb, var(--g-raised) 55%, transparent); }
+:root[data-area='games'] .cf-chess-tabs a.active { color: var(--g-text); background: var(--g-raised); border: 0; }
+.cf-games-back { display: inline-flex; align-items: center; gap: 6px; color: var(--g-muted); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.cf-games-back:hover { color: var(--g-text); }
+.cf-games-back svg { width: 16px; height: 16px; }
+
+/* ---------- the Games hub ---------- */
+.cf-games-hub { display: grid; gap: 20px; }
+.cf-games-title { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 800; }
+.cf-game-card {
+  display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  grid-template-areas: 'board head' 'board body'; grid-template-rows: auto 1fr;
+  column-gap: 24px; row-gap: 14px; align-items: start;
+  padding: 20px; background: var(--g-panel); border-radius: 10px;
+}
+.cf-game-card-board { grid-area: board; display: block; border-radius: 4px; overflow: hidden; }
+.cf-game-card-head { grid-area: head; display: grid; gap: 6px; min-width: 0; }
+.cf-game-card-head h2 { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.cf-game-card-body { grid-area: body; display: grid; gap: 14px; min-width: 0; }
+.cf-game-card-text { margin: 0; color: var(--g-muted); }
+.cf-game-card-note { margin: 0; color: var(--g-muted); font-size: 0.92rem; }
+.cf-hub-ratings { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cf-hub-ratings div { padding: 8px 14px; background: var(--g-raised); border-radius: 6px; }
+.cf-hub-ratings dt { color: var(--g-muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.cf-hub-ratings dd { margin: 0; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cf-game-card-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cf-game-card-actions .btn.primary { grid-column: 1 / -1; }
+.cf-game-card-actions .btn { justify-content: center; text-align: center; }
+
+@media (max-width: 640px) {
+  .cf-game-card { grid-template-columns: 104px minmax(0, 1fr); grid-template-areas: 'board head' 'body body'; column-gap: 14px; padding: 14px; }
+  .cf-game-card-head h2 { font-size: 1.35rem; }
+  .cf-game-card-head .cf-game-card-text { font-size: 0.92rem; line-height: 1.4; }
+  .cf-game-card-actions { grid-template-columns: 1fr; }
+}
+
+/* ---------- game screen ---------- */
+.cf-you-avatar {
+  flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px;
+  color: #ffffff; font-weight: 800; font-size: 0.9rem; letter-spacing: 0.02em;
+}
+
+:root[data-area='games'] .cf-player-bar { padding: 4px 0; }
+:root[data-area='games'] .cf-player-name { font-size: 0.98rem; }
+:root[data-area='games'] .cf-clock {
+  min-width: 100px; padding: 7px 12px; border-radius: 4px; font-size: 1.45rem;
+  background: var(--g-raised); color: color-mix(in srgb, var(--g-text) 55%, transparent);
+}
+:root[data-area='games'] .cf-clock.active { background: #ffffff; color: #1f1e1c; box-shadow: none; }
+:root[data-area='games'] .cf-clock.active.low { background: var(--g-warn); color: #1f1e1c; }
+:root[data-area='games'] .cf-chat-bubble { background: #ffffff; color: #1f1e1c; border: 0; font-weight: 600; }
+:root[data-area='games'] .cf-score-sheet { background: var(--g-panel); border: 0; border-radius: 8px; max-height: 320px; }
+:root[data-area='games'] .cf-score-sheet li:nth-child(even) { background: color-mix(in srgb, var(--g-raised) 45%, transparent); }
+:root[data-area='games'] .cf-sheet-move.on { background: var(--g-raised-hover); color: var(--g-text); }
+:root[data-area='games'] .cf-game-over { border: 0; background: var(--g-panel); }
+:root[data-area='games'] .cf-game-over.won { box-shadow: inset 4px 0 0 var(--g-go); }
+:root[data-area='games'] .cf-game-over.lost { box-shadow: inset 4px 0 0 var(--g-bad); background: var(--g-panel); }
+:root[data-area='games'] .cf-viewing { background: var(--g-raised); }
+
+/* Figurine notation: the piece is a small picture in front of the square. */
+.cf-san { display: inline-flex; align-items: center; white-space: nowrap; }
+.cf-san-piece { position: relative; display: inline-block; flex: none; width: 1.35em; height: 1.35em; margin: -0.2em -0.05em -0.2em -0.15em; font-size: 1em; container-type: inline-size; }
+
+/* Result pop-up */
+:root[data-area='games'] .cf-over-pop { background: var(--g-panel); border-top: 0; border-radius: 10px; padding-top: 0; overflow: hidden; }
+:root[data-area='games'] .cf-over-title {
+  justify-self: stretch; margin: 0 -18px 4px !important; padding: 14px 40px; background: var(--g-raised); color: var(--g-text);
+}
+:root[data-area='games'] .cf-over-pop.won .cf-over-title { background: var(--g-go); text-shadow: 0 1px 0 rgb(0 0 0 / 0.25); }
+:root[data-area='games'] .cf-over-pop.lost .cf-over-title { background: #4b4847; }
+:root[data-area='games'] .cf-over-close { color: #ffffff; top: 6px; }
+.cf-over-vs { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; }
+.cf-over-vs-word { color: var(--muted); font-weight: 800; font-size: 0.9rem; }
+:root[data-area='games'] .cf-over-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+:root[data-area='games'] .cf-over-actions .btn.primary { grid-column: 1 / -1; }
+
+/* Move strip (phones) and the bottom action bar */
+.cf-move-strip { display: none; }
+.cf-action-bar { display: none; }
+.cf-sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.5); }
+.cf-sheet {
+  position: fixed; z-index: 61; left: 50%; bottom: 0; translate: -50% 0; width: min(520px, 100%); max-height: 85dvh; overflow-y: auto;
+  display: grid; gap: 14px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--g-panel); color: var(--g-text); border-radius: 14px 14px 0 0; box-shadow: var(--shadow-float);
+  animation: cf-sheet-in 0.22s ease-out both;
+}
+@keyframes cf-sheet-in { from { translate: -50% 40px; opacity: 0; } }
+.cf-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.cf-sheet-head p { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.cf-sheet-head .cf-icon-btn { font-size: 1.6rem; width: 40px; height: 40px; color: var(--g-muted); }
+.cf-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cf-sheet-actions .btn { min-height: 46px; justify-content: center; }
+/* Inside the sheet the board settings are open and laid out flat, not as a pop-over. */
+.cf-sheet .cf-board-settings { margin: 0; }
+.cf-sheet .cf-board-settings-panel { position: static; width: auto; box-shadow: none; border: 0; padding: 0; background: none; }
+
+@media (max-width: 900px) {
+  /* A game on a phone: nothing above the board but the moves, everything else in the bottom bar. */
+  .cf-chess-section:is([data-view='game'], [data-view='endgame']) > .cf-chess-head,
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) > .cf-chess-tabbar,
+  .cf-chess-section[data-view='review'] .cf-chess-head h1 { display: none; }
+  .cf-chess-section[data-view='review'] .cf-chess-head { margin-bottom: 8px; align-items: center; }
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) { gap: 0; }
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) > * { margin-top: 0 !important; }
+  .cf-page:has(.cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame'])),
+  .cf-page:has(.cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame'])) .cf-main { padding-top: 0; }
+  .cf-page:has(.cf-chess-section[data-view='review']) .cf-main { padding-top: 12px; }
+  /* The tab bar is hidden on these screens, so the review's step buttons sit on the bottom edge. */
+  :root[data-area='games'] .cf-review .cf-review-nav { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--g-panel); }
+  /* The board runs from edge to edge, as in chess apps. */
+  .cf-chess-section[data-view='game'] .cf-board-stage { margin: 0 -16px; }
+  .cf-chess-section[data-view='game'] .cf-board-stage .cf-board-wrap { max-width: none; }
+  .cf-wide-only { display: none !important; }
+  :root[data-area='games'] .cf-game { gap: 10px; }
+  :root[data-area='games'] .cf-game-board { gap: 4px; }
+
+  .cf-move-strip {
+    position: relative; display: flex; gap: 2px; margin: 0 -16px; padding: 6px 16px; overflow-x: auto; list-style: none;
+    background: var(--g-panel); scrollbar-width: none; white-space: nowrap; font-size: 0.92rem; font-variant-numeric: tabular-nums;
+  }
+  .cf-move-strip::-webkit-scrollbar { display: none; }
+  .cf-move-strip li { display: flex; align-items: center; gap: 2px; }
+  .cf-move-strip .n, .cf-move-strip .dots { color: var(--g-muted); padding-left: 6px; }
+  .cf-move-strip button {
+    padding: 3px 6px; border: 0; border-radius: 4px; background: none; color: var(--g-text); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .cf-move-strip button.on { background: var(--g-raised-hover); }
+
+  .cf-action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--g-panel); border-top: 1px solid #1f1e1c;
+  }
+  .cf-action {
+    flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px;
+    border: 0; border-radius: 6px; background: none; color: var(--g-muted); font: inherit; font-size: 0.75rem; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+  .cf-action:hover:not(:disabled), .cf-action:active:not(:disabled) { background: var(--g-raised); color: var(--g-text); }
+  .cf-action:disabled { opacity: 0.35; }
+  .cf-action svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cf-action span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-chess-section[data-view='game'] { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+}
+.cf-sheet .cf-board-settings > summary { min-height: 46px; padding: 0 14px; background: var(--g-raised); border: 0; border-radius: 6px; }
+.cf-sheet .cf-gear-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.cf-sheet .cf-gear { width: 20px; height: 20px; fill: currentColor; }
+
+@media (min-width: 901px) {
+  /* During a game the board gets the height: the title and the section tabs step aside. */
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) .cf-chess-head h1,
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) > .cf-chess-tabbar { display: none; }
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) .cf-chess-head { margin-bottom: 0; align-items: center; }
+  .cf-page:has(.cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame'])) .cf-main { padding-top: 12px; }
+  .cf-chess-section:is([data-view='game'], [data-view='review'], [data-view='endgame']) .cf-review .cf-board-wrap { max-width: min(680px, max(280px, 100dvh - 260px)); }
+  :root[data-area='games'] .cf-game { grid-template-columns: minmax(0, 680px) minmax(260px, 1fr); }
+  .cf-chess-section[data-view='game'] .cf-board-wrap { max-width: min(680px, max(280px, 100dvh - 230px)); }
+  :root[data-area='games'] .cf-game-side { padding: 14px; background: var(--g-panel); border-radius: 10px; }
+}
+
+/* ---------- My games, endgames, free board ---------- */
+:root[data-area='games'] .cf-game-list li { background: var(--g-panel); border: 0; border-radius: 8px; box-shadow: inset 4px 0 0 var(--g-raised-hover); }
+:root[data-area='games'] .cf-game-list li[data-result='won'] { box-shadow: inset 4px 0 0 var(--g-go); }
+:root[data-area='games'] .cf-game-list li[data-result='lost'] { box-shadow: inset 4px 0 0 var(--g-bad); }
+:root[data-area='games'] .cf-game-list li[data-result='draw'] { box-shadow: inset 4px 0 0 var(--g-muted); }
+:root[data-area='games'] .cf-game-list .btn.primary { min-height: 40px; font-size: 0.95rem; }
+:root[data-area='games'] .cf-result[data-result='won'] { background: var(--g-go); color: #ffffff; }
+:root[data-area='games'] .cf-result[data-result='lost'] { background: var(--g-bad); color: #ffffff; }
+:root[data-area='games'] .cf-result[data-result='draw'] { background: var(--g-raised-hover); color: var(--g-text); }
+:root[data-area='games'] .cf-result[data-result='playing'] { background: var(--g-raised); color: var(--g-text); }
+:root[data-area='games'] .cf-ratings { background: var(--g-panel); border: 0; border-radius: 10px; }
+:root[data-area='games'] .cf-chess-section .cf-empty { padding: 20px; background: var(--g-panel); border-radius: 10px; }
+
+@media (min-width: 901px) {
+  .cf-chess-section[data-view='board'] .cf-board-wrap { max-width: min(560px, max(280px, 100dvh - 330px)); }
+}

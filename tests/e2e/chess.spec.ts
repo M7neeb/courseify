@@ -1,4 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
+
+/** Resign, Abort and Offer draw sit in the side panel on wide screens and in the game menu on phones. */
+async function gameButton(page: Page, name: string) {
+  const side = page.locator('.cf-game-side').getByRole('button', { name, exact: true });
+  if (await side.isVisible()) return side;
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  if (!(await menu.isVisible())) await page.locator('.cf-action-bar').getByRole('button', { name: 'Menu' }).click();
+  return menu.getByRole('button', { name, exact: true });
+}
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 
@@ -139,8 +148,8 @@ test('play a bot, resign, and review the game move by move', async ({ page }) =>
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
   await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Resign' }).click();
-  await page.getByRole('button', { name: 'Yes, resign' }).click();
+  await (await gameButton(page, 'Resign')).click();
+  await (await gameButton(page, 'Yes, resign')).click();
   // The result pops up over the board, as on chess.com.
   const over = page.locator('.cf-over-pop');
   await expect(over.getByText('You resigned.')).toBeVisible();
@@ -193,8 +202,8 @@ test('a quick review can be checked again more deeply, and the deeper verdicts a
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
   await expect(page.locator('.cf-score-sheet li').first()).toHaveText(/1\.\s*e4\s*\S+/, { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Resign' }).click();
-  await page.getByRole('button', { name: 'Yes, resign' }).click();
+  await (await gameButton(page, 'Resign')).click();
+  await (await gameButton(page, 'Yes, resign')).click();
   await page.locator('.cf-over-pop').getByRole('link', { name: 'Game review' }).click();
   await expect(page.locator('.cf-acc-label')).toHaveText('Accuracy', { timeout: 90_000 });
 

@@ -63,7 +63,7 @@
       {@const bot = botById(g.botId)}
       {@const acc = accuracy(g)}
       {#if bot}
-        <li>
+        <li data-result={g.result ?? 'playing'}>
           <BotAvatar {bot} size={40} />
           <div class="cf-game-info">
             <p class="cf-game-title">

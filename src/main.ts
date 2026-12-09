@@ -22,6 +22,7 @@ import './app.css';
 import './styles/theme.css';
 import './styles/layouts.css';
 import './styles/chess.css';
+import './styles/games.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { installKeepFieldVisible } from './ui/keepFieldVisible.ts';

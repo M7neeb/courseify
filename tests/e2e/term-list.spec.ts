@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 const LIST = ['RAM - Arbeitsspeicher', 'ROM - Nur-Lese-Speicher', 'CPU - Prozessor', 'GPU - Grafikprozessor', 'SSD - Flash-Speicher', 'Nur eine Überschrift', 'ram - doppelt'].join('\n');
 
@@ -47,7 +48,7 @@ test('broken JSON still lists its errors and is not offered as a term list', asy
 
 test('the flashcard deck saves as a text file Anki and Quizlet can read', async ({ page }) => {
   await page.goto('./#/import');
-  await page.locator('input[type="file"]').setInputFiles(new URL('../../examples/sample-course.json', import.meta.url).pathname);
+  await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)));
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await page.goto('./#/cards/networking-basics');
   const download = page.waitForEvent('download');
