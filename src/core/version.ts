@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.29.0';
+export const VERSION = '1.30.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.30.0',
+    date: '2026-12-10',
+    changes: [
+      'Days and nights in Blocky. A full day takes 20 minutes, and the light now fades into caves, under trees and behind walls.',
+      'Make torches from coal and a stick to light up the dark, and a bed from planks and moss. Sleep in it to skip the night; it is also where you start again if you lose all your health.',
+      'Mossbacks graze on the grass by day and give meat and moss. At night and deep in caves, glooms come hopping after you. Make a sword to fight them, and cook meat in the furnace.',
+      'Two new achievements for Blocky nights.',
+      'Fixed a sudden turn of the view in Blocky when the mouse is first captured.'
+    ]
+  },
   {
     version: '1.29.0',
     date: '2026-12-10',

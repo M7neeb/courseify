@@ -141,10 +141,12 @@ test('a block on the chunk edge hides its face only when the neighbour chunk has
 test('corners next to walls are darker', () => {
   const w = emptyWorld();
   w.set(4, 10, 4, STONE);
-  const bright = Math.max(...meshChunk(w, 0, 0).opaque.colors);
+  // The first of each corner's three numbers is its shading; the other two are light.
+  const shading = (c: Float32Array) => [...c].filter((_, i) => i % 3 === 0);
+  const bright = Math.max(...shading(meshChunk(w, 0, 0).opaque.colors));
   w.set(5, 11, 4, STONE);
   const m = meshChunk(w, 0, 0);
-  assert.ok(Math.min(...m.opaque.colors) < 0.45, 'a shaded corner');
+  assert.ok(Math.min(...shading(m.opaque.colors)) < 0.45, 'a shaded corner');
   assert.equal(bright, 1);
 });
 

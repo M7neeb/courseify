@@ -1,4 +1,4 @@
-// The block pictures, drawn pixel by pixel into one 8 x 3 sheet of 16 px tiles. Nothing is loaded: each
+// The block pictures, drawn pixel by pixel into one 8 x 4 sheet of 16 px tiles. Nothing is loaded: each
 // tile is a few colours and a fixed random pattern, so the sheet looks the same on every device.
 
 import { ATLAS_COLS, ATLAS_ROWS, TILE_PX } from '../../../core/blocky/mesh.ts';
@@ -7,18 +7,24 @@ import {
   APPLE,
   BERRIES,
   COAL,
+  COOKED_MEAT,
   IRON,
   IRON_AXE,
   IRON_PICK,
   IRON_SHOVEL,
+  IRON_SWORD,
+  MOSS,
   RAW_IRON,
+  RAW_MEAT,
   STICK,
   STONE_AXE,
   STONE_PICK,
   STONE_SHOVEL,
+  STONE_SWORD,
   WOOD_AXE,
   WOOD_PICK,
   WOOD_SHOVEL,
+  WOOD_SWORD,
   itemDef
 } from '../../../core/blocky/items.ts';
 import { hash3 } from '../../../core/blocky/noise.ts';
@@ -144,7 +150,22 @@ const TILES: Record<number, Paint> = {
     if (hash3(9, x >> 1, y >> 1, 3) < 0.12) return x % 2 === y % 2 ? hex('#c2324b') : hex('#8e1f35');
     return speckle(hex('#356b2a'), r(), 0.2);
   },
-  [TILE.gravel]: (_x, _y, r) => speckle(r(1) < 0.5 ? hex('#7d7975') : hex('#9c958c'), r(), 0.16)
+  [TILE.gravel]: (_x, _y, r) => speckle(r(1) < 0.5 ? hex('#7d7975') : hex('#9c958c'), r(), 0.16),
+  // A torch is a thin box over the two middle columns: its top rows burn, the rest is the stick.
+  [TILE.torch]: (x, y, r) => {
+    if (x < 7 || x > 8 || y < 6) return null;
+    if (y < 9) return y === 6 ? hex('#fff1a8') : x === 7 ? hex('#ffc94a') : hex('#f29a2e');
+    return speckle(BARK, r(), 0.1);
+  },
+  [TILE.bedTop]: (x, y, r) => {
+    if (y < 5) return x === 0 || x === 15 || y === 0 ? hex('#cfc6ae') : speckle(hex('#ebe4d0'), r(), 0.04);
+    return y === 5 ? hex('#4b7330') : speckle(hex('#5e8a37'), (r() + hash3(5, x >> 1, y >> 1, 1)) / 2, 0.1);
+  },
+  // The bed is 9 px high, so only the lower rows show: a band of blanket over the wooden frame.
+  [TILE.bedSide]: (x, y, r) => {
+    if (y < 11) return y === 10 ? hex('#4b7330') : speckle(hex('#5e8a37'), r(), 0.1);
+    return y === 15 || x % 8 === 0 ? shade(WOOD, 0.62) : speckle(WOOD, r(), 0.08);
+  }
 };
 
 /** Draws the whole sheet. Transparent pixels stay clear (leaves, glass). */
@@ -186,18 +207,23 @@ export function tileStyle(url: string, tile: number): string {
 const PICK = ['dmmmmmmd', 'm..hh..m', '...hh...', '...hh...', '...hh...', '...hh...', '...hh...', '........'];
 const AXE = ['..hmmm..', '..hmmmm.', '..hmmmmd', '..hmmmd.', '..h.....', '..h.....', '..h.....', '........'];
 const SHOVEL = ['...mm...', '..mmmm..', '..mmmd..', '...md...', '...h....', '...h....', '..hhh...', '........'];
+const SWORD = ['.......m', '......ml', '.....ml.', '....ml..', '.h.ml...', '..hl....', '.hdh....', 'h.......'];
 const PICTURES: Record<number, { rows: string[]; m?: string }> = {
   [STICK]: { rows: ['......h.', '.....h..', '....h...', '...h....', '..h.....', '.h......', '........', '........'] },
   [COAL]: { rows: ['........', '..mmm...', '.mmdmm..', '.mdmmmm.', '.mmmmdm.', '..mmmm..', '...mm...', '........'], m: '#2e2d30' },
   [RAW_IRON]: { rows: ['........', '..mmm...', '.mmlmm..', '.mlmmmm.', '.mmmmlm.', '..mmmm..', '...mm...', '........'], m: '#b98a66' },
   [IRON]: { rows: ['........', '........', '...lll..', '..mmmmm.', '.mmmmmd.', '.ddddd..', '........', '........'], m: '#cfd0cc' },
   [APPLE]: { rows: ['....s...', '...sg...', '.rrr.rr.', 'rrrrrrrr', 'rlrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rr.rr.'] },
-  [BERRIES]: { rows: ['...g....', '..g.g...', '.b...b..', 'bbb.bbb.', '.b.b.b..', '...bbb..', '....b...', '........'] }
+  [BERRIES]: { rows: ['...g....', '..g.g...', '.b...b..', 'bbb.bbb.', '.b.b.b..', '...bbb..', '....b...', '........'] },
+  [RAW_MEAT]: { rows: ['........', '..mmmm..', '.mlmmmm.', 'mmmmlmmd', 'mlmmmmmd', '.mmmmdd.', '..dd....', '........'], m: '#c9665c' },
+  [COOKED_MEAT]: { rows: ['........', '..mmmm..', '.mlmmmm.', 'mmmmlmmd', 'mlmmmmmd', '.mmmmdd.', '..dd....', '........'], m: '#8c4e2e' },
+  [MOSS]: { rows: ['........', '.l..l...', '.ml.ml.l', 'mmmmmlmm', 'mdmmmmmm', '.mmdmmd.', '........', '........'], m: '#5e8a37' }
 };
 const TIER = ['#b48a56', '#8d8f8c', '#dcdcd6'];
 [WOOD_PICK, STONE_PICK, IRON_PICK].forEach((id, i) => (PICTURES[id] = { rows: PICK, m: TIER[i] }));
 [WOOD_AXE, STONE_AXE, IRON_AXE].forEach((id, i) => (PICTURES[id] = { rows: AXE, m: TIER[i] }));
 [WOOD_SHOVEL, STONE_SHOVEL, IRON_SHOVEL].forEach((id, i) => (PICTURES[id] = { rows: SHOVEL, m: TIER[i] }));
+[WOOD_SWORD, STONE_SWORD, IRON_SWORD].forEach((id, i) => (PICTURES[id] = { rows: SWORD, m: TIER[i] }));
 const ITEM_ORDER = Object.keys(PICTURES).map(Number);
 const ITEM_COLS = 8;
 

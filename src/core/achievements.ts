@@ -70,7 +70,9 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a('five-first', 'five', 1),
   a('five-week', 'five', 2),
   a('blocky-tool', 'blocky', 1),
-  a('blocky-iron', 'blocky', 2)
+  a('blocky-iron', 'blocky', 2),
+  a('blocky-night', 'blocky', 1),
+  a('blocky-gloom', 'blocky', 2)
 ];
 
 const KNOWN = new Set(ACHIEVEMENTS.map((x) => x.id));
@@ -184,6 +186,8 @@ export function earnedAchievements(
       const made = w.survival?.made ?? [];
       if (made.some((id) => id === WOOD_PICK || id === STONE_PICK || id === IRON_PICK)) out.add('blocky-tool');
       if (made.includes(IRON_PICK)) out.add('blocky-iron');
+      if (w.survival?.feats.includes('slept')) out.add('blocky-night');
+      if (w.survival?.feats.includes('gloom')) out.add('blocky-gloom');
     }
   }
   return out;

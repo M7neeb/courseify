@@ -1,7 +1,9 @@
 // Turns a chunk into triangles: only faces that can be seen, each corner darkened by the blocks around
-// it (soft shadows in corners), opaque and see-through blocks apart. Plain arrays, no 3D library here.
+// it (soft shadows in corners) and lit by the sky and torches, opaque and see-through blocks apart.
+// Plain arrays, no 3D library here.
 
-import { AIR, WATER, blockDef, isClear } from './blocks.ts';
+import { AIR, WATER, blockDef, isClear, isOpaque } from './blocks.ts';
+import { MAX_LIGHT, lightChunk, lightIndex, type ChunkLight } from './light.ts';
 import { CHUNK, HEIGHT, index } from './terrain.ts';
 import type { World } from './world.ts';
 
@@ -12,7 +14,7 @@ export const TILE_PX = 16;
 export interface MeshData {
   positions: Float32Array;
   uvs: Float32Array;
-  /** Brightness per corner, as r, g, b. */
+  /** Per corner: corner shading (0..1), sky light (0..1), torch light (0..1). The shader mixes them with the time of day. */
   colors: Float32Array;
   indices: Uint32Array;
 }
@@ -56,7 +58,7 @@ function shows(id: number, next: number): boolean {
   return !isClear(id) || next !== id;
 }
 
-export function meshChunk(world: World, cx: number, cz: number): { opaque: MeshData; clear: MeshData } {
+export function meshChunk(world: World, cx: number, cz: number, light: ChunkLight = lightChunk(world, cx, cz)): { opaque: MeshData; clear: MeshData; light: ChunkLight } {
   const data = world.chunk(cx, cz);
   const ox = cx * CHUNK;
   const oz = cz * CHUNK;
@@ -65,10 +67,9 @@ export function meshChunk(world: World, cx: number, cz: number): { opaque: MeshD
     if (lx >= 0 && lx < CHUNK && lz >= 0 && lz < CHUNK) return data[index(lx, y, lz)]!;
     return world.get(ox + lx, y, oz + lz);
   };
-  const blocksLight = (lx: number, y: number, lz: number) => {
-    const id = at(lx, y, lz);
-    return id !== AIR && !isClear(id);
-  };
+  const blocksLight = (lx: number, y: number, lz: number) => isOpaque(at(lx, y, lz));
+  const skyAt = (lx: number, y: number, lz: number) => (y >= HEIGHT ? MAX_LIGHT : y < 0 ? 0 : light.sky[lightIndex(lx, y, lz)]!);
+  const torchAt = (lx: number, y: number, lz: number) => (y < 0 || y >= HEIGHT ? 0 : light.torch[lightIndex(lx, y, lz)]!);
   const opaque = new Builder();
   const clear = new Builder();
 
@@ -78,6 +79,10 @@ export function meshChunk(world: World, cx: number, cz: number): { opaque: MeshD
         const id = data[index(lx, y, lz)]!;
         if (id === AIR) continue;
         const def = blockDef(id);
+        if (def.box) {
+          boxBlock(opaque, def.box, def.tiles, lx, y, lz, skyAt(lx, y, lz) / MAX_LIGHT, torchAt(lx, y, lz) / MAX_LIGHT, (nx, ny, nz) => blocksLight(lx + nx, y + ny, lz + nz));
+          continue;
+        }
         const out = def.clear ? clear : opaque;
         const waterTop = id === WATER && at(lx, y + 1, lz) !== WATER;
         for (const f of FACES) {
@@ -106,11 +111,23 @@ export function meshChunk(world: World, cx: number, cz: number): { opaque: MeshD
             const bc = blocksLight(sx + s1[0]! + s2[0]!, sy + s1[1]! + s2[1]!, sz + s1[2]! + s2[2]!) ? 1 : 0;
             const level = b1 && b2 ? 0 : 3 - (b1 + b2 + bc);
             ao.push(level);
-            const light = AO[level]! * f.shade;
+            // Smooth light: the average of the open cells around the corner, the one in front always counting.
+            let sky = skyAt(sx, sy, sz);
+            let torch = torchAt(sx, sy, sz);
+            let n = 1;
+            const take = (x: number, y: number, z: number) => {
+              if (blocksLight(x, y, z)) return;
+              sky += skyAt(x, y, z);
+              torch += torchAt(x, y, z);
+              n++;
+            };
+            take(sx + s1[0]!, sy + s1[1]!, sz + s1[2]!);
+            take(sx + s2[0]!, sy + s2[1]!, sz + s2[2]!);
+            if (!(b1 && b2)) take(sx + s1[0]! + s2[0]!, sy + s1[1]! + s2[1]!, sz + s1[2]! + s2[2]!);
             const top = waterTop && c[1] === 1 ? 0.88 : c[1];
             out.pos.push(lx + c[0], y + top, lz + c[2]);
             out.uv.push(u0 + UV[i]![0] * du, v0 + UV[i]![1] * dv);
-            out.col.push(light, light, light);
+            out.col.push(AO[level]! * f.shade, sky / n / MAX_LIGHT, torch / n / MAX_LIGHT);
           });
           // Split the quad along the brighter diagonal so the shading has no crease.
           if (ao[0]! + ao[2]! >= ao[1]! + ao[3]!) out.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -119,5 +136,36 @@ export function meshChunk(world: World, cx: number, cz: number): { opaque: MeshD
       }
     }
   }
-  return { opaque: opaque.done(), clear: clear.done() };
+  return { opaque: opaque.done(), clear: clear.done(), light };
+}
+
+/**
+ * A block smaller than its cell (a torch, a bed), lit by its own cell. The texture is cut to the part of the
+ * tile the box covers, so a thin torch shows the middle of its tile; the boxes are centred, so which way a face
+ * reads does not matter.
+ */
+function boxBlock(out: Builder, box: readonly number[], tiles: readonly number[], lx: number, y: number, lz: number, sky: number, torch: number, solidNext: (nx: number, ny: number, nz: number) => boolean) {
+  const [x0, y0, z0, x1, y1, z1] = box as [number, number, number, number, number, number];
+  for (const f of FACES) {
+    const [nx, ny, nz] = f.n;
+    // A face flush with the cell edge is hidden by a solid neighbour, like any other.
+    const flush = (nx === 1 && x1 === 1) || (nx === -1 && x0 === 0) || (ny === 1 && y1 === 1) || (ny === -1 && y0 === 0) || (nz === 1 && z1 === 1) || (nz === -1 && z0 === 0);
+    if (flush && solidNext(nx, ny, nz)) continue;
+    const tile = tiles[f.tile]!;
+    const tu = (tile % ATLAS_COLS) / ATLAS_COLS;
+    const tv = 1 - (Math.floor(tile / ATLAS_COLS) + 1) / ATLAS_ROWS;
+    const w = 1 / ATLAS_COLS;
+    const h = 1 / ATLAS_ROWS;
+    const [ua, ub] = nx !== 0 ? [z0, z1] : [x0, x1];
+    const [va, vb] = ny !== 0 ? [z0, z1] : [y0, y1];
+    const base = out.pos.length / 3;
+    f.corners.forEach((c, i) => {
+      out.pos.push(lx + (c[0] ? x1 : x0), y + (c[1] ? y1 : y0), lz + (c[2] ? z1 : z0));
+      const u = UV[i]![0] ? ub : ua;
+      const v = UV[i]![1] ? vb : va;
+      out.uv.push(tu + INSET + u * (w - 2 * INSET), tv + INSET + v * (h - 2 * INSET));
+      out.col.push(f.shade, sky, torch);
+    });
+    out.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
 }

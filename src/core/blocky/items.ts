@@ -9,6 +9,9 @@ export const RAW_IRON = 102;
 export const IRON = 103;
 export const APPLE = 104;
 export const BERRIES = 105;
+export const RAW_MEAT = 106;
+export const COOKED_MEAT = 107;
+export const MOSS = 108;
 export const WOOD_PICK = 110;
 export const STONE_PICK = 111;
 export const IRON_PICK = 112;
@@ -18,6 +21,9 @@ export const IRON_AXE = 115;
 export const WOOD_SHOVEL = 116;
 export const STONE_SHOVEL = 117;
 export const IRON_SHOVEL = 118;
+export const WOOD_SWORD = 119;
+export const STONE_SWORD = 120;
+export const IRON_SWORD = 121;
 
 export const MAX_STACK = 64;
 
@@ -52,6 +58,9 @@ const OTHER: ItemDef[] = [
   { id: IRON, key: 'iron', stack: MAX_STACK },
   { id: APPLE, key: 'apple', stack: MAX_STACK, food: 4 },
   { id: BERRIES, key: 'berries', stack: MAX_STACK, food: 2 },
+  { id: RAW_MEAT, key: 'rawMeat', stack: MAX_STACK, food: 2 },
+  { id: COOKED_MEAT, key: 'cookedMeat', stack: MAX_STACK, food: 7 },
+  { id: MOSS, key: 'moss', stack: MAX_STACK },
   tool(WOOD_PICK, 'woodPick', 'pick', 1),
   tool(STONE_PICK, 'stonePick', 'pick', 2),
   tool(IRON_PICK, 'ironPick', 'pick', 3),
@@ -60,7 +69,10 @@ const OTHER: ItemDef[] = [
   tool(IRON_AXE, 'ironAxe', 'axe', 3),
   tool(WOOD_SHOVEL, 'woodShovel', 'shovel', 1),
   tool(STONE_SHOVEL, 'stoneShovel', 'shovel', 2),
-  tool(IRON_SHOVEL, 'ironShovel', 'shovel', 3)
+  tool(IRON_SHOVEL, 'ironShovel', 'shovel', 3),
+  tool(WOOD_SWORD, 'woodSword', 'sword', 1),
+  tool(STONE_SWORD, 'stoneSword', 'sword', 2),
+  tool(IRON_SWORD, 'ironSword', 'sword', 3)
 ];
 
 const ITEMS = new Map<number, ItemDef>([
@@ -93,4 +105,13 @@ export function dropFor(block: number, x: number, y: number, z: number, seed: nu
   if (block === LEAVES) return hash3(seed + 77, x, y, z) < 1 / 12 ? APPLE : null;
   const d = blockDef(block).drop;
   return d === undefined ? block : d;
+}
+
+/** Damage a hit does holding `held`: swords most, then axes, other tools a little more than a fist. */
+export function attackDamage(held: number | null): number {
+  const t = held === null ? undefined : itemDef(held)?.tool;
+  if (!t) return 1;
+  if (t.kind === 'sword') return [4, 5, 7][t.tier - 1]!;
+  if (t.kind === 'axe') return t.tier + 2;
+  return 2;
 }

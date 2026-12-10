@@ -1,21 +1,27 @@
 // Making things: a list of recipes rather than a grid. Some need a workbench or a furnace close by.
 
-import { COBBLE, FURNACE, GLASS, LOG, PLANKS, SAND, WORKBENCH } from './blocks.ts';
+import { BED, COBBLE, FURNACE, GLASS, LOG, PLANKS, SAND, TORCH, WORKBENCH } from './blocks.ts';
 import { add, count, remove, type Slots } from './inventory.ts';
 import {
   COAL,
+  COOKED_MEAT,
   IRON,
   IRON_AXE,
   IRON_PICK,
   IRON_SHOVEL,
+  IRON_SWORD,
+  MOSS,
   RAW_IRON,
+  RAW_MEAT,
   STICK,
   STONE_AXE,
   STONE_PICK,
   STONE_SHOVEL,
+  STONE_SWORD,
   WOOD_AXE,
   WOOD_PICK,
-  WOOD_SHOVEL
+  WOOD_SHOVEL,
+  WOOD_SWORD
 } from './items.ts';
 
 export type Station = 'bench' | 'furnace';
@@ -27,22 +33,26 @@ export interface Recipe {
   at?: Station;
 }
 
-const tools = (material: number, pick: number, axe: number, shovel: number): Recipe[] => [
+const tools = (material: number, pick: number, axe: number, shovel: number, sword: number): Recipe[] => [
   { out: pick, n: 1, needs: [[material, 3], [STICK, 2]], at: 'bench' },
   { out: axe, n: 1, needs: [[material, 3], [STICK, 2]], at: 'bench' },
-  { out: shovel, n: 1, needs: [[material, 1], [STICK, 2]], at: 'bench' }
+  { out: shovel, n: 1, needs: [[material, 1], [STICK, 2]], at: 'bench' },
+  { out: sword, n: 1, needs: [[material, 2], [STICK, 1]], at: 'bench' }
 ];
 
 export const RECIPES: readonly Recipe[] = [
   { out: PLANKS, n: 4, needs: [[LOG, 1]] },
   { out: STICK, n: 4, needs: [[PLANKS, 2]] },
   { out: WORKBENCH, n: 1, needs: [[PLANKS, 4]] },
-  ...tools(PLANKS, WOOD_PICK, WOOD_AXE, WOOD_SHOVEL),
-  ...tools(COBBLE, STONE_PICK, STONE_AXE, STONE_SHOVEL),
+  { out: TORCH, n: 4, needs: [[COAL, 1], [STICK, 1]] },
+  ...tools(PLANKS, WOOD_PICK, WOOD_AXE, WOOD_SHOVEL, WOOD_SWORD),
+  ...tools(COBBLE, STONE_PICK, STONE_AXE, STONE_SHOVEL, STONE_SWORD),
   { out: FURNACE, n: 1, needs: [[COBBLE, 8]], at: 'bench' },
+  { out: BED, n: 1, needs: [[PLANKS, 3], [MOSS, 3]], at: 'bench' },
   { out: IRON, n: 1, needs: [[RAW_IRON, 1], [COAL, 1]], at: 'furnace' },
   { out: GLASS, n: 1, needs: [[SAND, 1], [COAL, 1]], at: 'furnace' },
-  ...tools(IRON, IRON_PICK, IRON_AXE, IRON_SHOVEL)
+  { out: COOKED_MEAT, n: 1, needs: [[RAW_MEAT, 1], [COAL, 1]], at: 'furnace' },
+  ...tools(IRON, IRON_PICK, IRON_AXE, IRON_SHOVEL, IRON_SWORD)
 ];
 
 export const hasAll = (slots: Slots, r: Recipe) => r.needs.every(([id, n]) => count(slots, id) >= n);

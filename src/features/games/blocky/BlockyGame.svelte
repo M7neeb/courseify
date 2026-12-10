@@ -1,17 +1,19 @@
 <script lang="ts">
   // One open Blocky world, full screen: the 3D view, the hotbar, the block picker (building mode) or the
-  // backpack with crafting (survival), health and hunger, and the menu. Played with a keyboard and mouse. Saves every few seconds while something changed, when the app is
-  // hidden and when the world closes.
+  // backpack with crafting (survival), health and hunger, beds, and the menu. Played with a keyboard and
+  // mouse. Saves every few seconds while something changed, when the app is hidden and when the world closes.
   import { onDestroy, onMount, untrack } from 'svelte';
   import { World } from '../../../core/blocky/world.ts';
   import { findSpawn } from '../../../core/blocky/terrain.ts';
   import { newPlayer, type Player } from '../../../core/blocky/physics.ts';
-  import { PLACEABLE, blockDef } from '../../../core/blocky/blocks.ts';
-  import { MAX_EDITS, emptyBlocky, upsertWorld, type BlockySurvival, type BlockyWorld } from '../../../core/blocky/save.ts';
-  import { digTime, dropFor, itemDef, itemName } from '../../../core/blocky/items.ts';
+  import { BED, PLACEABLE, blockDef } from '../../../core/blocky/blocks.ts';
+  import { MAX_EDITS, emptyBlocky, newSurvival, upsertWorld, type BlockySurvival, type BlockyWorld, type Feat } from '../../../core/blocky/save.ts';
+  import { attackDamage, digTime, dropFor, itemDef, itemName } from '../../../core/blocky/items.ts';
   import { add, move, takeOne, wearOut } from '../../../core/blocky/inventory.ts';
   import { RECIPES, canMake, make, stationsNear, type Recipe, type Station } from '../../../core/blocky/crafting.ts';
-  import { MAX_AIR, eat, freshClocks, fullVitals, land, tick, type DeathCause } from '../../../core/blocky/vitals.ts';
+  import { MAX_AIR, eat, freshClocks, fullVitals, hurt as hurtBy, land, tick, type DeathCause } from '../../../core/blocky/vitals.ts';
+  import { BITE, drops, type Kind } from '../../../core/blocky/creatures.ts';
+  import { dayNumber, isNight, nextMorning } from '../../../core/blocky/daylight.ts';
   import { arcadeRecord, saveArcade } from '../../play/chessStore.svelte.ts';
   import { drawAtlas, drawItems, itemStyle, tileStyle } from './atlas.ts';
   import { Input } from './input.ts';
@@ -39,7 +41,7 @@
   const itemsUrl = typeof document === 'undefined' ? '' : drawItems().toDataURL();
 
   // Survival only: health, hunger, air and the backpack.
-  const sv = $state<BlockySurvival | null>(start.mode === 'survival' ? JSON.parse(JSON.stringify(start.survival ?? { ...fullVitals(), slots: Array(36).fill(null), made: [] })) : null);
+  const sv = $state<BlockySurvival | null>(start.mode === 'survival' ? JSON.parse(JSON.stringify(start.survival ?? newSurvival())) : null);
   const clocks = freshClocks();
   let dead = $state<DeathCause | null>(null);
   let hurt = $state(false);
@@ -49,6 +51,12 @@
   /** The backpack slot picked up to be moved, if any. */
   let moving = $state<number | null>(null);
   let lastLive = 0;
+  /** Seconds since the world began, as the engine counts them; kept here for saving and the menu. */
+  let time = $state(start.time ?? 0);
+  let sleeping = $state(false);
+  let sleepTimer: ReturnType<typeof setTimeout> | undefined;
+  let glooms = $state(0);
+  let mossbacks = $state(0);
 
   let box: HTMLDivElement | undefined = $state();
   let canvas: HTMLCanvasElement | undefined = $state();
@@ -91,12 +99,13 @@
       player: { x: r(player.x), y: r(player.y), z: r(player.z), yaw: r(player.yaw), pitch: r(player.pitch), flying: player.flying },
       hotbar: [...hotbar],
       slot,
+      time: Math.round(engine?.time ?? time),
       ...(sv ? { survival: $state.snapshot(sv) as BlockySurvival } : {}),
       at: new Date().toISOString()
     };
   }
   /** What a save would change; equal strings mean nothing to save. */
-  const fingerprint = () => `${world.edits.size}|${edits}|${Math.round(player.x * 4)},${Math.round(player.y * 4)},${Math.round(player.z * 4)}|${Math.round(player.yaw * 20)},${Math.round(player.pitch * 20)}|${hotbar.join(',')}|${slot}|${player.flying}|${sv ? JSON.stringify(sv) : ''}`;
+  const fingerprint = () => `${world.edits.size}|${edits}|${Math.round(player.x * 4)},${Math.round(player.y * 4)},${Math.round(player.z * 4)}|${Math.round(player.yaw * 20)},${Math.round(player.pitch * 20)}|${hotbar.join(',')}|${slot}|${player.flying}|${Math.floor((engine?.time ?? time) / 60)}|${sv ? JSON.stringify(sv) : ''}`;
 
   async function save(force = false, check = false) {
     // A save while dead would bring the player back on the spot; the last save before it stands.
@@ -121,6 +130,7 @@
   const dig = () => !sv && engine && report(engine.dig());
   function build() {
     if (!engine) return;
+    if (engine.aimedBlock() === BED && engine.aim) return sleep(engine.aim.x, engine.aim.y, engine.aim.z);
     if (!sv) return report(engine.place(hotbar[slot]!));
     const s = sv.slots[slot];
     if (!s) return;
@@ -146,6 +156,65 @@
     }
     if (h !== null && itemDef(h)?.tool && wearOut(sv.slots, slot)) say(t('blocky.broke', { item: itemLabel(h) }));
     edits++;
+  }
+
+  /** Left click: a creature in the aim is hit; otherwise digging starts. */
+  function hit(): boolean {
+    if (!engine) return false;
+    const h = held();
+    if (!engine.attack(attackDamage(h))) return false;
+    if (sv && h !== null && itemDef(h)?.tool && wearOut(sv.slots, slot)) say(t('blocky.broke', { item: itemLabel(h) }));
+    return true;
+  }
+
+  function addFeat(f: Feat) {
+    if (!sv || sv.feats.includes(f)) return;
+    sv.feats.push(f);
+    // Can earn an achievement.
+    void save(true, true);
+  }
+
+  function defeated(kind: Kind) {
+    if (!sv) return;
+    let full = false;
+    for (const [id, n] of drops(kind, Math.random)) if (add(sv.slots, id, n) > 0) full = true;
+    if (full) say(t('blocky.packFull'));
+    if (kind === 'gloom') addFeat('gloom');
+  }
+
+  function bitten() {
+    if (!sv || dead) return;
+    const cause = hurtBy(sv, BITE);
+    flash();
+    if (cause) die(cause);
+  }
+
+  /** A bed: sleeps through the night, and in survival becomes the place to start again. */
+  function sleep(x: number, y: number, z: number) {
+    if (!engine || sleeping) return;
+    if (!isNight(engine.time)) {
+      if (sv) sv.bed = [x, y, z];
+      say(t(sv ? 'blocky.bedSet' : 'blocky.notNight'));
+      return;
+    }
+    if (engine.gloomsNear(8) > 0) {
+      say(t('blocky.notSafe'));
+      return;
+    }
+    if (sv) sv.bed = [x, y, z];
+    sleeping = true;
+    input.clear();
+    if (engine) engine.digHeld = false;
+    sleepTimer = setTimeout(() => {
+      sleeping = false;
+      if (!engine) return;
+      engine.time = nextMorning(engine.time);
+      time = engine.time;
+      engine.clearGlooms();
+      say(t('blocky.morning', { n: dayNumber(engine.time) }));
+      if (sv) addFeat('slept');
+      else void save(true);
+    }, 1600);
   }
 
   function flash() {
@@ -188,10 +257,17 @@
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
-  /** Back at the start point with everything carried (a gentle rule for a study app). */
+  /** Back at the bed, or the start point, with everything carried (a gentle rule for a study app). */
   function startAgain() {
     if (!sv || !engine) return;
-    const [x, y, z] = findSpawn(start.seed);
+    let [x, y, z] = findSpawn(start.seed);
+    const bed = sv.bed;
+    if (bed && world.get(bed[0], bed[1], bed[2]) === BED) [x, y, z] = [bed[0] + 0.5, bed[1], bed[2] + 0.5];
+    else if (bed) {
+      delete sv.bed;
+      say(t('blocky.bedGone'));
+    }
+    engine.clearGlooms();
     engine.teleport(x, y, z);
     player.yaw = 0;
     player.pitch = -0.35;
@@ -295,6 +371,7 @@
   }
   function onLockChange() {
     const locked = document.pointerLockElement === canvas;
+    settled = false;
     if (locked) {
       free = false;
       paused = false;
@@ -318,7 +395,7 @@
 
   // ---------- keys and mouse ----------
   let lastSpace = 0;
-  const playing = () => status === 'ready' && !paused && !picker && !dead;
+  const playing = () => status === 'ready' && !paused && !picker && !dead && !sleeping;
 
   function onKeyDown(e: KeyboardEvent) {
     if (status !== 'ready') return;
@@ -354,13 +431,30 @@
   function onKeyUp(e: KeyboardEvent) {
     input.key(e.code, false);
   }
+  /**
+   * Chrome reports the jump to the middle of the screen as the first movement once the mouse is captured,
+   * and now and then sends a spike out of nowhere; either would throw the view round. Real moves are far
+   * smaller per event. The jump can come just before or just after the capture is announced, so the first
+   * captured move after any change is skipped either way (at worst one real, tiny move is lost).
+   */
+  let settled = false;
   function onMouseMove(e: MouseEvent) {
-    if (document.pointerLockElement === canvas) input.mouse(e.movementX, e.movementY);
+    if (document.pointerLockElement !== canvas) {
+      settled = false;
+      return;
+    }
+    if (!settled) {
+      settled = true;
+      return;
+    }
+    if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
+    input.mouse(e.movementX, e.movementY);
   }
   function onMouseDown(e: MouseEvent) {
     if (document.pointerLockElement !== canvas && !(free && playing())) return;
     e.preventDefault();
     if (e.button === 0) {
+      if (hit()) return;
       if (sv && engine) engine.digHeld = true;
       else dig();
     } else if (e.button === 2) build();
@@ -402,10 +496,17 @@
         status = 'nogl';
         return;
       }
+      engine.time = time;
+      engine.glooms = !!sv;
       engine.onFrame = () => {
         flying = player.flying;
+        if (Math.floor(engine!.time) !== Math.floor(time)) time = engine!.time;
+        glooms = engine!.count('gloom');
+        mossbacks = engine!.count('mossback');
         live();
       };
+      engine.onDefeat = defeated;
+      engine.onBite = bitten;
       if (sv) {
         engine.digTime = (block) => digTime(block, held()).seconds;
         engine.onBroken = broke;
@@ -451,6 +552,7 @@
     document.removeEventListener('mousemove', onMouseMove);
     document.removeEventListener('mouseup', onMouseUp);
     clearTimeout(hurtTimer);
+    clearTimeout(sleepTimer);
     if (document.pointerLockElement) document.exitPointerLock();
     // Leaving through the app's own navigation: the world is still saved.
     if (!leaving) void save();
@@ -459,7 +561,7 @@
   });
 </script>
 
-<div class="cf-bk" class:hurt data-testid="blocky-game" data-edits={edits} data-status={status} data-flying={flying} data-mode={start.mode}>
+<div class="cf-bk" class:hurt data-testid="blocky-game" data-edits={edits} data-status={status} data-flying={flying} data-mode={start.mode} data-time={Math.floor(time)} data-glooms={glooms} data-mossbacks={mossbacks}>
   <div class="cf-bk-view" bind:this={box}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <canvas
@@ -485,6 +587,9 @@
     </div>
 
     <p class="cf-bk-note" role="status" aria-live="polite">{note}</p>
+    {#if sleeping}
+      <div class="cf-bk-sleep" role="status">{t('blocky.sleeping')}</div>
+    {/if}
 
     {#if sv}
       <div class="cf-bk-vitals" data-testid="blocky-vitals" data-health={sv.health} data-hunger={sv.hunger}>
@@ -614,6 +719,7 @@
     <div class="cf-bk-cover cf-bk-dim">
       <div class="cf-bk-panel cf-bk-menu" role="dialog" aria-modal="true" aria-labelledby="cf-bk-menu-title">
         <h2 id="cf-bk-menu-title">{start.name}</h2>
+        <p class="cf-bk-day" data-testid="blocky-day">{t(isNight(time) ? 'blocky.dayNight' : 'blocky.day', { n: dayNumber(time) })}</p>
         <button class="btn primary cf-bk-resume" type="button" onclick={resume} data-testid="blocky-resume">{t('blocky.clickToPlay')}</button>
         <dl class="cf-bk-keys">
           {#each sv ? ['move', 'look', 'jump', 'down', 'hold', 'use', 'slots', 'pack', 'menu'] : ['move', 'look', 'jump', 'fly', 'down', 'dig', 'build', 'take', 'slots', 'blocks', 'menu'] as k (k)}

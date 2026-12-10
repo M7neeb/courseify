@@ -23,8 +23,10 @@ export const GRAVEL = 19;
 export const WORKBENCH = 20;
 export const FURNACE = 21;
 export const BERRY_BUSH = 22;
+export const TORCH = 23;
+export const BED = 24;
 
-export type ToolKind = 'pick' | 'axe' | 'shovel';
+export type ToolKind = 'pick' | 'axe' | 'shovel' | 'sword';
 
 export interface BlockDef {
   id: number;
@@ -47,6 +49,12 @@ export interface BlockDef {
   needs?: number;
   /** What digging it gives, when not the block itself; null gives nothing. */
   drop?: number | null;
+  /** Light it gives off, 0..15. */
+  light?: number;
+  /** Smaller than a whole block: x0, y0, z0, x1, y1, z1 within the cell. Drawn as that box; never stops light. */
+  box?: readonly [number, number, number, number, number, number];
+  /** Needs a solid block under it, and drops when that block goes. */
+  rests?: boolean;
 }
 
 // Atlas tile numbers; atlas.ts draws them in this order.
@@ -76,9 +84,12 @@ export const TILE = {
   benchSide: 22,
   furnaceSide: 23,
   furnaceTop: 24,
-  berryBush: 25
+  berryBush: 25,
+  torch: 26,
+  bedTop: 27,
+  bedSide: 28
 } as const;
-export const TILE_COUNT = 26;
+export const TILE_COUNT = 29;
 
 const def = (id: number, key: string, tiles: number | [number, number, number], more: Partial<BlockDef> = {}): BlockDef => ({
   id,
@@ -122,20 +133,24 @@ export const BLOCKS: readonly BlockDef[] = [
   def(GRAVEL, 'gravel', TILE.gravel, { hard: 0.6, ...soft }),
   def(WORKBENCH, 'workbench', [TILE.benchTop, TILE.benchSide, TILE.planks], { hard: 2.5, ...wood }),
   def(FURNACE, 'furnace', [TILE.furnaceTop, TILE.furnaceSide, TILE.furnaceTop], { hard: 3.5, ...rock }),
-  def(BERRY_BUSH, 'berryBush', TILE.berryBush, { clear: true, hard: 0.2, drop: BERRIES_ITEM })
+  def(BERRY_BUSH, 'berryBush', TILE.berryBush, { clear: true, hard: 0.2, drop: BERRIES_ITEM }),
+  def(TORCH, 'torch', TILE.torch, { solid: false, clear: true, hard: 0, light: 14, rests: true, box: [7 / 16, 0, 7 / 16, 9 / 16, 10 / 16, 9 / 16] }),
+  def(BED, 'bed', [TILE.bedTop, TILE.bedSide, TILE.planks], { solid: false, clear: true, hard: 0.4, ...wood, rests: true, box: [0, 0, 0, 1, 9 / 16, 1] })
 ];
 
 export const blockDef = (id: number): BlockDef => BLOCKS[id] ?? BLOCKS[AIR]!;
 export const isSolid = (id: number) => blockDef(id).solid;
 /** Faces next to this block are drawn (air and see-through blocks). */
 export const isClear = (id: number) => blockDef(id).clear;
+/** Stops light completely: whole, not see-through blocks. */
+export const isOpaque = (id: number) => id !== AIR && !blockDef(id).clear;
 /** What the aim can land on: anything but air and water. */
 export const isPickable = (id: number) => id !== AIR && !blockDef(id).liquid;
 
 /** Blocks the Creative picker offers, in picker order. */
 export const PLACEABLE: readonly number[] = [
   GRASS, DIRT, STONE, COBBLE, SAND, GRAVEL, LOG, PLANKS, LEAVES, GLASS, BRICK,
-  CLAY_RED, CLAY_YELLOW, CLAY_BLUE, CLAY_WHITE, COAL_ORE, IRON_ORE, WORKBENCH, FURNACE, BERRY_BUSH, WATER
+  CLAY_RED, CLAY_YELLOW, CLAY_BLUE, CLAY_WHITE, COAL_ORE, IRON_ORE, WORKBENCH, FURNACE, BERRY_BUSH, TORCH, BED, WATER
 ];
 
 export const DEFAULT_HOTBAR: readonly number[] = [GRASS, DIRT, STONE, COBBLE, PLANKS, LOG, GLASS, BRICK, CLAY_RED];

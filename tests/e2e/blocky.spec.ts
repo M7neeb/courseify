@@ -137,6 +137,34 @@ test('the same seed grows the same land, so both worlds start in the same spot',
   expect([a.player.x, a.player.z]).toEqual([b.player.x, b.player.z]);
 });
 
+test('a jump of the cursor when the mouse is captured does not swing the view round', async ({ page }) => {
+  await makeWorld(page, 'Steady');
+  await page.getByTestId('blocky-leave').click();
+  const before = (await saved(page)).worlds[0].player;
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(game(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+  await play(page);
+  // Chrome can report the cursor's jump to the middle of the screen as one big movement right after the
+  // capture (the test browser does not, so it is sent here), then ordinary moves follow.
+  await page.evaluate(async () => {
+    const move = (x: number, y: number) => document.dispatchEvent(new MouseEvent('mousemove', { movementX: x, movementY: y }));
+    move(-640, -209);
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      move(100, 0);
+    }
+  });
+  await page.waitForTimeout(300);
+  await menu(page);
+  await page.getByTestId('blocky-leave').click();
+  const after = (await saved(page)).worlds[0].player;
+  // Two or three of the small moves (one may be taken for the jump): 0.24 radians each, to the right.
+  const turned = before.yaw - after.yaw;
+  expect(turned).toBeGreaterThan(0.4);
+  expect(turned).toBeLessThan(0.8);
+  expect(after.pitch).toBeCloseTo(before.pitch, 3);
+});
+
 /** Holds the dig button on the middle of the view. */
 async function holdDig(page: Page, ms: number) {
   const box = (await page.locator('.cf-bk canvas').boundingBox())!;
@@ -270,4 +298,80 @@ test('survival: a long fall ends the life, and starting again brings back full h
   const w = (await saved(page)).worlds[0];
   expect(w.survival.health).toBe(20);
   expect(w.player.y).toBeLessThan(62);
+});
+
+/** Changes the first saved world, as if it had been played that far. */
+async function edit(page: Page, change: string) {
+  await page.evaluate(
+    (src) =>
+      new Promise<void>((done) => {
+        const req = indexedDB.open('course-app');
+        req.onsuccess = () => {
+          const store = req.result.transaction('kv', 'readwrite').objectStore('kv');
+          const get = store.get('chess');
+          get.onsuccess = () => {
+            const rec = get.result;
+            new Function('w', src)(rec.arcade.blocky.worlds[0]);
+            store.put(rec, 'chess').onsuccess = () => done();
+          };
+        };
+      }),
+    change
+  );
+}
+
+async function reopen(page: Page) {
+  await page.reload();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(game(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+}
+
+test('night: a bed sleeps through to the next morning, becomes the start point and earns an achievement', async ({ page }) => {
+  await makeSurvival(page, 'Night camp');
+  await page.getByTestId('blocky-leave').click();
+  await edit(page, 'w.time = 700; w.survival.slots[0] = { id: 24, n: 1 };');
+  await reopen(page);
+  await expect(page.getByTestId('blocky-day')).toHaveText('Day 1, night');
+  await play(page);
+  await useHeld(page);
+  await expect(page.getByRole('radio', { name: /Slot 1: empty/ })).toBeVisible();
+  // Now the bed is in the aim.
+  await useHeld(page);
+  await expect(page.getByText('Sleeping…')).toBeVisible();
+  await expect(page.getByText('Morning of day 2')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText('Good night')).toBeVisible();
+  expect(Number(await game(page).getAttribute('data-time'))).toBeGreaterThanOrEqual(1200);
+  await menu(page);
+  await expect(page.getByTestId('blocky-day')).toHaveText('Day 2');
+  await page.getByTestId('blocky-leave').click();
+  const w = (await saved(page)).worlds[0];
+  expect(w.time).toBeGreaterThanOrEqual(1200);
+  expect(w.survival.feats).toEqual(['slept']);
+  expect(w.survival.bed).toHaveLength(3);
+  expect(w.edits[w.survival.bed.join(',')]).toBe(24);
+});
+
+test('night: glooms come out in the dark and go for the player', async ({ page }) => {
+  // Where they appear is random, so the walk over can take a while.
+  test.setTimeout(90_000);
+  await makeSurvival(page, 'Dark meadow');
+  await page.getByTestId('blocky-leave').click();
+  await edit(page, 'w.time = 700;');
+  await reopen(page);
+  await play(page);
+  await expect.poll(async () => Number(await game(page).getAttribute('data-glooms')), { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await page.getByTestId('blocky-vitals').getAttribute('data-health')), { timeout: 45_000 }).toBeLessThan(20);
+});
+
+test('by day, mossbacks wander the grass, and the time of day is kept with the world', async ({ page }) => {
+  await makeWorld(page, 'Grazing');
+  await play(page);
+  await expect.poll(async () => Number(await game(page).getAttribute('data-mossbacks')), { timeout: 30_000 }).toBeGreaterThan(0);
+  // Building mode has no glooms.
+  expect(await game(page).getAttribute('data-glooms')).toBe('0');
+  await expect.poll(async () => Number(await game(page).getAttribute('data-time'))).toBeGreaterThanOrEqual(3);
+  await menu(page);
+  await page.getByTestId('blocky-leave').click();
+  const w = (await saved(page)).worlds[0];
+  expect(w.time).toBeGreaterThanOrEqual(3);
 });

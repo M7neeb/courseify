@@ -8,7 +8,7 @@ const SLOW = 4;
 /** Timers add up tenths of a second; without this, ten of them come to 0.9999 and a point lands late. */
 const EPS = 1e-6;
 
-export type DeathCause = 'fall' | 'drown';
+export type DeathCause = 'fall' | 'drown' | 'creature';
 
 export interface Vitals {
   health: number;
@@ -83,6 +83,13 @@ export function land(v: Vitals, blocks: number): DeathCause | null {
   if (hurt <= 0 || v.health <= 0) return null;
   v.health = Math.max(0, v.health - hurt);
   return v.health === 0 ? 'fall' : null;
+}
+
+/** A hit from a creature. Returns 'creature' when it killed. */
+export function hurt(v: Vitals, points: number): DeathCause | null {
+  if (points <= 0 || v.health <= 0) return null;
+  v.health = Math.max(0, v.health - points);
+  return v.health === 0 ? 'creature' : null;
 }
 
 /** Eats food worth `points`. False when already full. */

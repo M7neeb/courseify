@@ -22,10 +22,17 @@ export interface BlockyPlace {
   flying: boolean;
 }
 
+/** Things done in a survival world that achievements look for. */
+export const FEATS = ['slept', 'gloom'] as const;
+export type Feat = (typeof FEATS)[number];
+
 export interface BlockySurvival extends Vitals {
   slots: Slots;
   /** Every item id ever made here (achievements read it). */
   made: number[];
+  feats: Feat[];
+  /** The bed slept in last: where the player starts again after dying, while it stands. */
+  bed?: [number, number, number];
 }
 
 export interface BlockyWorld {
@@ -42,6 +49,8 @@ export interface BlockyWorld {
   slot: number;
   /** Survival worlds only. */
   survival?: BlockySurvival;
+  /** Seconds of play since the world began; the time of day comes from it. */
+  time: number;
   created: string;
   at: string;
 }
@@ -55,10 +64,12 @@ export interface BlockyRecord {
 export const emptyBlocky = (): BlockyRecord => ({ worlds: [], deleted: [] });
 
 export function newWorld(name: string, seed: number, now: string, id: string, mode: BlockyMode = 'creative'): BlockyWorld {
-  const w: BlockyWorld = { id, name, seed: seed >>> 0, mode, edits: {}, hotbar: [...DEFAULT_HOTBAR], slot: 0, created: now, at: now };
-  if (mode === 'survival') w.survival = { ...fullVitals(), slots: emptySlots(), made: [] };
+  const w: BlockyWorld = { id, name, seed: seed >>> 0, mode, edits: {}, hotbar: [...DEFAULT_HOTBAR], slot: 0, time: 0, created: now, at: now };
+  if (mode === 'survival') w.survival = newSurvival();
   return w;
 }
+
+export const newSurvival = (): BlockySurvival => ({ ...fullVitals(), slots: emptySlots(), made: [], feats: [] });
 
 /** A seed from what the player typed: a number as it is, words turned into a number. */
 export function seedFrom(text: string): number | undefined {
@@ -119,6 +130,8 @@ function readWorld(raw: unknown): BlockyWorld | undefined {
     edits,
     hotbar,
     slot,
+    // Worlds from before days and nights start in the morning.
+    time: finite(raw.time) && raw.time >= 0 ? raw.time : 0,
     created: raw.created,
     at: raw.at
   };
@@ -155,7 +168,9 @@ function readSurvival(raw: unknown): BlockySurvival {
     hunger: clamp(r.hunger, MAX_HUNGER, MAX_HUNGER),
     air: clamp(r.air, MAX_AIR, MAX_AIR),
     slots,
-    made: Array.isArray(r.made) ? [...new Set(r.made.filter(isItem))] : []
+    made: Array.isArray(r.made) ? [...new Set(r.made.filter(isItem))] : [],
+    feats: Array.isArray(r.feats) ? [...new Set(r.feats.filter((f): f is Feat => FEATS.includes(f as Feat)))] : [],
+    ...(Array.isArray(r.bed) && r.bed.length === 3 && r.bed.every(Number.isInteger) && r.bed[1] >= 0 && r.bed[1] < HEIGHT ? { bed: r.bed as [number, number, number] } : {})
   };
 }
 
