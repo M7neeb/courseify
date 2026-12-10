@@ -1,0 +1,129 @@
+// Saved Blocky worlds: the seed and only the blocks the player changed, plus where they stand.
+// Kept in the games record, so backups and sync carry them like every other game.
+
+import { BLOCKS, DEFAULT_HOTBAR, PLACEABLE } from './blocks.ts';
+import { HEIGHT } from './terrain.ts';
+import { parseEditKey } from './world.ts';
+
+export const MAX_WORLDS = 20;
+export const MAX_EDITS = 200_000;
+
+export type BlockyMode = 'creative' | 'survival';
+
+export interface BlockyPlace {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+  flying: boolean;
+}
+
+export interface BlockyWorld {
+  id: string;
+  name: string;
+  seed: number;
+  mode: BlockyMode;
+  /** Changed blocks: "x,y,z" -> block id. */
+  edits: Record<string, number>;
+  /** Missing until the player has been in the world. */
+  player?: BlockyPlace;
+  hotbar: number[];
+  slot: number;
+  created: string;
+  at: string;
+}
+
+export interface BlockyRecord {
+  worlds: BlockyWorld[];
+  /** Ids of deleted worlds, so another device's copy does not bring them back. */
+  deleted: string[];
+}
+
+export const emptyBlocky = (): BlockyRecord => ({ worlds: [], deleted: [] });
+
+export function newWorld(name: string, seed: number, now: string, id: string): BlockyWorld {
+  return { id, name, seed: seed >>> 0, mode: 'creative', edits: {}, hotbar: [...DEFAULT_HOTBAR], slot: 0, created: now, at: now };
+}
+
+/** A seed from what the player typed: a number as it is, words turned into a number. */
+export function seedFrom(text: string): number | undefined {
+  const t = text.trim();
+  if (!t) return undefined;
+  if (/^-?\d+$/.test(t)) return Number(BigInt.asUintN(32, BigInt(t)));
+  let h = 2166136261;
+  for (const ch of t) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619);
+  return h >>> 0;
+}
+
+export function upsertWorld(r: BlockyRecord, w: BlockyWorld): BlockyRecord {
+  const worlds = r.worlds.some((x) => x.id === w.id) ? r.worlds.map((x) => (x.id === w.id ? w : x)) : [...r.worlds, w];
+  return { ...r, worlds };
+}
+
+export function deleteWorld(r: BlockyRecord, id: string): BlockyRecord {
+  return { worlds: r.worlds.filter((w) => w.id !== id), deleted: r.deleted.includes(id) ? r.deleted : [...r.deleted, id] };
+}
+
+/** Two devices: per world the newer save wins; a world deleted on either side stays deleted. */
+export function mergeBlocky(a: BlockyRecord | undefined, b: BlockyRecord | undefined): BlockyRecord | undefined {
+  if (!a || !b) return a ?? b;
+  const deleted = [...new Set([...a.deleted, ...b.deleted])];
+  const byId = new Map<string, BlockyWorld>();
+  for (const w of [...a.worlds, ...b.worlds]) {
+    if (deleted.includes(w.id)) continue;
+    const old = byId.get(w.id);
+    if (!old || w.at > old.at) byId.set(w.id, w);
+  }
+  return { worlds: [...byId.values()].sort((x, y) => x.created.localeCompare(y.created)), deleted };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isBlock = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < BLOCKS.length;
+
+function readWorld(raw: unknown): BlockyWorld | undefined {
+  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id || typeof raw.name !== 'string' || !finite(raw.seed)) return undefined;
+  if (typeof raw.created !== 'string' || typeof raw.at !== 'string') return undefined;
+  const edits: Record<string, number> = {};
+  let n = 0;
+  if (isObj(raw.edits)) {
+    for (const [k, v] of Object.entries(raw.edits)) {
+      const p = parseEditKey(k);
+      if (!p || p[1] < 0 || p[1] >= HEIGHT || !isBlock(v)) continue;
+      if (++n > MAX_EDITS) break;
+      edits[k] = v;
+    }
+  }
+  const hotbar = Array.isArray(raw.hotbar) && raw.hotbar.length === 9 && raw.hotbar.every((v) => PLACEABLE.includes(v as number)) ? (raw.hotbar as number[]) : [...DEFAULT_HOTBAR];
+  const slot = Number.isInteger(raw.slot) && (raw.slot as number) >= 0 && (raw.slot as number) < 9 ? (raw.slot as number) : 0;
+  const out: BlockyWorld = {
+    id: raw.id,
+    name: raw.name.slice(0, 40) || 'World',
+    seed: raw.seed >>> 0,
+    mode: raw.mode === 'survival' ? 'survival' : 'creative',
+    edits,
+    hotbar,
+    slot,
+    created: raw.created,
+    at: raw.at
+  };
+  const p = raw.player;
+  if (isObj(p) && finite(p.x) && finite(p.y) && finite(p.z) && finite(p.yaw) && finite(p.pitch) && p.y > -10 && p.y < HEIGHT + 50) {
+    out.player = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: Math.max(-1.55, Math.min(1.55, p.pitch)), flying: p.flying === true };
+  }
+  return out;
+}
+
+export function readBlocky(raw: unknown): BlockyRecord | undefined {
+  if (!isObj(raw)) return undefined;
+  const deleted = Array.isArray(raw.deleted) ? raw.deleted.filter((d): d is string => typeof d === 'string') : [];
+  const worlds: BlockyWorld[] = [];
+  if (Array.isArray(raw.worlds)) {
+    for (const w of raw.worlds) {
+      const world = readWorld(w);
+      if (world && !deleted.includes(world.id) && !worlds.some((x) => x.id === world.id) && worlds.length < MAX_WORLDS) worlds.push(world);
+    }
+  }
+  return { worlds, deleted };
+}

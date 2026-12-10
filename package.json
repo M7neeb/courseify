@@ -1,7 +1,7 @@
 {
   "name": "courseify",
   "private": true,
-  "version": "1.26.0",
+  "version": "1.28.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -24,12 +24,14 @@
     "katex": "0.18.11",
     "marked": "^15.0.0",
     "mermaid": "11.17.2",
+    "three": "^0.187.0",
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@types/node": "^22.0.0",
+    "@types/three": "^0.187.0",
     "sql.js": "^1.13.0",
     "svelte": "^5.0.0",
     "svelte-check": "^4.0.0",

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHANGELOG, changelogFor, VERSION } from './version.ts';
+import { readFileSync } from 'node:fs';
 
 test('the version is set and has a changelog entry', () => {
   assert.match(VERSION, /^\d+\.\d+\.\d+$/);
@@ -22,4 +23,10 @@ test('every changelog entry is complete and newest first', () => {
 
 test('an unknown version has no entry', () => {
   assert.equal(changelogFor('99.99.99'), undefined);
+});
+
+test('package.json and its lock file carry the same version as the app', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
+  assert.equal(read('package.json').version, VERSION);
+  assert.equal(read('package-lock.json').version, VERSION);
 });

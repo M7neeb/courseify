@@ -10,6 +10,7 @@
   import WordGuess from './WordGuess.svelte';
   import Hangman from './Hangman.svelte';
   import FiveLetters from './FiveLetters.svelte';
+  import Blocky from './blocky/Blocky.svelte';
   import { chess, loadChess } from '../play/chessStore.svelte.ts';
   import type { ArcadeGame } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -35,6 +36,8 @@
   <Hangman />
 {:else if game === 'five'}
   <FiveLetters />
+{:else if game === 'blocky'}
+  <Blocky />
 {:else}
   <Game2048 />
 {/if}

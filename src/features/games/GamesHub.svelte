@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Games page: chess first, then Minesweeper, Sudoku, 2048 and Five letters, then the study games, each with
+  // The Games page: chess first, then Minesweeper, Sudoku, 2048, Five letters and Blocky, then the study games, each with
   // its best result and a way back into an unfinished game.
   import { onMount } from 'svelte';
   import MiniBoard from '../../ui/chess/MiniBoard.svelte';
@@ -29,6 +29,7 @@
   const sudokuToday = $derived(arc?.sudoku.daily[today]);
   const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
   const study = $derived(arc?.study);
+  const lastWorld = $derived(arc?.blocky?.worlds.reduce<{ name: string; at: string } | undefined>((a, w) => (!a || w.at > a.at ? w : a), undefined));
   /** Today's Five letters word in the language last played, once it is finished. */
   const fiveToday = $derived.by(() => {
     const five = arc?.five;
@@ -154,6 +155,16 @@
         <p>{fiveToday && fiveToday.won ? t('five.card.done', { n: fiveToday.tries }) : fiveToday ? t('five.card.lost', { word: fiveToday.word }) : t('five.text')}</p>
       </div>
       <a class="btn primary" href="#/games/five">{t('arcade.play')}</a>
+    </article>
+    <article class="cf-arcade-card cf-arcade-card-wide" aria-labelledby="cf-card-blocky" data-testid="card-blocky">
+      <a class="cf-arcade-card-art" href="#/games/blocky" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-blocky"><path class="top" d="M30 8 50 19 30 30 10 19Z" /><path class="left" d="M10 19 30 30V52L10 41Z" /><path class="right" d="M50 19 30 30V52L50 41Z" /><path class="lip" d="M10 19 30 30 50 19V24L30 35 10 24Z" /></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-blocky">{t('blocky.title')}</h2>
+        <p>{lastWorld ? t('blocky.card.last', { name: lastWorld.name }) : t('blocky.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/blocky">{lastWorld ? t('arcade.continue') : t('arcade.play')}</a>
     </article>
   </div>
 

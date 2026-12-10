@@ -221,6 +221,7 @@ The full reference is in [`src/prompts/schema.md`](src/prompts/schema.md).
 - [marked](https://marked.js.org) and [DOMPurify](https://github.com/cure53/DOMPurify) for lesson text, [KaTeX](https://katex.org) for formulas, [Mermaid](https://mermaid.js.org) for diagrams
 - [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for spaced review
 - [chess.js](https://github.com/jhlywa/chess.js) for chess rules, and [Stockfish 18](https://stockfishchess.org) (the lite WebAssembly build from [stockfish.js](https://github.com/nmrugg/stockfish.js), GPL v3, licence in `public/engine/`) for the bots and game reviews
+- [three.js](https://threejs.org) (MIT) for the 3D world in Blocky, loaded only when a world opens
 - [Pyodide](https://pyodide.org) to run Python in the browser, downloaded only the first time you run Python code
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for offline use and installation
 - [Playwright](https://playwright.dev) for end-to-end tests

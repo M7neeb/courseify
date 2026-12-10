@@ -2,6 +2,7 @@
 // it can be picked up again. Help-mode games never set a best result.
 
 import { mergeFive, readFive, type FiveRecord } from './fiveLetters.ts';
+import { mergeBlocky, readBlocky, type BlockyRecord } from './blocky/save.ts';
 import { MINES_LEVELS, type MinesBoard, type MinesLevel } from './minesweeper.ts';
 import { SUDOKU_LEVELS, type SudokuLevel } from './sudoku.ts';
 import { mergeStudy, readStudy, type StudyRecord } from './studyRecord.ts';
@@ -68,6 +69,8 @@ export interface ArcadeRecord {
   study?: StudyRecord;
   /** Five letters. */
   five?: FiveRecord;
+  /** Blocky worlds. */
+  blocky?: BlockyRecord;
 }
 
 export function emptyArcade(): ArcadeRecord {
@@ -165,6 +168,8 @@ export function mergeArcade(a: ArcadeRecord | undefined, b: ArcadeRecord | undef
   if (study) out.study = study;
   const five = mergeFive(a.five, b.five);
   if (five) out.five = five;
+  const blocky = mergeBlocky(a.blocky, b.blocky);
+  if (blocky) out.blocky = blocky;
   return out;
 }
 
@@ -255,6 +260,8 @@ export function readArcade(raw: unknown): ArcadeRecord | undefined {
   if (study) out.study = study;
   const five = readFive(raw.five);
   if (five) out.five = five;
+  const blocky = readBlocky(raw.blocky);
+  if (blocky) out.blocky = blocky;
   return out;
 }
 

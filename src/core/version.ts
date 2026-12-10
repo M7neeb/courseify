@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.27.0';
+export const VERSION = '1.28.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.28.0',
+    date: '2026-12-10',
+    changes: [
+      'Blocky on the Games page: walk, dig and build in a world made of blocks, with hills, trees, beaches, lakes and caves. Every world grows from a seed, so the same seed always gives the same land.',
+      'This first version is the building mode: every block is free, and you can fly. Up to 20 worlds are kept, and each one saves where you stand and everything you built.',
+      'On a computer you play with the keyboard and mouse; on a phone with a stick for walking, a drag to look around and a tap to dig or build.'
+    ]
+  },
   {
     version: '1.27.0',
     date: '2026-12-10',
