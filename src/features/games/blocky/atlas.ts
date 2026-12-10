@@ -2,7 +2,25 @@
 // tile is a few colours and a fixed random pattern, so the sheet looks the same on every device.
 
 import { ATLAS_COLS, ATLAS_ROWS, TILE_PX } from '../../../core/blocky/mesh.ts';
-import { TILE } from '../../../core/blocky/blocks.ts';
+import { TILE, blockDef } from '../../../core/blocky/blocks.ts';
+import {
+  APPLE,
+  BERRIES,
+  COAL,
+  IRON,
+  IRON_AXE,
+  IRON_PICK,
+  IRON_SHOVEL,
+  RAW_IRON,
+  STICK,
+  STONE_AXE,
+  STONE_PICK,
+  STONE_SHOVEL,
+  WOOD_AXE,
+  WOOD_PICK,
+  WOOD_SHOVEL,
+  itemDef
+} from '../../../core/blocky/items.ts';
 import { hash3 } from '../../../core/blocky/noise.ts';
 
 type RGB = [number, number, number];
@@ -96,6 +114,36 @@ const TILES: Record<number, Paint> = {
   [TILE.clayBlue]: clay(hex('#3e6a9a')),
   [TILE.clayYellow]: clay(hex('#d9a93d')),
   [TILE.clayWhite]: clay(hex('#e4e0d6')),
+  [TILE.benchTop]: (x, y, r) => {
+    // Planks with a darker frame and a cross of work lines.
+    if (x === 0 || y === 0 || x === 15 || y === 15) return shade(WOOD, 0.55);
+    if (x === 7 || y === 7) return shade(WOOD, 0.68);
+    return speckle(WOOD, r(), 0.06);
+  },
+  [TILE.benchSide]: (x, y, r) => {
+    if (y < 3) return shade(WOOD, y === 2 ? 0.6 : 0.9);
+    if ((x >= 1 && x <= 3) || (x >= 12 && x <= 14)) return speckle(shade(WOOD, 0.8), r(), 0.06);
+    // Tools hanging on the back board.
+    if (x === 6 && y >= 5 && y <= 12) return hex('#6b4f33');
+    if (y === 5 && x >= 5 && x <= 8) return hex('#9a9c9a');
+    if (x === 10 && y >= 6 && y <= 12) return hex('#6b4f33');
+    if (y >= 6 && y <= 7 && x >= 9 && x <= 11) return hex('#9a9c9a');
+    return speckle(shade(WOOD, 0.5), r(), 0.08);
+  },
+  [TILE.furnaceSide]: (x, y, r) => {
+    const stone = speckle(shade(STONE, 0.85), r(), 0.08);
+    if (x === 0 || x === 15 || y === 0 || y === 15) return shade(STONE, 0.6);
+    // A mouth with embers in it.
+    if (x >= 4 && x <= 11 && y >= 8 && y <= 12) return y >= 11 ? (r(2) < 0.5 ? hex('#e0742c') : hex('#f3b03d')) : hex('#1d1c1b');
+    if (y === 7 && x >= 3 && x <= 12) return shade(STONE, 0.6);
+    return stone;
+  },
+  [TILE.furnaceTop]: (x, y, r) => (x === 0 || x === 15 || y === 0 || y === 15 ? shade(STONE, 0.6) : speckle(shade(STONE, 0.85), r(), 0.08)),
+  [TILE.berryBush]: (x, y, r) => {
+    if (r(1) < 0.16) return null;
+    if (hash3(9, x >> 1, y >> 1, 3) < 0.12) return x % 2 === y % 2 ? hex('#c2324b') : hex('#8e1f35');
+    return speckle(hex('#356b2a'), r(), 0.2);
+  },
   [TILE.gravel]: (_x, _y, r) => speckle(r(1) < 0.5 ? hex('#7d7975') : hex('#9c958c'), r(), 0.16)
 };
 
@@ -131,4 +179,65 @@ export function tileStyle(url: string, tile: number): string {
   const col = tile % ATLAS_COLS;
   const row = Math.floor(tile / ATLAS_COLS);
   return `background-image:url(${url});background-size:${ATLAS_COLS * 100}% ${ATLAS_ROWS * 100}%;background-position:${(col / (ATLAS_COLS - 1)) * 100}% ${(row / (ATLAS_ROWS - 1)) * 100}%`;
+}
+
+// ---------- items that are not blocks ----------
+// 8 x 8 pixel pictures, drawn twice as big into 16 px cells.
+const PICK = ['dmmmmmmd', 'm..hh..m', '...hh...', '...hh...', '...hh...', '...hh...', '...hh...', '........'];
+const AXE = ['..hmmm..', '..hmmmm.', '..hmmmmd', '..hmmmd.', '..h.....', '..h.....', '..h.....', '........'];
+const SHOVEL = ['...mm...', '..mmmm..', '..mmmd..', '...md...', '...h....', '...h....', '..hhh...', '........'];
+const PICTURES: Record<number, { rows: string[]; m?: string }> = {
+  [STICK]: { rows: ['......h.', '.....h..', '....h...', '...h....', '..h.....', '.h......', '........', '........'] },
+  [COAL]: { rows: ['........', '..mmm...', '.mmdmm..', '.mdmmmm.', '.mmmmdm.', '..mmmm..', '...mm...', '........'], m: '#2e2d30' },
+  [RAW_IRON]: { rows: ['........', '..mmm...', '.mmlmm..', '.mlmmmm.', '.mmmmlm.', '..mmmm..', '...mm...', '........'], m: '#b98a66' },
+  [IRON]: { rows: ['........', '........', '...lll..', '..mmmmm.', '.mmmmmd.', '.ddddd..', '........', '........'], m: '#cfd0cc' },
+  [APPLE]: { rows: ['....s...', '...sg...', '.rrr.rr.', 'rrrrrrrr', 'rlrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rr.rr.'] },
+  [BERRIES]: { rows: ['...g....', '..g.g...', '.b...b..', 'bbb.bbb.', '.b.b.b..', '...bbb..', '....b...', '........'] }
+};
+const TIER = ['#b48a56', '#8d8f8c', '#dcdcd6'];
+[WOOD_PICK, STONE_PICK, IRON_PICK].forEach((id, i) => (PICTURES[id] = { rows: PICK, m: TIER[i] }));
+[WOOD_AXE, STONE_AXE, IRON_AXE].forEach((id, i) => (PICTURES[id] = { rows: AXE, m: TIER[i] }));
+[WOOD_SHOVEL, STONE_SHOVEL, IRON_SHOVEL].forEach((id, i) => (PICTURES[id] = { rows: SHOVEL, m: TIER[i] }));
+const ITEM_ORDER = Object.keys(PICTURES).map(Number);
+const ITEM_COLS = 8;
+
+/** Draws the item pictures into one sheet, in ITEM_ORDER. */
+export function drawItems(): HTMLCanvasElement {
+  const rows = Math.ceil(ITEM_ORDER.length / ITEM_COLS);
+  const canvas = document.createElement('canvas');
+  canvas.width = ITEM_COLS * 16;
+  canvas.height = rows * 16;
+  const ctx = canvas.getContext('2d')!;
+  ITEM_ORDER.forEach((id, n) => {
+    const pic = PICTURES[id]!;
+    const m = hex(pic.m ?? '#b48a56');
+    const colours: Record<string, RGB> = {
+      h: hex('#7a5634'),
+      m,
+      d: shade(m, 0.7),
+      l: mix(m, [255, 255, 255], 0.45),
+      r: hex('#c8352b'),
+      s: hex('#5a3d22'),
+      g: hex('#4f8a35'),
+      b: hex('#b02a46')
+    };
+    pic.rows.forEach((row, y) =>
+      [...row].forEach((ch, x) => {
+        const c = colours[ch];
+        if (!c) return;
+        ctx.fillStyle = `rgb(${c.map(Math.round).join(',')})`;
+        ctx.fillRect((n % ITEM_COLS) * 16 + x * 2, Math.floor(n / ITEM_COLS) * 16 + y * 2, 2, 2);
+      })
+    );
+  });
+  return canvas;
+}
+
+/** CSS for an item's picture: a block's side tile, or its own picture. */
+export function itemStyle(blockUrl: string, itemUrl: string, id: number): string {
+  const block = itemDef(id)?.block;
+  if (block !== undefined) return tileStyle(blockUrl, blockDef(block).tiles[1]);
+  const n = ITEM_ORDER.indexOf(id);
+  const rows = Math.ceil(ITEM_ORDER.length / ITEM_COLS);
+  return `background-image:url(${itemUrl});background-size:${ITEM_COLS * 100}% ${rows * 100}%;background-position:${((n % ITEM_COLS) / (ITEM_COLS - 1)) * 100}% ${(Math.floor(n / ITEM_COLS) / Math.max(1, rows - 1)) * 100}%`;
 }

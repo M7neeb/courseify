@@ -69,6 +69,7 @@ test('the daily word: a made-up word is refused, guesses stay after a reload, so
   await expect(page.getByText('First word')).toBeVisible();
   await expect(page.getByTestId('five-streak')).toHaveText('Days in a row: 1');
   await expect(page.getByTestId('five-tries').locator('li.now')).toContainText('2');
+  await expect.poll(async () => (await five(page))?.stats?.en?.won).toBe(1);
 
   // Coming back the same day shows the solved word, and the card on the Games page says so.
   await page.reload();
@@ -148,6 +149,8 @@ test('German: umlaut keys, German words, and the language is remembered', async 
   for (let i = 0; i < 5; i++) await page.keyboard.press('Backspace');
   await guess(page, answer === 'TISCH' ? 'BLUME' : 'TISCH');
   await expect(rowText(page, 0)).toHaveClass(/done/);
+  // The save is written a moment after the row turns; reloading sooner can beat it.
+  await expect.poll(async () => (await five(page))?.daily?.de?.guesses?.length).toBe(1);
   await page.reload();
   await expect(page.getByTestId('five-lang')).toHaveValue('de');
   await expect(rowText(page, 0)).toHaveClass(/done/);

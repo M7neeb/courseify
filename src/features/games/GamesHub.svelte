@@ -12,6 +12,7 @@
   import { formatTime } from '../../core/arcade.ts';
   import { isOver } from '../../core/minesweeper.ts';
   import { isOver as isFiveOver, isWon as isFiveWon } from '../../core/fiveLetters.ts';
+  import { canPlayBlocky } from './blocky/device.ts';
 
   onMount(() => void loadChess());
 
@@ -29,6 +30,8 @@
   const sudokuToday = $derived(arc?.sudoku.daily[today]);
   const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
   const study = $derived(arc?.study);
+  // Blocky needs a keyboard and mouse, so phones and tablets don't list it.
+  const blocky = canPlayBlocky();
   const lastWorld = $derived(arc?.blocky?.worlds.reduce<{ name: string; at: string } | undefined>((a, w) => (!a || w.at > a.at ? w : a), undefined));
   /** Today's Five letters word in the language last played, once it is finished. */
   const fiveToday = $derived.by(() => {
@@ -156,16 +159,18 @@
       </div>
       <a class="btn primary" href="#/games/five">{t('arcade.play')}</a>
     </article>
-    <article class="cf-arcade-card cf-arcade-card-wide" aria-labelledby="cf-card-blocky" data-testid="card-blocky">
-      <a class="cf-arcade-card-art" href="#/games/blocky" tabindex="-1" aria-hidden="true">
-        <svg viewBox="0 0 60 60"><g class="cf-art-blocky"><path class="top" d="M30 8 50 19 30 30 10 19Z" /><path class="left" d="M10 19 30 30V52L10 41Z" /><path class="right" d="M50 19 30 30V52L50 41Z" /><path class="lip" d="M10 19 30 30 50 19V24L30 35 10 24Z" /></g></svg>
-      </a>
-      <div class="cf-arcade-card-text">
-        <h2 id="cf-card-blocky">{t('blocky.title')}</h2>
-        <p>{lastWorld ? t('blocky.card.last', { name: lastWorld.name }) : t('blocky.text')}</p>
-      </div>
-      <a class="btn primary" href="#/games/blocky">{lastWorld ? t('arcade.continue') : t('arcade.play')}</a>
-    </article>
+    {#if blocky}
+      <article class="cf-arcade-card cf-arcade-card-wide" aria-labelledby="cf-card-blocky" data-testid="card-blocky">
+        <a class="cf-arcade-card-art" href="#/games/blocky" tabindex="-1" aria-hidden="true">
+          <svg viewBox="0 0 60 60"><g class="cf-art-blocky"><path class="top" d="M30 8 50 19 30 30 10 19Z" /><path class="left" d="M10 19 30 30V52L10 41Z" /><path class="right" d="M50 19 30 30V52L50 41Z" /><path class="lip" d="M10 19 30 30 50 19V24L30 35 10 24Z" /></g></svg>
+        </a>
+        <div class="cf-arcade-card-text">
+          <h2 id="cf-card-blocky">{t('blocky.title')}</h2>
+          <p>{lastWorld ? t('blocky.card.last', { name: lastWorld.name }) : t('blocky.text')}</p>
+        </div>
+        <a class="btn primary" href="#/games/blocky">{lastWorld ? t('arcade.continue') : t('arcade.play')}</a>
+      </article>
+    {/if}
   </div>
 
   <h2 class="cf-games-sub">{t('study.title')}</h2>

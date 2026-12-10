@@ -5,12 +5,13 @@
 import { BOTS, botById, botGroup, type BotGroup } from './bots.ts';
 import { ENDGAMES } from './endgames.ts';
 import type { ChessRecord, PuzzleRecord, SavedGame } from './types.ts';
+import { IRON_PICK, STONE_PICK, WOOD_PICK } from './blocky/items.ts';
 
 /** The botId of a pass and play game. */
 export const FRIEND = 'friend';
 
-export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048' | 'study' | 'five';
-export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048', 'study', 'five'];
+export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048' | 'study' | 'five' | 'blocky';
+export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048', 'study', 'five', 'blocky'];
 
 export interface Achievement {
   id: string;
@@ -67,7 +68,9 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a('guess-streak-5', 'study', 2),
   a('hangman-10', 'study', 2),
   a('five-first', 'five', 1),
-  a('five-week', 'five', 2)
+  a('five-week', 'five', 2),
+  a('blocky-tool', 'blocky', 1),
+  a('blocky-iron', 'blocky', 2)
 ];
 
 const KNOWN = new Set(ACHIEVEMENTS.map((x) => x.id));
@@ -176,6 +179,11 @@ export function earnedAchievements(
     if (five) {
       if (five.stats.en.won + five.stats.de.won > 0) out.add('five-first');
       if (Math.max(five.stats.en.bestStreak, five.stats.de.bestStreak) >= 7) out.add('five-week');
+    }
+    for (const w of arc.blocky?.worlds ?? []) {
+      const made = w.survival?.made ?? [];
+      if (made.some((id) => id === WOOD_PICK || id === STONE_PICK || id === IRON_PICK)) out.add('blocky-tool');
+      if (made.includes(IRON_PICK)) out.add('blocky-iron');
     }
   }
   return out;

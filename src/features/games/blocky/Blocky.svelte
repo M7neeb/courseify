@@ -2,15 +2,18 @@
   // Blocky: the list of saved worlds, making a new one, and the open world.
   import ArcadeHead from '../ArcadeHead.svelte';
   import BlockyGame from './BlockyGame.svelte';
+  import { canPlayBlocky } from './device.ts';
   import { arcadeRecord, saveArcade } from '../../play/chessStore.svelte.ts';
-  import { MAX_WORLDS, deleteWorld, emptyBlocky, newWorld, seedFrom, upsertWorld, type BlockyRecord, type BlockyWorld } from '../../../core/blocky/save.ts';
+  import { MAX_WORLDS, deleteWorld, emptyBlocky, newWorld, seedFrom, upsertWorld, type BlockyMode, type BlockyRecord, type BlockyWorld } from '../../../core/blocky/save.ts';
   import { app } from '../../../core/state.svelte.ts';
   import { t } from '../../../i18n/i18n.ts';
 
+  const playable = canPlayBlocky();
   let record = $state<BlockyRecord>(arcadeRecord().blocky ?? emptyBlocky());
   let open = $state<BlockyWorld | null>(null);
   let name = $state('');
   let seedText = $state('');
+  let mode = $state<BlockyMode>('creative');
   let renaming = $state<string | null>(null);
   let newName = $state('');
 
@@ -28,7 +31,7 @@
     e.preventDefault();
     if (full) return;
     const seed = seedFrom(seedText) ?? Math.floor(Math.random() * 2 ** 32);
-    const w = newWorld(name.trim() || defaultName, seed, new Date().toISOString(), crypto.randomUUID());
+    const w = newWorld(name.trim() || defaultName, seed, new Date().toISOString(), crypto.randomUUID(), mode);
     await store(upsertWorld(record, w));
     name = '';
     seedText = '';
@@ -55,7 +58,16 @@
   }
 </script>
 
-{#if open}
+{#if !playable}
+  <section class="cf-blocky" data-testid="blocky">
+    <ArcadeHead title={t('blocky.title')} />
+    <div class="cf-blocky-worlds cf-blocky-desktop" data-testid="blocky-desktop-only">
+      <h2>{t('blocky.desktopOnly')}</h2>
+      <p>{t('blocky.desktopOnlyText')}</p>
+      <a class="btn primary" href="#/games">{t('blocky.backToGames')}</a>
+    </div>
+  </section>
+{:else if open}
   <BlockyGame world={open} onclose={closed} />
 {:else}
   <section class="cf-blocky" data-testid="blocky">
@@ -82,7 +94,7 @@
                 {:else}
                   <button class="cf-blocky-world-open" type="button" onclick={() => (open = w)}>
                     <strong>{w.name}</strong>
-                    <span>{t('blocky.creative')} · {t('blocky.lastPlayed', { date: dateFmt.format(new Date(w.at)) })}</span>
+                    <span>{w.mode === 'survival' ? t('blocky.survival') : t('blocky.creative')} · {t('blocky.lastPlayed', { date: dateFmt.format(new Date(w.at)) })}</span>
                   </button>
                   <div class="cf-blocky-world-actions">
                     <button class="btn primary" type="button" onclick={() => (open = w)}>{t('blocky.play')}</button>
@@ -105,6 +117,21 @@
             <span>{t('blocky.name')}</span>
             <input type="text" bind:value={name} placeholder={defaultName} maxlength="40" data-testid="blocky-name" />
           </label>
+          <fieldset class="cf-blocky-modes">
+            <legend>{t('blocky.mode')}</legend>
+            <div class="cf-blocky-mode-row">
+              <label class:on={mode === 'creative'}>
+                <input type="radio" name="cf-blocky-mode" value="creative" bind:group={mode} />
+                <strong>{t('blocky.creative')}</strong>
+                <span>{t('blocky.creativeText')}</span>
+              </label>
+              <label class:on={mode === 'survival'}>
+                <input type="radio" name="cf-blocky-mode" value="survival" bind:group={mode} data-testid="blocky-survival" />
+                <strong>{t('blocky.survival')}</strong>
+                <span>{t('blocky.survivalText')}</span>
+              </label>
+            </div>
+          </fieldset>
           <label class="cf-field">
             <span>{t('blocky.seed')}</span>
             <input type="text" bind:value={seedText} maxlength="40" inputmode="text" autocomplete="off" />

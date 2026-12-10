@@ -1,7 +1,7 @@
 // The generated landscape: hills and a few high peaks, beaches and lakes at sea level, caves, ore in the
-// stone and trees on the grass. A chunk is 16 x 16 columns, 64 blocks high.
+// stone, trees and the odd berry bush on the grass. A chunk is 16 x 16 columns, 64 blocks high.
 
-import { COAL_ORE, DEEPROCK, DIRT, GRASS, GRAVEL, IRON_ORE, LEAVES, LOG, SAND, STONE, WATER } from './blocks.ts';
+import { BERRY_BUSH, COAL_ORE, DEEPROCK, DIRT, GRASS, GRAVEL, IRON_ORE, LEAVES, LOG, SAND, STONE, WATER } from './blocks.ts';
 import { fbm2, hash3, noise3 } from './noise.ts';
 
 export const CHUNK = 16;
@@ -62,6 +62,7 @@ export function generateChunk(seed: number, cx: number, cz: number): Uint8Array 
         }
         out[index(lx, y, lz)] = id;
       }
+      if (!shore && h + 1 < HEIGHT && out[index(lx, h, lz)] === GRASS && bushAt(seed, x, z, h)) out[index(lx, h + 1, lz)] = BERRY_BUSH;
     }
   }
   // Trees, including those rooted in the next chunk whose leaves reach into this one.
@@ -95,10 +96,16 @@ export function generateChunk(seed: number, cx: number, cz: number): Uint8Array 
   return out;
 }
 
+/** A berry bush stands on this grass column (never under a tree). */
+export function bushAt(seed: number, x: number, z: number, h = heightAt(seed, x, z)): boolean {
+  if (h <= SEA + 1 || treeAt(seed, x, z, h)) return false;
+  return hash3(seed + 57, x, 7, z) < 0.006;
+}
+
 /** No trunk or leaves within two blocks, so the start point is never inside a tree. */
 function clearOfTrees(seed: number, x: number, z: number): boolean {
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (treeAt(seed, x + dx, z + dz)) return false;
-  return true;
+  return !bushAt(seed, x, z);
 }
 
 /** A dry place to start near the middle of the world: the feet position on top of the ground. */

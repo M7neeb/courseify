@@ -20,6 +20,11 @@ export const CLAY_BLUE = 16;
 export const CLAY_YELLOW = 17;
 export const CLAY_WHITE = 18;
 export const GRAVEL = 19;
+export const WORKBENCH = 20;
+export const FURNACE = 21;
+export const BERRY_BUSH = 22;
+
+export type ToolKind = 'pick' | 'axe' | 'shovel';
 
 export interface BlockDef {
   id: number;
@@ -34,6 +39,14 @@ export interface BlockDef {
   /** Can not be dug. */
   fixed?: boolean;
   liquid?: boolean;
+  /** Survival: seconds to dig by hand when it can be harvested by hand, before the 1.5 factor. */
+  hard: number;
+  /** The tool that digs it faster. */
+  tool?: ToolKind;
+  /** The pickaxe tier needed for anything to drop (1 wood, 2 stone, 3 iron). */
+  needs?: number;
+  /** What digging it gives, when not the block itself; null gives nothing. */
+  drop?: number | null;
 }
 
 // Atlas tile numbers; atlas.ts draws them in this order.
@@ -58,40 +71,58 @@ export const TILE = {
   clayBlue: 17,
   clayYellow: 18,
   clayWhite: 19,
-  gravel: 20
+  gravel: 20,
+  benchTop: 21,
+  benchSide: 22,
+  furnaceSide: 23,
+  furnaceTop: 24,
+  berryBush: 25
 } as const;
-export const TILE_COUNT = 21;
+export const TILE_COUNT = 26;
 
 const def = (id: number, key: string, tiles: number | [number, number, number], more: Partial<BlockDef> = {}): BlockDef => ({
   id,
   key,
   solid: true,
   clear: false,
+  hard: 1,
   tiles: typeof tiles === 'number' ? [tiles, tiles, tiles] : tiles,
   ...more
 });
 
+// Item ids for things that are not blocks; save.ts and items.ts share them.
+const COAL_ITEM = 101;
+const RAW_IRON_ITEM = 102;
+const BERRIES_ITEM = 105;
+
+const soft = { tool: 'shovel' as const };
+const wood = { tool: 'axe' as const };
+const rock = { tool: 'pick' as const, needs: 1 };
+
 export const BLOCKS: readonly BlockDef[] = [
-  def(AIR, 'air', 0, { solid: false, clear: true }),
-  def(GRASS, 'grass', [TILE.grassTop, TILE.grassSide, TILE.dirt]),
-  def(DIRT, 'dirt', TILE.dirt),
-  def(STONE, 'stone', TILE.stone),
-  def(SAND, 'sand', TILE.sand),
-  def(WATER, 'water', TILE.water, { solid: false, clear: true, liquid: true }),
-  def(LOG, 'log', [TILE.logTop, TILE.logSide, TILE.logTop]),
-  def(LEAVES, 'leaves', TILE.leaves, { clear: true }),
-  def(PLANKS, 'planks', TILE.planks),
-  def(COBBLE, 'cobble', TILE.cobble),
-  def(GLASS, 'glass', TILE.glass, { clear: true }),
-  def(BRICK, 'brick', TILE.brick),
-  def(COAL_ORE, 'coalOre', TILE.coalOre),
-  def(IRON_ORE, 'ironOre', TILE.ironOre),
-  def(DEEPROCK, 'deeprock', TILE.deeprock, { fixed: true }),
-  def(CLAY_RED, 'clayRed', TILE.clayRed),
-  def(CLAY_BLUE, 'clayBlue', TILE.clayBlue),
-  def(CLAY_YELLOW, 'clayYellow', TILE.clayYellow),
-  def(CLAY_WHITE, 'clayWhite', TILE.clayWhite),
-  def(GRAVEL, 'gravel', TILE.gravel)
+  def(AIR, 'air', 0, { solid: false, clear: true, hard: 0, drop: null }),
+  def(GRASS, 'grass', [TILE.grassTop, TILE.grassSide, TILE.dirt], { hard: 0.6, ...soft, drop: DIRT }),
+  def(DIRT, 'dirt', TILE.dirt, { hard: 0.5, ...soft }),
+  def(STONE, 'stone', TILE.stone, { hard: 1.5, ...rock, drop: COBBLE }),
+  def(SAND, 'sand', TILE.sand, { hard: 0.5, ...soft }),
+  def(WATER, 'water', TILE.water, { solid: false, clear: true, liquid: true, hard: 0, drop: null }),
+  def(LOG, 'log', [TILE.logTop, TILE.logSide, TILE.logTop], { hard: 2, ...wood }),
+  def(LEAVES, 'leaves', TILE.leaves, { clear: true, hard: 0.2, drop: null }),
+  def(PLANKS, 'planks', TILE.planks, { hard: 2, ...wood }),
+  def(COBBLE, 'cobble', TILE.cobble, { hard: 2, ...rock }),
+  def(GLASS, 'glass', TILE.glass, { clear: true, hard: 0.3, drop: null }),
+  def(BRICK, 'brick', TILE.brick, { hard: 2, ...rock }),
+  def(COAL_ORE, 'coalOre', TILE.coalOre, { hard: 3, ...rock, drop: COAL_ITEM }),
+  def(IRON_ORE, 'ironOre', TILE.ironOre, { hard: 3, ...rock, needs: 2, drop: RAW_IRON_ITEM }),
+  def(DEEPROCK, 'deeprock', TILE.deeprock, { fixed: true, hard: Infinity, drop: null }),
+  def(CLAY_RED, 'clayRed', TILE.clayRed, { hard: 1.25, ...rock }),
+  def(CLAY_BLUE, 'clayBlue', TILE.clayBlue, { hard: 1.25, ...rock }),
+  def(CLAY_YELLOW, 'clayYellow', TILE.clayYellow, { hard: 1.25, ...rock }),
+  def(CLAY_WHITE, 'clayWhite', TILE.clayWhite, { hard: 1.25, ...rock }),
+  def(GRAVEL, 'gravel', TILE.gravel, { hard: 0.6, ...soft }),
+  def(WORKBENCH, 'workbench', [TILE.benchTop, TILE.benchSide, TILE.planks], { hard: 2.5, ...wood }),
+  def(FURNACE, 'furnace', [TILE.furnaceTop, TILE.furnaceSide, TILE.furnaceTop], { hard: 3.5, ...rock }),
+  def(BERRY_BUSH, 'berryBush', TILE.berryBush, { clear: true, hard: 0.2, drop: BERRIES_ITEM })
 ];
 
 export const blockDef = (id: number): BlockDef => BLOCKS[id] ?? BLOCKS[AIR]!;
@@ -104,7 +135,7 @@ export const isPickable = (id: number) => id !== AIR && !blockDef(id).liquid;
 /** Blocks the Creative picker offers, in picker order. */
 export const PLACEABLE: readonly number[] = [
   GRASS, DIRT, STONE, COBBLE, SAND, GRAVEL, LOG, PLANKS, LEAVES, GLASS, BRICK,
-  CLAY_RED, CLAY_YELLOW, CLAY_BLUE, CLAY_WHITE, COAL_ORE, IRON_ORE, WATER
+  CLAY_RED, CLAY_YELLOW, CLAY_BLUE, CLAY_WHITE, COAL_ORE, IRON_ORE, WORKBENCH, FURNACE, BERRY_BUSH, WATER
 ];
 
 export const DEFAULT_HOTBAR: readonly number[] = [GRASS, DIRT, STONE, COBBLE, PLANKS, LOG, GLASS, BRICK, CLAY_RED];

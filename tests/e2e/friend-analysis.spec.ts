@@ -49,7 +49,7 @@ test('two players finish a game on one device; it is saved, reviewable and earns
   await expect(page.locator('.cf-sum-player').nth(1)).toContainText('Alex');
 
   await page.goto('./#/play/achievements');
-  await expect(page.getByTestId('achievement-count')).toHaveText('1 of 46 earned');
+  await expect(page.getByTestId('achievement-count')).toHaveText('1 of 48 earned');
   await expect(page.locator('li[data-id="friend-game"]')).toHaveClass(/earned/);
 });
 

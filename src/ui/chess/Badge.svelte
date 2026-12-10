@@ -62,6 +62,10 @@
       <rect x="29" y="27" width="6.4" height="10" rx="1.2" fill="none" stroke-width="1.8" />
       <rect x="37" y="27" width="6.4" height="10" rx="1.2" />
       <rect x="45" y="27" width="6.4" height="10" rx="1.2" fill="none" stroke-width="1.8" />
+    {:else if category === 'blocky'}
+      <!-- a pickaxe -->
+      <path d="M20 22c7-6 17-6 24 0" fill="none" stroke-width="4" stroke-linecap="round" />
+      <path d="M32 21 23 46" fill="none" stroke-width="3.4" stroke-linecap="round" />
     {:else}
       <!-- two pawns -->
       <circle cx="25" cy="25" r="4.5" />

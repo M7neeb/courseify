@@ -1,22 +1,25 @@
 <script lang="ts">
-  // One open Blocky world, full screen: the 3D view, the hotbar, the block picker, the menu, and on
-  // phones a stick and buttons. Saves every few seconds while something changed, when the app is
+  // One open Blocky world, full screen: the 3D view, the hotbar, the block picker (building mode) or the
+  // backpack with crafting (survival), health and hunger, and the menu. Played with a keyboard and mouse. Saves every few seconds while something changed, when the app is
   // hidden and when the world closes.
   import { onDestroy, onMount, untrack } from 'svelte';
   import { World } from '../../../core/blocky/world.ts';
   import { findSpawn } from '../../../core/blocky/terrain.ts';
   import { newPlayer, type Player } from '../../../core/blocky/physics.ts';
   import { PLACEABLE, blockDef } from '../../../core/blocky/blocks.ts';
-  import { MAX_EDITS, emptyBlocky, upsertWorld, type BlockyWorld } from '../../../core/blocky/save.ts';
+  import { MAX_EDITS, emptyBlocky, upsertWorld, type BlockySurvival, type BlockyWorld } from '../../../core/blocky/save.ts';
+  import { digTime, dropFor, itemDef, itemName } from '../../../core/blocky/items.ts';
+  import { add, move, takeOne, wearOut } from '../../../core/blocky/inventory.ts';
+  import { RECIPES, canMake, make, stationsNear, type Recipe, type Station } from '../../../core/blocky/crafting.ts';
+  import { MAX_AIR, eat, freshClocks, fullVitals, land, tick, type DeathCause } from '../../../core/blocky/vitals.ts';
   import { arcadeRecord, saveArcade } from '../../play/chessStore.svelte.ts';
-  import { drawAtlas, tileStyle } from './atlas.ts';
+  import { drawAtlas, drawItems, itemStyle, tileStyle } from './atlas.ts';
   import { Input } from './input.ts';
   import type { EditResult, Engine } from './engine.ts';
   import { t } from '../../../i18n/i18n.ts';
 
   let { world: saved, onclose }: { world: BlockyWorld; onclose: () => void } = $props();
 
-  const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   // The world as it was opened; the game keeps its own copy from here on.
   const start = untrack(() => $state.snapshot(saved)) as BlockyWorld;
   const world = new World(start.seed, start.edits);
@@ -33,17 +36,29 @@
   })();
   const input = new Input();
   const atlasUrl = typeof document === 'undefined' ? '' : drawAtlas().toDataURL();
+  const itemsUrl = typeof document === 'undefined' ? '' : drawItems().toDataURL();
+
+  // Survival only: health, hunger, air and the backpack.
+  const sv = $state<BlockySurvival | null>(start.mode === 'survival' ? JSON.parse(JSON.stringify(start.survival ?? { ...fullVitals(), slots: Array(36).fill(null), made: [] })) : null);
+  const clocks = freshClocks();
+  let dead = $state<DeathCause | null>(null);
+  let hurt = $state(false);
+  let hurtTimer: ReturnType<typeof setTimeout> | undefined;
+  let digP = $state(0);
+  let near = $state<Set<Station>>(new Set());
+  /** The backpack slot picked up to be moved, if any. */
+  let moving = $state<number | null>(null);
+  let lastLive = 0;
 
   let box: HTMLDivElement | undefined = $state();
   let canvas: HTMLCanvasElement | undefined = $state();
   let engine: Engine | null = null;
   let status = $state<'loading' | 'ready' | 'nogl'>('loading');
-  let paused = $state(!phone);
+  let paused = $state(true);
   let picker = $state(false);
   let hotbar = $state<number[]>([...start.hotbar]);
   let slot = $state(start.slot);
   let flying = $state(player.flying);
-  let tool = $state<'dig' | 'build'>('build');
   let edits = $state(world.edits.size);
   let note = $state('');
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
@@ -54,6 +69,12 @@
 
   const icon = (id: number) => tileStyle(atlasUrl, blockDef(id).tiles[1]);
   const blockName = (id: number) => t('blocky.block.' + blockDef(id).key);
+  const itemIcon = (id: number) => itemStyle(atlasUrl, itemsUrl, id);
+  const itemLabel = (id: number) => t(itemName(id));
+  const held = () => sv?.slots[slot]?.id ?? null;
+  /** What the hotbar shows: blocks in building mode, the first nine backpack slots in survival. */
+  const bar = $derived(sv ? sv.slots.slice(0, 9).map((s) => s?.id ?? null) : hotbar);
+  const recipes = $derived(sv ? [...RECIPES].sort((a, b) => Number(canMake(sv.slots, b, near)) - Number(canMake(sv.slots, a, near))) : []);
 
   function say(text: string) {
     note = text;
@@ -70,20 +91,23 @@
       player: { x: r(player.x), y: r(player.y), z: r(player.z), yaw: r(player.yaw), pitch: r(player.pitch), flying: player.flying },
       hotbar: [...hotbar],
       slot,
+      ...(sv ? { survival: $state.snapshot(sv) as BlockySurvival } : {}),
       at: new Date().toISOString()
     };
   }
   /** What a save would change; equal strings mean nothing to save. */
-  const fingerprint = () => `${world.edits.size}|${edits}|${Math.round(player.x * 4)},${Math.round(player.y * 4)},${Math.round(player.z * 4)}|${Math.round(player.yaw * 20)},${Math.round(player.pitch * 20)}|${hotbar.join(',')}|${slot}|${player.flying}`;
+  const fingerprint = () => `${world.edits.size}|${edits}|${Math.round(player.x * 4)},${Math.round(player.y * 4)},${Math.round(player.z * 4)}|${Math.round(player.yaw * 20)},${Math.round(player.pitch * 20)}|${hotbar.join(',')}|${slot}|${player.flying}|${sv ? JSON.stringify(sv) : ''}`;
 
-  async function save(force = false) {
+  async function save(force = false, check = false) {
+    // A save while dead would bring the player back on the spot; the last save before it stands.
+    if (dead) return;
     const fp = fingerprint();
     if (!force && fp === lastSaved) return;
     lastSaved = fp;
     const r = arcadeRecord().blocky ?? emptyBlocky();
     // A world deleted on another screen in the meantime stays deleted.
     if (r.deleted.includes(start.id)) return;
-    await saveArcade({ ...arcadeRecord(), blocky: upsertWorld(r, current()) });
+    await saveArcade({ ...arcadeRecord(), blocky: upsertWorld(r, current()) }, check);
   }
 
   // ---------- acting ----------
@@ -93,8 +117,119 @@
     else if (r === 'player') say(t('blocky.cantPlace'));
     else if (r === 'full') say(t('blocky.tooMany'));
   }
-  const dig = () => engine && report(engine.dig());
-  const build = () => engine && report(engine.place(hotbar[slot]!));
+  // Survival digs by holding (the engine times it); building mode digs on each click.
+  const dig = () => !sv && engine && report(engine.dig());
+  function build() {
+    if (!engine) return;
+    if (!sv) return report(engine.place(hotbar[slot]!));
+    const s = sv.slots[slot];
+    if (!s) return;
+    const def = itemDef(s.id)!;
+    if (def.food) {
+      if (eat(sv, def.food)) takeOne(sv.slots, slot);
+      else say(t('blocky.notHungry'));
+      return;
+    }
+    if (def.block === undefined) return;
+    const r = engine.place(def.block);
+    report(r);
+    if (r === 'ok') takeOne(sv.slots, slot);
+  }
+
+  /** A held dig finished: the drop goes into the backpack and the tool wears. */
+  function broke(block: number, x: number, y: number, z: number) {
+    if (!sv) return;
+    const h = held();
+    if (digTime(block, h).drops) {
+      const item = dropFor(block, x, y, z, start.seed);
+      if (item !== null && add(sv.slots, item, 1) > 0) say(t('blocky.packFull'));
+    }
+    if (h !== null && itemDef(h)?.tool && wearOut(sv.slots, slot)) say(t('blocky.broke', { item: itemLabel(h) }));
+    edits++;
+  }
+
+  function flash() {
+    hurt = true;
+    clearTimeout(hurtTimer);
+    hurtTimer = setTimeout(() => (hurt = false), 350);
+  }
+
+  /** Once a frame in survival: health, hunger, air, and the dig ring. */
+  function live() {
+    if (!sv || !engine || dead) return;
+    const now = performance.now();
+    const dt = lastLive ? Math.min((now - lastLive) / 1000, 0.25) : 0;
+    lastLive = now;
+    digP = engine.digProgress;
+    const m = input.move();
+    const before = sv.health;
+    const cause = tick(sv, clocks, dt, { underwater: engine.headInWater(), running: m.sprint && (m.forward !== 0 || m.strafe !== 0), jumps: engine.takeJumps() });
+    if (sv.health < before) flash();
+    if (cause) die(cause);
+  }
+
+  function landed(blocks: number) {
+    if (!sv || dead) return;
+    const before = sv.health;
+    const cause = land(sv, blocks);
+    if (sv.health < before) flash();
+    if (cause) die(cause);
+  }
+
+  function die(cause: DeathCause) {
+    dead = cause;
+    digP = 0;
+    input.clear();
+    if (engine) {
+      engine.digHeld = false;
+      engine.stop();
+    }
+    picker = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  /** Back at the start point with everything carried (a gentle rule for a study app). */
+  function startAgain() {
+    if (!sv || !engine) return;
+    const [x, y, z] = findSpawn(start.seed);
+    engine.teleport(x, y, z);
+    player.yaw = 0;
+    player.pitch = -0.35;
+    Object.assign(sv, fullVitals());
+    Object.assign(clocks, freshClocks());
+    lastLive = 0;
+    dead = null;
+    void save(true);
+    resume();
+  }
+
+  // ---------- backpack ----------
+  function tapSlot(i: number) {
+    if (!sv) return;
+    if (moving === null) {
+      if (sv.slots[i]) moving = i;
+      return;
+    }
+    move(sv.slots, moving, i);
+    moving = null;
+  }
+  function throwAway() {
+    if (!sv || moving === null) return;
+    sv.slots[moving] = null;
+    moving = null;
+  }
+  function craft(r: Recipe) {
+    if (!sv) return;
+    if (!make(sv.slots, r, near)) {
+      say(t('blocky.packFull'));
+      return;
+    }
+    if (!sv.made.includes(r.out)) {
+      sv.made.push(r.out);
+      // The first of a kind can earn an achievement.
+      void save(true, true);
+    }
+  }
 
   function takeAimed() {
     const id = engine?.aimedBlock();
@@ -119,7 +254,7 @@
   /** True while playing without a captured mouse (the browser refused it): look with the arrow keys. */
   let free = false;
   function lock() {
-    if (phone || !canvas) return;
+    if (!canvas) return;
     try {
       const p = canvas.requestPointerLock() as unknown;
       if (p instanceof Promise) p.catch(playFree);
@@ -136,10 +271,7 @@
   }
   function resume() {
     picker = false;
-    if (phone) {
-      paused = false;
-      engine?.start();
-    } else lock();
+    lock();
   }
   function pause() {
     input.clear();
@@ -149,13 +281,17 @@
     void save();
   }
   function openPicker() {
+    if (sv) {
+      near = stationsNear((x, y, z) => world.get(x, y, z), player.x, player.y + 1, player.z);
+      moving = null;
+    }
     picker = true;
     input.clear();
     if (document.pointerLockElement) document.exitPointerLock();
   }
   function closePicker() {
     picker = false;
-    if (!phone && !free) lock();
+    if (!free) lock();
   }
   function onLockChange() {
     const locked = document.pointerLockElement === canvas;
@@ -164,7 +300,7 @@
       paused = false;
       picker = false;
       engine?.start();
-    } else if (!picker && !leaving && !free) {
+    } else if (!picker && !leaving && !free && !dead) {
       paused = true;
       input.clear();
       engine?.stop();
@@ -182,11 +318,11 @@
 
   // ---------- keys and mouse ----------
   let lastSpace = 0;
-  const playing = () => status === 'ready' && !paused && !picker;
+  const playing = () => status === 'ready' && !paused && !picker && !dead;
 
   function onKeyDown(e: KeyboardEvent) {
     if (status !== 'ready') return;
-    if (e.code === 'KeyE' && !paused) {
+    if (e.code === 'KeyE' && !paused && !dead) {
       e.preventDefault();
       if (picker) closePicker();
       else openPicker();
@@ -203,14 +339,14 @@
       return;
     }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-    if (e.code === 'Space' && !e.repeat) {
+    if (e.code === 'Space' && !e.repeat && !sv) {
       const now = performance.now();
       if (now - lastSpace < 300) {
         toggleFly();
         lastSpace = 0;
       } else lastSpace = now;
     }
-    if (e.code === 'KeyF' && !e.repeat) toggleFly();
+    if (e.code === 'KeyF' && !e.repeat && !sv) toggleFly();
     const digit = /^Digit([1-9])$/.exec(e.code);
     if (digit) slot = Number(digit[1]) - 1;
     input.key(e.code, true);
@@ -222,96 +358,22 @@
     if (document.pointerLockElement === canvas) input.mouse(e.movementX, e.movementY);
   }
   function onMouseDown(e: MouseEvent) {
-    if (phone) return;
     if (document.pointerLockElement !== canvas && !(free && playing())) return;
     e.preventDefault();
-    if (e.button === 0) dig();
-    else if (e.button === 2) build();
-    else if (e.button === 1) takeAimed();
+    if (e.button === 0) {
+      if (sv && engine) engine.digHeld = true;
+      else dig();
+    } else if (e.button === 2) build();
+    else if (e.button === 1 && !sv) takeAimed();
+  }
+  function onMouseUp(e: MouseEvent) {
+    if (e.button === 0 && engine) engine.digHeld = false;
   }
   function onWheel(e: WheelEvent) {
     if (!playing()) return;
     e.preventDefault();
     slot = (slot + (e.deltaY > 0 ? 1 : 8)) % 9;
   }
-
-  // ---------- touch ----------
-  let lookId: number | null = null;
-  let lookX = 0;
-  let lookY = 0;
-  let lookMoved = 0;
-  let lookAt = 0;
-  function lookDown(e: PointerEvent) {
-    if (!phone || lookId !== null || !playing()) return;
-    lookId = e.pointerId;
-    lookX = e.clientX;
-    lookY = e.clientY;
-    lookMoved = 0;
-    lookAt = performance.now();
-    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-  }
-  function lookMove(e: PointerEvent) {
-    if (e.pointerId !== lookId) return;
-    const dx = e.clientX - lookX;
-    const dy = e.clientY - lookY;
-    lookX = e.clientX;
-    lookY = e.clientY;
-    lookMoved += Math.abs(dx) + Math.abs(dy);
-    input.touchLook(dx, dy);
-  }
-  function lookUp(e: PointerEvent) {
-    if (e.pointerId !== lookId) return;
-    lookId = null;
-    // A short tap that hardly moved is a dig or a build.
-    if (e.type === 'pointerup' && lookMoved < 12 && performance.now() - lookAt < 350) {
-      if (tool === 'dig') dig();
-      else build();
-    }
-  }
-
-  let stickId: number | null = null;
-  let stickCx = 0;
-  let stickCy = 0;
-  let knob = $state({ x: 0, y: 0, on: false, cx: 0, cy: 0 });
-  const STICK = 48;
-  function stickDown(e: PointerEvent) {
-    if (stickId !== null || !playing()) return;
-    stickId = e.pointerId;
-    const r = (e.currentTarget as Element).getBoundingClientRect();
-    stickCx = e.clientX;
-    stickCy = e.clientY;
-    knob = { x: 0, y: 0, on: true, cx: e.clientX - r.left, cy: e.clientY - r.top };
-    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-  }
-  function stickMove(e: PointerEvent) {
-    if (e.pointerId !== stickId) return;
-    let dx = e.clientX - stickCx;
-    let dy = e.clientY - stickCy;
-    const len = Math.hypot(dx, dy);
-    if (len > STICK) {
-      dx = (dx / len) * STICK;
-      dy = (dy / len) * STICK;
-    }
-    knob = { ...knob, x: dx, y: dy };
-    input.stick = { x: dx / STICK, y: -dy / STICK };
-  }
-  function stickUp(e: PointerEvent) {
-    if (e.pointerId !== stickId) return;
-    stickId = null;
-    knob = { ...knob, x: 0, y: 0, on: false };
-    input.stick = { x: 0, y: 0 };
-  }
-  const hold = (set: (v: boolean) => void) => ({
-    onpointerdown: (e: PointerEvent) => {
-      (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-      set(true);
-    },
-    onpointerup: () => set(false),
-    onpointercancel: () => set(false),
-    onlostpointercapture: () => set(false)
-  });
-  const jumpHold = hold((v) => (input.jumpHeld = v));
-  const downHold = hold((v) => (input.downHeld = v));
 
   // ---------- life ----------
   function onHide() {
@@ -322,6 +384,7 @@
   }
   function onBlur() {
     input.clear();
+    if (engine) engine.digHeld = false;
   }
 
   onMount(() => {
@@ -334,14 +397,21 @@
         return;
       }
       try {
-        engine = new mod.Engine(canvas, world, player, input, phone ? 4 : 6, (key) => world.edits.has(key) || world.edits.size < MAX_EDITS);
+        engine = new mod.Engine(canvas, world, player, input, 6, (key) => world.edits.has(key) || world.edits.size < MAX_EDITS);
       } catch {
         status = 'nogl';
         return;
       }
       engine.onFrame = () => {
         flying = player.flying;
+        live();
       };
+      if (sv) {
+        engine.digTime = (block) => digTime(block, held()).seconds;
+        engine.onBroken = broke;
+        engine.onLand = landed;
+        engine.onFull = () => say(t('blocky.tooMany'));
+      }
       const fit = () => engine?.resize(box!.clientWidth, box!.clientHeight);
       fit();
       resize = new ResizeObserver(fit);
@@ -361,6 +431,7 @@
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
     return () => {
       cancelled = true;
     };
@@ -378,6 +449,8 @@
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+    clearTimeout(hurtTimer);
     if (document.pointerLockElement) document.exitPointerLock();
     // Leaving through the app's own navigation: the world is still saved.
     if (!leaving) void save();
@@ -386,7 +459,7 @@
   });
 </script>
 
-<div class="cf-bk" class:phone data-testid="blocky-game" data-edits={edits} data-status={status} data-flying={flying}>
+<div class="cf-bk" class:hurt data-testid="blocky-game" data-edits={edits} data-status={status} data-flying={flying} data-mode={start.mode}>
   <div class="cf-bk-view" bind:this={box}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <canvas
@@ -395,70 +468,63 @@
       onmousedown={onMouseDown}
       oncontextmenu={(e) => e.preventDefault()}
       onwheel={onWheel}
-      onpointerdown={lookDown}
-      onpointermove={lookMove}
-      onpointerup={lookUp}
-      onpointercancel={lookUp}
     ></canvas>
   </div>
 
   {#if status === 'ready'}
     <div class="cf-bk-cross" aria-hidden="true"></div>
+    {#if digP > 0}
+      <svg class="cf-bk-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" pathLength="100" style="stroke-dasharray:{Math.min(100, digP * 100)} 100" /></svg>
+    {/if}
 
-    <div class="cf-bk-top" hidden={paused || picker}>
+    <div class="cf-bk-top" hidden={paused || picker || !!dead}>
       <button class="cf-bk-chip" type="button" onclick={pause} data-testid="blocky-menu">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
         {t('blocky.menu')}
       </button>
-      {#if phone}
-        <button class="cf-bk-chip" type="button" onclick={openPicker}>{t('blocky.blocks')}</button>
-      {/if}
     </div>
 
     <p class="cf-bk-note" role="status" aria-live="polite">{note}</p>
 
+    {#if sv}
+      <div class="cf-bk-vitals" data-testid="blocky-vitals" data-health={sv.health} data-hunger={sv.hunger}>
+        <span class="cf-bk-meter" role="img" aria-label={t('blocky.health', { n: sv.health / 2 })}>
+          {#each { length: 10 } as _, i (i)}<i class="cf-bk-pip heart" style="--fill:{Math.max(0, Math.min(2, sv.health - i * 2)) * 50}%"></i>{/each}
+        </span>
+        <span class="cf-bk-meter food" role="img" aria-label={t('blocky.hunger', { n: sv.hunger / 2 })}>
+          {#each { length: 10 } as _, i (i)}<i class="cf-bk-pip food" style="--fill:{Math.max(0, Math.min(2, sv.hunger - (9 - i) * 2)) * 50}%"></i>{/each}
+        </span>
+        {#if sv.air < MAX_AIR}
+          <span class="cf-bk-meter air" role="img" aria-label={t('blocky.air', { n: Math.ceil(sv.air) })}>
+            {#each { length: 10 } as _, i (i)}<i class="cf-bk-pip bubble" style="--fill:{sv.air > 9 - i ? 100 : 0}%"></i>{/each}
+          </span>
+        {/if}
+      </div>
+    {/if}
+
     <div class="cf-bk-hotbar" role="radiogroup" aria-label={t('blocky.hotbar')}>
-      {#each hotbar as id, i (i)}
+      {#each bar as id, i (i)}
         <button
           class="cf-bk-slot"
           type="button"
           role="radio"
           aria-checked={slot === i}
-          aria-label={t('blocky.slot', { n: i + 1, block: blockName(id) })}
-          title={blockName(id)}
+          aria-label={t('blocky.slot', { n: i + 1, block: id === null ? t('blocky.empty') : itemLabel(id) })}
+          title={id === null ? '' : itemLabel(id)}
           onclick={() => (slot = i)}
         >
-          <span class="cf-bk-tile" style={icon(id)}></span>
-          {#if !phone}<span class="cf-bk-num" aria-hidden="true">{i + 1}</span>{/if}
+          {#if id !== null}<span class="cf-bk-tile" style={itemIcon(id)}></span>{/if}
+          {#if sv?.slots[i]}
+            {@const st = sv.slots[i]}
+            {#if st.n > 1}<span class="cf-bk-count" aria-hidden="true">{st.n}</span>{/if}
+            {#if st.wear !== undefined && st.wear < itemDef(st.id)!.tool!.wear}<span class="cf-bk-wear" aria-hidden="true" style="--left:{(st.wear / itemDef(st.id)!.tool!.wear) * 100}%"></span>{/if}
+          {/if}
+          <span class="cf-bk-num" aria-hidden="true">{i + 1}</span>
         </button>
       {/each}
     </div>
-    <p class="cf-bk-held" aria-hidden="true">{blockName(hotbar[slot]!)}</p>
+    <p class="cf-bk-held" aria-hidden="true">{bar[slot] === null ? '' : itemLabel(bar[slot]!)}</p>
 
-    {#if phone}
-      <div
-        class="cf-bk-stick"
-        role="presentation"
-        onpointerdown={stickDown}
-        onpointermove={stickMove}
-        onpointerup={stickUp}
-        onpointercancel={stickUp}
-      >
-        {#if knob.on}
-          <span class="cf-bk-stick-base" style="left:{knob.cx}px;top:{knob.cy}px"><span class="cf-bk-knob" style="transform:translate({knob.x}px,{knob.y}px)"></span></span>
-        {:else}
-          <span class="cf-bk-stick-hint" aria-hidden="true"></span>
-        {/if}
-      </div>
-      <div class="cf-bk-pad">
-        <button class="cf-bk-btn" type="button" aria-pressed={tool === 'dig'} onclick={() => (tool = tool === 'dig' ? 'build' : 'dig')} data-testid="blocky-tool">
-          {tool === 'dig' ? t('blocky.dig') : t('blocky.build')}
-        </button>
-        <button class="cf-bk-btn" type="button" aria-pressed={flying} onclick={toggleFly}>{t('blocky.fly')}</button>
-        {#if flying}<button class="cf-bk-btn" type="button" {...downHold}>{t('blocky.down')}</button>{/if}
-        <button class="cf-bk-btn cf-bk-jump" type="button" {...jumpHold}>{flying ? t('blocky.up') : t('blocky.jump')}</button>
-      </div>
-    {/if}
   {/if}
 
   {#if status === 'loading'}
@@ -468,6 +534,63 @@
       <div class="cf-bk-panel">
         <p>{t('blocky.noGl')}</p>
         <button class="btn primary" type="button" onclick={onclose}>{t('blocky.back')}</button>
+      </div>
+    </div>
+  {:else if dead}
+    <div class="cf-bk-cover cf-bk-dead">
+      <div class="cf-bk-panel cf-bk-menu" role="alertdialog" aria-modal="true" aria-labelledby="cf-bk-dead-title" aria-describedby="cf-bk-dead-text">
+        <h2 id="cf-bk-dead-title">{t('blocky.dead')}</h2>
+        <p id="cf-bk-dead-text">{t('blocky.dead.' + dead)}</p>
+        <button class="btn primary cf-bk-resume" type="button" onclick={startAgain} data-testid="blocky-again">{t('blocky.again')}</button>
+        <button class="btn" type="button" onclick={leave}>{t('blocky.leave')}</button>
+      </div>
+    </div>
+  {:else if picker && sv}
+    <div class="cf-bk-cover">
+      <div class="cf-bk-panel cf-bk-pack" role="dialog" aria-modal="true" aria-labelledby="cf-bk-pack-title" data-testid="blocky-pack">
+        <div class="cf-bk-panel-head">
+          <h2 id="cf-bk-pack-title">{t('blocky.backpack')}</h2>
+          <button class="btn" type="button" onclick={closePicker}>{t('blocky.done')}</button>
+        </div>
+        <p class="cf-bk-help">{moving === null ? t('blocky.packHelp') : t('blocky.packMove', { item: itemLabel(sv.slots[moving]!.id) })}</p>
+        <div class="cf-bk-slots" role="group" aria-label={t('blocky.backpack')}>
+          {#each sv.slots as st, i (i)}
+            <button
+              class="cf-bk-slot"
+              class:bar={i < 9}
+              type="button"
+              aria-pressed={moving === i}
+              aria-label={st ? t('blocky.packSlot', { n: i + 1, item: itemLabel(st.id), count: st.n }) : t('blocky.packEmpty', { n: i + 1 })}
+              title={st ? itemLabel(st.id) : ''}
+              onclick={() => tapSlot(i)}
+            >
+              {#if st}
+                <span class="cf-bk-tile" style={itemIcon(st.id)}></span>
+                {#if st.n > 1}<span class="cf-bk-count" aria-hidden="true">{st.n}</span>{/if}
+                {#if st.wear !== undefined && st.wear < itemDef(st.id)!.tool!.wear}<span class="cf-bk-wear" aria-hidden="true" style="--left:{(st.wear / itemDef(st.id)!.tool!.wear) * 100}%"></span>{/if}
+              {/if}
+            </button>
+          {/each}
+        </div>
+        {#if moving !== null}
+          <button class="btn cf-bk-throw" type="button" onclick={throwAway}>{t('blocky.throw')}</button>
+        {/if}
+
+        <h3>{t('blocky.make')}</h3>
+        <p class="cf-bk-help">{near.has('bench') ? (near.has('furnace') ? t('blocky.nearBoth') : t('blocky.nearBench')) : near.has('furnace') ? t('blocky.nearFurnace') : t('blocky.nearNone')}</p>
+        <ul class="cf-bk-recipes">
+          {#each recipes as r (r.out)}
+            {@const ok = canMake(sv.slots, r, near)}
+            <li class:ok>
+              <span class="cf-bk-tile" style={itemIcon(r.out)}></span>
+              <span class="cf-bk-recipe-text">
+                <strong>{itemLabel(r.out)}{r.n > 1 ? ` × ${r.n}` : ''}</strong>
+                <span>{r.needs.map(([id, n]) => `${n} ${itemLabel(id)}`).join(', ')}{r.at ? ' · ' + t(r.at === 'bench' ? 'blocky.atBench' : 'blocky.atFurnace') : ''}</span>
+              </span>
+              <button class="btn" class:primary={ok} type="button" disabled={!ok} onclick={() => craft(r)} data-testid={'make-' + r.out}>{t('blocky.makeOne')}</button>
+            </li>
+          {/each}
+        </ul>
       </div>
     </div>
   {:else if picker}
@@ -491,16 +614,12 @@
     <div class="cf-bk-cover cf-bk-dim">
       <div class="cf-bk-panel cf-bk-menu" role="dialog" aria-modal="true" aria-labelledby="cf-bk-menu-title">
         <h2 id="cf-bk-menu-title">{start.name}</h2>
-        <button class="btn primary cf-bk-resume" type="button" onclick={resume} data-testid="blocky-resume">{phone ? t('blocky.resume') : t('blocky.clickToPlay')}</button>
-        {#if phone}
-          <p class="cf-bk-help">{t('blocky.phoneHelp')}</p>
-        {:else}
-          <dl class="cf-bk-keys">
-            {#each ['move', 'look', 'jump', 'fly', 'down', 'dig', 'build', 'take', 'slots', 'blocks', 'menu'] as k (k)}
-              <div><dt>{t('blocky.key.' + k)}</dt><dd>{t('blocky.do.' + k)}</dd></div>
-            {/each}
-          </dl>
-        {/if}
+        <button class="btn primary cf-bk-resume" type="button" onclick={resume} data-testid="blocky-resume">{t('blocky.clickToPlay')}</button>
+        <dl class="cf-bk-keys">
+          {#each sv ? ['move', 'look', 'jump', 'down', 'hold', 'use', 'slots', 'pack', 'menu'] : ['move', 'look', 'jump', 'fly', 'down', 'dig', 'build', 'take', 'slots', 'blocks', 'menu'] as k (k)}
+            <div><dt>{t('blocky.key.' + k)}</dt><dd>{t('blocky.do.' + k)}</dd></div>
+          {/each}
+        </dl>
         <button class="btn" type="button" onclick={leave} data-testid="blocky-leave">{t('blocky.leave')}</button>
       </div>
     </div>

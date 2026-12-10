@@ -46,6 +46,20 @@ export class Engine {
   aim: Hit | null = null;
   onFrame?: () => void;
 
+  // Survival: digging takes time while the button or finger is held.
+  /** Seconds to dig a block with what is in hand; unset in building mode (digs are instant). */
+  digTime?: (block: number) => number;
+  /** Called when a held dig finishes, before the block is removed. */
+  onBroken?: (block: number, x: number, y: number, z: number) => void;
+  /** Called on landing with the height fallen, in blocks. */
+  onLand?: (blocks: number) => void;
+  digHeld = false;
+  /** 0..1 for the block being dug. */
+  digProgress = 0;
+  private digKey = '';
+  private peak = 0;
+  private jumps = 0;
+
   constructor(
     canvas: HTMLCanvasElement,
     readonly world: World,
@@ -112,11 +126,19 @@ export class Engine {
     p.pitch = Math.max(-1.55, Math.min(1.55, p.pitch + look.pitch));
     const solid = (x: number, y: number, z: number) => isSolid(this.world.get(x, y, z));
     const water = (x: number, y: number, z: number) => this.world.get(x, y, z) === WATER;
+    const wasGround = p.onGround;
     step(p, this.controls.move(), dt, solid, water);
+    if (wasGround && !p.onGround && p.vy > 0) this.jumps++;
+    // Falls are measured from the highest point since leaving the ground; water and flying break a fall.
+    if (p.onGround || p.inWater || p.flying) {
+      if (!wasGround && p.onGround && !p.inWater && !p.flying) this.onLand?.(this.peak - p.y);
+      this.peak = p.y;
+    } else this.peak = Math.max(this.peak, p.y);
     // Fell out of the world (a hole dug through to the bottom is not possible, but a bug must not trap anyone).
     if (p.y < -20) p.y = HEIGHT + 2;
     this.updateChunks(MESH_PER_FRAME);
     this.render();
+    this.holdDig(dt);
     this.onFrame?.();
   }
 
@@ -210,6 +232,58 @@ export class Engine {
 
   private changed(x: number, z: number): void {
     for (const [cx, cz] of this.world.touched(x, z)) this.dirty.add(chunkKey(cx, cz));
+  }
+
+  private holdDig(dt: number): void {
+    const hit = this.aim;
+    if (!this.digTime || !this.digHeld || !hit) {
+      this.digProgress = 0;
+      this.digKey = '';
+      return;
+    }
+    const key = `${hit.x},${hit.y},${hit.z}`;
+    if (key !== this.digKey) {
+      this.digKey = key;
+      this.digProgress = 0;
+    }
+    const block = this.world.get(hit.x, hit.y, hit.z);
+    const seconds = this.digTime(block);
+    if (!Number.isFinite(seconds)) return;
+    this.digProgress = seconds <= 0 ? 1 : this.digProgress + dt / seconds;
+    if (this.digProgress < 1) return;
+    if (!this.canEdit(key)) {
+      this.digProgress = 0;
+      this.onFull?.();
+      return;
+    }
+    this.onBroken?.(block, hit.x, hit.y, hit.z);
+    this.world.set(hit.x, hit.y, hit.z, AIR);
+    this.changed(hit.x, hit.z);
+    this.updateChunks(0);
+    this.digProgress = 0;
+    this.digKey = '';
+  }
+
+  /** Survival: told when the change limit stops a dig. */
+  onFull?: () => void;
+
+  /** The player's eyes are under water. */
+  headInWater(): boolean {
+    const p = this.player;
+    return this.world.get(Math.floor(p.x), Math.floor(p.y + EYE), Math.floor(p.z)) === WATER;
+  }
+
+  /** Jumps since the last call. */
+  takeJumps(): number {
+    const n = this.jumps;
+    this.jumps = 0;
+    return n;
+  }
+
+  /** Puts the player somewhere new without counting it as a fall. */
+  teleport(x: number, y: number, z: number): void {
+    Object.assign(this.player, { x, y, z, vx: 0, vy: 0, vz: 0 });
+    this.peak = y;
   }
 
   /** Digs the block in the aim. */

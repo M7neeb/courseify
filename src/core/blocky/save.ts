@@ -4,6 +4,9 @@
 import { BLOCKS, DEFAULT_HOTBAR, PLACEABLE } from './blocks.ts';
 import { HEIGHT } from './terrain.ts';
 import { parseEditKey } from './world.ts';
+import { SLOTS, emptySlots, type Slots } from './inventory.ts';
+import { isItem, itemDef } from './items.ts';
+import { MAX_AIR, MAX_HEALTH, MAX_HUNGER, fullVitals, type Vitals } from './vitals.ts';
 
 export const MAX_WORLDS = 20;
 export const MAX_EDITS = 200_000;
@@ -19,6 +22,12 @@ export interface BlockyPlace {
   flying: boolean;
 }
 
+export interface BlockySurvival extends Vitals {
+  slots: Slots;
+  /** Every item id ever made here (achievements read it). */
+  made: number[];
+}
+
 export interface BlockyWorld {
   id: string;
   name: string;
@@ -28,8 +37,11 @@ export interface BlockyWorld {
   edits: Record<string, number>;
   /** Missing until the player has been in the world. */
   player?: BlockyPlace;
+  /** Building mode: the blocks at hand. */
   hotbar: number[];
   slot: number;
+  /** Survival worlds only. */
+  survival?: BlockySurvival;
   created: string;
   at: string;
 }
@@ -42,8 +54,10 @@ export interface BlockyRecord {
 
 export const emptyBlocky = (): BlockyRecord => ({ worlds: [], deleted: [] });
 
-export function newWorld(name: string, seed: number, now: string, id: string): BlockyWorld {
-  return { id, name, seed: seed >>> 0, mode: 'creative', edits: {}, hotbar: [...DEFAULT_HOTBAR], slot: 0, created: now, at: now };
+export function newWorld(name: string, seed: number, now: string, id: string, mode: BlockyMode = 'creative'): BlockyWorld {
+  const w: BlockyWorld = { id, name, seed: seed >>> 0, mode, edits: {}, hotbar: [...DEFAULT_HOTBAR], slot: 0, created: now, at: now };
+  if (mode === 'survival') w.survival = { ...fullVitals(), slots: emptySlots(), made: [] };
+  return w;
 }
 
 /** A seed from what the player typed: a number as it is, words turned into a number. */
@@ -108,11 +122,41 @@ function readWorld(raw: unknown): BlockyWorld | undefined {
     created: raw.created,
     at: raw.at
   };
+  if (out.mode === 'survival') out.survival = readSurvival(raw.survival);
   const p = raw.player;
   if (isObj(p) && finite(p.x) && finite(p.y) && finite(p.z) && finite(p.yaw) && finite(p.pitch) && p.y > -10 && p.y < HEIGHT + 50) {
     out.player = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: Math.max(-1.55, Math.min(1.55, p.pitch)), flying: p.flying === true };
   }
   return out;
+}
+
+const clamp = (v: unknown, max: number, fallback: number) => (finite(v) ? Math.max(0, Math.min(max, v)) : fallback);
+
+function readSurvival(raw: unknown): BlockySurvival {
+  const r = isObj(raw) ? raw : {};
+  const slots = emptySlots();
+  if (Array.isArray(r.slots)) {
+    for (let i = 0; i < Math.min(SLOTS, r.slots.length); i++) {
+      const s = r.slots[i];
+      if (!isObj(s) || !isItem(s.id) || !Number.isInteger(s.n)) continue;
+      const def = itemDef(s.id)!;
+      const n = Math.min(def.stack, s.n as number);
+      if (n < 1) continue;
+      if (def.tool) {
+        const wear = Number.isInteger(s.wear) ? Math.min(def.tool.wear, s.wear as number) : def.tool.wear;
+        if (wear > 0) slots[i] = { id: s.id, n: 1, wear };
+      } else slots[i] = { id: s.id, n };
+    }
+  }
+  // A saved world with no health at all would open dead; it opens at full health instead.
+  const health = clamp(r.health, MAX_HEALTH, MAX_HEALTH);
+  return {
+    health: health > 0 ? health : MAX_HEALTH,
+    hunger: clamp(r.hunger, MAX_HUNGER, MAX_HUNGER),
+    air: clamp(r.air, MAX_AIR, MAX_AIR),
+    slots,
+    made: Array.isArray(r.made) ? [...new Set(r.made.filter(isItem))] : []
+  };
 }
 
 export function readBlocky(raw: unknown): BlockyRecord | undefined {

@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.28.0';
+export const VERSION = '1.29.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.29.0',
+    date: '2026-12-10',
+    changes: [
+      'Blocky has a survival mode. You start with nothing: hold to dig, and what you dig goes into your backpack.',
+      'Turn logs into planks and sticks, build a workbench and a furnace, and make pickaxes, axes and shovels from wood, stone and iron. Better tools dig faster and wear out with use.',
+      'Watch your health, food and air. Long falls hurt, water runs out of air, and apples and berries keep you fed.',
+      'Two new achievements for Blocky survival.',
+      'Blocky is now for computers only: it needs a keyboard and a mouse, so phones and tablets no longer list it.'
+    ]
+  },
   {
     version: '1.28.0',
     date: '2026-12-10',

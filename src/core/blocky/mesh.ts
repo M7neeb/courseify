@@ -6,7 +6,7 @@ import { CHUNK, HEIGHT, index } from './terrain.ts';
 import type { World } from './world.ts';
 
 export const ATLAS_COLS = 8;
-export const ATLAS_ROWS = 3;
+export const ATLAS_ROWS = 4;
 export const TILE_PX = 16;
 
 export interface MeshData {
