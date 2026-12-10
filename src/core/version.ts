@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.26.0';
+export const VERSION = '1.27.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.27.0',
+    date: '2026-12-10',
+    changes: [
+      'New themes in Settings: Notebook, Board, Paper, Ink and Harbour. Each one changes the fonts and corners as well as the colours, in light and dark.',
+      'Board gives the whole app the look of the Games page. Paper sets headings and lessons in a book typeface.',
+      'If you had picked one of the old colour themes, the closest new one is chosen for you.',
+      "Five letters on the Games page: guess an everyday five-letter word in six tries, in English or German. There is one word of the day for everyone, and practice words whenever you want more.",
+      'Two new achievements for Five letters.',
+      'Word guess: after picking a course, Enter sends your guess again instead of going to the course list.'
+    ]
+  },
   {
     version: '1.26.0',
     date: '2026-12-10',

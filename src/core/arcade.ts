@@ -1,6 +1,7 @@
 // What Minesweeper, Sudoku and 2048 keep: best results, counts, and each game's unfinished board so
 // it can be picked up again. Help-mode games never set a best result.
 
+import { mergeFive, readFive, type FiveRecord } from './fiveLetters.ts';
 import { MINES_LEVELS, type MinesBoard, type MinesLevel } from './minesweeper.ts';
 import { SUDOKU_LEVELS, type SudokuLevel } from './sudoku.ts';
 import { mergeStudy, readStudy, type StudyRecord } from './studyRecord.ts';
@@ -65,6 +66,8 @@ export interface ArcadeRecord {
   };
   /** Memory, word search, word guess and Hangman. */
   study?: StudyRecord;
+  /** Five letters. */
+  five?: FiveRecord;
 }
 
 export function emptyArcade(): ArcadeRecord {
@@ -160,6 +163,8 @@ export function mergeArcade(a: ArcadeRecord | undefined, b: ArcadeRecord | undef
   if (g) out.g2048.current = g;
   const study = mergeStudy(a.study, b.study);
   if (study) out.study = study;
+  const five = mergeFive(a.five, b.five);
+  if (five) out.five = five;
   return out;
 }
 
@@ -248,6 +253,8 @@ export function readArcade(raw: unknown): ArcadeRecord | undefined {
   if (gc) out.g2048.current = gc;
   const study = readStudy(raw.study);
   if (study) out.study = study;
+  const five = readFive(raw.five);
+  if (five) out.five = five;
   return out;
 }
 

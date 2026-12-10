@@ -86,7 +86,7 @@ and stays on your device. No account, no subscription, no tracking.
         <li>Works offline and installs on your phone's home screen.</li>
         <li>Private: no server, no analytics. Backups are one click.</li>
         <li>Share a course as a single file.</li>
-        <li>Ten colour themes with light and dark modes.</li>
+        <li>Five themes, each with its own fonts and colours, in light and dark.</li>
       </ul>
     </td>
   </tr>

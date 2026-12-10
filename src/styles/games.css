@@ -34,6 +34,16 @@ html:root[data-area='games'][data-area] {
   --marker: transparent;
   --cf-band: var(--g-panel);
   --shadow-float: 0 14px 36px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+  /* Type and corners stay the same whatever the app theme is. */
+  --sans: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --display: var(--sans);
+  --serif: var(--sans);
+  --radius-xs: 4px;
+  --radius-ctl: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --head-weight: 800;
   color-scheme: dark;
 }
 
@@ -658,8 +668,8 @@ html:root[data-area='games'][data-area] {
   .cf-2048-tile > span { animation: none !important; }
 }
 
-/* ---------- the three cards on the Games page ---------- */
-.cf-arcade-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+/* ---------- the four cards on the Games page ---------- */
+.cf-arcade-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .cf-arcade-card {
   display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 16px;
   background: var(--g-panel); border-radius: 10px;
@@ -686,7 +696,14 @@ html:root[data-area='games'][data-area] {
 .cf-art-2048 text { fill: #fff; font-size: 11px; font-weight: 900; text-anchor: middle; }
 .cf-art-2048 text.small { font-size: 8px; fill: #1f1e1c; }
 .cf-art-2048 text:nth-of-type(3) { fill: #1f1e1c; }
+.cf-art-five rect { fill: none; stroke: #5b5853; stroke-width: 1.5; }
+.cf-art-five rect.none { fill: #4a4744; stroke: none; }
+.cf-art-five rect.place { fill: #b8862c; stroke: none; }
+.cf-art-five rect.right { fill: #5f8f34; stroke: none; }
 
+@media (min-width: 721px) and (max-width: 1000px) {
+  .cf-arcade-cards:not(.cf-study-cards) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
   .cf-sudoku-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .cf-sudoku-pad { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
@@ -879,3 +896,19 @@ html:root[data-area='games'][data-area] {
 @media (prefers-reduced-motion: reduce) {
   .cf-memory-card.up .cf-memory-face, .cf-guess-box.filled, .cf-guess-board.shake .cf-guess-row.live { animation: none; }
 }
+
+/* ---------- Five letters ---------- */
+.cf-five-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; width: 100%; }
+.cf-five-modes { display: flex; gap: 6px; }
+:root[data-area='games'] .cf-five-modes .btn[aria-pressed='true'] { background: var(--g-text); color: var(--g-panel); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18); }
+.cf-five-note { min-height: 1.4em; margin: 0; color: var(--g-warn); font-weight: 700; text-align: center; }
+.cf-five-tries { width: min(100%, 360px); }
+.cf-five-tries-title { margin: 0 0 8px; color: var(--g-muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.cf-five-tries ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cf-five-tries li { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); align-items: center; gap: 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cf-five-bar-fill { display: block; width: 100%; }
+.cf-five-bar-fill > span {
+  display: block; width: calc(1.8rem + (100% - 1.8rem) * var(--w)); padding: 2px 8px; border-radius: 4px;
+  background: var(--g-raised); text-align: right; font-size: 0.85rem;
+}
+.cf-five-tries li.now .cf-five-bar-fill > span { background: #5f8f34; }

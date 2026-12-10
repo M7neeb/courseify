@@ -11,7 +11,15 @@ import '@fontsource/source-sans-3/latin-ext-400.css';
 import '@fontsource/source-sans-3/latin-ext-600.css';
 import '@fontsource/source-sans-3/latin-ext-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-// Optional reading font (Settings > Reading). Browsers only download it when it is switched on.
+// Headings and reading text of the Paper theme. Downloaded only when that theme is on.
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-400-italic.css';
+import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource/source-serif-4/latin-700.css';
+import '@fontsource/source-serif-4/latin-ext-400.css';
+import '@fontsource/source-serif-4/latin-ext-600.css';
+import '@fontsource/source-serif-4/latin-ext-700.css';
+// The optional reading font (Settings > Reading) and the Harbour theme. Downloaded only when used.
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '@fontsource/atkinson-hyperlegible/latin-ext-400.css';
@@ -21,6 +29,7 @@ import 'katex/dist/katex.min.css';
 import './app.css';
 import './styles/theme.css';
 import './styles/layouts.css';
+import './styles/themes.css';
 import './styles/chess.css';
 import './styles/games.css';
 import './blocks/index.ts';

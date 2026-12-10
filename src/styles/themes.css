@@ -1,0 +1,41 @@
+/* What a theme changes beyond its tokens (core/themes.ts). Loaded before games.css, so the Games
+   area keeps its own look whatever theme is picked. */
+
+/* Board: the Games look. Raised grey keys with a darker bottom edge, a green go button. */
+:root[data-color-theme='board'] {
+  --raised: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --raised-hover: color-mix(in srgb, var(--ink) 15%, var(--surface));
+}
+:root[data-color-theme='board'] .btn,
+:root[data-color-theme='board'] .cf-btn {
+  background: var(--raised); border: 0; color: var(--ink);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
+}
+:root[data-color-theme='board'] .btn:hover:not(:disabled),
+:root[data-color-theme='board'] .cf-btn-secondary:hover:not(:disabled) { background: var(--raised-hover); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2); }
+:root[data-color-theme='board'] .btn.primary,
+:root[data-color-theme='board'] .cf-btn-primary {
+  background: var(--accent); color: var(--accent-ink); font-weight: 800;
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--accent) 55%, #000); text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+:root[data-color-theme='board'] .btn.primary:hover:not(:disabled),
+:root[data-color-theme='board'] .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+:root[data-color-theme='board'] .btn.danger { color: var(--bad); }
+
+/* Ink: links are the same black as the text, so they are underlined. */
+:root[data-color-theme='ink'] .link,
+:root[data-color-theme='ink'] .cf-link,
+:root[data-color-theme='ink'] .prose a {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:root[data-color-theme='ink'] .btn:not(.primary),
+:root[data-color-theme='ink'] .cf-btn-secondary { border-color: var(--ink); }
+
+/* Paper: book headings sit tighter and lighter; reading text gets a little more air. */
+:root[data-color-theme='paper'] h1,
+:root[data-color-theme='paper'] h2 { letter-spacing: -0.01em; }
+:root[data-color-theme='paper'] .prose { line-height: 1.72; }
+
+/* The reading font setting beats a theme's own reading font. */
+[data-reading-font='hyperlegible'] .lesson-content .prose,
+[data-reading-font='hyperlegible'] .question .prose { font-family: 'Atkinson Hyperlegible', var(--sans); }

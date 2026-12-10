@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Games page: chess first, then Minesweeper, Sudoku and 2048, then the study games, each with
+  // The Games page: chess first, then Minesweeper, Sudoku, 2048 and Five letters, then the study games, each with
   // its best result and a way back into an unfinished game.
   import { onMount } from 'svelte';
   import MiniBoard from '../../ui/chess/MiniBoard.svelte';
@@ -11,6 +11,7 @@
   import { t } from '../../i18n/i18n.ts';
   import { formatTime } from '../../core/arcade.ts';
   import { isOver } from '../../core/minesweeper.ts';
+  import { isOver as isFiveOver, isWon as isFiveWon } from '../../core/fiveLetters.ts';
 
   onMount(() => void loadChess());
 
@@ -28,6 +29,13 @@
   const sudokuToday = $derived(arc?.sudoku.daily[today]);
   const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
   const study = $derived(arc?.study);
+  /** Today's Five letters word in the language last played, once it is finished. */
+  const fiveToday = $derived.by(() => {
+    const five = arc?.five;
+    const r = five?.daily[five.lang ?? 'en'];
+    if (!r || r.day !== today || !isFiveOver(r)) return undefined;
+    return { won: isFiveWon(r), tries: r.guesses.length, word: r.answer };
+  });
   const studyGames = $derived([
     { id: 'memory', line: study?.memory.bestMoves !== undefined ? t('memory.best', { n: study.memory.bestMoves }) : t('memory.text'), waiting: !!study?.memory.current && (study.memory.current.memory?.moves ?? 0) > 0 },
     { id: 'wordsearch', line: study?.wordsearch.bestMs !== undefined ? t('arcade.best', { time: formatTime(study.wordsearch.bestMs) }) : t('words.text'), waiting: (study?.wordsearch.current?.search?.found.length ?? 0) > 0 },
@@ -135,6 +143,17 @@
         <p>{arc?.g2048.best ? t('g2048.bestLine', { score: arc.g2048.best, tile: arc.g2048.bestTile }) : t('g2048.text')}</p>
       </div>
       <a class="btn primary" href="#/games/2048">{g2048Waiting ? t('arcade.continue') : t('arcade.play')}</a>
+    </article>
+
+    <article class="cf-arcade-card" aria-labelledby="cf-card-five" data-testid="card-five">
+      <a class="cf-arcade-card-art" href="#/games/five" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-five">{#each [0, 1, 2, 3, 4] as c (c)}<rect class={['none', 'place', 'none', 'right', 'none'][c]} x={2 + c * 11.6} y="14" width="9.6" height="9.6" rx="1.5" /><rect class="right" x={2 + c * 11.6} y="27" width="9.6" height="9.6" rx="1.5" /><rect x={2 + c * 11.6} y="40" width="9.6" height="9.6" rx="1.5" />{/each}</g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-five">{t('five.title')}</h2>
+        <p>{fiveToday && fiveToday.won ? t('five.card.done', { n: fiveToday.tries }) : fiveToday ? t('five.card.lost', { word: fiveToday.word }) : t('five.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/five">{t('arcade.play')}</a>
     </article>
   </div>
 

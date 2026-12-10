@@ -9,8 +9,8 @@ import type { ChessRecord, PuzzleRecord, SavedGame } from './types.ts';
 /** The botId of a pass and play game. */
 export const FRIEND = 'friend';
 
-export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048' | 'study';
-export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048', 'study'];
+export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048' | 'study' | 'five';
+export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048', 'study', 'five'];
 
 export interface Achievement {
   id: string;
@@ -65,7 +65,9 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a('memory-first', 'study', 1),
   a('words-first', 'study', 1),
   a('guess-streak-5', 'study', 2),
-  a('hangman-10', 'study', 2)
+  a('hangman-10', 'study', 2),
+  a('five-first', 'five', 1),
+  a('five-week', 'five', 2)
 ];
 
 const KNOWN = new Set(ACHIEVEMENTS.map((x) => x.id));
@@ -169,6 +171,11 @@ export function earnedAchievements(
       if (st.wordsearch.won > 0) out.add('words-first');
       if (st.wordguess.bestStreak >= 5) out.add('guess-streak-5');
       if (st.hangman.won >= 10) out.add('hangman-10');
+    }
+    const five = arc.five;
+    if (five) {
+      if (five.stats.en.won + five.stats.de.won > 0) out.add('five-first');
+      if (Math.max(five.stats.en.bestStreak, five.stats.de.bestStreak) >= 7) out.add('five-week');
     }
   }
   return out;

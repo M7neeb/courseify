@@ -65,7 +65,7 @@ export function parseHash(hash: string): Route {
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') {
     const game = second as ArcadeGame;
-    const known: ArcadeGame[] = ['minesweeper', 'sudoku', '2048', 'memory', 'wordsearch', 'wordguess', 'hangman'];
+    const known: ArcadeGame[] = ['minesweeper', 'sudoku', '2048', 'memory', 'wordsearch', 'wordguess', 'hangman', 'five'];
     if (!known.includes(game)) return { name: 'games' };
     return game === 'sudoku' && third === 'daily' ? { name: 'games', game, daily: true } : { name: 'games', game };
   }

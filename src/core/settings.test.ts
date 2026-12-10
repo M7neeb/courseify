@@ -21,3 +21,10 @@ test('profile, motion, and backup reminder preferences are safely normalized', (
   assert.equal(invalid.profileName.length, 48);
   assert.equal(invalid.profileColor, '#356a8a');
 });
+
+test('a saved theme that no longer exists moves to the closest new one', () => {
+  assert.equal(mergeSettings({ colorTheme: 'forest' }).colorTheme, 'board');
+  assert.equal(mergeSettings({ colorTheme: 'midnight' }).colorTheme, 'harbour');
+  assert.equal(mergeSettings({ colorTheme: 'paper' }).colorTheme, 'paper');
+  assert.equal(mergeSettings({ colorTheme: 'neon' }).colorTheme, 'default');
+});

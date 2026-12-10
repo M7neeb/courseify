@@ -55,6 +55,13 @@
       <!-- an open book -->
       <path d="M32 22c-4-3-9-4-14-3.5V43c5-.5 10 .5 14 3.5z" />
       <path d="M32 22c4-3 9-4 14-3.5V43c-5-.5-10 .5-14 3.5z" fill="none" stroke-width="2.6" stroke-linejoin="round" />
+    {:else if category === 'five'}
+      <!-- a row of five letter boxes, two of them found -->
+      <rect x="13" y="27" width="6.4" height="10" rx="1.2" fill="none" stroke-width="1.8" />
+      <rect x="21" y="27" width="6.4" height="10" rx="1.2" />
+      <rect x="29" y="27" width="6.4" height="10" rx="1.2" fill="none" stroke-width="1.8" />
+      <rect x="37" y="27" width="6.4" height="10" rx="1.2" />
+      <rect x="45" y="27" width="6.4" height="10" rx="1.2" fill="none" stroke-width="1.8" />
     {:else}
       <!-- two pawns -->
       <circle cx="25" cy="25" r="4.5" />

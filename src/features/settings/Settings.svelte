@@ -18,13 +18,13 @@
   import { downloadFile, downloadJson } from '../../core/download.ts';
   import { buildReminderIcs } from '../../core/habit.ts';
   import { entryModuleId } from '../../core/home.ts';
-  import { COLOR_THEMES, PALETTES } from '../../core/themes.ts';
   import { backupStatus } from '../../core/backup.ts';
   import { STUDY_STYLES, currentStudyStyle, type StudyStyle } from '../../core/settings.ts';
   import { CHANGELOG, VERSION } from '../../core/version.ts';
   import type { CourseSettingKey, ExplanationLevel, LayoutMode, Settings } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
   import CourseTools from './CourseTools.svelte';
+  import ThemePicker from './ThemePicker.svelte';
   import SyncCard from '../../ui/sync/SyncCard.svelte';
 
   let { courseId }: { courseId?: string } = $props();
@@ -156,6 +156,10 @@
   {#if !scope}
     <fieldset>
       <legend>{t('settings.appearance')}</legend>
+      <div class="theme-picker">
+        <span class="theme-picker-label">{t('settings.colorTheme')}</span>
+        <ThemePicker />
+      </div>
       <label>{t('settings.theme')}
         <select value={app.settings.theme} onchange={(e) => updateSettings({ theme: e.currentTarget.value as Settings['theme'] })}>
           <option value="system">{t('theme.system')}</option>
@@ -163,16 +167,6 @@
           <option value="dark">{t('theme.dark')}</option>
         </select>
       </label>
-      <div class="theme-picker">
-        <span class="theme-picker-label">{t('settings.colorTheme')}</span>
-        <div class="theme-choices" role="group" aria-label={t('settings.colorTheme')}>
-          {#each COLOR_THEMES as theme (theme)}
-            <button type="button" class="theme-choice" aria-pressed={app.settings.colorTheme === theme} onclick={() => updateSettings({ colorTheme: theme })}>
-              <span class="theme-swatch" style:background={PALETTES[theme].light.accent}></span>{t('colorTheme.' + theme)}
-            </button>
-          {/each}
-        </div>
-      </div>
       <label>{t('settings.fontSize')}: {app.settings.fontSize}px
         <input type="range" min="14" max="24" step="1" value={app.settings.fontSize} oninput={(e) => updateSettings({ fontSize: Number(e.currentTarget.value) })} />
       </label>

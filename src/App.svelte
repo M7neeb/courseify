@@ -111,6 +111,21 @@
     else delete root.dataset.area;
   });
 
+  // The phone's status bar takes the header's colour. Reading the computed value covers the
+  // theme, light or dark, the device setting and the Games area in one go.
+  $effect(() => {
+    void [app.settings.theme, app.settings.colorTheme, route];
+    const paint = () => {
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      const header = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+      if (meta && header) meta.content = header;
+    };
+    paint();
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', paint);
+    return () => media.removeEventListener('change', paint);
+  });
+
   // "Always use the desktop layout": render the page 1100px wide on small screens and let the
   // browser scale it down, the way "request desktop site" works.
   $effect(() => {

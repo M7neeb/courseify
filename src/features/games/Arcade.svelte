@@ -9,6 +9,7 @@
   import WordSearch from './WordSearch.svelte';
   import WordGuess from './WordGuess.svelte';
   import Hangman from './Hangman.svelte';
+  import FiveLetters from './FiveLetters.svelte';
   import { chess, loadChess } from '../play/chessStore.svelte.ts';
   import type { ArcadeGame } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -32,6 +33,8 @@
   <WordGuess />
 {:else if game === 'hangman'}
   <Hangman />
+{:else if game === 'five'}
+  <FiveLetters />
 {:else}
   <Game2048 />
 {/if}

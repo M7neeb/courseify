@@ -704,7 +704,7 @@ export interface BlockContext {
 export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'endgame' | 'board' | 'puzzles' | 'rush' | 'daily' | 'analysis' | 'friend' | 'achievements';
 
 /** The games beside chess, as they appear in the address: #/games/minesweeper and so on. */
-export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsearch' | 'wordguess' | 'hangman';
+export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsearch' | 'wordguess' | 'hangman' | 'five';
 
 export type Route =
   | { name: 'home' }

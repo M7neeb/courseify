@@ -253,6 +253,25 @@ test('a unit can be picked; the choice is kept, and leaving a started round coun
   // Another game starts on the same course and unit.
   await page.goto('./#/games/wordguess');
   await expect(page.getByTestId('study-course')).toHaveValue('elektrotechnik-grundlagen');
+
+  // After picking a course, typing and Enter send a guess (Enter once stayed on the course list).
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../courses/datenbanken-erm.json', import.meta.url)));
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText(/Imported/)).toBeVisible();
+  await page.goto('./#/games/wordguess');
+  const courses = await page.getByTestId('study-course').locator('option').evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+  const other = courses.find((c) => c && c !== 'elektrotechnik-grundlagen')!;
+  // A real tap leaves the list focused; selectOption alone does not.
+  await page.getByTestId('study-course').focus();
+  await page.getByTestId('study-course').selectOption(other);
+  await expect.poll(async () => (await study(page)).wordguess.current?.courseId).toBe(other);
+  const round = (await study(page)).wordguess.current;
+  const letters: string = round.terms[0].letters;
+  const miss = letters.startsWith('Q') ? 'X' : 'Q';
+  await page.keyboard.type(miss.repeat(letters.length));
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await study(page)).wordguess.current?.guesses).toEqual([miss.repeat(letters.length)]);
 });
 
 test('German explanations: German terms, and the keyboard has the umlauts', async ({ page }) => {
