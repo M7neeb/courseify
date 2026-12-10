@@ -75,3 +75,11 @@ test('Minesweeper, Sudoku, the daily Sudoku and 2048 have their own addresses', 
   assert.equal(formatHash({ name: 'games', game: 'sudoku', daily: true }), '#/games/sudoku/daily');
   assert.deepEqual(parseHash('#/games/tetris'), { name: 'games' });
 });
+
+test('the study games have their own addresses', () => {
+  for (const game of ['memory', 'wordsearch', 'wordguess', 'hangman'] as const) {
+    assert.deepEqual(parseHash(`#/games/${game}`), { name: 'games', game });
+    assert.equal(formatHash({ name: 'games', game }), `#/games/${game}`);
+  }
+  assert.deepEqual(parseHash('#/games/crossword'), { name: 'games' });
+});

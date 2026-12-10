@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The Games page: chess first, then Minesweeper, Sudoku and 2048, each with its best result and
-  // a way back into an unfinished game.
+  // The Games page: chess first, then Minesweeper, Sudoku and 2048, then the study games, each with
+  // its best result and a way back into an unfinished game.
   import { onMount } from 'svelte';
   import MiniBoard from '../../ui/chess/MiniBoard.svelte';
   import { START_FEN } from '../../core/chess.ts';
@@ -27,6 +27,14 @@
   const sudokuBest = $derived(arc ? (['expert', 'hard', 'medium', 'easy'] as const).find((l) => arc.sudoku.best[l] !== undefined) : undefined);
   const sudokuToday = $derived(arc?.sudoku.daily[today]);
   const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
+  const study = $derived(arc?.study);
+  const studyGames = $derived([
+    { id: 'memory', line: study?.memory.bestMoves !== undefined ? t('memory.best', { n: study.memory.bestMoves }) : t('memory.text'), waiting: !!study?.memory.current && (study.memory.current.memory?.moves ?? 0) > 0 },
+    { id: 'wordsearch', line: study?.wordsearch.bestMs !== undefined ? t('arcade.best', { time: formatTime(study.wordsearch.bestMs) }) : t('words.text'), waiting: (study?.wordsearch.current?.search?.found.length ?? 0) > 0 },
+    { id: 'wordguess', line: study?.wordguess.bestStreak ? t('guess.bestStreak', { n: study.wordguess.bestStreak }) : t('guess.text'), waiting: (study?.wordguess.current?.guesses?.length ?? 0) > 0 },
+    { id: 'hangman', line: study?.hangman.won ? t('hangman.won', { n: study.hangman.won }) : t('hangman.text'), waiting: (study?.hangman.current?.tried?.length ?? 0) > 0 }
+  ] as const);
+  const titleKey = { memory: 'memory.title', wordsearch: 'words.title', wordguess: 'guess.title', hangman: 'hangman.title' } as const;
   const pools = $derived(RATING_POOLS.filter((p) => (chess.record.ratings?.[p]?.games ?? 0) > 0));
 </script>
 
@@ -128,5 +136,30 @@
       </div>
       <a class="btn primary" href="#/games/2048">{g2048Waiting ? t('arcade.continue') : t('arcade.play')}</a>
     </article>
+  </div>
+
+  <h2 class="cf-games-sub">{t('study.title')}</h2>
+  <p class="cf-games-sub-text">{t('study.text')}</p>
+  <div class="cf-arcade-cards cf-study-cards">
+    {#each studyGames as g (g.id)}
+      <article class="cf-arcade-card" aria-labelledby={'cf-card-' + g.id} data-testid={'card-' + g.id}>
+        <a class="cf-arcade-card-art" href={'#/games/' + g.id} tabindex="-1" aria-hidden="true">
+          {#if g.id === 'memory'}
+            <svg viewBox="0 0 60 60"><g class="cf-art-memory"><rect x="5" y="8" width="22" height="30" rx="3" /><rect class="up" x="33" y="8" width="22" height="30" rx="3" /><rect class="up match" x="5" y="43" width="22" height="13" rx="3" /><rect x="33" y="43" width="22" height="13" rx="3" /><path d="M38 17h12M38 23h9M38 29h11" /></g></svg>
+          {:else if g.id === 'wordsearch'}
+            <svg viewBox="0 0 60 60"><g class="cf-art-words"><rect x="4" y="4" width="52" height="52" rx="3" /><path class="hit" d="M14 14 46 46" /><text x="14" y="18">W</text><text x="30" y="18">K</text><text x="46" y="18">P</text><text x="14" y="34">A</text><text x="30" y="34">O</text><text x="46" y="34">E</text><text x="14" y="50">N</text><text x="30" y="50">S</text><text x="46" y="50">R</text></g></svg>
+          {:else if g.id === 'wordguess'}
+            <svg viewBox="0 0 60 60"><g class="cf-art-guess"><rect class="none" x="3" y="12" width="15" height="15" rx="2" /><rect class="place" x="22.5" y="12" width="15" height="15" rx="2" /><rect class="none" x="42" y="12" width="15" height="15" rx="2" /><rect class="right" x="3" y="33" width="15" height="15" rx="2" /><rect class="right" x="22.5" y="33" width="15" height="15" rx="2" /><rect class="right" x="42" y="33" width="15" height="15" rx="2" /></g></svg>
+          {:else}
+            <svg viewBox="0 0 60 60"><g class="cf-art-hangman"><path d="M8 54h30M16 54V7h26M16 17l10-10M42 7v8" /><circle cx="42" cy="21" r="6" /><path d="M42 27v14M42 31l-7 6M42 31l7 6" /><path class="line" d="M6 46h8M18 46h8M30 46h8" /></g></svg>
+          {/if}
+        </a>
+        <div class="cf-arcade-card-text">
+          <h2 id={'cf-card-' + g.id}>{t(titleKey[g.id])}</h2>
+          <p>{g.line}</p>
+        </div>
+        <a class="btn primary" href={'#/games/' + g.id}>{g.waiting ? t('arcade.continue') : t('arcade.play')}</a>
+      </article>
+    {/each}
   </div>
 </section>

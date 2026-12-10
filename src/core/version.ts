@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.25.0';
+export const VERSION = '1.26.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.26.0',
+    date: '2026-12-10',
+    changes: [
+      'Four study games on the Games page: Memory, Word search, Word guess and Hangman. They use the terms of the course you pick, or of one of its units.',
+      'Memory pairs each term with its meaning. In Word search the list gives the meanings and you find the terms. Word guess and Hangman give you the meaning and you spell the term.',
+      "After every round you see the terms with their meanings and a link to the lesson they come from.",
+      "Help mode shows a letter, the word list or every card for a moment. Help rounds don't count for records or achievements.",
+      'Four new achievements for the study games.'
+    ]
+  },
   {
     version: '1.25.0',
     date: '2026-12-09',

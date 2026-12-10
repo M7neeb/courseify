@@ -51,6 +51,10 @@
       <rect x="33.5" y="18" width="12.5" height="12.5" rx="2" />
       <rect x="18" y="33.5" width="12.5" height="12.5" rx="2" />
       <rect x="33.5" y="33.5" width="12.5" height="12.5" rx="2" fill="none" stroke-width="2.4" />
+    {:else if category === 'study'}
+      <!-- an open book -->
+      <path d="M32 22c-4-3-9-4-14-3.5V43c5-.5 10 .5 14 3.5z" />
+      <path d="M32 22c4-3 9-4 14-3.5V43c-5-.5-10 .5-14 3.5z" fill="none" stroke-width="2.6" stroke-linejoin="round" />
     {:else}
       <!-- two pawns -->
       <circle cx="25" cy="25" r="4.5" />

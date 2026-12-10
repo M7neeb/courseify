@@ -9,8 +9,8 @@ import type { ChessRecord, PuzzleRecord, SavedGame } from './types.ts';
 /** The botId of a pass and play game. */
 export const FRIEND = 'friend';
 
-export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048';
-export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048'];
+export type AchievementCategory = 'bots' | 'wins' | 'review' | 'puzzles' | 'rush' | 'daily' | 'more' | 'mines' | 'sudoku' | 'g2048' | 'study';
+export const ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = ['bots', 'wins', 'review', 'puzzles', 'rush', 'daily', 'more', 'mines', 'sudoku', 'g2048', 'study'];
 
 export interface Achievement {
   id: string;
@@ -61,7 +61,11 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a('sudoku-expert', 'sudoku', 3),
   a('tile-512', 'g2048', 1),
   a('tile-2048', 'g2048', 2),
-  a('tile-4096', 'g2048', 3)
+  a('tile-4096', 'g2048', 3),
+  a('memory-first', 'study', 1),
+  a('words-first', 'study', 1),
+  a('guess-streak-5', 'study', 2),
+  a('hangman-10', 'study', 2)
 ];
 
 const KNOWN = new Set(ACHIEVEMENTS.map((x) => x.id));
@@ -159,6 +163,13 @@ export function earnedAchievements(
     if ((solved.hard ?? 0) > 0 || (solved.expert ?? 0) > 0) out.add('sudoku-hard');
     if ((solved.expert ?? 0) > 0) out.add('sudoku-expert');
     for (const tile of [512, 2048, 4096]) if (arc.g2048.bestTile >= tile) out.add(`tile-${tile}`);
+    const st = arc.study;
+    if (st) {
+      if (st.memory.won > 0) out.add('memory-first');
+      if (st.wordsearch.won > 0) out.add('words-first');
+      if (st.wordguess.bestStreak >= 5) out.add('guess-streak-5');
+      if (st.hangman.won >= 10) out.add('hangman-10');
+    }
   }
   return out;
 }

@@ -146,7 +146,7 @@ export function searchTerms(courses: readonly Course[], query: string, limit = 4
 }
 
 /** Whole words only, two letters or more: an alias like "G" must not match inside "Gesetz". */
-function lessonUsing(course: Course, words: readonly string[]): string | undefined {
+export function lessonUsing(course: Course, words: readonly string[]): string | undefined {
   const pattern = termPattern(words.filter((w) => w.trim().length >= 2).map((w) => ({ words: [w.trim()], term: w, definition: '' })));
   if (!pattern) return undefined;
   for (const module of course.modules) {

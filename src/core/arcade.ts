@@ -3,6 +3,7 @@
 
 import { MINES_LEVELS, type MinesBoard, type MinesLevel } from './minesweeper.ts';
 import { SUDOKU_LEVELS, type SudokuLevel } from './sudoku.ts';
+import { mergeStudy, readStudy, type StudyRecord } from './studyRecord.ts';
 
 export interface MinesSave {
   level: MinesLevel;
@@ -62,6 +63,8 @@ export interface ArcadeRecord {
     games: number;
     current?: Save2048;
   };
+  /** Memory, word search, word guess and Hangman. */
+  study?: StudyRecord;
 }
 
 export function emptyArcade(): ArcadeRecord {
@@ -155,6 +158,8 @@ export function mergeArcade(a: ArcadeRecord | undefined, b: ArcadeRecord | undef
   if (sudokuDaily) out.sudoku.currentDaily = sudokuDaily;
   const g = later(a.g2048.current, b.g2048.current);
   if (g) out.g2048.current = g;
+  const study = mergeStudy(a.study, b.study);
+  if (study) out.study = study;
   return out;
 }
 
@@ -241,6 +246,8 @@ export function readArcade(raw: unknown): ArcadeRecord | undefined {
   out.g2048.games = num(g.games) ?? 0;
   const gc = read2048Save(g.current);
   if (gc) out.g2048.current = gc;
+  const study = readStudy(raw.study);
+  if (study) out.study = study;
   return out;
 }
 
