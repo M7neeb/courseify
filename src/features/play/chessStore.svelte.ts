@@ -211,30 +211,33 @@ export async function botAcceptsDraw(fen: string, botId: string, botColor: 'w' |
   return score <= ((bot?.elo ?? 1500) < 1000 ? 100 : 30);
 }
 
-/** What a finished rated game did to the rating of its speed. */
-export interface RatingOutcome {
-  ratingChange: number;
-  ratingAfter: number;
-  ratingPool: NonNullable<SavedGame['ratingPool']>;
-}
-
-/** Counts a finished rated game toward the rating of its speed. Returns the fields to save on
- *  the game, or undefined when it does not count or was counted already. */
-export async function applyRating(game: SavedGame): Promise<RatingOutcome | undefined> {
-  if (!game.rated || !game.result || game.ratingChange !== undefined) return undefined;
+/**
+ * Saves a game that has just ended. A rated one moves the rating against the bots, and the game
+ * and the new rating are written in one go: closing the app in between can't lose either.
+ */
+export async function saveFinishedGame(game: SavedGame): Promise<SavedGame> {
   const bot = botById(game.botId);
-  if (!bot) return undefined;
+  if (!game.rated || !game.result || game.ratingChange !== undefined || !bot) {
+    await saveGame(game);
+    return game;
+  }
   const pool = poolFor(game.time);
   const at = game.finishedAt ?? new Date().toISOString();
   const score = game.result === 'won' ? 1 : game.result === 'draw' ? 0.5 : 0;
   const { next, change } = applyResult(poolRating(chess.record, pool, new Date(at)), { id: bot.id, elo: bot.elo }, score, at);
+  const rated: SavedGame = { ...game, ratingChange: change, ratingAfter: next.value, ratingPool: pool };
   chess.record.ratings = { ...(chess.record.ratings ?? {}), [pool]: next };
+  const plain = $state.snapshot(rated) as SavedGame;
+  const i = chess.games.findIndex((g) => g.id === plain.id);
+  if (i >= 0) chess.games[i] = plain;
+  else chess.games = [plain, ...chess.games];
   try {
-    await storage.saveChess($state.snapshot(chess.record) as ChessRecord);
+    await storage.saveGameAndChess(plain, $state.snapshot(chess.record) as ChessRecord);
   } catch {
     /* not kept */
   }
-  return { ratingChange: change, ratingAfter: next.value, ratingPool: pool };
+  await checkAchievements();
+  return rated;
 }
 
 /** The engine's best move for a hint, or null. */

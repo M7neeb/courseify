@@ -1,6 +1,7 @@
 // Rated puzzles, Puzzle Rush and the daily puzzle. The puzzles come from the Lichess puzzle
 // database (CC0) and ship with the app; see scripts/build-puzzles.py.
 import { Chess } from 'chess.js';
+import { dayKey as localDayKey } from './activity.ts';
 import { currentRd, glicko, mergePool, readPool, startingRating } from './rating.ts';
 import type { PoolRating, PuzzleRecord, RushMode } from './types.ts';
 
@@ -71,7 +72,9 @@ export function rushTarget(index: number): number {
 }
 
 export function pickRush(set: Puzzle[], index: number, used: Set<string>, random: () => number = Math.random): Puzzle {
-  const pool = set.filter((p) => !used.has(p.id));
+  const unused = set.filter((p) => !used.has(p.id));
+  // A very long run can use up the set: repeats are better than a run that stops working.
+  const pool = unused.length > 0 ? unused : set;
   const target = rushTarget(index);
   for (const width of [60, 150, 300]) {
     const hits = pool.filter((p) => Math.abs(p.rating - target) <= width);
@@ -81,8 +84,9 @@ export function pickRush(set: Puzzle[], index: number, used: Set<string>, random
   return [...pool].sort((a, b) => b.rating - a.rating)[Math.floor(random() * Math.min(20, pool.length))] as Puzzle;
 }
 
+/** The player's calendar day, so the daily puzzle turns over at their midnight, not at UTC's. */
 export function dayKey(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+  return localDayKey(date);
 }
 
 function hash(text: string): number {
@@ -104,7 +108,7 @@ export function dailyPuzzle(set: Puzzle[], day: string): Puzzle {
 function dayBefore(day: string): string {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
-  return dayKey(d);
+  return d.toISOString().slice(0, 10);
 }
 
 /** Days solved in a row, ending today, or yesterday while today's puzzle is still open. */
@@ -191,7 +195,8 @@ export function mergePuzzles(a: PuzzleRecord | undefined, b: PuzzleRecord | unde
   }
   const daily = { ...a.daily };
   for (const [day, result] of Object.entries(b.daily)) {
-    if (!daily[day] || result === 'solved') daily[day] = result;
+    // Only the first try of the day counts, and a failed one is never a second try.
+    if (!daily[day] || result === 'failed') daily[day] = result;
   }
   const out: PuzzleRecord = { solved: Math.max(a.solved, b.solved), failed: Math.max(a.failed, b.failed), seen, rush, daily };
   const rating = mergePool(a.rating, b.rating);

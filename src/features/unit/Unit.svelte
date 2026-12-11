@@ -6,7 +6,7 @@
   // locks anything while still showing the recommendation.
   import { app, courseSettings, displayTitle, getCourse, moduleMasteryPercentFor, navigate, saveReflection } from '../../core/state.svelte.ts';
   import { flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
-  import { gateForItem, openGate, weakestSkillInModule, type Gate } from '../../core/gating.ts';
+  import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
   import { courseAccent } from '../../core/home.ts';
   import { isFading } from '../../core/srs.ts';
@@ -35,7 +35,7 @@
   const items = $derived(course ? flattenCourse(course) : []);
   const mastery = $derived(app.mastery[courseId]);
   const percent = $derived(moduleMasteryPercentFor(courseId, moduleId));
-  const weakSkillId = $derived(course ? weakestSkillInModule(course, mastery, moduleId) : undefined);
+  const weakSkillId = $derived(course ? weakSkillToPractise(course, mastery, moduleId) : undefined);
   const pool = $derived(course ? moduleMasteryPool(course, moduleId) : 0);
   const skills = $derived(course ? courseSkills(course) : []);
 
@@ -185,7 +185,8 @@
           {@const skillId = practiceSkillOf(lesson)}
           {#if skillId}
             {@const label = `${lesson.title}: ${tierName(tierOf(skillId))}${fading(skillId) ? ` (${t('srs.reviewSoon')})` : ''}`}
-            <button type="button" class="cf-skill-btn" class:cf-fading={fading(skillId)} onclick={() => practise(skillId)} title={label}>
+            {@const locked = gateOf(flatFor(lesson.id)).locked}
+            <button type="button" class="cf-skill-btn" class:cf-fading={fading(skillId)} disabled={locked} onclick={() => practise(skillId)} title={locked ? `${label} (${t('gate.locked')})` : label}>
               <MasteryIcon tier={tierOf(skillId)} {label} />
             </button>
           {/if}

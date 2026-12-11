@@ -3,6 +3,7 @@
   import { analyzeImport, applyFinalExam, applyModule, applyQuestions, type ImportAnalysis } from '../../core/import.ts';
   import { clearReports } from '../../core/state.svelte.ts';
   import { flattenCourse } from '../../core/course-utils.ts';
+  import { validateCourse } from '../../core/validate.ts';
   import { courseFromTerms, MIN_TERMS, parseTermList, type TermLanguage, type TermList } from '../../core/termList.ts';
   import type { Course } from '../../core/types.ts';
   import { copyText } from '../../ui/clipboard.ts';
@@ -108,7 +109,12 @@
 
   async function makeListCourse() {
     if (!termList || !listTitle.trim()) return;
-    const course = courseFromTerms(termList.terms, { title: listTitle, language: listLanguage });
+    const check = validateCourse(courseFromTerms(termList.terms, { title: listTitle, language: listLanguage }));
+    if (!check.ok || !check.course) {
+      mergeErrors = check.errors;
+      return;
+    }
+    const course = check.course;
     if (getCourse(course.id) !== undefined && !confirm(t('import.overwrite'))) return;
     await saveCourse(course);
     done = { courseId: course.id, message: t('import.terms.done', { title: course.title, n: termList.terms.length }) };

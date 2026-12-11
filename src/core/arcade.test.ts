@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chord, emptyBoard, isLost, isWon, layMines, minesLeft, minesSize, neighbours, numbers, reveal, safeSquare, toggleFlag } from './minesweeper.ts';
 import { canMove, fromGrid, move, spawn, toGrid } from './game2048.ts';
-import { emptyArcade, mergeArcade, readArcade, record2048, recordMines, recordSudoku, type SudokuSave } from './arcade.ts';
+import { emptyArcade, mergeArcade, readArcade, record2048, recordMines, takeBack2048, takeBackMines, recordSudoku, type SudokuSave } from './arcade.ts';
 import { earnedAchievements } from './achievements.ts';
 import { clashes, clearNotes, countSolutions, dailySudoku, makeSudoku, seeded, solvableBySingles } from './sudoku.ts';
 
@@ -211,4 +211,18 @@ test('saved data survives a round trip and junk is dropped', () => {
   assert.deepEqual(junk.mines.best, {});
   assert.equal(junk.mines.current, undefined);
   assert.equal(junk.g2048.current, undefined);
+});
+
+test('a game taken back after it ended is counted once, not twice', () => {
+  // Minesweeper in help mode: hit a mine (counted), take it back, then clear the board.
+  let r = recordMines(emptyArcade(), 'easy', false, 5000, true).next;
+  r = takeBackMines(r);
+  r = recordMines(r, 'easy', true, 9000, true).next;
+  assert.equal(r.mines.played, 1);
+  // 2048 in help mode: the board fills (counted), Undo, then it fills again.
+  let g = record2048(emptyArcade(), 120, 16, true, true);
+  g = takeBack2048(g);
+  g = record2048(g, 160, 16, true, true);
+  assert.equal(g.g2048.games, 1);
+  assert.equal(takeBack2048(emptyArcade()).g2048.games, 0);
 });

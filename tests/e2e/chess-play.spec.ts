@@ -239,3 +239,25 @@ test('new board colours and the modern pieces are kept after a reload', async ({
   await expect(page.locator('.cf-board-wrap').first()).toHaveAttribute('data-board-theme', 'wood');
   await expect(page.locator('.cf-pieces .cf-piece').first()).toHaveAttribute('data-set', 'modern');
 });
+
+test('restoring a backup shows its games even when the chess pages were already open', async ({ page }) => {
+  await page.goto('./#/play/games');
+  await expect(page.getByText('No games yet.', { exact: false })).toBeVisible();
+  const backup = {
+    kind: 'course-app-backup',
+    schemaVersion: 2,
+    courses: [],
+    progress: [],
+    courseMeta: [],
+    settings: {},
+    games: [{ id: 'restored-1', botId: 'pip', color: 'w', startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves: ['e2e4', 'e7e5'], result: 'won', reason: 'resign', startedAt: '2026-01-02T10:00:00.000Z', finishedAt: '2026-01-02T10:05:00.000Z' }]
+  };
+  await page.goto('./#/import');
+  await page.getByLabel('Or paste it here').fill(JSON.stringify(backup));
+  await page.getByRole('button', { name: 'Check' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByRole('main').getByText('Backup restored.')).toBeVisible();
+  await page.goto('./#/play/games');
+  await expect(page.getByText('vs Pip (250)')).toBeVisible();
+});

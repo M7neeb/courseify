@@ -161,3 +161,17 @@ test('readPuzzleRecord keeps good fields and drops broken ones', () => {
   assert.deepEqual(Object.keys(r!.rush), ['three']);
   assert.deepEqual(r!.daily, { '2026-12-09': 'solved' });
 });
+
+test('a rush that has used every puzzle starts over instead of running dry', () => {
+  const small = SET.slice(0, 3);
+  const used = new Set(small.map((p) => p.id));
+  const p = pickRush(small, 10, used, () => 0);
+  assert.ok(p && small.some((s) => s.id === p.id));
+});
+
+test('a daily puzzle failed on one device stays failed after a sync, whichever side is first', () => {
+  const failed = recordDaily(undefined, '2026-12-10', 'failed');
+  const solved = recordDaily(undefined, '2026-12-10', 'solved');
+  assert.equal(mergePuzzles(failed, solved)!.daily['2026-12-10'], 'failed');
+  assert.equal(mergePuzzles(solved, failed)!.daily['2026-12-10'], 'failed');
+});

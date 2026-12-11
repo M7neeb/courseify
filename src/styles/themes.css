@@ -23,8 +23,9 @@
 :root[data-color-theme='board'] .btn.danger { color: var(--bad); }
 
 /* Ink: links are the same black as the text, so they are underlined. */
-:root[data-color-theme='ink'] .link,
-:root[data-color-theme='ink'] .cf-link,
+/* Inside running text, where nothing else marks a link; lists of links underline on hover. */
+:root[data-color-theme='ink'] p .link,
+:root[data-color-theme='ink'] p .cf-link,
 :root[data-color-theme='ink'] .prose a {
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
@@ -35,6 +36,204 @@
 :root[data-color-theme='paper'] h1,
 :root[data-color-theme='paper'] h2 { letter-spacing: -0.01em; }
 :root[data-color-theme='paper'] .prose { line-height: 1.72; }
+
+/* ---------- every theme: the top bar takes its own colours (--head, --head-ink) ---------- */
+:root:not([data-area='games']) .cf-header { background: var(--head); color: var(--head-ink); }
+:root:not([data-area='games']) .cf-header .cf-brand { color: var(--head-ink); }
+
+/* Themes whose top bar is a dark band: everything on it turns light, the menus that drop from it
+   keep the page colours. */
+:root[data-color-theme='board']:not([data-area='games']) .cf-header,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header { border-bottom-color: transparent; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore > summary,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore > summary,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore > summary,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user > summary,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user > summary,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user > summary,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn { color: var(--head-ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn:hover,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore > summary:hover,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore > summary:hover,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore > summary:hover,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user > summary:hover,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user > summary:hover,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user > summary:hover { background: color-mix(in srgb, var(--head-ink) 14%, transparent); color: var(--head-ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'],
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'],
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'] {
+  background: color-mix(in srgb, var(--head-ink) 12%, var(--head)); border-color: transparent; color: var(--head-ink);
+}
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-icon,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-icon,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-icon { color: color-mix(in srgb, var(--head-ink) 72%, var(--head)); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus { background: var(--surface); color: var(--ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore-panel,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore-panel,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore-panel,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user-menu,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user-menu,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user-menu { color: var(--ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-header :focus-visible,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header :focus-visible,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header :focus-visible { outline-color: var(--head-ink); }
+
+/* ================= Board: the game room ================= */
+/* Charcoal top bar with a little board for a logo, raised tiles instead of outlined boxes, square
+   number tiles, thick green bars. */
+:root[data-color-theme='board']:not([data-area='games']) .cf-brand-mark {
+  width: 22px; height: 22px; border: 0; border-radius: 4px;
+  background: conic-gradient(#ebecd0 25%, #739552 0 50%, #ebecd0 0 75%, #739552 0) 0 0 / 11px 11px;
+}
+:root[data-color-theme='board']:not([data-area='games']) { --panel-border: 1px solid transparent; --panel-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 13%, transparent); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-today { background: var(--surface); border-color: transparent; }
+:root[data-color-theme='board']:not([data-area='games']) .page-head h1, :root[data-color-theme='board']:not([data-area='games']) .page-title-group h1, :root[data-color-theme='board']:not([data-area='games']) .cf-section-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-unit-title,
+:root[data-color-theme='board']:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme='board']:not([data-area='games']) .lesson-heading h1, :root[data-color-theme='board']:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-sheet-head h1 {
+  text-decoration: none; font-weight: 800; letter-spacing: -0.02em;
+}
+:root[data-color-theme='board']:not([data-area='games']) .cf-learner-nav a { margin: 1px 12px 1px 0; border-radius: var(--radius-ctl); font-weight: 600; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-learner-nav a.active {
+  background: var(--raised); color: var(--ink); font-weight: 800;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+:root[data-color-theme='board']:not([data-area='games']) .cf-unit-list button.active,
+:root[data-color-theme='board']:not([data-area='games']) .cf-outline-items button.active { background: var(--raised); color: var(--ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-unit-dot { border-radius: 6px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { width: 4px; left: 14px; border-radius: 2px; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-course-group header { border-bottom: 0; padding-bottom: 4px; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-course-group h2 { font-weight: 800; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-progress { height: 10px; border-radius: 5px; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-progress > span { border-radius: 5px; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-main { border-left: 0; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='board']:not([data-area='games']) .cf-course-side { border-right: 0; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='board']:not([data-area='games']) .cf-profile-band { border-bottom: 0; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-profile-band { background: transparent; }
+:root[data-color-theme='board']:not([data-area='games']) .mastery-icon { border-radius: 4px; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: var(--raised); color: var(--ink); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active { color: var(--ink); }
+
+/* ================= Paper: a printed book ================= */
+/* The top bar is the page itself with a double rule under it. Sections are set between rules
+   instead of in boxes, numbers are figures in the book face, bars are thin lines. */
+:root[data-color-theme='paper']:not([data-area='games']) .cf-header { border-bottom: 3px double color-mix(in srgb, var(--ink) 55%, transparent); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-brand { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-brand-mark {
+  width: 16px; height: 22px; border: 0; border-radius: 1px 3px 3px 1px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 3px, transparent 3px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(#d9b45a 0 0) 0 5px / 100% 2px no-repeat, linear-gradient(#d9b45a 0 0) 0 15px / 100% 2px no-repeat, var(--accent);
+}
+:root[data-color-theme='paper']:not([data-area='games']) .page-head h1, :root[data-color-theme='paper']:not([data-area='games']) .page-title-group h1, :root[data-color-theme='paper']:not([data-area='games']) .cf-section-head h1, :root[data-color-theme='paper']:not([data-area='games']) .cf-unit-title,
+:root[data-color-theme='paper']:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme='paper']:not([data-area='games']) .lesson-heading h1, :root[data-color-theme='paper']:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme='paper']:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme='paper']:not([data-area='games']) .cf-sheet-head h1 {
+  text-decoration: none; font-weight: 600; letter-spacing: -0.01em;
+}
+:root[data-color-theme='paper']:not([data-area='games']) { --panel-border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--line)); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-today {
+  border: 0; border-radius: 0; background: transparent; padding-left: 0; padding-right: 0;
+  border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink);
+}
+:root[data-color-theme='paper']:not([data-area='games']) .cf-card h2, :root[data-color-theme='paper']:not([data-area='games']) .cf-today h2, :root[data-color-theme='paper']:not([data-area='games']) .cf-course-group h2 { font-family: var(--display); font-weight: 600; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-course-group header { border-bottom-color: var(--ink); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-unit-dot {
+  width: auto; min-width: 32px; background: none !important; color: var(--accent);
+  font: 600 1.2rem/32px var(--display); font-variant-numeric: oldstyle-nums;
+}
+:root[data-color-theme='paper']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { display: none; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-timeline li { padding-bottom: 12px; border-bottom: 1px dotted var(--line); margin-bottom: 8px; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-progress { height: 3px; border-radius: 0; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-progress > span { border-radius: 0; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-learner-nav a { font-family: var(--display); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-learner-nav a.active { background: none; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-learner-group { font-style: italic; font-weight: 400; font-family: var(--display); font-size: 0.92rem; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-unit-list button.active { background: none; color: var(--accent); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-unit-list button.active .cf-unit-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-unit-name, :root[data-color-theme='paper']:not([data-area='games']) .cf-unit-course-title, :root[data-color-theme='paper']:not([data-area='games']) .cf-outline-unit-title { font-family: var(--display); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='paper']:not([data-area='games']) .cf-course-side { background: transparent; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='paper']:not([data-area='games']) .cf-profile-band { background: transparent; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-streak-greeting { font-family: var(--display); font-style: italic; font-weight: 400; }
+:root[data-color-theme='paper']:not([data-area='games']) .btn, :root[data-color-theme='paper']:not([data-area='games']) .cf-btn { font-family: var(--display); font-weight: 600; letter-spacing: 0.01em; }
+:root[data-color-theme='paper']:not([data-area='games']) .btn:not(.primary), :root[data-color-theme='paper']:not([data-area='games']) .cf-btn-secondary { background: transparent; border-color: color-mix(in srgb, var(--ink) 45%, transparent); color: var(--ink); }
+:root[data-color-theme='paper']:not([data-area='games']) .mastery-icon { border-radius: 1px; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-tabbar { background: var(--bg); border-top: 3px double color-mix(in srgb, var(--ink) 55%, transparent); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: none; }
+
+/* ================= Ink: black on white, nothing soft ================= */
+/* Square corners everywhere, a black top bar, heavy rules under titles and course names, small
+   capital labels, black number blocks. */
+:root[data-color-theme='ink']:not([data-area='games']) .cf-brand { font-weight: 800; letter-spacing: -0.02em; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-brand-mark { width: 18px; height: 18px; border: 0; border-radius: 0; background: var(--head-ink); box-shadow: inset 0 -6px 0 #ffe36e; }
+:root[data-color-theme='ink']:not([data-area='games']) .page-head h1, :root[data-color-theme='ink']:not([data-area='games']) .page-title-group h1, :root[data-color-theme='ink']:not([data-area='games']) .cf-section-head h1, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-title,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme='ink']:not([data-area='games']) .lesson-heading h1, :root[data-color-theme='ink']:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme='ink']:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme='ink']:not([data-area='games']) .cf-sheet-head h1 {
+  text-decoration: none; font-weight: 800; letter-spacing: -0.03em; font-size: clamp(2rem, 1.3rem + 2.2vw, 2.9rem); line-height: 1.05;
+}
+:root[data-color-theme='ink']:not([data-area='games']) { --panel-border: 2px solid var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-today { background: var(--surface); border-color: var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-today .cf-progress { background: var(--line); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-course-group header { border-bottom: 3px solid var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-course-group h2 { font-weight: 800; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-unit-dot { border-radius: 0; background: var(--ink) !important; color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-course-dot { border-radius: 0; background: var(--ink) !important; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { background: var(--ink); width: 1px; left: 16px; border-radius: 0; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-learner-group, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-number, :root[data-color-theme='ink']:not([data-area='games']) .cf-card-sub, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-course-count {
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; font-weight: 700;
+}
+:root[data-color-theme='ink']:not([data-area='games']) .cf-learner-nav a.active, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active, :root[data-color-theme='ink']:not([data-area='games']) .cf-outline-items button.active { background: var(--ink); color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active .cf-unit-number { color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-learner-nav a:hover, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button:hover { background: var(--accent-soft); color: var(--ink); }
+@media (min-width: 901px) {
+  :root[data-color-theme='ink']:not([data-area='games']):not([data-layout='simple']) .cf-main { border-left: 2px solid var(--ink); }
+}
+:root[data-color-theme='ink']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='ink']:not([data-area='games']) .cf-course-side { border-right: 2px solid var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='ink']:not([data-area='games']) .cf-profile-band { border-bottom: 2px solid var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-progress { height: 6px; border-radius: 0; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-progress > span { border-radius: 0; background: var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-points { border-radius: 0; background: var(--ink); color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) :focus-visible { outline-width: 3px; }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-tabbar { border-top: 2px solid var(--ink); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: var(--ink); color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-tabbar a.active { color: var(--ink); }
+
+/* ================= Harbour: calm and round ================= */
+/* A deep sea-green top bar, white islands with a soft shadow instead of outlines, pill-shaped
+   buttons and navigation, round number dots, brass for the finished. */
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-brand-mark {
+  width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #e5b55c 0 4px, transparent 4.5px), var(--head-ink);
+}
+:root[data-color-theme='harbour']:not([data-area='games']) .page-head h1, :root[data-color-theme='harbour']:not([data-area='games']) .page-title-group h1, :root[data-color-theme='harbour']:not([data-area='games']) .cf-section-head h1, :root[data-color-theme='harbour']:not([data-area='games']) .cf-unit-title,
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme='harbour']:not([data-area='games']) .lesson-heading h1, :root[data-color-theme='harbour']:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme='harbour']:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme='harbour']:not([data-area='games']) .cf-sheet-head h1 {
+  text-decoration: none; letter-spacing: -0.01em;
+}
+:root[data-color-theme='harbour']:not([data-area='games']) {
+  --panel-border: 1px solid transparent;
+  --panel-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 10px 28px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-today { background: var(--surface); border-color: transparent; }
+:root[data-color-theme='harbour']:not([data-area='games']) .btn, :root[data-color-theme='harbour']:not([data-area='games']) .cf-btn { border-radius: 999px; padding-left: 20px; padding-right: 20px; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-learner-nav a { margin: 2px 12px 2px 0; border-radius: 999px; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-unit-list li { border-bottom: 0; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-unit-list button { margin: 2px 12px; width: calc(100% - 24px); border-radius: 16px; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-course-group header { border-bottom: 0; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-course-group h2 { color: var(--accent); }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-progress { height: 8px; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-main { border-left: 0; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='harbour']:not([data-area='games']) .cf-course-side { border-right: 0; background: transparent; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='harbour']:not([data-area='games']) .cf-profile-band { background: transparent; border-bottom: 0; }
+:root[data-color-theme='harbour']:not([data-area='games']) .mastery-icon { border-radius: 50%; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { border-radius: 999px; }
+
+:root[data-color-theme='paper']:not([data-area='games']) .cf-course-dot { width: 28px; height: 38px; border-radius: 1px 4px 4px 1px; box-shadow: inset 4px 0 0 rgb(0 0 0 / 0.22); }
+:root[data-color-theme='board']:not([data-area='games']) .cf-course-dot { border-radius: 8px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); }
 
 /* The reading font setting beats a theme's own reading font. */
 [data-reading-font='hyperlegible'] .lesson-content .prose,

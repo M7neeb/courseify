@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { courseProgressPercent, firstOpenItem, flattenCourse, isNewerVersion, lessonKind, outlineOf } from './course-utils.ts';
+import { courseProgressPercent, courseTags, firstOpenItem, flattenCourse, isNewerVersion, lessonKind, outlineOf } from './course-utils.ts';
 import { pruneProgress, newProgress } from './progress.ts';
 import type { Course } from './types.ts';
 
@@ -53,4 +53,10 @@ test('isNewerVersion: only a higher catalog version counts as an update', () => 
   assert.equal(isNewerVersion('1.0', 1.1), false);
   assert.equal(isNewerVersion('1.0', undefined), true);
   assert.equal(isNewerVersion('not a number', 1), false);
+});
+
+test('course tags are read once each, whatever the course file holds', () => {
+  const course = { meta: { tags: ['sql', ' SQL', 'sql', 3, '', 'joins'] } } as unknown as Course;
+  assert.deepEqual(courseTags(course, undefined), ['sql', 'joins']);
+  assert.deepEqual(courseTags(course, ['a', 'a']), ['a']);
 });

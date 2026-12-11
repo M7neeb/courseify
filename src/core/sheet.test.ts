@@ -102,3 +102,13 @@ test('every built-in course makes a sheet without throwing, with a point for eve
     assert.ok(sheet.units.flatMap((u) => u.lessons).every((l) => l.points.length > 0), file);
   }
 });
+
+test('a term defined in two units is listed once on the whole-course sheet', () => {
+  const twice: Course = {
+    ...course,
+    modules: course.modules.map((m) => ({ ...m, glossary: [{ term: 'IP address', definition: 'Where a device is reached.' }, { term: 'ip Address', definition: 'Again.' }] }))
+  };
+  const terms = courseSheet(twice, 'en').terms.filter((t) => t.term.toLowerCase() === 'ip address');
+  assert.equal(terms.length, 1);
+  assert.equal(courseSheet(twice, 'en', twice.modules[0].id).terms.filter((t) => t.term.toLowerCase() === 'ip address').length, 1);
+});

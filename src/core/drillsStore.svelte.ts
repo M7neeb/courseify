@@ -13,19 +13,28 @@ export interface DrillStat {
 
 export const drillStats = $state({ loaded: false, stats: {} as Record<string, DrillStat> });
 
+async function readStats(): Promise<Record<string, DrillStat>> {
+  try {
+    const saved = await storage.getRecord<Record<string, DrillStat>>('drills');
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    // Storage blocked: the drills still work, the counts are just not kept.
+    return {};
+  }
+}
+
 export async function loadDrillStats(): Promise<void> {
   if (drillStats.loaded) return;
-  const saved = await storage.getRecord<Record<string, DrillStat>>('drills');
-  drillStats.stats = saved && typeof saved === 'object' ? saved : {};
+  drillStats.stats = await readStats();
   drillStats.loaded = true;
 }
 
-// A sync may have brought stats from the other device: read them again next time they are needed.
+// A sync may have brought stats from the other device. Only the numbers are swapped: the drills
+// wait for `loaded`, and flipping it would restart a problem someone is halfway through.
 if (typeof window !== 'undefined') {
   window.addEventListener(SYNCED_EVENT, () => {
     if (!drillStats.loaded) return;
-    drillStats.loaded = false;
-    void loadDrillStats();
+    void readStats().then((stats) => (drillStats.stats = stats));
   });
 }
 

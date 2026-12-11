@@ -129,6 +129,18 @@ export function record2048(r: ArcadeRecord, score: number, tile: number, help: b
   return { ...r, g2048: g };
 }
 
+/**
+ * Help mode lets a lost Minesweeper game or a full 2048 board be taken back. The end was already
+ * counted, so the take-back un-counts it and the game is counted again when it really ends.
+ */
+export function takeBackMines(r: ArcadeRecord): ArcadeRecord {
+  return { ...r, mines: { ...r.mines, played: Math.max(0, r.mines.played - 1) } };
+}
+
+export function takeBack2048(r: ArcadeRecord): ArcadeRecord {
+  return { ...r, g2048: { ...r.g2048, games: Math.max(0, r.g2048.games - 1) } };
+}
+
 const later = <T extends { at: string }>(a: T | undefined, b: T | undefined): T | undefined => (!a ? b : !b ? a : b.at > a.at ? b : a);
 
 function minEach<K extends string>(a: Partial<Record<K, number>>, b: Partial<Record<K, number>>): Partial<Record<K, number>> {

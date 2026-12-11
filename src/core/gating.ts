@@ -2,9 +2,9 @@
 // only renders what these functions decide, and every threshold comes from MASTERY.gate so the
 // whole progression can be retuned in one place.
 
-import { MASTERY, moduleMasteryPercent, moduleMasterySkills, pointsForTier, skillPoints, courseSkills } from './mastery.ts';
+import { MASTERY, moduleMasteryPercent, moduleMasterySkills, pointsForTier, skillPoints, storedPoints, courseSkills } from './mastery.ts';
 import type { Course, CourseMastery, GatingMode } from './types.ts';
-import type { FlatItem } from './course-utils.ts';
+import { flattenCourse, type FlatItem } from './course-utils.ts';
 
 export type GateKind = 'open' | 'module' | 'lesson' | 'test' | 'exam';
 
@@ -54,13 +54,20 @@ export function weakestSkillInModule(course: Course, mastery: CourseMastery | un
   )?.id;
 }
 
+/** The unit's weakest skill if there is still something to gain in it; undefined once every lesson is Mastered. */
+export function weakSkillToPractise(course: Course, mastery: CourseMastery | undefined, moduleId: string): string | undefined {
+  const id = weakestSkillInModule(course, mastery, moduleId);
+  return id !== undefined && skillPoints(mastery, id) < MASTERY.points.mastered ? id : undefined;
+}
+
 /** Module `moduleIndex` is locked until the module before it reaches the mastery share. */
 export function moduleGate(course: Course, mastery: CourseMastery | undefined, moduleIndex: number): Gate {
   if (moduleIndex <= 0) return openGate();
   const previous = course.modules[moduleIndex - 1];
   if (!previous) return openGate();
   const target = Math.round(MASTERY.gate.module * 100);
-  const current = moduleMasteryPercent(course, mastery, previous.id);
+  // What was earned, not what is fading: an open unit stays open.
+  const current = moduleMasteryPercent(course, mastery, previous.id, false);
   if (current >= target) return openGate();
   return {
     locked: true,
@@ -78,10 +85,14 @@ export function lessonGate(course: Course, mastery: CourseMastery | undefined, m
   if (!module) return openGate();
   const index = module.lessons.findIndex((lesson) => lesson.id === lessonId);
   if (index <= 0) return openGate();
-  const previous = module.lessons[index - 1];
-  if (!previous || !lessonHasQuestions(course, previous.id)) return openGate();
+  // The nearest earlier lesson with questions decides; reading-only lessons in between do not open the way.
+  const previous = module.lessons
+    .slice(0, index)
+    .reverse()
+    .find((lesson) => lessonHasQuestions(course, lesson.id));
+  if (!previous) return openGate();
   const target = pointsForTier(MASTERY.gate.lesson);
-  const current = skillPoints(mastery, previous.id);
+  const current = storedPoints(mastery, previous.id);
   if (current >= target) return openGate();
   return { locked: true, kind: 'lesson', skillId: previous.id, weakSkillId: previous.id, current, target };
 }
@@ -94,7 +105,7 @@ export function testGate(course: Course, mastery: CourseMastery | undefined, mod
   const blockers: { id: string; points: number }[] = [];
   for (const lesson of module.lessons) {
     if (!lessonHasQuestions(course, lesson.id)) continue;
-    const points = skillPoints(mastery, lesson.id);
+    const points = storedPoints(mastery, lesson.id);
     if (points < target) blockers.push({ id: lesson.id, points });
   }
   const weak = weakest(blockers);
@@ -109,7 +120,7 @@ export function examGate(course: Course, mastery: CourseMastery | undefined): Ga
   for (const module of course.modules) {
     for (const lesson of module.lessons) {
       if (!lessonHasQuestions(course, lesson.id)) continue;
-      const points = skillPoints(mastery, lesson.id);
+      const points = storedPoints(mastery, lesson.id);
       if (points < target) blockers.push({ id: lesson.id, points });
     }
   }
@@ -146,4 +157,11 @@ export function gateForItem(
   const gate = lockedGateForItem(course, mastery, item);
   if (mode === 'free' && gate.locked) return { ...gate, locked: false, recommended: true };
   return gate;
+}
+
+/** The gate of the lesson (or test) a skill belongs to: a locked lesson cannot be practised either. */
+export function skillGate(course: Course, mastery: CourseMastery | undefined, skillId: string, mode: GatingMode = 'locked'): Gate {
+  const skill = courseSkills(course).find((s) => s.id === skillId);
+  const item = skill ? flattenCourse(course).find((i) => i.id === skill.itemId) : undefined;
+  return item ? gateForItem(course, mastery, item, mode) : openGate();
 }

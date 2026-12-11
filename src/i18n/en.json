@@ -306,6 +306,7 @@
   "exercise.repeats": "This skill has fewer questions than a full set, so some questions repeat.",
   "exercise.notFound": "This skill was not found.",
   "exercise.empty": "There are no questions to practise for this skill yet.",
+  "exercise.locked": "This lesson is still locked. Unlock it first, then you can practise it.",
   "exercise.newSet": "New set",
   "exercise.back": "Back to the lesson",
   "exercise.noCourse": "This course was not found.",

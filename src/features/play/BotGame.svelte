@@ -20,7 +20,7 @@
   import { poolFor, poolRating, ratingText } from '../../core/rating.ts';
   import { app, navigate } from '../../core/state.svelte.ts';
   import type { SavedGame } from '../../core/types.ts';
-  import { applyRating, bestMoveFor, botAcceptsDraw, botMove, chess, deleteGame, gameById, newGameId, saveGame } from './chessStore.svelte.ts';
+  import { bestMoveFor, botAcceptsDraw, botMove, chess, deleteGame, gameById, newGameId, saveFinishedGame, saveGame } from './chessStore.svelte.ts';
   import { newGame as engineNewGame } from '../../ui/chess/stockfish.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -275,13 +275,11 @@
     generation += 1;
     thinking = false;
     premove = null;
-    await persist({ result, reason, finishedAt: new Date().toISOString() });
+    record = { ...record, result, reason, finishedAt: new Date().toISOString(), moves: history.map((m) => m.from + m.to + (m.promotion ?? '')), ...(tc ? { clock: { ...clock } } : {}) };
+    const ending = saveFinishedGame(record);
     playGameEnd();
     say(result === 'won' ? 'botLost' : result === 'lost' ? 'botWon' : 'draw');
-    if (record?.rated) {
-      const outcome = await applyRating(record);
-      if (outcome) await persist(outcome);
-    }
+    record = await ending;
     if (result === 'won' && app.settings.sounds && app.settings.celebrations) playCelebrate();
   }
 

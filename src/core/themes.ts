@@ -37,6 +37,9 @@ export interface Palette {
   markInk: string;
   /** The highlighter stroke under page titles and behind selected text. */
   marker: string;
+  /** The top bar, and the text on it. */
+  head: string;
+  headInk: string;
 }
 
 /** Type and shape: what makes a theme feel different, not only look a different colour. */
@@ -70,22 +73,22 @@ export const PALETTES: Record<ColorTheme, { light: Palette; dark: Palette }> = {
   default: {
     light: {
       bg: '#f7f8fa', surface: '#ffffff', ink: '#1d2433', muted: '#586174', line: '#dde2ea',
-      accent: '#2346b5', accentInk: '#ffffff', accentSoft: '#e9eefc', marker: '#ffe36e', ...SEMANTIC_LIGHT
+      head: '#ffffff', headInk: '#1d2433', accent: '#2346b5', accentInk: '#ffffff', accentSoft: '#e9eefc', marker: '#ffe36e', ...SEMANTIC_LIGHT
     },
     dark: {
       bg: '#11141b', surface: '#191e28', ink: '#e6e9f0', muted: '#9ba4b6', line: '#2b3242',
-      accent: '#8fa8ff', accentInk: '#0b1638', accentSoft: '#1f2a4b', marker: '#7a6612', ...SEMANTIC_DARK
+      head: '#191e28', headInk: '#e6e9f0', accent: '#8fa8ff', accentInk: '#0b1638', accentSoft: '#1f2a4b', marker: '#7a6612', ...SEMANTIC_DARK
     }
   },
   // Board: the Games area everywhere. Charcoal and felt-green at night, the light squares by day.
   board: {
     light: {
       bg: '#efeee6', surface: '#ffffff', ink: '#262421', muted: '#5f5b54', line: '#dad7cb',
-      accent: '#45752a', accentInk: '#ffffff', accentSoft: '#e4eed8', marker: '#d9e8b8', ...SEMANTIC_LIGHT
+      head: '#262421', headInk: '#ffffff', accent: '#45752a', accentInk: '#ffffff', accentSoft: '#e4eed8', marker: '#d9e8b8', ...SEMANTIC_LIGHT
     },
     dark: {
       bg: '#302e2b', surface: '#262522', ink: '#ffffff', muted: '#bab9b8', line: '#45423e',
-      accent: '#81b64c', accentInk: '#ffffff', accentSoft: '#3a4a2c', marker: '#4b5f2f',
+      head: '#1f1e1b', headInk: '#ffffff', accent: '#81b64c', accentInk: '#ffffff', accentSoft: '#3a4a2c', marker: '#4b5f2f',
       good: '#81b64c', bad: '#f07a72', mark: '#5c4b14', markInk: '#ffeaa8'
     }
   },
@@ -93,33 +96,33 @@ export const PALETTES: Record<ColorTheme, { light: Palette; dark: Palette }> = {
   paper: {
     light: {
       bg: '#f3eee3', surface: '#fbf8f1', ink: '#29231e', muted: '#695f54', line: '#e0d6c4',
-      accent: '#8b2e24', accentInk: '#ffffff', accentSoft: '#f2e1d9', marker: '#efd795', ...SEMANTIC_LIGHT
+      head: '#f3eee3', headInk: '#29231e', accent: '#8b2e24', accentInk: '#ffffff', accentSoft: '#f2e1d9', marker: '#efd795', ...SEMANTIC_LIGHT
     },
     dark: {
       bg: '#1b1814', surface: '#24201b', ink: '#ece4d6', muted: '#ab9f8d', line: '#3a342c',
-      accent: '#e3967f', accentInk: '#2a120c', accentSoft: '#3d2620', marker: '#6d5521', ...SEMANTIC_DARK
+      head: '#1b1814', headInk: '#ece4d6', accent: '#e3967f', accentInk: '#2a120c', accentSoft: '#3d2620', marker: '#6d5521', ...SEMANTIC_DARK
     }
   },
   // Ink: black on white with nothing else but the highlighter. Quiet, for long sessions.
   ink: {
     light: {
       bg: '#f8f8f6', surface: '#ffffff', ink: '#141414', muted: '#5a5a57', line: '#d8d8d4',
-      accent: '#141414', accentInk: '#ffffff', accentSoft: '#ebebe8', marker: '#ffe36e', ...SEMANTIC_LIGHT
+      head: '#141414', headInk: '#ffffff', accent: '#141414', accentInk: '#ffffff', accentSoft: '#ebebe8', marker: '#ffe36e', ...SEMANTIC_LIGHT
     },
     dark: {
       bg: '#0e0e0e', surface: '#181818', ink: '#f1f1ee', muted: '#a5a5a1', line: '#303030',
-      accent: '#f1f1ee', accentInk: '#141414', accentSoft: '#2a2a2a', marker: '#6b5a14', ...SEMANTIC_DARK
+      head: '#000000', headInk: '#f1f1ee', accent: '#f1f1ee', accentInk: '#141414', accentSoft: '#2a2a2a', marker: '#6b5a14', ...SEMANTIC_DARK
     }
   },
   // Harbour: sea-green and brass, round shapes and a very legible typeface.
   harbour: {
     light: {
       bg: '#eaf0f1', surface: '#ffffff', ink: '#112a33', muted: '#4b626b', line: '#d0dde0',
-      accent: '#0d5c6b', accentInk: '#ffffff', accentSoft: '#dcebee', marker: '#f2cd78', ...SEMANTIC_LIGHT
+      head: '#0d4f5c', headInk: '#ffffff', accent: '#0d5c6b', accentInk: '#ffffff', accentSoft: '#dcebee', marker: '#f2cd78', ...SEMANTIC_LIGHT
     },
     dark: {
       bg: '#0c1a20', surface: '#13252d', ink: '#e4eef0', muted: '#97adb4', line: '#23404a',
-      accent: '#e5b55c', accentInk: '#221804', accentSoft: '#3a321f', marker: '#6e5420', ...SEMANTIC_DARK
+      head: '#13252d', headInk: '#e4eef0', accent: '#e5b55c', accentInk: '#221804', accentSoft: '#3a321f', marker: '#6e5420', ...SEMANTIC_DARK
     }
   }
 };
@@ -128,7 +131,7 @@ export const FEELS: Record<ColorTheme, Feel> = {
   default: { sans: SANS, display: SANS, serif: SANS, radiusXs: '6px', radiusCtl: '8px', radiusSm: '6px', radiusMd: '10px', radiusLg: '14px', headWeight: 700 },
   board: { sans: SANS, display: SANS, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '10px', headWeight: 800 },
   paper: { sans: SANS, display: SERIF, serif: SERIF, radiusXs: '3px', radiusCtl: '4px', radiusSm: '4px', radiusMd: '6px', radiusLg: '8px', headWeight: 600 },
-  ink: { sans: SANS, display: SANS, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '12px', headWeight: 800 },
+  ink: { sans: SANS, display: SANS, serif: SANS, radiusXs: '0px', radiusCtl: '0px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 800 },
   harbour: { sans: ATKINSON, display: ATKINSON, serif: ATKINSON, radiusXs: '8px', radiusCtl: '12px', radiusSm: '10px', radiusMd: '16px', radiusLg: '22px', headWeight: 700 }
 };
 
@@ -171,15 +174,16 @@ function declarations(p: Palette): string {
     `--mark:${p.mark}`,
     `--mark-ink:${p.markInk}`,
     `--marker:${p.marker}`,
+    `--head:${p.head}`,
+    `--head-ink:${p.headInk}`,
     `--focus:${p.accent}`
   ].join(';');
 }
 
 /**
- * The mastery colours: ballpoint blue filling in. Attempted is a grey outline, Familiar half
+ * The mastery colours of Notebook: ballpoint blue filling in. Attempted is a grey outline, Familiar half
  * filled in light blue, Proficient solid blue, Mastered deep ink blue (with a crown), plus the pale
- * quiz / unit-test tile. Shared by every theme (like the semantic colours) because a tier's colour
- * means the same thing everywhere, so the ramp is emitted once.
+ * quiz / unit-test tile. The other themes have their own ramps in MASTERY_RAMPS.
  */
 export interface MasteryRamp {
   mastered: string;
@@ -191,6 +195,8 @@ export interface MasteryRamp {
   quiz: string;
   /** Icon colour on the quiz and unit-test tiles. */
   test: string;
+  /** The check or crown drawn on the filled Proficient and Mastered tiles. */
+  mark: string;
 }
 
 export const MASTERY_RAMP_LIGHT: MasteryRamp = {
@@ -200,7 +206,8 @@ export const MASTERY_RAMP_LIGHT: MasteryRamp = {
   attempted: '#8e98ab',
   notStarted: '#c2c8d3',
   quiz: '#eef1f6',
-  test: '#586174'
+  test: '#586174',
+  mark: '#ffffff'
 };
 
 export const MASTERY_RAMP_DARK: MasteryRamp = {
@@ -210,7 +217,8 @@ export const MASTERY_RAMP_DARK: MasteryRamp = {
   attempted: '#7d879b',
   notStarted: '#3b4354',
   quiz: '#232a38',
-  test: '#b6bfd0'
+  test: '#b6bfd0',
+  mark: '#11141b'
 };
 
 function feelDeclarations(f: Feel): string {
@@ -235,9 +243,39 @@ function rampDeclarations(r: MasteryRamp): string {
     `--mastery-attempted:${r.attempted}`,
     `--mastery-not-started:${r.notStarted}`,
     `--mastery-quiz:${r.quiz}`,
-    `--mastery-test:${r.test}`
+    `--mastery-test:${r.test}`,
+    `--mastery-mark:${r.mark}`
   ].join(';');
 }
+
+const ramp = (mastered: string, proficient: string, familiar: string, attempted: string, notStarted: string, quiz: string, test: string, mark: string): MasteryRamp =>
+  ({ mastered, proficient, familiar, attempted, notStarted, quiz, test, mark });
+
+/**
+ * Each theme fills its squares in its own ink: ballpoint blue in Notebook, felt green on the Board,
+ * oxblood in Paper, black in Ink, and sea-green in Harbour. From empty to Proficient a square gets
+ * darker (in dark mode, brighter); Mastered is the darkest step everywhere except Harbour, where it
+ * turns brass, and it always carries the crown.
+ */
+export const MASTERY_RAMPS: Record<ColorTheme, { light: MasteryRamp; dark: MasteryRamp }> = {
+  default: { light: MASTERY_RAMP_LIGHT, dark: MASTERY_RAMP_DARK },
+  board: {
+    light: ramp('#2c5418', '#5b9632', '#a5c97f', '#99948a', '#cfcbbf', '#e9e7df', '#5f5b54', '#ffffff'),
+    dark: ramp('#b8e48c', '#81b64c', '#4f6e31', '#8b8883', '#4a4743', '#3a3835', '#bab9b8', '#1f1e1b')
+  },
+  paper: {
+    light: ramp('#5e1a13', '#9c4133', '#d39a86', '#a39684', '#d6cbb8', '#ece4d4', '#695f54', '#ffffff'),
+    dark: ramp('#f6cdbd', '#e3967f', '#8d5444', '#8c8170', '#4a4238', '#2e2923', '#ab9f8d', '#1b1814')
+  },
+  ink: {
+    light: ramp('#000000', '#454545', '#85857f', '#aaaaa6', '#d0d0cc', '#ececea', '#5a5a57', '#ffffff'),
+    dark: ramp('#ffffff', '#bdbdb9', '#6d6d69', '#7a7a76', '#3a3a3a', '#232323', '#a5a5a1', '#0e0e0e')
+  },
+  harbour: {
+    light: ramp('#a8761a', '#0d5c6b', '#6ea4af', '#8aa0a7', '#c4d3d6', '#e2ecee', '#4b626b', '#ffffff'),
+    dark: ramp('#e5b55c', '#4fb3c4', '#2f6a76', '#7b939a', '#2c4650', '#1a3039', '#97adb4', '#0c1a20')
+  }
+};
 
 /**
  * CSS for every theme and both schemes. Injected once by App.svelte.
@@ -245,21 +283,20 @@ function rampDeclarations(r: MasteryRamp): string {
  */
 export function themeCss(): string {
   const parts: string[] = [];
-  // The mastery ramp is theme-independent, so it sits on :root and only follows light/dark.
+  // Before a theme is known (first paint) the Notebook squares apply.
   parts.push(`:root{${rampDeclarations(MASTERY_RAMP_LIGHT)}}`);
   parts.push(`:root[data-theme='dark']{${rampDeclarations(MASTERY_RAMP_DARK)}}`);
-  parts.push(
-    `@media (prefers-color-scheme: dark){:root[data-theme='system']{${rampDeclarations(MASTERY_RAMP_DARK)}}}`
-  );
+  parts.push(`@media (prefers-color-scheme: dark){:root[data-theme='system']{${rampDeclarations(MASTERY_RAMP_DARK)}}}`);
   for (const theme of COLOR_THEMES) {
     const p = PALETTES[theme];
+    const r = MASTERY_RAMPS[theme];
     parts.push(`:root[data-color-theme='${theme}']{${feelDeclarations(FEELS[theme])}}`);
-    parts.push(`:root[data-color-theme='${theme}']{${declarations(p.light)};color-scheme:light}`);
-    parts.push(`:root[data-color-theme='${theme}'][data-theme='dark']{${declarations(p.dark)};color-scheme:dark}`);
+    parts.push(`:root[data-color-theme='${theme}']{${declarations(p.light)};${rampDeclarations(r.light)};color-scheme:light}`);
+    parts.push(`:root[data-color-theme='${theme}'][data-theme='dark']{${declarations(p.dark)};${rampDeclarations(r.dark)};color-scheme:dark}`);
     parts.push(
       `@media (prefers-color-scheme: dark){:root[data-color-theme='${theme}'][data-theme='system']{${declarations(
         p.dark
-      )};color-scheme:dark}}`
+      )};${rampDeclarations(r.dark)};color-scheme:dark}}`
     );
   }
   return parts.join('\n');

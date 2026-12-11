@@ -41,10 +41,16 @@
     }
   }
   onMount(() => void load());
-  onDestroy(() => clearInterval(timer));
+  // The pause before the next puzzle; a run that ends or restarts must not get the old one's puzzle.
+  let nextTimer: ReturnType<typeof setTimeout> | undefined;
+  onDestroy(() => {
+    clearInterval(timer);
+    clearTimeout(nextTimer);
+  });
 
   function start(m: RushMode) {
     if (!set) return;
+    clearTimeout(nextTimer);
     mode = m;
     previousBest = record.rush[m]?.best ?? 0;
     used = new Set();
@@ -80,7 +86,8 @@
 
   function after(ms: number) {
     moving = true;
-    setTimeout(() => {
+    clearTimeout(nextTimer);
+    nextTimer = setTimeout(() => {
       if (phase === 'run') nextPuzzle();
     }, ms);
   }
@@ -103,6 +110,7 @@
   async function end(reason: 'time' | 'strikes' | 'quit') {
     if (phase !== 'run') return;
     clearInterval(timer);
+    clearTimeout(nextTimer);
     endReason = reason;
     phase = 'over';
     await savePuzzles(recordRush(chess.record.puzzles, mode, score, new Date().toISOString()));

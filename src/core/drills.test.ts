@@ -58,6 +58,12 @@ test('answers are read the way people type them', () => {
   assert.ok(checkDrillAnswer(problem('ip', '192.168.1.64'), ' 192.168.1.64 '));
   assert.ok(!checkDrillAnswer(problem('ip', '192.168.1.64'), '192.168.1.65'));
   assert.ok(checkDrillAnswer(problem('fraction', '7/12'), '14/24'));
+  // German thousands dots, and a prefix written the way it is in a network address.
+  assert.ok(checkDrillAnswer(problem('int', '2048'), '2.048'));
+  assert.ok(checkDrillAnswer(problem('number', '349000', { unit: 'KiB' }), '349.000 KiB'));
+  assert.ok(checkDrillAnswer(problem('number', '2.048'), '2.048'));
+  assert.ok(checkDrillAnswer(problem('int', '26'), '/26'));
+  assert.ok(!checkDrillAnswer(problem('int', '26'), '/25'));
   assert.ok(checkDrillAnswer(problem('fraction', '3/4'), '0.75'));
   assert.ok(checkDrillAnswer(problem('fraction', '-1/6'), '-1/6'));
   assert.ok(checkDrillAnswer(problem('set', '-3, 2'), '2; -3'));

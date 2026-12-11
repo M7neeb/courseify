@@ -105,8 +105,7 @@ export function courseIconRow(courses: Course[], max: number = MAX_COURSE_ICONS)
   return { shown, hidden: Math.max(0, courses.length - shown.length) };
 }
 
-/** Subject colours (teal, green, blue, cyan, orange, red): the course circles pick from these. */
-// One pen colour per course, so a course looks the same everywhere.
+/** Course colours (blue, green, red, teal, purple, orange), one per course so it looks the same everywhere. */
 export const COURSE_ACCENTS = ['#2346b5', '#1f7a4d', '#b8322f', '#0f7480', '#6a46a8', '#a8551d'] as const;
 
 /** A stable accent colour for a course, derived from its id so one course always looks the same. */

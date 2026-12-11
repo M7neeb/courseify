@@ -64,11 +64,14 @@ export function courseGlossary(course: Course): GlossaryEntry[] {
 export function glossaryTerms(entries: readonly GlossaryEntry[], lang: Lang): GlossaryTerm[] {
   const other: Lang = lang === 'de' ? 'en' : 'de';
   const out: GlossaryTerm[] = [];
+  // Units often define the same term again; the first definition is the one kept.
+  const seen = new Set<string>();
   for (const entry of entries) {
     const local = entry.i18n?.[lang];
     const term = plain(local?.term ?? entry.term);
     const definition = local?.definition ?? entry.definition;
-    if (!term || !definition) continue;
+    if (!term || !definition || seen.has(term.toLowerCase())) continue;
+    seen.add(term.toLowerCase());
     const aliases = (local?.aliases ?? entry.aliases ?? []).map(plain).filter(Boolean);
     const otherTerm = entry.i18n?.[other]?.term;
     out.push({

@@ -25,18 +25,21 @@
   let queue = $state<DeckCard[]>([]);
   let revealed = $state(false);
   let missed = $state(new Set<string>());
+  // How many cards this run started with: the whole deck, or only the missed ones when repeating them.
+  let runSize = $state(0);
   $effect(() => {
     const cards = shuffleDeck(deck, seed);
     untrack(() => {
       queue = cards;
+      runSize = cards.length;
       revealed = false;
       missed = new Set();
     });
   });
 
   const card = $derived(queue[0]);
-  const done = $derived(deck.length - new Set(queue.map((c) => c.id)).size);
-  const firstTry = $derived(deck.length - missed.size);
+  const done = $derived(runSize - new Set(queue.map((c) => c.id)).size);
+  const firstTry = $derived(runSize - missed.size);
 
   function answer(knewIt: boolean) {
     if (!card) return;
@@ -49,6 +52,7 @@
     if (onlyMissed) {
       const ids = missed;
       queue = shuffleDeck(deck.filter((c) => ids.has(c.id)), seed + 1);
+      runSize = queue.length;
       missed = new Set();
       revealed = false;
     } else {
@@ -118,10 +122,10 @@
       </div>
     {:else if card}
       <div class="cf-cards-progress">
-        <span class="cf-progress cf-progress-full" role="progressbar" aria-valuemin="0" aria-valuemax={deck.length} aria-valuenow={done} aria-label={t('cards.progress', { done, total: deck.length })}>
-          <span style:width={(done / deck.length) * 100 + '%'}></span>
+        <span class="cf-progress cf-progress-full" role="progressbar" aria-valuemin="0" aria-valuemax={runSize} aria-valuenow={done} aria-label={t('cards.progress', { done, total: runSize })}>
+          <span style:width={(done / runSize) * 100 + '%'}></span>
         </span>
-        <span class="cf-muted cf-small">{t('cards.progress', { done, total: deck.length })}</span>
+        <span class="cf-muted cf-small">{t('cards.progress', { done, total: runSize })}</span>
       </div>
       {#key card.id + ':' + queue.length}
         <button type="button" class="flashcard cf-cards-card" class:revealed onclick={() => (revealed = !revealed)} aria-live="polite">
@@ -142,7 +146,7 @@
     {:else}
       <div class="cf-card cf-cards-done" role="status">
         <h2>{t('cards.doneTitle')}</h2>
-        <p>{t('cards.doneText', { first: firstTry, total: deck.length })}</p>
+        <p>{t('cards.doneText', { first: firstTry, total: runSize })}</p>
         <div class="cf-actions">
           {#if missed.size > 0}
             <button type="button" class="cf-btn cf-btn-primary" onclick={() => again(true)}>{t('cards.repeatMissed', { n: missed.size })}</button>

@@ -12,7 +12,7 @@ import {
   recordMasteryAttempt,
   updateProgress
 } from './state.svelte.ts';
-import { skillIndex, skillPoints, skillTitle } from './mastery.ts';
+import { answerInTest, skillIndex, skillPoints, skillTitle } from './mastery.ts';
 import type { BlockContext } from './types.ts';
 
 export interface StudyItem {
@@ -25,7 +25,8 @@ export interface StudyItem {
 export interface StudyOptions {
   /** Host action for "Continue" at the end of a quiz set. */
   onSetContinue?: () => void;
-  /** Count every answer as a test answer (a course challenge). */
+  /** Count every answer as a test answer (true: a course challenge) or never (false: a practice set).
+   *  Left out, answers in a unit test or the final exam count as test answers. */
   inTest?: boolean;
   /** Allow pasted video and image overrides (only the lesson player shows media). */
   media?: boolean;
@@ -94,8 +95,7 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
     skillTitleFor: (sid) => (course ? skillTitle(course, sid) : sid),
     getSkillMastery: (sid) => app.mastery[courseId]?.skills[sid],
     getSkillPoints: (sid) => skillPoints(app.mastery[courseId], sid),
-    recordMasteryAttempt: (attempt) =>
-      recordMasteryAttempt(courseId, options.inTest ? { ...attempt, inTest: true } : attempt),
+    recordMasteryAttempt: (attempt) => recordMasteryAttempt(courseId, { ...attempt, inTest: answerInTest(item.itemKind, options.inTest) }),
     getModuleMasteryPercent: (mid) => moduleMasteryPercentFor(courseId, mid),
     onSetContinue: options.onSetContinue,
     freshRun: options.freshRun === true,

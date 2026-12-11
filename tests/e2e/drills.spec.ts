@@ -98,5 +98,23 @@ test('the graph plotter draws typed functions with sliders', async ({ page }) =>
   await page.getByLabel('g(x) =').fill('kx - 1');
   await expect(page.locator('path.graph-curve')).toHaveCount(2);
   await expect(page.getByRole('slider', { name: /k = 1/ })).toBeVisible();
+  // Five letters across the functions still draw, each with its own slider.
+  await page.getByLabel('f(x) =').fill('a*x + b');
+  await page.getByLabel('g(x) =').fill('c*x^2 + d + k');
+  await expect(page.locator('path.graph-curve')).toHaveCount(2);
+  await expect(page.getByText("This can't be read yet", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: /k = 1/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/graph-plotter.png' });
+});
+
+test('a sync landing in the middle of a drill keeps the problem and what was typed', async ({ page }) => {
+  await page.goto('./#/drills/subnet-hosts');
+  const answer = page.getByLabel('Your answer');
+  await expect(answer).toBeVisible();
+  const prompt = await page.locator('.drill-prompt').innerText();
+  await answer.fill('12');
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('courseify:synced')));
+  await page.waitForTimeout(300);
+  await expect(page.locator('.drill-prompt')).toHaveText(prompt);
+  await expect(answer).toHaveValue('12');
 });

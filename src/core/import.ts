@@ -105,10 +105,14 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
   const courseMeta = (Array.isArray(b.courseMeta) ? b.courseMeta : []).filter(
     (m): m is Backup['courseMeta'][number] => isObject(m) && typeof m.courseId === 'string'
   );
-  // Trashed courses are optional and leniently checked: keep the ones we can recognise.
-  const trash = (Array.isArray(b.trash) ? b.trash : []).filter(
-    (t): t is TrashedCourse => isObject(t) && typeof t.courseId === 'string' && isObject(t.course)
-  );
+  // Trashed courses are optional; a damaged one is left out rather than restored, since the Trash
+  // page opens and counts down every entry it holds.
+  const trash: TrashedCourse[] = [];
+  for (const t of Array.isArray(b.trash) ? b.trash : []) {
+    if (!isObject(t) || typeof t.courseId !== 'string' || typeof t.deletedAt !== 'string' || Number.isNaN(Date.parse(t.deletedAt))) continue;
+    const check = validateCourse(t.course);
+    if (check.ok && check.course) trash.push({ ...(t as unknown as TrashedCourse), course: check.course });
+  }
   // Mastery is optional too: keep records that carry a course id and a skills map.
   const mastery = (Array.isArray(b.mastery) ? b.mastery : []).filter(
     (m): m is CourseMastery => isObject(m) && typeof m.courseId === 'string' && isObject(m.skills) && Array.isArray(m.mistakes)

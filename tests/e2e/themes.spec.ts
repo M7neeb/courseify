@@ -26,8 +26,32 @@ test('picking a theme recolours the app, changes its type and is kept after a re
   await page.locator('[data-theme-tile="harbour"]').click();
   expect(await page.evaluate(css, '--accent')).toBe('#0d5c6b');
   await expect(page.locator('h1').first()).toHaveCSS('font-family', /Atkinson Hyperlegible/);
-  // The phone's status bar follows the header.
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
+  // The phone's status bar follows the header, which in Harbour is a sea-green band.
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0d4f5c');
+  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(13, 79, 92)');
+});
+
+test('the themes differ in shape, not only in colour', async ({ page }) => {
+  const pick = async (theme: string) => {
+    await page.goto('./#/settings');
+    await page.locator(`[data-theme-tile="${theme}"]`).click();
+    await page.goto('./#/stats');
+  };
+  // Ink: a black top bar, square corners and heavy outlines.
+  await pick('ink');
+  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(20, 20, 20)');
+  await expect(page.locator('.cf-card').first()).toHaveCSS('border-top-width', '2px');
+  await expect(page.locator('.cf-card').first()).toHaveCSS('border-top-left-radius', '0px');
+  // Paper: the bar is the page, with a double rule under it; no highlighter on titles.
+  await pick('paper');
+  await expect(page.locator('.cf-header')).toHaveCSS('border-bottom-style', 'double');
+  await expect(page.locator('h1').first()).toHaveCSS('text-decoration-line', 'none');
+  // Harbour: no outlines, a soft shadow and round buttons.
+  await pick('harbour');
+  await expect(page.locator('.cf-card').first()).toHaveCSS('box-shadow', /10px 28px/);
+  // Notebook keeps its highlighter.
+  await pick('default');
+  await expect(page.locator('h1').first()).toHaveCSS('text-decoration-line', 'underline');
 });
 
 test('Board looks like the Games area, and the Games area looks the same in every theme', async ({ page }) => {
@@ -36,7 +60,7 @@ test('Board looks like the Games area, and the Games area looks the same in ever
   await page.locator('[data-theme-tile="board"]').click();
   expect(await page.evaluate(css, '--bg')).toBe('#302e2b');
   expect(await page.evaluate(css, '--accent')).toBe('#81b64c');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#262522');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1f1e1b');
 
   for (const theme of ['harbour', 'paper']) {
     await page.goto('./#/settings');

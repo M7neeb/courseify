@@ -262,6 +262,10 @@ test('a unit can be picked; the choice is kept, and leaving a started round coun
   await page.goto('./#/games/wordguess');
   const courses = await page.getByTestId('study-course').locator('option').evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
   const other = courses.find((c) => c && c !== 'elektrotechnik-grundlagen')!;
+  // Letters typed into the old round must not carry over into the new one.
+  await currentRound(page, 'wordguess');
+  await page.keyboard.type('ZZ');
+  await expect(page.locator('.cf-guess-box.filled')).toHaveCount(2);
   // A real tap leaves the list focused; selectOption alone does not.
   await page.getByTestId('study-course').focus();
   await page.getByTestId('study-course').selectOption(other);

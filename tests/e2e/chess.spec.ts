@@ -73,6 +73,9 @@ test('add the chess course and step through a worked example', async ({ page }) 
 
 test('solve a puzzle by playing the moves, and a wrong move is taken back', async ({ page }) => {
   await addChess(page);
+  // A later unit's practice: open the course in free order first, as a learner would have to.
+  await page.goto('./#/settings/chess-to-1000');
+  await page.getByLabel(/^Lesson gating/).selectOption('free');
   await page.goto('./#/exercise/chess-to-1000/u2-fork');
   const puzzle = page.getByTestId('chess-puzzle');
   await expect(puzzle).toBeVisible();
@@ -102,6 +105,9 @@ test('solve a puzzle by playing the moves, and a wrong move is taken back', asyn
 
 test('a hint marks the piece, and the full solution plays itself', async ({ page }) => {
   await addChess(page);
+  // A later unit's practice: open the course in free order first, as a learner would have to.
+  await page.goto('./#/settings/chess-to-1000');
+  await page.getByLabel(/^Lesson gating/).selectOption('free');
   await page.goto('./#/exercise/chess-to-1000/u3-mate1');
   const puzzle = page.getByTestId('chess-puzzle');
   const q = questions.get((await puzzle.getAttribute('data-question'))!)!;

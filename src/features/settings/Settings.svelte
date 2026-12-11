@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dayKey } from '../../core/activity.ts';
   // App settings, or one course's own settings when a course id is given (#/settings/<courseId>).
   // In course scope only the learning options show; each one the course sets for itself is marked
   // and can go back to following the app setting.
@@ -39,7 +40,7 @@
   const backup = $derived(backupStatus(app.settings.lastBackupAt));
   const trashCount = $derived(Object.keys(app.trash).length);
   const STYLE_NAMES = Object.keys(STUDY_STYLES) as StudyStyle[];
-  const style = $derived(currentStudyStyle(s));
+  const style = $derived(currentStudyStyle(s, scope !== null));
   const LAYOUTS: LayoutMode[] = ['standard', 'simple', 'detailed', 'compact'];
 
   const customCourses = $derived(
@@ -91,7 +92,7 @@
     await updateSettings({ lastBackupAt: new Date().toISOString() });
     try {
       const data = await exportBackup();
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = dayKey(new Date());
       downloadJson(`courseify-backup-${stamp}.json`, data);
       showToast(t('settings.backupDone'));
     } catch {

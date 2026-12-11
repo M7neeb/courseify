@@ -9,6 +9,7 @@
   import { retrievability } from '../../core/srs.ts';
   import { courseSkills, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
   import { FINAL_EXAM_ITEM_ID } from '../../core/course-utils.ts';
+  import { skillGate } from '../../core/gating.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import type { Block, BlockContext } from '../../core/types.ts';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
@@ -65,7 +66,7 @@
   const ctx = $derived.by<BlockContext | undefined>(() => {
     const s = skill;
     if (!course || !s) return undefined;
-    return studyContext(courseId, { lessonId: s.itemId, itemKind: kindOf(s.itemId), moduleId: s.moduleId }, { onSetContinue: backToLesson, freshRun: true });
+    return studyContext(courseId, { lessonId: s.itemId, itemKind: kindOf(s.itemId), moduleId: s.moduleId }, { onSetContinue: backToLesson, freshRun: true, inTest: false });
   });
 
   function newSet() {
@@ -81,6 +82,8 @@
   }
 
   const tier = $derived(tierForPoints(skillPoints(app.mastery[courseId], skillId)));
+  // Practising a locked lesson would raise its mastery past the lock, so it waits like the lesson does.
+  const locked = $derived(course ? skillGate(course, app.mastery[courseId], skillId, courseSettings(courseId).gatingMode).locked : false);
   const unitIndex = $derived(course && skill?.moduleId ? course.modules.findIndex((m) => m.id === skill.moduleId) : -1);
 
   function label(): string {
@@ -120,7 +123,12 @@
       </div>
     </header>
 
-    {#if !block || !ctx}
+    {#if locked}
+      <div class="cf-card" data-testid="exercise-locked">
+        <p><NavIcon name="lock" size={15} /> {t('exercise.locked')}</p>
+        <button type="button" class="cf-btn cf-btn-secondary" onclick={backToLesson}>{t('exercise.back')}</button>
+      </div>
+    {:else if !block || !ctx}
       <div class="cf-card">
         <p>{t('exercise.empty')}</p>
         <button type="button" class="cf-btn cf-btn-secondary" onclick={backToLesson}>{t('exercise.back')}</button>

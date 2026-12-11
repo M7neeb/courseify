@@ -14,7 +14,7 @@
   let yMax = $state(8);
 
   /** Letters other than x used in the functions become sliders from -5 to 5. */
-  const paramNames = $derived([...new Set(exprs.flatMap((e) => freeLetters(e)))].sort().slice(0, 4));
+  const paramNames = $derived([...new Set(exprs.flatMap((e) => freeLetters(e)))].sort());
   const params = $derived<GraphParam[]>(paramNames.map((name) => ({ name, min: -5, max: 5, step: 0.1, value: 1 })));
 
   const parsed = $derived(

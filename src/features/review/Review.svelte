@@ -4,7 +4,6 @@
   // wrong). Each practice run is frozen when it starts, so answering never reshuffles it.
   import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { groupMistakes, indexQuestions, listMistakes, mistakesToBlock, type MistakeEntry } from '../../core/mistakes.ts';
-  import { FINAL_EXAM_ITEM_ID, testItemId } from '../../core/course-utils.ts';
   import { dueCards, examBoost, reviewedToday, todayQueue, type DueCard } from '../../core/srs.ts';
   import { examFocus } from '../../core/goals.ts';
   import { dayKey } from '../../core/activity.ts';
@@ -66,21 +65,17 @@
     return { id: 'review-due-' + courseId, type: 'quiz', questions };
   }
 
+  // Mistakes from different lessons and tests are practised together, so the set has its own id
+  // instead of borrowing the first mistake's. Each question still counts for the skill it belongs to,
+  // and like any practice it never costs a skill a tier.
   function mistakeCtx(entries: MistakeEntry[]): BlockContext | undefined {
     const first = entries[0];
     if (!first) return undefined;
-    const course = getCourse(first.courseId);
-    const itemId = first.itemId;
-    const itemKind: 'lesson' | 'test' | 'exam' =
-      itemId === FINAL_EXAM_ITEM_ID ? 'exam' : itemId.endsWith(':test') ? 'test' : 'lesson';
-    const moduleId = course
-      ? (course.modules.find((m) => m.id === itemId || testItemId(m.id) === itemId || m.lessons.some((l) => l.id === itemId))?.id ?? null)
-      : null;
-    return studyContext(first.courseId, { lessonId: itemId, itemKind, moduleId }, { onSetContinue: stop, freshRun: true });
+    return studyContext(first.courseId, { lessonId: 'review', itemKind: 'lesson', moduleId: null }, { onSetContinue: stop, freshRun: true, inTest: false });
   }
 
   function dueCtx(courseId: string): BlockContext {
-    return studyContext(courseId, { lessonId: 'review', itemKind: 'lesson', moduleId: null }, { onSetContinue: stop, freshRun: true });
+    return studyContext(courseId, { lessonId: 'review', itemKind: 'lesson', moduleId: null }, { onSetContinue: stop, freshRun: true, inTest: false });
   }
 
   /** The prompt as plain text for the list (puzzle prompts start with bold Markdown). */

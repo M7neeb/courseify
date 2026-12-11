@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { daysBetween, examFocus, examPlan, longestStreak, MILESTONES, milestoneStates, weekReport, weekStart, type MilestoneInput } from './goals.ts';
+import { daysBetween, examFocus, examPlan, longestStreak, readiness, MILESTONES, milestoneStates, weekReport, weekStart, type MilestoneInput } from './goals.ts';
 import type { Course } from './types.ts';
 
 const lesson = (id: string, filled = true) => ({ id, title: id, blocks: filled ? [{ id: id + '-b', type: 'text' }] : [] });
@@ -77,9 +77,9 @@ test('milestones are earned from real numbers and new ones are reported once', (
 
 test('readiness mixes lessons done with skill points, and the plan carries it', () => {
   const progress = { completedLessons: ['l1', 'l2'] } as never;
-  // No skill points yet: 2 of 4 lessons done = 40% of the lesson half... the skill half is still empty.
+  // Reading-only lessons have no skills to master, so readiness is the share of lessons done.
   const plan = examPlan(course, progress, '2026-10-30', '2026-10-22')!;
-  assert.ok(plan.readiness >= 0 && plan.readiness <= 40);
+  assert.equal(plan.readiness, 50);
   const all = examPlan(course, { completedLessons: ['l1', 'l2', 'l3', 'l4'] } as never, '2026-10-30', '2026-10-22')!;
   assert.ok(all.readiness > plan.readiness);
 });
@@ -93,4 +93,27 @@ test('exam focus lists courses with a future exam date, nearest first', () => {
   ]);
   assert.deepEqual(examFocus([course], { c: { examDate: '2026-10-01' } }, '2026-10-22'), []);
   assert.deepEqual(examFocus([course], {}, '2026-10-22'), []);
+});
+
+test('a course with a reading-only lesson can still reach 100% readiness', () => {
+  const now = new Date('2026-12-01T12:00:00.000Z');
+  const quiz = (id: string) => ({ id: `${id}-quiz`, type: 'quiz', questions: [{ id: `${id}-q`, kind: 'true-false', prompt: 'p', answer: true }] });
+  const course = {
+    schemaVersion: 2,
+    id: 'r',
+    title: 'R',
+    modules: [{ id: 'm', title: 'M', lessons: [
+      { id: 'read', title: 'Read', blocks: [{ id: 'read-t', type: 'text', markdown: 'Just reading.' }] },
+      { id: 'a', title: 'A', blocks: [quiz('a')] }
+    ] }]
+  } as unknown as Course;
+  const mastery = {
+    courseId: 'r',
+    skills: { a: { skillId: 'a', points: 100, firstTry: {}, streak: 0, updatedAt: now.toISOString(), lastPracticed: now.toISOString() } },
+    mistakes: [],
+    reviews: {},
+    updatedAt: now.toISOString()
+  } as never;
+  const progress = { courseId: 'r', courseVersion: 1, completedLessons: ['read', 'a'], answers: {}, videoOverrides: {}, lastOpened: now.toISOString() };
+  assert.equal(readiness(course, progress, mastery, now), 100);
 });

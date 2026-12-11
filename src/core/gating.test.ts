@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateForItem, weakestSkillInModule } from './gating.ts';
-import { MASTERY } from './mastery.ts';
+import { gateForItem, skillGate, weakSkillToPractise, weakestSkillInModule } from './gating.ts';
+import { MASTERY, skillPoints } from './mastery.ts';
+import { scheduleCard } from './srs.ts';
 import { FINAL_EXAM_ITEM_ID, flattenCourse } from './course-utils.ts';
 import type { Course, CourseMastery, SkillMastery } from './types.ts';
 
@@ -180,4 +181,37 @@ test('free mode never marks an already-open item as recommended', () => {
   assert.equal(first.locked, false);
   assert.equal(first.kind, 'open');
   assert.equal(first.recommended, undefined);
+});
+
+test('a fading skill never locks a unit that was already open', () => {
+  // Module 1 averages (100 + 70) / 2 = 85%: Module 2 is open. Then l1 is long forgotten: shown as 80, still earned 100.
+  const long = new Date(Date.now() - 400 * 86_400_000);
+  const card = scheduleCard(undefined, 'l1q1', 'l1', { correct: true, usedHint: false }, long);
+  const m = masteryOf({ l1: MASTERY.points.mastered, l2: 70 });
+  m.cards = { l1q1: card };
+  const c = course();
+  assert.equal(skillPoints(m, 'l1'), MASTERY.points.proficient, 'the skill is fading');
+  assert.equal(gateForItem(c, m, item(c, 'm2l1')).locked, false);
+});
+
+test('a lesson without questions does not let the next lesson skip the one before it', () => {
+  const c = course();
+  c.modules[0]!.lessons.splice(1, 0, { id: 'read', title: 'Reading only', blocks: [{ id: 'txt', type: 'text', markdown: 'Read me.' }] });
+  // l1 not started: the reading lesson and l2 behind it both stay closed.
+  assert.equal(gateForItem(c, masteryOf({}), item(c, 'l2')).locked, true);
+  assert.equal(gateForItem(c, masteryOf({ l1: MASTERY.points.familiar }), item(c, 'l2')).locked, false);
+});
+
+test('a locked lesson cannot be practised either; free mode only recommends', () => {
+  const c = course();
+  assert.equal(skillGate(c, masteryOf({}), 'l2').locked, true);
+  assert.equal(skillGate(c, masteryOf({}), 'l1').locked, false);
+  assert.equal(skillGate(c, masteryOf({ l1: MASTERY.points.familiar }), 'l2').locked, false);
+  assert.equal(skillGate(c, masteryOf({}), 'l2', 'free').locked, false);
+});
+
+test('"Practise weak skills" has nothing to offer once every lesson in the unit is Mastered', () => {
+  const c = course();
+  assert.equal(weakSkillToPractise(c, masteryOf({ l1: 100, l2: 60 }), 'm1'), 'l2');
+  assert.equal(weakSkillToPractise(c, masteryOf({ l1: 100, l2: 100 }), 'm1'), undefined);
 });

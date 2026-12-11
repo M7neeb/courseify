@@ -39,6 +39,7 @@
   const rows = $derived(round ? keyboardRows(langOf(round.courseId), term?.letters) : []);
   const marks = $derived(term ? keyMarks(term.letters, guesses) : new Map());
   let typed = $state<string[]>([]);
+  keeper.onNewRound = () => (typed = []);
   let shake = $state(false);
 
   function letter(ch: string) {
@@ -79,7 +80,6 @@
   }
 
   async function again() {
-    typed = [];
     previous = term?.id;
     await keeper.next();
   }

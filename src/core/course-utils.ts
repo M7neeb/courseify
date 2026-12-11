@@ -99,3 +99,19 @@ export function isNewerVersion(candidate: string | number | undefined, installed
   if (!Number.isFinite(a)) return false;
   return a > (Number.isFinite(b) ? b : 0);
 }
+
+/**
+ * The tags shown for a course: the learner's own, else the ones in the course file. The file may
+ * repeat a tag or hold something that is not text, and the library lists each tag once.
+ */
+export function courseTags(course: Course, own: unknown): string[] {
+  const raw = own ?? course.meta?.tags ?? [];
+  if (!Array.isArray(raw)) return [];
+  const seen = new Map<string, string>();
+  for (const tag of raw) {
+    if (typeof tag !== 'string' || tag.trim() === '') continue;
+    const key = tag.trim().toLowerCase();
+    if (!seen.has(key)) seen.set(key, tag.trim());
+  }
+  return [...seen.values()];
+}

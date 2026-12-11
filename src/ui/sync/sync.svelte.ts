@@ -170,10 +170,13 @@ async function exchange(token: string): Promise<boolean> {
     const localChanged = !sameData(merged, local);
     const remoteChanged = !remote || !sameData(merged, remote);
 
+    // The saves the merged data includes. Anything saved after this point still has to go up.
+    let included = writesBefore;
     if (localChanged) {
       // The learner saved something while this merge ran: merge again so it is not lost.
       if (storage.writeCount() !== writesBefore) continue;
       await storage.applySyncData(merged);
+      included = storage.writeCount();
       await reloadAll();
       window.dispatchEvent(new CustomEvent(SYNCED_EVENT));
     }
@@ -190,7 +193,7 @@ async function exchange(token: string): Promise<boolean> {
       };
       await upload(token, JSON.stringify(file), remoteFile);
     }
-    writesAtLastSync = storage.writeCount();
+    writesAtLastSync = included;
     return localChanged;
   }
   throw new Error('busy');

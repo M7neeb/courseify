@@ -99,11 +99,23 @@ export function skillPoints(mastery: CourseMastery | undefined, skillId: string,
   return retention !== undefined && retention < SRS.decayBelow ? MASTERY.points.proficient : points;
 }
 
+/**
+ * The first-try results that still count: when the course says which questions a skill has now, answers
+ * to questions an update removed or moved elsewhere are left out.
+ */
+function currentFirstTry(firstTry: Record<string, boolean>, questionIds?: readonly string[]): boolean[] {
+  if (!questionIds) return Object.values(firstTry);
+  const current = new Set(questionIds);
+  return Object.entries(firstTry)
+    .filter(([id]) => current.has(id))
+    .map(([, solved]) => solved);
+}
+
 /** Share of a skill's questions solved on the first try. */
-export function accuracyOf(state: SkillMastery | undefined, totalQuestions: number): number {
+export function accuracyOf(state: SkillMastery | undefined, totalQuestions: number, questionIds?: readonly string[]): number {
   if (!state) return 0;
   const total = Math.max(1, Math.floor(totalQuestions));
-  const solved = Object.values(state.firstTry).filter(Boolean).length;
+  const solved = currentFirstTry(state.firstTry, questionIds).filter(Boolean).length;
   return solved / total;
 }
 
@@ -117,6 +129,8 @@ export interface MasteryOutcome {
   inTest: boolean;
   /** How many questions the skill has in total, from the course content. */
   totalQuestions: number;
+  /** The skill's question ids in the current course, so answers to removed questions stop counting. */
+  questionIds?: readonly string[];
   /** The first answer to this question in this set, not a retry after a miss in the same set. */
   freshTry?: boolean;
 }
@@ -142,8 +156,9 @@ export function applyOutcome(
   firstTry[outcome.questionId] = outcome.freshTry === true && clean ? true : (firstTry[outcome.questionId] ?? true) && clean;
 
   const total = Math.max(1, Math.floor(outcome.totalQuestions));
-  const attempted = Object.keys(firstTry).length;
-  const solved = Object.values(firstTry).filter(Boolean).length;
+  const counted = currentFirstTry(firstTry, outcome.questionIds);
+  const attempted = counted.length;
+  const solved = counted.filter(Boolean).length;
   const accuracy = solved / total;
 
   let points: number;
@@ -173,6 +188,15 @@ export function applyOutcome(
     timesMissed: (state.timesMissed ?? 0) + (outcome.correct ? 0 : 1),
     updatedAt: now.toISOString()
   };
+}
+
+/**
+ * Whether an answer is graded as a test answer: inside a unit test or the final exam, yes; in a lesson
+ * or a practice set, no. A screen can say so outright (a course challenge always is, a practice set
+ * never is). It depends on where the question is answered, not on which lesson's skill it names.
+ */
+export function answerInTest(where: 'lesson' | 'test' | 'exam', screenSays?: boolean): boolean {
+  return screenSays ?? where !== 'lesson';
 }
 
 function practicePoints(accuracy: number, attempted: boolean): number {
@@ -218,8 +242,15 @@ export function courseSkills(course: Course): Skill[] {
     if (!skill) {
       skill = { id, moduleId, lessonId, title, itemId, questionIds: [] };
       byId.set(id, skill);
-    } else if (skill.title === undefined && title !== undefined) {
-      skill.title = title;
+    } else {
+      if (skill.title === undefined && title !== undefined) skill.title = title;
+      // An earlier question may have named this lesson before the lesson itself came up: the lesson
+      // still owns its skill.
+      if (lessonId !== null && id === lessonId && skill.lessonId === null) {
+        skill.lessonId = lessonId;
+        skill.itemId = itemId;
+        skill.moduleId = moduleId;
+      }
     }
     return skill;
   }
@@ -262,7 +293,6 @@ export function moduleSkills(course: Course, moduleId: string): Skill[] {
   return courseSkills(course).filter((skill) => skill.moduleId === moduleId);
 }
 
-/** A skill that has no questions cannot be practised, so it never blocks progress. */
 /**
  * A skill the learner masters: one lesson with questions. Questions in a unit test or final exam
  * that name no lesson form a group of their own; they are asked, but they are not a skill, so every
@@ -280,17 +310,22 @@ export function moduleMasterySkills(course: Course, moduleId: string): Skill[] {
   return moduleSkills(course, moduleId).filter(isMasterable);
 }
 
-/** Earned / maximum mastery points over a module, 0-1. A module with nothing to master is 1. */
-export function moduleMasteryRatio(course: Course, mastery: CourseMastery | undefined, moduleId: string): number {
+/**
+ * Earned / maximum mastery points over a module, 0-1. A module with nothing to master is 1.
+ * `faded` (the default) counts fading skills at Proficient, as the screens show them; gates pass false
+ * and count what was earned, so a fading skill never locks a unit again.
+ */
+export function moduleMasteryRatio(course: Course, mastery: CourseMastery | undefined, moduleId: string, faded = true): number {
   const skills = moduleMasterySkills(course, moduleId);
   if (skills.length === 0) return 1;
   const maximum = skills.length * MASTERY.points.mastered;
-  const earned = skills.reduce((sum, skill) => sum + skillPoints(mastery, skill.id), 0);
+  const points = faded ? skillPoints : storedPoints;
+  const earned = skills.reduce((sum, skill) => sum + points(mastery, skill.id), 0);
   return earned / maximum;
 }
 
-export function moduleMasteryPercent(course: Course, mastery: CourseMastery | undefined, moduleId: string): number {
-  return Math.round(moduleMasteryRatio(course, mastery, moduleId) * 100);
+export function moduleMasteryPercent(course: Course, mastery: CourseMastery | undefined, moduleId: string, faded = true): number {
+  return Math.round(moduleMasteryRatio(course, mastery, moduleId, faded) * 100);
 }
 
 /** The mastery points a module's skills can collectively award (100 for every masterable lesson). */

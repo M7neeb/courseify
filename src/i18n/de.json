@@ -306,6 +306,7 @@
   "exercise.repeats": "Diese Fertigkeit hat weniger Fragen als ein ganzer Satz, deshalb wiederholen sich einige Fragen.",
   "exercise.notFound": "Diese Fertigkeit wurde nicht gefunden.",
   "exercise.empty": "Für diese Fertigkeit gibt es noch keine Fragen zum Üben.",
+  "exercise.locked": "Diese Lektion ist noch gesperrt. Schalte sie zuerst frei, dann kannst du sie üben.",
   "exercise.newSet": "Neuer Satz",
   "exercise.back": "Zurück zur Lektion",
   "exercise.noCourse": "Dieser Kurs wurde nicht gefunden.",

@@ -14,7 +14,7 @@
     showToast,
     updateSettings
   } from '../../core/state.svelte.ts';
-  import { courseProgressPercent, flattenCourse } from '../../core/course-utils.ts';
+  import { courseProgressPercent, courseTags, flattenCourse } from '../../core/course-utils.ts';
   import { backupStatus } from '../../core/backup.ts';
   import type { Course } from '../../core/types.ts';
   import { lessonQuestionCount, shows } from '../../core/layout.ts';
@@ -80,8 +80,7 @@
   }
 
   function tagsFor(course: Course): string[] {
-    const tags = app.meta[course.id]?.tags ?? course.meta?.tags ?? [];
-    return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string') : [];
+    return courseTags(course, app.meta[course.id]?.tags);
   }
 
   function formatDate(iso: string): string {

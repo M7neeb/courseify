@@ -7,7 +7,7 @@
     MINES_LEVELS, chord, emptyBoard, isLost, isOver, isWon, minesLeft, minesSize, numbers, reveal, safeSquare, toggleFlag,
     type MinesBoard, type MinesLevel
   } from '../../core/minesweeper.ts';
-  import { formatTime, recordMines, type MinesSave } from '../../core/arcade.ts';
+  import { formatTime, recordMines, takeBackMines, type MinesSave } from '../../core/arcade.ts';
   import { arcadeRecord, chess, saveArcade } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -114,14 +114,15 @@
     open(i);
   }
 
-  function takeBack() {
+  async function takeBack() {
     if (!beforeBoom) return;
     game.board = beforeBoom;
     game.undoUsed = true;
     beforeBoom = null;
     result = null;
     resumedAt = Date.now();
-    void persist();
+    await saveArcade(takeBackMines(arcadeRecord()));
+    await persist();
   }
 
   function newGame(level = game.level) {

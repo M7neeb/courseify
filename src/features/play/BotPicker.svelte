@@ -11,7 +11,7 @@
   import BotAvatar from '../../ui/chess/BotAvatar.svelte';
   import MiniBoard from '../../ui/chess/MiniBoard.svelte';
   import { newGame, watchEngineStatus, type EngineStatus } from '../../ui/chess/stockfish.ts';
-  import { applyRating, chess, deleteGame, newGameId, saveGame, unfinishedGame } from './chessStore.svelte.ts';
+  import { chess, deleteGame, newGameId, saveFinishedGame, saveGame, unfinishedGame } from './chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   const PREF_KEY = 'courseify:chessBot';
@@ -82,13 +82,8 @@
     if (waiting) {
       if (waiting.moves.length < 2) await deleteGame(waiting.id);
       else {
-        const given = { ...waiting, result: 'lost' as const, reason: 'resign', finishedAt: new Date().toISOString() };
-        await saveGame(given);
         // A rated game given up this way counts like a resignation.
-        if (given.rated) {
-          const outcome = await applyRating(given);
-          if (outcome) await saveGame({ ...given, ...outcome });
-        }
+        await saveFinishedGame({ ...waiting, result: 'lost', reason: 'resign', finishedAt: new Date().toISOString() });
       }
     }
     const id = newGameId();

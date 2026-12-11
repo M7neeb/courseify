@@ -20,6 +20,8 @@ export class RoundKeeper {
   helpOffNext = $state(false);
   now = $state(Date.now());
   readonly choices: CourseChoice[];
+  /** Clears what a game keeps on screen for one round (letters typed, a peek used). */
+  onNewRound: (() => void) | null = null;
   private resumedAt = Date.now();
 
   /**
@@ -93,6 +95,7 @@ export class RoundKeeper {
     const help = !!old && old.help && !this.helpOffNext;
     this.helpOffNext = false;
     this.end = null;
+    this.onNewRound?.();
     this.round = this.make(courseId, moduleId, help);
     this.resumedAt = Date.now();
     this.now = Date.now();

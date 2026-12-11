@@ -2,7 +2,7 @@
 // the screens pass in what they read from the app state.
 
 import { dayKey, lastDays, type ActivityDay } from './activity.ts';
-import { courseSkills, skillPoints } from './mastery.ts';
+import { courseSkills, isMasterable, skillPoints } from './mastery.ts';
 import type { ExamFocus } from './srs.ts';
 import type { Course, CourseMastery, CourseProgress } from './types.ts';
 
@@ -43,13 +43,13 @@ export function lessonsLeft(course: Course, progress: CourseProgress | undefined
   return left;
 }
 
-/** The plan for a course with an exam date, or null when there is none or it has passed. */
 /** How ready a course is, 0-100: 40% lessons done, 60% average skill points (fading counted). */
 export function readiness(course: Course, progress: CourseProgress | undefined, mastery: CourseMastery | undefined, now: Date = new Date()): number {
   let total = 0;
   for (const m of course.modules) for (const l of m.lessons) if (l.blocks.length > 0) total += 1;
   const lessonShare = total === 0 ? 0 : (total - lessonsLeft(course, progress)) / total;
-  const skills = courseSkills(course);
+  // A reading-only lesson has nothing to master, so it would hold readiness below 100 for good.
+  const skills = courseSkills(course).filter(isMasterable);
   if (skills.length === 0) return Math.round(lessonShare * 100);
   const points = skills.reduce((sum, s) => sum + skillPoints(mastery, s.id, now), 0) / skills.length;
   return Math.round((0.4 * lessonShare + 0.6 * (points / 100)) * 100);

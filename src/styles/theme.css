@@ -18,6 +18,9 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --shadow-card: none;
+  /* Boxes that hold a section (cards, settings groups, questions). Themes change all of them at once. */
+  --panel-border: 1px solid var(--line);
+  --panel-shadow: none;
   --shadow-float: 0 12px 32px rgb(29 36 51 / 0.16), 0 2px 6px rgb(29 36 51 / 0.08);
   --marker: #ffe36e;
   --cf-band: var(--surface);
@@ -224,7 +227,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 /* ---------- mastery icons and legend ---------- */
 .mastery-icon {
   display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
-  border-radius: 5px; border: 2px solid var(--mastery-not-started); background: var(--surface); color: #fff;
+  border-radius: 5px; border: 2px solid var(--mastery-not-started); background: var(--surface); color: var(--mastery-mark, #fff);
 }
 .mastery-icon[data-tier='attempted'] { border-color: var(--mastery-attempted); }
 .mastery-icon[data-tier='familiar'] {
@@ -271,7 +274,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-weak { margin-top: 16px; }
 .cf-unit-mobile-list { display: none; }
 
-.cf-card { margin-top: 20px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.cf-card { margin-top: 20px; padding: 24px 28px; background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
 .cf-card h2 { margin: 0 0 10px; font-size: 1.4rem; }
 .cf-card > p:last-child { margin-bottom: 0; }
 .cf-card-sub { margin: 18px 0 8px; font-size: 0.9rem; font-weight: 700; color: var(--muted); }
@@ -531,7 +534,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 /* ---------- progress page: mastery by subject ---------- */
 .cf-stat-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
 .cf-progress-page > .cf-week { margin-bottom: 12px; }
-.cf-stat-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.cf-stat-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
 
 .cf-stat-label { margin: 0; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
 .cf-stat-value { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -926,7 +929,7 @@ p.code-error { color: var(--bad); font-weight: 700; }
 
 /* The drill index: two columns of entries, like a contents page in a notebook. */
 .drills-group { margin: 1.6rem 0 0.3rem; font-size: 1.15rem; }
-.drills-list { list-style: none; margin: 0; padding: 6px 10px; display: grid; column-gap: 24px; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.drills-list { list-style: none; margin: 0; padding: 6px 10px; display: grid; column-gap: 24px; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
 .drills-list li { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .drills-item {
   display: grid; align-content: start; gap: 0.1rem; height: 100%; padding: 0.7rem 0.6rem; border-radius: var(--radius-ctl); color: var(--ink); text-decoration: none;
@@ -1304,9 +1307,8 @@ input[type='range'] { accent-color: var(--accent); }
 
 /* ---------- settings-style sections: the heading sits inside the box ---------- */
 fieldset {
-  padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg);
-  background: var(--surface); gap: 14px;
-}
+  padding: 20px 22px 22px; border: var(--panel-border); border-radius: var(--radius-lg);
+  background: var(--surface); gap: 14px; box-shadow: var(--panel-shadow); }
 fieldset > legend {
   float: left; width: 100%; margin: 0 0 2px; padding: 0;
   font-size: 1.12rem; font-weight: 700; color: var(--ink);

@@ -5,7 +5,7 @@
   import ArcadeHead from './ArcadeHead.svelte';
   import { typingIn } from '../../ui/keys.ts';
   import { canMove, fromGrid, highest, move, newTiles, spawn, toGrid, type Direction, type Tile } from '../../core/game2048.ts';
-  import { record2048, type Save2048 } from '../../core/arcade.ts';
+  import { record2048, takeBack2048, type Save2048 } from '../../core/arcade.ts';
   import { arcadeRecord, chess, saveArcade } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -68,14 +68,16 @@
     await saveArcade(rec, true);
   }
 
-  function undo() {
+  async function undo() {
     if (!help || !prev) return;
+    const counted = ended;
     tiles = prev.tiles;
     score = prev.score;
     prev = null;
     over = false;
     ended = false;
-    void persist();
+    if (counted) await saveArcade(takeBack2048(arcadeRecord()));
+    await persist();
   }
 
   function newGame() {

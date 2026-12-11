@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {
   MASTERY,
   accuracyOf,
+  answerInTest,
   applyOutcome,
   courseSkills,
   emptySkillMastery,
   moduleMasteryPercent,
+  moduleMasterySkills,
   moduleMasteryPool,
   moduleMasteryRatio,
   pointsForTier,
@@ -281,4 +283,49 @@ test('a module can award one hundred mastery points per masterable lesson', () =
   const c = course();
   assert.equal(moduleMasteryPool(c, 'm1'), 200);
   assert.equal(moduleMasteryPool(c, 'nope'), 0);
+});
+
+test('a question naming a later lesson as its skill does not take that lesson away', () => {
+  const tf = (id: string, skillId?: string) => ({ id, kind: 'true-false', prompt: `${id}?`, answer: true, ...(skillId ? { skillId } : {}) });
+  const c = {
+    schemaVersion: 2,
+    id: 'c',
+    title: 'C',
+    modules: [
+      {
+        id: 'm1',
+        title: 'M1',
+        lessons: [
+          { id: 'a', title: 'A', blocks: [{ id: 'qa', type: 'quiz', questions: [tf('a1'), tf('a2', 'b')] }] },
+          { id: 'b', title: 'B', blocks: [{ id: 'qb', type: 'quiz', questions: [tf('b1')] }] }
+        ]
+      }
+    ]
+  } as unknown as Course;
+  const b = courseSkills(c).find((s) => s.id === 'b');
+  assert.equal(b?.lessonId, 'b');
+  assert.equal(b?.itemId, 'b');
+  assert.deepEqual(b?.questionIds.sort(), ['a2', 'b1']);
+  assert.deepEqual(moduleMasterySkills(c, 'm1').map((s) => s.id).sort(), ['a', 'b']);
+});
+
+test('answers to questions a course update removed do not count toward a skill', () => {
+  const old: Record<string, boolean> = {};
+  for (let i = 1; i <= 7; i++) old[`old${i}`] = true;
+  const state = { ...emptySkillMastery('s', new Date(AT)), points: MASTERY.points.attempted, firstTry: old };
+  const ids = ['n1', 'n2', 'n3', 'n4', 'n5'];
+  const next = applyOutcome(state, { questionId: 'n1', correct: true, usedHint: false, inTest: false, totalQuestions: 5, questionIds: ids });
+  // One of five current questions: Attempted, not Proficient from 8 / 5.
+  assert.ok(next.points < MASTERY.points.familiar, `points ${next.points}`);
+  assert.equal(accuracyOf(next, 5, ids), 0.2);
+});
+
+test('an answer counts as a test answer where it is given, not by the lesson its skill belongs to', () => {
+  // A unit test question that names lesson 1's skill: still a test answer, so Proficient can become Mastered.
+  assert.equal(answerInTest('test'), true);
+  assert.equal(answerInTest('exam'), true);
+  assert.equal(answerInTest('lesson'), false);
+  // Practice sets and reviews never count as tests, a course challenge always does.
+  assert.equal(answerInTest('test', false), false);
+  assert.equal(answerInTest('lesson', true), true);
 });

@@ -161,3 +161,33 @@ test('lesson goals and unit titles read cleanly', () => {
   const short = courseFromTerms(many.slice(0, 3).concat(many.slice(3, 4)), { title: 'x', language: 'en', perLesson: 3 });
   assert.equal(short.modules[0].lessons[0].goal, 'Know what these mean: Term 1, Term 2, Term 3.');
 });
+
+test('two terms with the same meaning never show up as each other\'s wrong answer', () => {
+  const terms: Term[] = [
+    { term: 'RAM', meaning: 'Arbeitsspeicher' },
+    { term: 'Hauptspeicher', meaning: 'Arbeitsspeicher' },
+    { term: 'CPU', meaning: 'Prozessor' },
+    { term: 'SSD', meaning: 'Flash-Speicher' },
+    { term: 'GPU', meaning: 'Grafikprozessor' }
+  ];
+  const course = courseFromTerms(terms, { title: 'Speicher', language: 'de' });
+  assert.deepEqual(validateCourse(course).errors, []);
+  const questions: Question[] = course.modules.flatMap((m) => m.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'quiz' ? (b.questions as Question[]) : []))));
+  for (const q of questions) {
+    if (q.kind !== 'multiple-choice' || !q.id.endsWith('-term')) continue;
+    if (!q.prompt.includes('Arbeitsspeicher')) continue;
+    const shown = (q.options ?? []).filter((o) => o === 'RAM' || o === 'Hauptspeicher');
+    assert.equal(shown.length, 1, q.prompt);
+  }
+});
+
+test('a list where every term means the same still makes a course the importer accepts', () => {
+  const terms: Term[] = ['eins', 'zwei', 'drei', 'vier'].map((term) => ({ term, meaning: 'Zahl' }));
+  const course = courseFromTerms(terms, { title: 'Zahlen', language: 'de' });
+  assert.deepEqual(validateCourse(course).errors, []);
+});
+
+test('a term that starts with # is kept; only Anki\'s "#name:value" header lines are dropped', () => {
+  const list = parseTermList('#separator:tab\n#1\tthe first\n#2\tthe second\nC#\ta language\nF#\tanother language');
+  assert.deepEqual(list.terms.map((t) => t.term), ['#1', '#2', 'C#', 'F#']);
+});

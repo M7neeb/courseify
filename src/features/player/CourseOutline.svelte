@@ -5,7 +5,7 @@
   // the sidebar stays a clean list. Shown beside the player and inside the phone drawer.
   import { app, courseSettings, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { flattenCourse, lessonKind, type FlatItem } from '../../core/course-utils.ts';
-  import { gateForItem, openGate, type Gate } from '../../core/gating.ts';
+  import { gateForItem, openGate, skillGate, type Gate } from '../../core/gating.ts';
   import { courseSkills, isMasterable, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
   import { courseAccent } from '../../core/home.ts';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
@@ -110,11 +110,13 @@
       <ul class="cf-outline-items">
         {#each skills as skill (skill.id)}
           {@const tier = tierForPoints(skillPoints(mastery, skill.id))}
+          {@const locked = skillGate(course, mastery, skill.id, courseSettings(courseId).gatingMode).locked}
           <li>
-            <button type="button" onclick={() => practise(skill.id)}>
+            <button type="button" class:locked disabled={locked} onclick={() => practise(skill.id)}>
               <MasteryIcon {tier} size={18} />
               <span class="cf-outline-label">{skill.title ?? skillTitle(course, skill.id)}</span>
               <span class="sr-only">{t('mastery.tier.' + tier)}</span>
+              {#if locked}<span class="sr-only">{t('gate.locked')}</span>{/if}
             </button>
           </li>
         {/each}

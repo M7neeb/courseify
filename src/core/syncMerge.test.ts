@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultSettings } from './settings.ts';
-import { mergeMastery, mergeSyncData, parseSyncFile, sameData, syncDataFrom, SYNC_FORMAT_VERSION, type SyncData } from './syncMerge.ts';
+import { USERDATA_SCHEMA_VERSION } from './types.ts';
+import { asRestoredAt, mergeMastery, mergeSyncData, parseSyncFile, sameData, syncDataFrom, SYNC_FORMAT_VERSION, type SyncData } from './syncMerge.ts';
 import type { Course, CourseMastery, CourseProgress, SavedGame } from './types.ts';
 
 const NOW = new Date('2026-10-23T12:00:00.000Z');
@@ -280,6 +281,11 @@ test('parseSyncFile reads a file written by this app and refuses one from a newe
   const newer = parseSyncFile(JSON.stringify({ ...file, formatVersion: SYNC_FORMAT_VERSION + 1 }));
   assert.deepEqual(newer, { ok: false, reason: 'newer' });
   assert.deepEqual(parseSyncFile('not json'), { ok: false, reason: 'format' });
+  // Saved by an app whose stored data is newer, or holding a course this app cannot read: never
+  // treated as junk, because junk gets replaced and the other device's data would be lost.
+  assert.deepEqual(parseSyncFile(JSON.stringify({ ...file, userDataVersion: USERDATA_SCHEMA_VERSION + 1 })), { ok: false, reason: 'newer' });
+  const unreadable = { ...file, data: { ...file.data, courses: [{ id: 'x', title: 'X', schemaVersion: 2, modules: 'not a list' }] } };
+  assert.deepEqual(parseSyncFile(JSON.stringify(unreadable)), { ok: false, reason: 'newer' });
 });
 
 test('reading back an uploaded file gives the same data, so two devices never keep re-uploading', async () => {
@@ -350,4 +356,30 @@ test('mastery: a review already cleared here does not come back from the other d
   const merged = mergeMastery(here, there);
   assert.equal(merged?.reviews?.q1, undefined);
   assert.ok(merged?.reviews?.q2);
+});
+
+test('a backup restored on this device is not undone by the next sync', () => {
+  const backup = {
+    kind: 'course-app-backup' as const,
+    schemaVersion: 2,
+    exportedAt: '2026-10-01T09:00:00.000Z',
+    courses: [course('a')],
+    progress: [],
+    courseMeta: [{ courseId: 'a', updatedAt: '2026-10-01T09:00:00.000Z' }],
+    settings: { ...defaultSettings(), uiLanguage: 'de' as const, changedAt: '2026-10-01T09:00:00.000Z' }
+  };
+  // Since the backup was made, the other device deleted the course and changed its settings.
+  const remote = data({
+    trash: [{ courseId: 'a', course: course('a'), deletedAt: '2026-10-10T09:00:00.000Z' }],
+    settings: { ...defaultSettings(), uiLanguage: 'en', changedAt: '2026-10-10T09:00:00.000Z' }
+  });
+  const restored = syncDataFrom(asRestoredAt(backup, NOW), {});
+  const merged = mergeSyncData(restored, remote, NOW);
+  assert.deepEqual(merged.courses.map((c) => c.id), ['a']);
+  assert.equal(merged.trash.length, 0);
+  assert.equal(merged.settings.uiLanguage, 'de');
+  // Without the new dates the old backup loses both.
+  const stale = mergeSyncData(syncDataFrom(backup, {}), remote, NOW);
+  assert.equal(stale.courses.length, 0);
+  assert.equal(stale.settings.uiLanguage, 'en');
 });

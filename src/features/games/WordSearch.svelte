@@ -46,6 +46,11 @@
   let anchor = $state<number | null>(null);
   let drag = $state<{ from: number; to: number; moved: boolean } | null>(null);
   let missed = $state<number[]>([]);
+  keeper.onNewRound = () => {
+    anchor = null;
+    drag = null;
+    missed = [];
+  };
   const line = $derived(search && drag ? (lineBetween(search.size, drag.from, drag.to) ?? [drag.from]) : []);
 
   function cellAt(e: PointerEvent): number | null {
@@ -112,7 +117,6 @@
   }
 
   async function again() {
-    anchor = null;
     await keeper.next();
   }
 

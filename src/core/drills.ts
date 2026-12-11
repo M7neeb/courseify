@@ -690,15 +690,24 @@ export function makeProblem(id: string, level: Level, rng: Rng = Math.random): D
 
 // ---------- Checking ----------
 
-/** A typed number: "1,5" or "1.5", "3.2*10^-4", "2/3"; a trailing unit is ignored. */
-function readNumber(given: string, unit?: string): number {
+/**
+ * A typed number: "1,5" or "1.5", "3.2*10^-4", "2/3", "/26"; a trailing unit is ignored. "2.048"
+ * can be a German 2048 as well as 2.048, so it gives both readings.
+ */
+function readNumbers(given: string, unit?: string): number[] {
   let s = given.trim().replace(/^[a-zA-Z]\s*=\s*/, '');
   if (unit) s = s.replace(new RegExp(`\\s*${unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '');
   s = s.replace(/\s*(%|[a-zA-ZΩ]+(\/s)?)$/, (whole, _u, _s, offset: number) => (offset > 0 ? '' : whole));
+  s = s.replace(/^\/(\d+)$/, '$1');
   if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else if (!s.includes('.') && /^-?\d*,\d+$/.test(s)) s = s.replace(',', '.');
-  if (!s) return NaN;
-  return evaluate(s);
+  if (!s) return [NaN];
+  const value = evaluate(s);
+  return /^-?\d{1,3}(\.\d{3})+$/.test(s) ? [value, Number(s.replace(/\./g, ''))] : [value];
+}
+
+function readNumber(given: string, unit?: string): number {
+  return readNumbers(given, unit)[0];
 }
 
 const near = (a: number, b: number, tol: number): boolean => Number.isFinite(a) && Math.abs(a - b) <= tol;
@@ -708,10 +717,10 @@ export function checkDrillAnswer(problem: DrillProblem, given: string): boolean 
   if (!raw) return false;
   switch (problem.type) {
     case 'int':
-      return near(readNumber(raw, problem.unit), Number(problem.answer), 1e-9);
+      return readNumbers(raw, problem.unit).some((n) => near(n, Number(problem.answer), 1e-9));
     case 'number': {
       const target = Number(problem.answer);
-      return near(readNumber(raw, problem.unit), target, problem.tolerance ?? Math.max(1e-9, Math.abs(target) * 1e-9));
+      return readNumbers(raw, problem.unit).some((n) => near(n, target, problem.tolerance ?? Math.max(1e-9, Math.abs(target) * 1e-9)));
     }
     case 'fraction': {
       const [n, d] = problem.answer.split('/').map(Number);

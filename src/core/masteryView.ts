@@ -1,7 +1,7 @@
 // Shared mastery "apparel": the ONE place that maps a mastery tier to its label, colour and mark.
 // Screens (Home, the legend, and anything else that shows mastery) read this instead of hardcoding
-// colours. The colours come from the shared ramp tokens supplied by themeCss(), so the
-// ramp is identical on every screen and every theme.
+// colours. The colours come from the ramp tokens supplied by themeCss(): the same on every screen,
+// with each theme filling the squares in its own colours.
 
 import type { MasteryTier } from './types.ts';
 

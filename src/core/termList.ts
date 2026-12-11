@@ -5,6 +5,7 @@
 import { COURSE_SCHEMA_VERSION, type Block, type Course, type Lesson, type Module, type Question } from './types.ts';
 import { courseIdFor } from './promptBuilder.ts';
 import { normalizeText } from './grade.ts';
+import { dayKey } from './activity.ts';
 
 export interface Term {
   term: string;
@@ -82,7 +83,7 @@ function contentLines(text: string): string[] {
     .split(/\r?\n/)
     .map((line) => line.trim())
     // Anki writes settings such as "#separator:tab" at the top of an export.
-    .filter((line) => line !== '' && !line.startsWith('#'));
+    .filter((line) => line !== '' && !/^#[a-z][a-z ]*:/i.test(line));
 }
 
 /** Finds the separator most lines share. Needs four lines in five, so stray prose does not count. */
@@ -162,9 +163,8 @@ function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
-/** Picks `count` other entries, spread over the list and the same every time for the same term. */
-function others<T>(all: T[], index: number, count: number): T[] {
-  const rest = [...all.slice(index + 1), ...all.slice(0, index)];
+/** Picks `count` entries, spread over the list and the same every time for the same term. */
+function spread<T>(rest: T[], count: number): T[] {
   const take = Math.min(count, rest.length);
   return Array.from({ length: take }, (_, j) => rest[Math.floor(((j + 1) * rest.length) / (take + 1))]);
 }
@@ -186,16 +186,20 @@ function acceptedSpellings(term: string): string[] {
 function termQuestions(terms: Term[], index: number, skillId: string, words: (typeof WORDING)[TermLanguage]): Question[] {
   const { term, meaning } = terms[index];
   const id = hash(term);
-  const wrongMeanings = [...new Set(others(terms, index, 3).map((t) => t.meaning))].filter((m) => normalizeText(m) !== normalizeText(meaning));
-  const wrongTerms = others(terms, index, 3).map((t) => t.term);
-  const askMeaning = withAnswer(meaning, wrongMeanings, id);
-  const askTerm = withAnswer(term, wrongTerms, id + 'x');
+  const same = (t: Term) => normalizeText(t.meaning) === normalizeText(meaning);
+  // A term with the same meaning would be a second right answer, so it is never a wrong option.
+  const rest = [...terms.slice(index + 1), ...terms.slice(0, index)].filter((t) => !same(t));
+  const distinctMeanings = [...new Map(rest.map((t) => [normalizeText(t.meaning), t.meaning])).values()];
+  const wrongMeanings = spread(distinctMeanings, 3);
+  const wrongTerms = spread(rest, 3).map((t) => t.term);
   const variantGroup = `term-${id}`;
-  return [
-    { id: `t-${id}-meaning`, kind: 'multiple-choice', prompt: words.meaning(term), ...askMeaning, skillId, variantGroup },
-    { id: `t-${id}-term`, kind: 'multiple-choice', prompt: words.term(meaning), ...askTerm, skillId, variantGroup },
-    { id: `t-${id}-type`, kind: 'short-answer', prompt: words.type(meaning), answer: acceptedSpellings(term), explanation: `**${term}**: ${meaning}`, skillId, variantGroup }
-  ];
+  const questions: Question[] = [];
+  // Multiple choice needs a wrong option; a list where every term means the same has none.
+  if (wrongMeanings.length > 0) questions.push({ id: `t-${id}-meaning`, kind: 'multiple-choice', prompt: words.meaning(term), ...withAnswer(meaning, wrongMeanings, id), skillId, variantGroup });
+  if (wrongTerms.length > 0) questions.push({ id: `t-${id}-term`, kind: 'multiple-choice', prompt: words.term(meaning), ...withAnswer(term, wrongTerms, id + 'x'), skillId, variantGroup });
+  const accepted = [...new Set(terms.filter(same).flatMap((t) => acceptedSpellings(t.term)))];
+  questions.push({ id: `t-${id}-type`, kind: 'short-answer', prompt: words.type(meaning), answer: [...acceptedSpellings(term), ...accepted.filter((a) => !acceptedSpellings(term).includes(a))], explanation: `**${term}**: ${meaning}`, skillId, variantGroup });
+  return questions;
 }
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -254,8 +258,9 @@ export function courseFromTerms(terms: Term[], options: TermCourseOptions): Cour
       id: `${moduleId}-test`,
       type: 'module-test',
       questions: unitTerms.map(({ index }, k) => {
-        const [meaning, , typed] = termQuestions(terms, index, lessonOf.get(index)!, words);
-        const q = k % 2 === 0 ? typed : meaning;
+        const asked = termQuestions(terms, index, lessonOf.get(index)!, words);
+        const typed = asked[asked.length - 1];
+        const q = k % 2 === 0 ? typed : (asked.find((a) => a.id.endsWith('-meaning')) ?? typed);
         return { ...q, id: `${q.id}-test` };
       })
     };
@@ -277,7 +282,7 @@ export function courseFromTerms(terms: Term[], options: TermCourseOptions): Cour
     language: options.language,
     languages: [options.language],
     version: 1,
-    meta: { createdAt: new Date().toISOString().slice(0, 10), tags: ['list'] },
+    meta: { createdAt: dayKey(new Date()), tags: ['list'] },
     modules
   };
 }

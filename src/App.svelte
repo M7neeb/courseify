@@ -117,7 +117,7 @@
     void [app.settings.theme, app.settings.colorTheme, route];
     const paint = () => {
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-      const header = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+      const header = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
       if (meta && header) meta.content = header;
     };
     paint();

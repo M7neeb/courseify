@@ -157,6 +157,15 @@ test('saved settings are restored safely', () => {
   assert.equal(restored.extras.code, true);
   assert.deepEqual(normalizeSettings(null), defaultSettings());
   assert.deepEqual(normalizeSettings({ kinds: [] }).kinds, DEFAULT_KINDS);
+  // A choice an older version offered, and sizes no input would allow, fall back too.
+  const odd = normalizeSettings({ difficulty: 'hard', level: 'expert', tool: 'other', modules: 0, lessonsPerModule: 99, testQuestions: Number.NaN, finalExamQuestions: 12.5 });
+  assert.equal(odd.difficulty, defaultSettings().difficulty);
+  assert.equal(odd.level, defaultSettings().level);
+  assert.equal(odd.tool, 'other');
+  assert.equal(odd.modules, 1);
+  assert.equal(odd.lessonsPerModule, 8);
+  assert.equal(odd.testQuestions, defaultSettings().testQuestions);
+  assert.equal(odd.finalExamQuestions, 13);
   // Picture questions need drawn diagrams, so a new course only gets them when asked for.
   assert.ok(ALL_KINDS.includes('hotspot') && !DEFAULT_KINDS.includes('hotspot'));
 });

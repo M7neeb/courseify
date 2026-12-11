@@ -5,6 +5,7 @@
   import { app, courseSettings, displayTitle, navigate } from '../core/state.svelte.ts';
   import { courseMatches, searchLessons, searchTerms, type LessonHit, type TermHit } from '../core/search.ts';
   import type { Course } from '../core/types.ts';
+  import { courseTags } from '../core/course-utils.ts';
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
@@ -15,8 +16,7 @@
   let open = $state(false);
 
   function tagsOf(course: Course): string[] {
-    const tags = app.meta[course.id]?.tags ?? course.meta?.tags ?? [];
-    return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string') : [];
+    return courseTags(course, app.meta[course.id]?.tags);
   }
 
   const results = $derived.by(() => {

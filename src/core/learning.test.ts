@@ -139,6 +139,10 @@ test('study styles round-trip and old settings get safe defaults', () => {
     assert.equal(currentStudyStyle({ ...defaultSettings(), ...patch }), name);
   }
   assert.equal(currentStudyStyle(defaultSettings()), 'balanced');
+  // A course keeps no daily review limit of its own, so a course's style is read without it.
+  for (const [name, patch] of Object.entries(STUDY_STYLES)) {
+    assert.equal(currentStudyStyle({ ...defaultSettings(), ...patch, dailyReviewLimit: 100 }, true), name);
+  }
   const old = mergeSettings({ theme: 'dark' });
   assert.equal(old.desiredRetention, 0.9);
   assert.equal(old.showReflect, true);

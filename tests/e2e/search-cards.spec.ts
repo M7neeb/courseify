@@ -43,6 +43,13 @@ test('the flashcard deck brings a missed card back and ends when all are known',
   await expect(page.getByRole('heading', { name: 'Deck done' })).toBeVisible();
   await expect(page.getByText('1 of 2 cards known on the first try.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Repeat the 1 you missed' })).toBeVisible();
+
+  // Repeating the missed card is a run of its own: one card, counted from zero.
+  await page.getByRole('button', { name: 'Repeat the 1 you missed' }).click();
+  await expect(page.getByText('0 of 1 known')).toBeVisible();
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  await page.getByRole('button', { name: 'Got it' }).click();
+  await expect(page.getByText('1 of 1 cards known on the first try.')).toBeVisible();
 });
 
 test('number keys pick an answer and Enter checks it', async ({ page, isMobile }) => {

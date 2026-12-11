@@ -90,6 +90,20 @@
   // Daily goal, in energy points (XP) earned today. Kept separate from the streak on purpose.
   const goal = $derived(app.settings.dailyGoal);
   const todayXp = $derived(app.activity[today]?.xp ?? 0);
+
+  // The goal confetti plays the first time Home sees the goal reached on a day, not on every visit.
+  const GOAL_SEEN_KEY = 'courseify.goalCelebrated';
+  let goalBurst = $state(false);
+  $effect(() => {
+    if (goal <= 0 || todayXp < goal) return;
+    try {
+      if (localStorage.getItem(GOAL_SEEN_KEY) === today) return;
+      localStorage.setItem(GOAL_SEEN_KEY, today);
+    } catch {
+      /* storage blocked: celebrate anyway */
+    }
+    goalBurst = true;
+  });
   const goalPercent = $derived(goal > 0 ? Math.min(100, Math.round((todayXp / goal) * 100)) : 0);
 
   onMount(() => {
@@ -223,7 +237,7 @@
 
     {#if courses.length > 0}
       {#if goal > 0 && todayXp >= goal && app.settings.celebrations}
-        <Celebrate message={t('home.goalReached', { n: goal })} />
+        <Celebrate message={t('home.goalReached', { n: goal })} burst={goalBurst} />
       {/if}
       <section class="cf-card cf-today" aria-labelledby="home-today">
         <div class="cf-today-text">
@@ -300,7 +314,7 @@
       {#if shows(layout, 'extraStats')}
         <ul class="cf-stat-strip" aria-label={t('home.statsLabel')}>
           <li><strong>{today_.cards.length}</strong><span>{t('home.stat.due')}</span></li>
-          <li><strong>{reviewedToday(app.mastery, new Date())}</strong><span>{t('home.stat.reviewed')}</span></li>
+          <li><strong>{reviewedToday(app.mastery, new Date(clock.now))}</strong><span>{t('home.stat.reviewed')}</span></li>
           <li><strong>{todayXp}</strong><span>{t('home.stat.xpToday')}</span></li>
           <li><strong>{stats.streak}</strong><span>{t('home.stat.streakDays')}</span></li>
           <li><strong>{skills.done} / {skills.total}</strong><span>{t('home.stat.skills')}</span></li>

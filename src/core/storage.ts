@@ -178,6 +178,12 @@ export const storage = {
     writes++;
     await (await db()).put('kv', record, 'chess');
   },
+  /** A finished rated game and the rating it moved, together, so one is never kept without the other. */
+  async saveGameAndChess(game: SavedGame, record: ChessRecord): Promise<void> {
+    writes++;
+    const tx = (await db()).transaction(['games', 'kv'], 'readwrite');
+    await Promise.all([tx.objectStore('games').put(game), tx.objectStore('kv').put(record, 'chess'), tx.done]);
+  },
 
   /** Small records kept beside the settings: the week's starting snapshot and milestone dates. */
   async getRecord<T>(key: RecordKey): Promise<T | undefined> {

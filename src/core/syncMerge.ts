@@ -94,8 +94,11 @@ export function parseSyncFile(text: string): ParsedSync {
   const data = raw.data;
   // Older apps' saved shapes are brought up to date by the same migrations a backup restore uses.
   const userDataVersion = typeof raw.userDataVersion === 'number' ? raw.userDataVersion : USERDATA_SCHEMA_VERSION;
+  if (userDataVersion > USERDATA_SCHEMA_VERSION) return { ok: false, reason: 'newer' };
   const analysis = analyzeImport(JSON.stringify({ ...data, kind: 'course-app-backup', schemaVersion: userDataVersion }));
-  if (analysis.kind !== 'backup') return { ok: false, reason: 'format' };
+  // A real sync file this app cannot read (a course from a newer app, say) must never be replaced
+  // by this device's data, or whatever the other device saved is gone: ask for an update instead.
+  if (analysis.kind !== 'backup') return { ok: false, reason: 'newer' };
   const b = analysis.backup;
   return {
     ok: true,
@@ -120,6 +123,23 @@ export function parseSyncFile(text: string): ParsedSync {
         tombstones: readStringMap(data.tombstones)
       }
     }
+  };
+}
+
+/**
+ * A restore is a deliberate choice, so it is dated now: otherwise the next sync would see the
+ * backup's old dates and put back the settings and deletions it was meant to undo.
+ */
+export function asRestoredAt(backup: Backup, now: Date): Backup {
+  const at = now.toISOString();
+  const metaById = new Map(backup.courseMeta.map((m) => [m.courseId, m]));
+  return {
+    ...backup,
+    settings: { ...backup.settings, changedAt: at },
+    courseMeta: [
+      ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
+      ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
+    ]
   };
 }
 

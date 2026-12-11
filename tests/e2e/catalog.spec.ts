@@ -67,3 +67,43 @@ test('a built-in course from an older app version updates by itself and keeps it
   expect(kept).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test('adding a deleted course again brings back the progress waiting in the trash', async ({ page }) => {
+  const entry = CATALOG_INFO.find((e) => e.id === 'pflichtenheft')!;
+  await page.goto('./#/library');
+  await expect(page.getByRole('main').getByRole('heading', { name: entry.title, exact: true }).first()).toBeVisible();
+  const done = (id: string) =>
+    page.evaluate(async (courseId) => {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const req = indexedDB.open('course-app');
+        req.onsuccess = () => resolve(req.result);
+      });
+      const get = db.transaction('progress').objectStore('progress').get(courseId);
+      await new Promise((r) => (get.onsuccess = r));
+      db.close();
+      return (get.result?.completedLessons ?? []).length as number;
+    }, id);
+  await page.evaluate(async (id) => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const req = indexedDB.open('course-app');
+      req.onsuccess = () => resolve(req.result);
+    });
+    const tx = db.transaction(['courses', 'progress'], 'readwrite');
+    const get = tx.objectStore('courses').get(id);
+    await new Promise((r) => (get.onsuccess = r));
+    const course = get.result;
+    tx.objectStore('progress').put({ courseId: id, courseVersion: course.version, completedLessons: [course.modules[0].lessons[0].id], answers: {}, videoOverrides: {}, lastOpened: new Date().toISOString() });
+    await new Promise((r) => (tx.oncomplete = r));
+    db.close();
+  }, entry.id);
+  await page.reload();
+  const card = page.locator('.course-card, li, article').filter({ has: page.getByRole('heading', { name: entry.title, exact: true }) }).filter({ has: page.getByLabel('More course actions') }).last();
+  await card.getByLabel('More course actions').click();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await page.reload();
+  await page.locator('.cf-catalog-item', { hasText: entry.title }).getByRole('button', { name: 'Add to my courses' }).click();
+  await expect(page.getByText('In your library', { exact: true }).first()).toBeVisible();
+  await expect.poll(() => done(entry.id)).toBe(1);
+});

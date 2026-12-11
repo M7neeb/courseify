@@ -40,6 +40,12 @@
     clearTimeout(backTimer);
     clearTimeout(peekTimer);
   });
+  keeper.onNewRound = () => {
+    clearTimeout(backTimer);
+    clearTimeout(peekTimer);
+    peeked = false;
+    peeking = false;
+  };
 
   function flip(card: number) {
     const r = keeper.round;
@@ -67,7 +73,6 @@
   }
 
   async function again() {
-    peeked = false;
     await keeper.next();
   }
 

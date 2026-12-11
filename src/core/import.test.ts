@@ -171,3 +171,18 @@ test('a final exam payload is recognised and merges into its course', () => {
   const broken = analyzeImport(JSON.stringify({ finalExam: { id: 'final-exam', type: 'quiz', questions: [] } }));
   assert.equal(broken.kind, 'error');
 });
+
+test('backups drop trash entries that are damaged instead of restoring them', () => {
+  const sample = JSON.parse(text) as Course;
+  const good = { courseId: sample.id, course: sample, deletedAt: '2026-12-01T10:00:00.000Z' };
+  const result = analyzeImport(
+    JSON.stringify({
+      kind: 'course-app-backup',
+      courses: [],
+      trash: [good, { courseId: 'no-date', course: sample }, { courseId: 'broken', course: { title: 'x' }, deletedAt: '2026-12-01T10:00:00.000Z' }]
+    })
+  );
+  assert.equal(result.kind, 'backup');
+  if (result.kind !== 'backup') return;
+  assert.deepEqual(result.backup.trash?.map((t) => t.courseId), [sample.id]);
+});

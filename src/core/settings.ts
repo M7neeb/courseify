@@ -60,10 +60,14 @@ export const STUDY_STYLES: Record<StudyStyle, Partial<Settings>> = {
   relaxed: { desiredRetention: 0.85, dailyReviewLimit: 10, askConfidence: false, recallFirst: false, showWarmups: false, showReflect: false, allowHints: true, interleavePractice: false }
 };
 
-/** The study style the current settings match exactly, if any. */
-export function currentStudyStyle(settings: Settings): StudyStyle | null {
+/**
+ * The study style the current settings match exactly, if any. For one course, only the keys a
+ * course can set are compared (the daily review limit is shared by every course).
+ */
+export function currentStudyStyle(settings: Settings, courseOnly = false): StudyStyle | null {
   for (const [name, patch] of Object.entries(STUDY_STYLES) as [StudyStyle, Partial<Settings>][]) {
-    if ((Object.keys(patch) as (keyof Settings)[]).every((key) => settings[key] === patch[key])) return name;
+    const keys = (Object.keys(patch) as (keyof Settings)[]).filter((key) => !courseOnly || (COURSE_SETTING_KEYS as readonly string[]).includes(key));
+    if (keys.every((key) => settings[key] === patch[key])) return name;
   }
   return null;
 }

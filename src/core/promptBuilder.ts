@@ -279,7 +279,29 @@ export function applyPreset(settings: PromptSettings, preset: Preset): PromptSet
   return { ...settings, ...rest, preset, extras: { ...settings.extras, ...(extras ?? {}) } };
 }
 
-/** Restores saved settings: unknown or wrong-typed fields fall back to the defaults. */
+// What each choice and number field may hold; the number ranges match the builder's inputs.
+const CHOICES: Partial<Record<keyof PromptSettings, readonly string[]>> = {
+  preset: ['exam', 'programming', 'it', 'maths', 'understand', 'chess', 'refresher', 'deep-dive', 'custom'],
+  purpose: ['exam', 'understand', 'skill', 'interest'],
+  level: ['beginner', 'some', 'intermediate', 'advanced'],
+  sourceMode: ['none', 'pasted', 'attached'],
+  strictness: ['only', 'mainly'],
+  languageMode: ['single', 'bilingual'],
+  termsLanguage: ['primary', 'both', 'english'],
+  depth: ['short', 'standard', 'thorough'],
+  generation: ['stepwise', 'single'],
+  difficulty: ['gentle', 'moderate', 'challenging', 'mixed', 'exam'],
+  tool: ['chatgpt', 'claude', 'gemini', 'deepseek', 'other']
+};
+const RANGES: Partial<Record<keyof PromptSettings, [number, number]>> = {
+  modules: [1, 15],
+  lessonsPerModule: [1, 8],
+  questionsPerLesson: [2, 12],
+  testQuestions: [3, 25],
+  finalExamQuestions: [5, 40]
+};
+
+/** Restores saved settings: unknown, wrong-typed or out-of-range fields fall back to the defaults. */
 export function normalizeSettings(raw: unknown): PromptSettings {
   const base = defaultSettings();
   if (typeof raw !== 'object' || raw === null) return base;
@@ -300,6 +322,11 @@ export function normalizeSettings(raw: unknown): PromptSettings {
     } else if (key === 'kinds') {
       const kinds = Array.isArray(value) ? value.filter((k): k is QuestionKind => ALL_KINDS.includes(k as QuestionKind)) : [];
       out.kinds = kinds.length > 0 ? kinds : base.kinds;
+    } else if (CHOICES[key]) {
+      if (typeof value === 'string' && CHOICES[key]!.includes(value)) out[key] = value;
+    } else if (RANGES[key]) {
+      const [min, max] = RANGES[key]!;
+      if (typeof value === 'number' && Number.isFinite(value)) out[key] = Math.min(max, Math.max(min, Math.round(value)));
     } else if (typeof value === typeof fallback) {
       out[key] = value;
     }

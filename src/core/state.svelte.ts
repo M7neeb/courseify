@@ -1,6 +1,7 @@
 // App-wide reactive state (Svelte 5 runes). Screens read `app` and call the functions below;
 // only these functions write to storage.
 
+import { SYNCED_EVENT, asRestoredAt } from './syncMerge.ts';
 import { storage } from './storage.ts';
 import { DEVICE_SETTINGS, defaultSettings, patchOverrides, settingsFor } from './settings.ts';
 import { formatHash, parseHash } from './router.ts';
@@ -235,8 +236,22 @@ export async function resetCourseSettings(courseId: string): Promise<void> {
 /** Saves a course. If it already exists its content is replaced and progress is kept. */
 export async function saveCourse(course: Course): Promise<void> {
   await storage.saveCourse(course);
-  // The course is back: an old copy in the trash must not overwrite it later.
-  if (app.trash[course.id]) {
+  // The course is back: an old copy in the trash must not overwrite it later. When the library had
+  // no copy, the trash holds its progress, and adding the course again should pick that up.
+  const trashed = app.trash[course.id];
+  if (trashed) {
+    if (!getCourse(course.id)) {
+      const item = $state.snapshot(trashed) as TrashedCourse;
+      if (item.meta) {
+        await storage.saveMeta(item.meta);
+        app.meta[course.id] = item.meta;
+      }
+      if (item.progress) app.progress[course.id] = item.progress;
+      if (item.mastery) {
+        await storage.saveMastery(item.mastery);
+        app.mastery[course.id] = item.mastery;
+      }
+    }
     await storage.deleteTrash(course.id);
     delete app.trash[course.id];
   }
@@ -396,6 +411,7 @@ export function recordMasteryAttempt(courseId: string, attempt: MasteryAttempt, 
       // A wrong answer only costs a tier inside a module test, the final exam or a course challenge.
       inTest: attempt.inTest ?? (item !== undefined && item.kind !== 'lesson'),
       totalQuestions: skill?.questionIds.length ?? 1,
+      ...(skill ? { questionIds: skill.questionIds } : {}),
       freshTry: attempt.freshTry
     },
     now
@@ -434,7 +450,12 @@ export function recordMasteryAttempt(courseId: string, attempt: MasteryAttempt, 
 
 export async function exportBackup(): Promise<Backup> {
   return storage.exportBackup();
-}export async function restoreBackup(backup: Backup): Promise<void> {
-  await storage.importBackup(backup);
+}
+
+export async function restoreBackup(backup: Backup): Promise<void> {
+  await storage.importBackup(asRestoredAt(backup, new Date()));
   await loadAll();
+  // Chess and drills keep their own copy; they reload on the same signal a sync sends, or their next
+  // save would write the old data back over the restore.
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SYNCED_EVENT));
 }

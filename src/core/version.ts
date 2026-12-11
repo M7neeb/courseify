@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.30.0';
+export const VERSION = '1.31.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,20 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.31.0',
+    date: '2026-12-11',
+    changes: [
+      'The colour themes now differ in more than colour. Board has a dark bar and raised, chunky tiles. Paper reads like a printed book, with ruled lines and numbered lessons. Ink is black and white with square corners and heavy lines. Harbour has a deep teal bar, soft shadows and brass for mastered skills.',
+      'Each theme has its own mastery colours, and the theme picker shows a small preview of the top bar.',
+      'Wrong answers in a unit test now count as test answers, and skills that fade over time no longer lock a unit you had already opened.',
+      'A locked lesson can no longer be practised from the unit page or the course outline. "Practise weak skills" stays hidden when every skill is mastered.',
+      'Restoring a backup shows its chess games straight away, and the next sync no longer undoes it. Adding a deleted course again brings back its progress.',
+      'Term lists: two terms with the same meaning are never offered as each other\'s wrong answer, and terms that start with # are kept.',
+      'Drills accept 2.048 and /26, and a sync no longer restarts the problem you are on. The cheat sheet lists each term once, and exam readiness can reach 100% in courses with reading-only lessons.',
+      'The daily puzzle and the daily Sudoku now change at your midnight. Several smaller fixes in Puzzle Rush, the study games, 2048, Minesweeper and rated chess games.'
+    ]
+  },
   {
     version: '1.30.0',
     date: '2026-12-10',

@@ -1,7 +1,7 @@
 <script lang="ts">
-  // The mastery square. Mastered is a dark purple tile with a crown, Proficient a light
-  // purple tile, Familiar an orange outline half filled from the bottom, Attempted an orange outline
-  // and Not started a grey outline. `kind` draws the grey quiz (lightning) or unit-test (star) tile
+  // The mastery square, in the colours of the current theme (core/themes.ts MASTERY_RAMPS).
+  // Mastered is the strongest tile with a crown, Proficient a filled tile, Familiar an outline half
+  // filled from the bottom, Attempted a darker outline and Not started a light one. `kind` draws the grey quiz (lightning) or unit-test (star) tile
   // instead. Decorative: whatever sits next to it carries the words (or pass `label`).
   import type { MasteryTier } from '../core/types.ts';
 

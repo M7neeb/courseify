@@ -1,7 +1,8 @@
 <script lang="ts">
   // A short confetti burst for meaningful moments only (a new mastery level, the daily goal).
   // Pure CSS, pointer-events off, gone after two seconds, and skipped entirely with reduced motion.
-  let { message }: { message: string } = $props();
+  // `burst` off shows only the note, for a moment that was already celebrated.
+  let { message, burst = true }: { message: string; burst?: boolean } = $props();
 
   const COLORS = ['#2346b5', '#7d98e0', '#ffe36e', '#1f7a4d', '#b8322f'];
   const pieces = Array.from({ length: 28 }, (_, i) => ({
@@ -14,6 +15,7 @@
 </script>
 
 <div class="celebrate-banner" role="status">
+  {#if burst}
   <span class="celebrate-confetti" aria-hidden="true">
     {#each pieces as piece, i (i)}
       <span
@@ -26,6 +28,7 @@
       ></span>
     {/each}
   </span>
+  {/if}
   <strong>{message}</strong>
 </div>
 
