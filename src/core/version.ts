@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.31.0';
+export const VERSION = '1.32.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.32.0',
+    date: '2026-12-12',
+    changes: [
+      'Lessons can play their own video, and the video stops at set moments to ask a question. Your answer counts like any other, and a list under the video shows which questions you have answered. Tap one to go straight to it.',
+      'Videos can play at 1×, 1.25× or 1.5× speed.',
+      'The course "Elektrotechnik: Leistung, Effektivwert und Leitungsdimensionierung" now has a video in every lesson, 94 questions inside the videos, and a new first lesson on voltage, current and resistance.'
+    ]
+  },
   {
     version: '1.31.0',
     date: '2026-12-11',

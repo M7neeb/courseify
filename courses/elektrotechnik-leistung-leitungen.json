@@ -9,7 +9,7 @@
     "de",
     "en"
   ],
-  "version": "1.1",
+  "version": "1.2",
   "meta": {
     "tags": [
       "elektrotechnik",
@@ -19,286 +19,372 @@
       "spannungsfall",
       "ls-schalter"
     ],
-    "description": "Gleichungen umstellen, Leistung, Arbeit, Wirkungsgrad und Stromkosten, Sinusspannung und Effektivwert, Leiterwiderstand und Reihenschaltung, Leitungen, Verlegearten und LS-Schalter, dazu die komplette Leitungsdimensionierung mit Korrekturfaktoren und Spannungsfall."
+    "description": "Spannung, Strom und Widerstand, Gleichungen umstellen, Leistung, Arbeit, Wirkungsgrad und Stromkosten, Sinusspannung und Effektivwert, Leiterwiderstand und Reihenschaltung, Leitungen, Verlegearten und LS-Schalter, dazu die komplette Leitungsdimensionierung mit Korrekturfaktoren und Spannungsfall. Jede Lektion hat ein Video, das an wichtigen Stellen anhält und eine Frage stellt."
   },
   "modules": [
     {
       "id": "m1",
-      "title": "Werkzeug: Gleichungen und Formeln umstellen",
-      "summary": "Lineare Gleichungen sicher lösen und jede Formel der Elektrotechnik nach der gesuchten Größe umstellen.",
+      "title": "Grundlagen: U, I, R und Formeln umstellen",
+      "summary": "Spannung, Strom und Widerstand mit dem ohmschen Gesetz, dann Formeln umstellen und lineare Gleichungen sicher lösen.",
       "lessons": [
         {
-          "id": "m1-l1",
-          "title": "Gleichungen lösen",
-          "goal": "Du löst lineare Gleichungen mit Klammern, Brüchen und Binomen und gibst die Lösungsmenge an.",
+          "id": "m1-l0",
+          "title": "Spannung, Strom und Widerstand",
+          "goal": "Du kennst U, I und R mit Einheit und rechnest mit dem ohmschen Gesetz.",
+          "i18n": {
+            "de": {
+              "title": "Spannung, Strom und Widerstand",
+              "goal": "Du kennst U, I und R mit Einheit und rechnest mit dem ohmschen Gesetz."
+            },
+            "en": {
+              "title": "Voltage, current and resistance",
+              "goal": "You know U, I and R with their units and calculate with Ohm’s law."
+            }
+          },
           "blocks": [
             {
-              "id": "m1-l1-intro",
+              "id": "m1-l0-intro",
               "type": "text",
               "levels": {
-                "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
-                "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
-                "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+                "normal": "**Worum geht es?** Drei Größen tauchen in jeder Aufgabe auf: **Spannung U**, **Strom I** und **Widerstand R**. Das Video erklärt sie mit einem Wasserkreislauf: Die Pumpe drückt (Spannung), das Wasser fließt (Strom), eine enge Stelle bremst (Widerstand).",
+                "simple": "Spannung drückt, Strom fließt, Widerstand bremst. U = R · I.",
+                "detailed": "**Ohne geschlossenen Stromkreis kein Strom.** Die Elektronen müssen von der Quelle durch das Gerät und wieder zurück. Ein offener Schalter unterbricht den Kreis, dann fließt nichts, auch wenn Spannung anliegt.\n\n**Vorsicht beim Formelzeichen:** Spannung heißt **U**, nicht V. V ist nur die Einheit Volt."
               },
               "i18n": {
                 "de": {
-                  "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
-                  "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
-                  "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+                  "normal": "**Worum geht es?** Drei Größen tauchen in jeder Aufgabe auf: **Spannung U**, **Strom I** und **Widerstand R**. Das Video erklärt sie mit einem Wasserkreislauf: Die Pumpe drückt (Spannung), das Wasser fließt (Strom), eine enge Stelle bremst (Widerstand).",
+                  "simple": "Spannung drückt, Strom fließt, Widerstand bremst. U = R · I.",
+                  "detailed": "**Ohne geschlossenen Stromkreis kein Strom.** Die Elektronen müssen von der Quelle durch das Gerät und wieder zurück. Ein offener Schalter unterbricht den Kreis, dann fließt nichts, auch wenn Spannung anliegt.\n\n**Vorsicht beim Formelzeichen:** Spannung heißt **U**, nicht V. V ist nur die Einheit Volt."
                 },
                 "en": {
-                  "normal": "**What is it about?** Almost every electrical task ends in an equation with one quantity missing. If you solve equations safely, you lose no points to arithmetic slips.\n\n**Picture it:** an equation is a **balance** in equilibrium. Take 3 away on the left and you must take 3 away on the right, or it tips. Every step is “do the same on both sides” until x stands alone.",
-                  "simple": "An equation is a balance. Whatever you do on the left you also do on the right, until x stands alone.",
-                  "detailed": "**Thinking step by step**\n\n1. See where x appears.\n2. First undo everything that “holds” x (brackets, fractions).\n3. Then gather all x on one side: a term changes sides by doing the opposite on **both** sides (+5 becomes −5).\n4. Finally divide by the number in front of x.\n\n**Typical mistakes:** forgetting the minus in front of a bracket; multiplying only one side by the common denominator; losing the sign when dividing."
+                  "normal": "**What is this about?** Three quantities show up in every task: **voltage U**, **current I** and **resistance R**. The video explains them with a water circuit: the pump pushes (voltage), the water flows (current), a narrow part slows it down (resistance).",
+                  "simple": "Voltage pushes, current flows, resistance slows it down. U = R · I.",
+                  "detailed": "**No closed circuit, no current.** The electrons have to go from the source through the device and back. An open switch breaks the loop, and nothing flows, even with voltage present.\n\n**Watch the letter:** voltage is **U**, not V. V is only the unit volt."
                 }
               }
             },
             {
-              "id": "m1-l1-video",
+              "id": "m1-l0-video",
               "type": "video",
-              "searchTerm": "lineare Gleichungen lösen mit Klammern und Brüchen einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m1-l0.mp4",
+              "poster": "videos/et/m1-l0.jpg",
+              "questions": [
+                {
+                  "id": "m1-l0-v1",
+                  "kind": "true-false",
+                  "prompt": "Ist der Stromkreis an einer Stelle unterbrochen, fließt trotzdem noch ein kleiner Strom.",
+                  "answer": false,
+                  "explanation": "Nur ein geschlossener Stromkreis lässt Strom fließen. Ein offener Schalter stoppt alles.",
+                  "at": 56.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ist der Stromkreis an einer Stelle unterbrochen, fließt trotzdem noch ein kleiner Strom.",
+                      "explanation": "Nur ein geschlossener Stromkreis lässt Strom fließen. Ein offener Schalter stoppt alles."
+                    },
+                    "en": {
+                      "prompt": "If the circuit is broken at one point, a small current still flows.",
+                      "explanation": "Current only flows in a closed circuit. An open switch stops everything."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Mit welchem Formelzeichen schreibt man die Spannung?",
+                  "options": [
+                    "U",
+                    "V",
+                    "S",
+                    "I"
+                  ],
+                  "answer": 0,
+                  "explanation": "Formelzeichen U, Einheit Volt (V). Das V ist nur die Einheit.",
+                  "at": 104,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Mit welchem Formelzeichen schreibt man die Spannung?",
+                      "explanation": "Formelzeichen U, Einheit Volt (V). Das V ist nur die Einheit.",
+                      "options": [
+                        "U",
+                        "V",
+                        "S",
+                        "I"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which letter stands for voltage?",
+                      "explanation": "The letter is U, the unit is the volt (V). V is only the unit.",
+                      "options": [
+                        "U",
+                        "V",
+                        "S",
+                        "I"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "An einer Steckdose ohne Gerät liegen 230 V an. Wie groß ist der Strom?",
+                  "options": [
+                    "0 A",
+                    "1 A",
+                    "16 A",
+                    "230 A"
+                  ],
+                  "answer": 0,
+                  "explanation": "Ohne Gerät ist der Stromkreis nicht geschlossen: Spannung ja, Strom null.",
+                  "at": 184.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "An einer Steckdose ohne Gerät liegen 230 V an. Wie groß ist der Strom?",
+                      "explanation": "Ohne Gerät ist der Stromkreis nicht geschlossen: Spannung ja, Strom null.",
+                      "options": [
+                        "0 A",
+                        "1 A",
+                        "16 A",
+                        "230 A"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A socket with nothing plugged in has 230 V. How big is the current?",
+                      "explanation": "With nothing plugged in the circuit is not closed: voltage yes, current zero.",
+                      "options": [
+                        "0 A",
+                        "1 A",
+                        "16 A",
+                        "230 A"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-v4",
+                  "kind": "numeric",
+                  "prompt": "Ein Heizdraht mit 46 Ω liegt an 230 V. Wie groß ist I in A?",
+                  "answer": 5,
+                  "explanation": "I = U / R = 230 V / 46 Ω = 5 A.",
+                  "at": 264.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Heizdraht mit 46 Ω liegt an 230 V. Wie groß ist I in A?",
+                      "explanation": "I = U / R = 230 V / 46 Ω = 5 A."
+                    },
+                    "en": {
+                      "prompt": "A heating wire with 46 Ω is on 230 V. What is I in A?",
+                      "explanation": "I = U / R = 230 V / 46 Ω = 5 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-v5",
+                  "kind": "numeric",
+                  "prompt": "Rechne 4,7 kΩ in Ω um.",
+                  "answer": 4700,
+                  "explanation": "Kilo heißt mal 1.000: 4,7 · 1.000 = 4.700 Ω.",
+                  "at": 334.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Rechne 4,7 kΩ in Ω um.",
+                      "explanation": "Kilo heißt mal 1.000: 4,7 · 1.000 = 4.700 Ω."
+                    },
+                    "en": {
+                      "prompt": "Convert 4.7 kΩ to Ω.",
+                      "explanation": "Kilo means times 1,000: 4.7 · 1,000 = 4,700 Ω."
+                    }
+                  }
+                }
+              ]
             },
             {
-              "id": "m1-l1-b1",
+              "id": "m1-l0-table",
               "type": "text",
               "levels": {
-                "normal": "Eine **Gleichung** ist wie eine **Waage**: Was du links machst, musst du auch rechts machen. Ziel: **x allein** auf eine Seite bringen.\n\n**Der feste Ablauf**\n\n1. **Klammern auflösen** (ausmultiplizieren, binomische Formeln).\n2. **Brüche entfernen:** beide Seiten mit dem **Hauptnenner** malnehmen.\n3. **Ordnen:** alle x-Glieder auf eine Seite, alle Zahlen auf die andere.\n4. **Zusammenfassen** und durch die Zahl vor x **teilen**.\n5. **Probe:** x in die Ausgangsgleichung einsetzen.\n6. **Lösungsmenge** angeben: L = { … }.\n\n**Binomische Formeln**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Sonderfälle**\n\n- Bleibt eine **falsche** Aussage übrig (z. B. −2 = 0), gibt es **keine Lösung**: L = { }.\n- Bleibt eine **wahre** Aussage übrig (z. B. 0 = 0), ist **jede Zahl** eine Lösung: L = ℚ.",
-                "simple": "Klammern weg, Brüche weg, x nach links, Zahlen nach rechts, teilen, Probe."
+                "normal": "| Größe | Zeichen | Einheit | Bild |\n|---|---|---|---|\n| Spannung | U | Volt (V) | der Druck |\n| Strom | I | Ampere (A) | die Menge pro Sekunde |\n| Widerstand | R | Ohm (Ω) | die enge Stelle |\n\n**Ohmsches Gesetz:** U = R · I. Umgestellt: I = U / R und R = U / I.\n\n**Vorsätze:** k = · 1.000, M = · 1.000.000, m = / 1.000. Vor dem Rechnen alles in V, A und Ω umrechnen.",
+                "simple": "U in V, I in A, R in Ω. U = R · I.",
+                "detailed": "**Zahlen fürs Gefühl:** Batterie 1,5 V, Autobatterie 12 V, Steckdose 230 V, Drehstrom 400 V. Handy-Ladegerät unter 1 A, Wasserkocher etwa 10 A, Sicherung meist 16 A.\n\n**Immer mit Einheit antworten.** 5 ist keine Antwort, 5 A schon."
               },
               "i18n": {
                 "de": {
-                  "normal": "Eine **Gleichung** ist wie eine **Waage**: Was du links machst, musst du auch rechts machen. Ziel: **x allein** auf eine Seite bringen.\n\n**Der feste Ablauf**\n\n1. **Klammern auflösen** (ausmultiplizieren, binomische Formeln).\n2. **Brüche entfernen:** beide Seiten mit dem **Hauptnenner** malnehmen.\n3. **Ordnen:** alle x-Glieder auf eine Seite, alle Zahlen auf die andere.\n4. **Zusammenfassen** und durch die Zahl vor x **teilen**.\n5. **Probe:** x in die Ausgangsgleichung einsetzen.\n6. **Lösungsmenge** angeben: L = { … }.\n\n**Binomische Formeln**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Sonderfälle**\n\n- Bleibt eine **falsche** Aussage übrig (z. B. −2 = 0), gibt es **keine Lösung**: L = { }.\n- Bleibt eine **wahre** Aussage übrig (z. B. 0 = 0), ist **jede Zahl** eine Lösung: L = ℚ.",
-                  "simple": "Klammern weg, Brüche weg, x nach links, Zahlen nach rechts, teilen, Probe."
+                  "normal": "| Größe | Zeichen | Einheit | Bild |\n|---|---|---|---|\n| Spannung | U | Volt (V) | der Druck |\n| Strom | I | Ampere (A) | die Menge pro Sekunde |\n| Widerstand | R | Ohm (Ω) | die enge Stelle |\n\n**Ohmsches Gesetz:** U = R · I. Umgestellt: I = U / R und R = U / I.\n\n**Vorsätze:** k = · 1.000, M = · 1.000.000, m = / 1.000. Vor dem Rechnen alles in V, A und Ω umrechnen.",
+                  "simple": "U in V, I in A, R in Ω. U = R · I.",
+                  "detailed": "**Zahlen fürs Gefühl:** Batterie 1,5 V, Autobatterie 12 V, Steckdose 230 V, Drehstrom 400 V. Handy-Ladegerät unter 1 A, Wasserkocher etwa 10 A, Sicherung meist 16 A.\n\n**Immer mit Einheit antworten.** 5 ist keine Antwort, 5 A schon."
                 },
                 "en": {
-                  "normal": "An **equation** is like a **balance**: whatever you do on the left you must also do on the right. Goal: get **x alone** on one side.\n\n**The fixed routine**\n\n1. **Remove brackets** (multiply out, binomial formulas).\n2. **Remove fractions:** multiply both sides by the **common denominator**.\n3. **Sort:** all x terms on one side, all numbers on the other.\n4. **Combine** and **divide** by the number in front of x.\n5. **Check:** put x back into the original equation.\n6. State the **solution set**: L = { … }.\n\n**Binomial formulas**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Special cases**\n\n- If a **false** statement remains (e.g. −2 = 0), there is **no solution**: L = { }.\n- If a **true** statement remains (e.g. 0 = 0), **every number** is a solution: L = ℚ.",
-                  "simple": "Brackets out, fractions out, x to the left, numbers to the right, divide, check."
+                  "normal": "| Quantity | Letter | Unit | Picture |\n|---|---|---|---|\n| Voltage | U | volt (V) | the pressure |\n| Current | I | ampere (A) | the amount per second |\n| Resistance | R | ohm (Ω) | the narrow part |\n\n**Ohm’s law:** U = R · I. Rearranged: I = U / R and R = U / I.\n\n**Prefixes:** k = · 1,000, M = · 1,000,000, m = / 1,000. Convert everything to V, A and Ω before you calculate.",
+                  "simple": "U in V, I in A, R in Ω. U = R · I.",
+                  "detailed": "**Numbers for a feeling:** battery 1.5 V, car battery 12 V, socket 230 V, three phase 400 V. Phone charger below 1 A, kettle about 10 A, fuse usually 16 A.\n\n**Always answer with the unit.** 5 is not an answer, 5 A is."
                 }
               }
             },
             {
-              "id": "m1-l1-b2",
-              "type": "example",
-              "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Klammern: 12x − 12x² = 6x − 12x² − 15\n2. −12x² steht auf beiden Seiten und fällt weg: 12x = 6x − 15\n3. 6x abziehen: 6x = −15\n4. Teilen: x = **−2,5**, also L = { −2,5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binom links: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² fällt weg: 4 − 12x = 18x + 19\n3. Ordnen: −30x = 15\n4. x = **−0,5**",
-              "i18n": {
-                "de": {
-                  "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Klammern: 12x − 12x² = 6x − 12x² − 15\n2. −12x² steht auf beiden Seiten und fällt weg: 12x = 6x − 15\n3. 6x abziehen: 6x = −15\n4. Teilen: x = **−2,5**, also L = { −2,5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binom links: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² fällt weg: 4 − 12x = 18x + 19\n3. Ordnen: −30x = 15\n4. x = **−0,5**"
-                },
-                "en": {
-                  "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Brackets: 12x − 12x² = 6x − 12x² − 15\n2. −12x² is on both sides and cancels: 12x = 6x − 15\n3. Subtract 6x: 6x = −15\n4. Divide: x = **−2.5**, so L = { −2.5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binomial on the left: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² cancels: 4 − 12x = 18x + 19\n3. Sort: −30x = 15\n4. x = **−0.5**"
-                }
-              }
-            },
-            {
-              "id": "m1-l1-b3",
-              "type": "example",
-              "markdown": "**Brüche: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Hauptnenner 12, alles mal 12: 3 − 16x = 24 − 3(5x − 7)\n2. Klammer: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Ordnen: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**Keine Lösung: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Links: −2(x² − 2x + 1) = −2x² + 4x − 2. Rechts: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. Das ist **falsch**, also L = **{ }**",
-              "i18n": {
-                "de": {
-                  "markdown": "**Brüche: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Hauptnenner 12, alles mal 12: 3 − 16x = 24 − 3(5x − 7)\n2. Klammer: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Ordnen: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**Keine Lösung: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Links: −2(x² − 2x + 1) = −2x² + 4x − 2. Rechts: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. Das ist **falsch**, also L = **{ }**"
-                },
-                "en": {
-                  "markdown": "**Fractions: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Common denominator 12, multiply everything by 12: 3 − 16x = 24 − 3(5x − 7)\n2. Bracket: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Sort: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**No solution: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Left: −2(x² − 2x + 1) = −2x² + 4x − 2. Right: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. That is **false**, so L = **{ }**"
-                }
-              }
-            },
-            {
-              "id": "m1-l1-b4",
-              "type": "callout",
-              "style": "warning",
-              "markdown": "**Minus vor einer Klammer** dreht **alle** Vorzeichen in der Klammer um: 24 − 3(5x − 7) = 24 − 15x **+** 21.",
-              "i18n": {
-                "de": {
-                  "markdown": "**Minus vor einer Klammer** dreht **alle** Vorzeichen in der Klammer um: 24 − 3(5x − 7) = 24 − 15x **+** 21."
-                },
-                "en": {
-                  "markdown": "**A minus in front of a bracket** flips **all** signs inside it: 24 − 3(5x − 7) = 24 − 15x **+** 21."
-                }
-              }
-            },
-            {
-              "id": "m1-l1-b5",
-              "type": "drill",
-              "drill": "linear",
-              "level": 2,
-              "count": 5
-            },
-            {
-              "id": "m1-l1-b6",
+              "id": "m1-l0-quiz",
               "type": "quiz",
               "questions": [
                 {
-                  "kind": "numeric",
-                  "prompt": "(2x + 3)² = (2x − 3)². x = ?",
-                  "answer": 0,
-                  "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "(2x + 3)² = (2x − 3)². x = ?",
-                      "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0."
-                    },
-                    "en": {
-                      "prompt": "(2x + 3)² = (2x − 3)². x = ?",
-                      "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0."
-                    }
-                  },
-                  "id": "m1-l1-q1"
-                },
-                {
-                  "kind": "numeric",
-                  "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
-                  "answer": -2,
-                  "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
-                      "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2."
-                    },
-                    "en": {
-                      "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
-                      "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2."
-                    }
-                  },
-                  "id": "m1-l1-q2"
-                },
-                {
-                  "kind": "numeric",
-                  "prompt": "3/4 − 4x/3 = 1/12. x = ?",
-                  "answer": 0.5,
-                  "tolerance": 0.001,
-                  "explanation": "Mal 12: 9 − 16x = 1 → −16x = −8 → x = 0,5.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "3/4 − 4x/3 = 1/12. x = ?",
-                      "explanation": "Mal 12: 9 − 16x = 1 → −16x = −8 → x = 0,5."
-                    },
-                    "en": {
-                      "prompt": "3/4 − 4x/3 = 1/12. x = ?",
-                      "explanation": "Times 12: 9 − 16x = 1 → −16x = −8 → x = 0.5."
-                    }
-                  },
-                  "id": "m1-l1-q3"
-                },
-                {
-                  "kind": "numeric",
-                  "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
-                  "answer": 4,
-                  "explanation": "Mal 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
-                      "explanation": "Mal 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4."
-                    },
-                    "en": {
-                      "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
-                      "explanation": "Times 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4."
-                    }
-                  },
-                  "id": "m1-l1-q4"
-                },
-                {
-                  "kind": "numeric",
-                  "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
-                  "answer": -2.5,
-                  "tolerance": 0.001,
-                  "explanation": "12x = 6x − 15 → x = −2,5.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
-                      "explanation": "12x = 6x − 15 → x = −2,5."
-                    },
-                    "en": {
-                      "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
-                      "explanation": "12x = 6x − 15 → x = −2.5."
-                    }
-                  },
-                  "id": "m1-l1-q5"
-                },
-                {
+                  "id": "m1-l0-q1",
                   "kind": "multiple-choice",
-                  "prompt": "Welche Lösungsmenge hat −2 · (x − 1)² = x · (4 − 2x)?",
+                  "prompt": "Was ist der Strom im Wasserbild?",
                   "options": [
-                    "L = { 0 }",
-                    "L = { 1 }",
-                    "L = { }",
-                    "L = ℚ"
-                  ],
-                  "answer": 2,
-                  "explanation": "Es bleibt −2 = 0 übrig, eine falsche Aussage: keine Lösung.",
-                  "i18n": {
-                    "de": {
-                      "prompt": "Welche Lösungsmenge hat −2 · (x − 1)² = x · (4 − 2x)?",
-                      "explanation": "Es bleibt −2 = 0 übrig, eine falsche Aussage: keine Lösung.",
-                      "options": [
-                        "L = { 0 }",
-                        "L = { 1 }",
-                        "L = { }",
-                        "L = ℚ"
-                      ]
-                    },
-                    "en": {
-                      "prompt": "What is the solution set of −2 · (x − 1)² = x · (4 − 2x)?",
-                      "explanation": "−2 = 0 remains, a false statement: no solution.",
-                      "options": [
-                        "L = { 0 }",
-                        "L = { 1 }",
-                        "L = { }",
-                        "L = ℚ"
-                      ]
-                    }
-                  },
-                  "id": "m1-l1-q6"
-                },
-                {
-                  "kind": "multiple-choice",
-                  "prompt": "Was ist (a − b)²?",
-                  "options": [
-                    "a² − 2ab + b²",
-                    "a² − b²",
-                    "a² + b²",
-                    "a² − 2ab − b²"
+                    "Wie viel Wasser pro Sekunde fließt",
+                    "Der Druck der Pumpe",
+                    "Die enge Stelle im Rohr"
                   ],
                   "answer": 0,
-                  "explanation": "Zweite binomische Formel.",
+                  "explanation": "Strom ist die Menge, die fließt. Der Druck ist die Spannung, die enge Stelle der Widerstand.",
                   "i18n": {
                     "de": {
-                      "prompt": "Was ist (a − b)²?",
-                      "explanation": "Zweite binomische Formel.",
+                      "prompt": "Was ist der Strom im Wasserbild?",
                       "options": [
-                        "a² − 2ab + b²",
-                        "a² − b²",
-                        "a² + b²",
-                        "a² − 2ab − b²"
+                        "Wie viel Wasser pro Sekunde fließt",
+                        "Der Druck der Pumpe",
+                        "Die enge Stelle im Rohr"
+                      ],
+                      "explanation": "Strom ist die Menge, die fließt. Der Druck ist die Spannung, die enge Stelle der Widerstand."
+                    },
+                    "en": {
+                      "prompt": "What is the current in the water picture?",
+                      "options": [
+                        "How much water flows each second",
+                        "The pressure of the pump",
+                        "The narrow part of the pipe"
+                      ],
+                      "explanation": "Current is the amount that flows. The pressure is the voltage, the narrow part the resistance."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-q2",
+                  "kind": "numeric",
+                  "prompt": "R = 10 Ω, I = 2,3 A. Wie groß ist U in V?",
+                  "answer": 23,
+                  "tolerance": 0.01,
+                  "explanation": "U = R · I = 10 Ω · 2,3 A = 23 V.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "R = 10 Ω, I = 2,3 A. Wie groß ist U in V?",
+                      "explanation": "U = R · I = 10 Ω · 2,3 A = 23 V."
+                    },
+                    "en": {
+                      "prompt": "R = 10 Ω, I = 2.3 A. What is U in V?",
+                      "explanation": "U = R · I = 10 Ω · 2.3 A = 23 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-q3",
+                  "kind": "numeric",
+                  "prompt": "Eine Lampe an 230 V nimmt 0,5 A auf. Wie groß ist R in Ω?",
+                  "answer": 460,
+                  "explanation": "R = U / I = 230 V / 0,5 A = 460 Ω.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Lampe an 230 V nimmt 0,5 A auf. Wie groß ist R in Ω?",
+                      "explanation": "R = U / I = 230 V / 0,5 A = 460 Ω."
+                    },
+                    "en": {
+                      "prompt": "A lamp on 230 V draws 0.5 A. What is R in Ω?",
+                      "explanation": "R = U / I = 230 V / 0.5 A = 460 Ω."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-q4",
+                  "kind": "numeric",
+                  "prompt": "2,2 kΩ an 11 V. Wie groß ist I in mA?",
+                  "answer": 5,
+                  "tolerance": 0.01,
+                  "explanation": "Erst umrechnen: 2,2 kΩ = 2200 Ω. I = 11 / 2200 = 0,005 A = 5 mA.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "2,2 kΩ an 11 V. Wie groß ist I in mA?",
+                      "explanation": "Erst umrechnen: 2,2 kΩ = 2200 Ω. I = 11 / 2200 = 0,005 A = 5 mA."
+                    },
+                    "en": {
+                      "prompt": "2.2 kΩ on 11 V. What is I in mA?",
+                      "explanation": "Convert first: 2.2 kΩ = 2200 Ω. I = 11 / 2200 = 0.005 A = 5 mA."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-q5",
+                  "kind": "true-false",
+                  "prompt": "Wird die Spannung bei gleichem Widerstand größer, fließt mehr Strom.",
+                  "answer": true,
+                  "explanation": "I = U / R: mehr Druck, mehr Fluss.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wird die Spannung bei gleichem Widerstand größer, fließt mehr Strom.",
+                      "explanation": "I = U / R: mehr Druck, mehr Fluss."
+                    },
+                    "en": {
+                      "prompt": "With the same resistance, a higher voltage makes more current flow.",
+                      "explanation": "I = U / R: more push, more flow."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l0-q6",
+                  "kind": "matching",
+                  "prompt": "Ordne jeder Größe ihre Einheit zu.",
+                  "pairs": [
+                    {
+                      "left": "Spannung U",
+                      "right": "Volt (V)"
+                    },
+                    {
+                      "left": "Strom I",
+                      "right": "Ampere (A)"
+                    },
+                    {
+                      "left": "Widerstand R",
+                      "right": "Ohm (Ω)"
+                    }
+                  ],
+                  "explanation": "Spannung in Volt, Strom in Ampere, Widerstand in Ohm.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ordne jeder Größe ihre Einheit zu.",
+                      "explanation": "Spannung in Volt, Strom in Ampere, Widerstand in Ohm.",
+                      "pairs": [
+                        {
+                          "left": "Spannung U",
+                          "right": "Volt (V)"
+                        },
+                        {
+                          "left": "Strom I",
+                          "right": "Ampere (A)"
+                        },
+                        {
+                          "left": "Widerstand R",
+                          "right": "Ohm (Ω)"
+                        }
                       ]
                     },
                     "en": {
-                      "prompt": "What is (a − b)²?",
-                      "explanation": "Second binomial formula.",
-                      "options": [
-                        "a² − 2ab + b²",
-                        "a² − b²",
-                        "a² + b²",
-                        "a² − 2ab − b²"
+                      "prompt": "Match each quantity to its unit.",
+                      "explanation": "Voltage in volts, current in amperes, resistance in ohms.",
+                      "pairs": [
+                        {
+                          "left": "Voltage U",
+                          "right": "volt (V)"
+                        },
+                        {
+                          "left": "Current I",
+                          "right": "ampere (A)"
+                        },
+                        {
+                          "left": "Resistance R",
+                          "right": "ohm (Ω)"
+                        }
                       ]
                     }
-                  },
-                  "id": "m1-l1-q7"
+                  }
                 }
               ]
             }
-          ],
-          "i18n": {
-            "de": {
-              "title": "Gleichungen lösen",
-              "goal": "Du löst lineare Gleichungen mit Klammern, Brüchen und Binomen und gibst die Lösungsmenge an."
-            },
-            "en": {
-              "title": "Solving equations",
-              "goal": "You solve linear equations with brackets, fractions and binomials and state the solution set."
-            }
-          }
+          ]
         },
         {
           "id": "m1-l2",
@@ -329,9 +415,118 @@
             {
               "id": "m1-l2-video",
               "type": "video",
-              "searchTerm": "Formeln umstellen Physik einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m1-l2.mp4",
+              "poster": "videos/et/m1-l2.jpg",
+              "questions": [
+                {
+                  "id": "m1-l2-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "U = R · I soll nach R umgestellt werden. Was kommt heraus?",
+                  "options": [
+                    "R = U / I",
+                    "R = U · I",
+                    "R = I / U",
+                    "R = U − I"
+                  ],
+                  "answer": 0,
+                  "explanation": "R ist mit I malgenommen. Gegenrechnung: beide Seiten durch I. Also R = U / I.",
+                  "at": 17,
+                  "i18n": {
+                    "de": {
+                      "prompt": "U = R · I soll nach R umgestellt werden. Was kommt heraus?",
+                      "explanation": "R ist mit I malgenommen. Gegenrechnung: beide Seiten durch I. Also R = U / I.",
+                      "options": [
+                        "R = U / I",
+                        "R = U · I",
+                        "R = I / U",
+                        "R = U − I"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "U = R · I is rearranged for R. What do you get?",
+                      "explanation": "R is multiplied by I. Do the opposite: divide both sides by I. So R = U / I.",
+                      "options": [
+                        "R = U / I",
+                        "R = U · I",
+                        "R = I / U",
+                        "R = U − I"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Was ist die Gegenrechnung zum Quadrieren?",
+                  "options": [
+                    "Wurzel ziehen",
+                    "Durch 2 teilen",
+                    "Mal 2 nehmen",
+                    "Minus rechnen"
+                  ],
+                  "answer": 0,
+                  "explanation": "Quadrat und Wurzel heben sich auf, so wie mal und geteilt.",
+                  "at": 48.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was ist die Gegenrechnung zum Quadrieren?",
+                      "explanation": "Quadrat und Wurzel heben sich auf, so wie mal und geteilt.",
+                      "options": [
+                        "Wurzel ziehen",
+                        "Durch 2 teilen",
+                        "Mal 2 nehmen",
+                        "Minus rechnen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What undoes squaring?",
+                      "explanation": "Square and square root undo each other, like times and divided.",
+                      "options": [
+                        "Taking the square root",
+                        "Dividing by 2",
+                        "Multiplying by 2",
+                        "Subtracting"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-v3",
+                  "kind": "numeric",
+                  "prompt": "Gesucht ist I. U = 12 V, R = 4 Ω. Wie groß ist I in A?",
+                  "answer": 3,
+                  "explanation": "I abdecken: U steht über R, also I = U / R = 12 / 4 = 3 A.",
+                  "at": 58.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Gesucht ist I. U = 12 V, R = 4 Ω. Wie groß ist I in A?",
+                      "explanation": "I abdecken: U steht über R, also I = U / R = 12 / 4 = 3 A."
+                    },
+                    "en": {
+                      "prompt": "You need I. U = 12 V, R = 4 Ω. What is I in A?",
+                      "explanation": "Cover I: U is over R, so I = U / R = 12 / 4 = 3 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-v4",
+                  "kind": "true-false",
+                  "prompt": "Volt geteilt durch Ampere ergibt Ohm.",
+                  "answer": true,
+                  "explanation": "R = U / I, also V / A = Ω. Mit der Einheit prüfst du jede Umstellung.",
+                  "at": 84.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Volt geteilt durch Ampere ergibt Ohm.",
+                      "explanation": "R = U / I, also V / A = Ω. Mit der Einheit prüfst du jede Umstellung."
+                    },
+                    "en": {
+                      "prompt": "Volts divided by amperes gives ohms.",
+                      "explanation": "R = U / I, so V / A = Ω. The unit checks every rearrangement."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m1-l2-b1",
@@ -577,16 +772,380 @@
               "goal": "You rearrange every electrical formula for the quantity you need."
             }
           }
+        },
+        {
+          "id": "m1-l1",
+          "title": "Gleichungen lösen",
+          "goal": "Du löst lineare Gleichungen mit Klammern, Brüchen und Binomen und gibst die Lösungsmenge an.",
+          "blocks": [
+            {
+              "id": "m1-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
+                "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
+                "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Worum geht es?** In fast jeder ET-Aufgabe steht am Ende eine Gleichung, in der eine Größe fehlt. Wer Gleichungen sicher löst, verliert keine Punkte durch Rechenfehler.\n\n**Bild im Kopf:** Eine Gleichung ist eine **Balkenwaage** im Gleichgewicht. Nimmst du links 3 weg, musst du rechts auch 3 wegnehmen, sonst kippt sie. Jeder Rechenschritt ist so ein „auf beiden Seiten dasselbe tun“, bis x allein steht.",
+                  "simple": "Eine Gleichung ist eine Waage. Was du links tust, tust du auch rechts, bis x allein steht.",
+                  "detailed": "**Schritt für Schritt denken**\n\n1. Schau, wo x überall steht.\n2. Alles, was x „festhält“ (Klammern, Brüche), löst du zuerst.\n3. Dann sammelst du alle x auf einer Seite: Ein Glied wechselt die Seite, indem du auf **beiden** Seiten das Gegenteil rechnest (+5 wird zu −5).\n4. Zum Schluss teilst du durch die Zahl vor x.\n\n**Typische Fehler:** Minus vor der Klammer vergessen; nur eine Seite mit dem Hauptnenner malnehmen; beim Teilen das Vorzeichen verlieren."
+                },
+                "en": {
+                  "normal": "**What is it about?** Almost every electrical task ends in an equation with one quantity missing. If you solve equations safely, you lose no points to arithmetic slips.\n\n**Picture it:** an equation is a **balance** in equilibrium. Take 3 away on the left and you must take 3 away on the right, or it tips. Every step is “do the same on both sides” until x stands alone.",
+                  "simple": "An equation is a balance. Whatever you do on the left you also do on the right, until x stands alone.",
+                  "detailed": "**Thinking step by step**\n\n1. See where x appears.\n2. First undo everything that “holds” x (brackets, fractions).\n3. Then gather all x on one side: a term changes sides by doing the opposite on **both** sides (+5 becomes −5).\n4. Finally divide by the number in front of x.\n\n**Typical mistakes:** forgetting the minus in front of a bracket; multiplying only one side by the common denominator; losing the sign when dividing."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-video",
+              "type": "video",
+              "src": "videos/et/m1-l1.mp4",
+              "poster": "videos/et/m1-l1.jpg",
+              "questions": [
+                {
+                  "id": "m1-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "4x · (3 − 3x) = 6x · (1 − 2x) − 15: was machst du zuerst?",
+                  "options": [
+                    "Klammern ausmultiplizieren",
+                    "Durch die Zahl vor x teilen",
+                    "Alle x auf eine Seite bringen",
+                    "Beide Seiten quadrieren"
+                  ],
+                  "answer": 0,
+                  "explanation": "Reihenfolge: Klammern auflösen, sortieren, dann durch die Zahl vor x teilen.",
+                  "at": 23.8,
+                  "i18n": {
+                    "de": {
+                      "prompt": "4x · (3 − 3x) = 6x · (1 − 2x) − 15: was machst du zuerst?",
+                      "explanation": "Reihenfolge: Klammern auflösen, sortieren, dann durch die Zahl vor x teilen.",
+                      "options": [
+                        "Klammern ausmultiplizieren",
+                        "Durch die Zahl vor x teilen",
+                        "Alle x auf eine Seite bringen",
+                        "Beide Seiten quadrieren"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "4x · (3 − 3x) = 6x · (1 − 2x) − 15: what do you do first?",
+                      "explanation": "Order: multiply out the brackets, sort, then divide by the number in front of x.",
+                      "options": [
+                        "Multiply out the brackets",
+                        "Divide by the number in front of x",
+                        "Bring all x terms to one side",
+                        "Square both sides"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-v2",
+                  "kind": "numeric",
+                  "prompt": "Löse 12x = 6x − 15. x = ?",
+                  "answer": -2.5,
+                  "explanation": "−6x auf beiden Seiten: 6x = −15. Durch 6: x = −2,5.",
+                  "at": 59.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Löse 12x = 6x − 15. x = ?",
+                      "explanation": "−6x auf beiden Seiten: 6x = −15. Durch 6: x = −2,5."
+                    },
+                    "en": {
+                      "prompt": "Solve 12x = 6x − 15. x = ?",
+                      "explanation": "Subtract 6x on both sides: 6x = −15. Divide by 6: x = −2.5."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-v3",
+                  "kind": "numeric",
+                  "prompt": "Löse 10 − (x − 4) = 2. x = ?",
+                  "answer": 12,
+                  "explanation": "Das Minus dreht beide Vorzeichen: 10 − x + 4 = 2, also 14 − x = 2 und x = 12.",
+                  "at": 94,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Löse 10 − (x − 4) = 2. x = ?",
+                      "explanation": "Das Minus dreht beide Vorzeichen: 10 − x + 4 = 2, also 14 − x = 2 und x = 12."
+                    },
+                    "en": {
+                      "prompt": "Solve 10 − (x − 4) = 2. x = ?",
+                      "explanation": "The minus flips both signs: 10 − x + 4 = 2, so 14 − x = 2 and x = 12."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-v4",
+                  "kind": "numeric",
+                  "prompt": "Eine Lampe liegt an 12 V, es fließen 2 A. Wie groß ist R in Ω?",
+                  "answer": 6,
+                  "explanation": "R = U / I = 12 V / 2 A = 6 Ω.",
+                  "at": 131.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Lampe liegt an 12 V, es fließen 2 A. Wie groß ist R in Ω?",
+                      "explanation": "R = U / I = 12 V / 2 A = 6 Ω."
+                    },
+                    "en": {
+                      "prompt": "A lamp is on 12 V and 2 A flow. What is R in Ω?",
+                      "explanation": "R = U / I = 12 V / 2 A = 6 Ω."
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Eine **Gleichung** ist wie eine **Waage**: Was du links machst, musst du auch rechts machen. Ziel: **x allein** auf eine Seite bringen.\n\n**Der feste Ablauf**\n\n1. **Klammern auflösen** (ausmultiplizieren, binomische Formeln).\n2. **Brüche entfernen:** beide Seiten mit dem **Hauptnenner** malnehmen.\n3. **Ordnen:** alle x-Glieder auf eine Seite, alle Zahlen auf die andere.\n4. **Zusammenfassen** und durch die Zahl vor x **teilen**.\n5. **Probe:** x in die Ausgangsgleichung einsetzen.\n6. **Lösungsmenge** angeben: L = { … }.\n\n**Binomische Formeln**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Sonderfälle**\n\n- Bleibt eine **falsche** Aussage übrig (z. B. −2 = 0), gibt es **keine Lösung**: L = { }.\n- Bleibt eine **wahre** Aussage übrig (z. B. 0 = 0), ist **jede Zahl** eine Lösung: L = ℚ.",
+                "simple": "Klammern weg, Brüche weg, x nach links, Zahlen nach rechts, teilen, Probe."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Eine **Gleichung** ist wie eine **Waage**: Was du links machst, musst du auch rechts machen. Ziel: **x allein** auf eine Seite bringen.\n\n**Der feste Ablauf**\n\n1. **Klammern auflösen** (ausmultiplizieren, binomische Formeln).\n2. **Brüche entfernen:** beide Seiten mit dem **Hauptnenner** malnehmen.\n3. **Ordnen:** alle x-Glieder auf eine Seite, alle Zahlen auf die andere.\n4. **Zusammenfassen** und durch die Zahl vor x **teilen**.\n5. **Probe:** x in die Ausgangsgleichung einsetzen.\n6. **Lösungsmenge** angeben: L = { … }.\n\n**Binomische Formeln**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Sonderfälle**\n\n- Bleibt eine **falsche** Aussage übrig (z. B. −2 = 0), gibt es **keine Lösung**: L = { }.\n- Bleibt eine **wahre** Aussage übrig (z. B. 0 = 0), ist **jede Zahl** eine Lösung: L = ℚ.",
+                  "simple": "Klammern weg, Brüche weg, x nach links, Zahlen nach rechts, teilen, Probe."
+                },
+                "en": {
+                  "normal": "An **equation** is like a **balance**: whatever you do on the left you must also do on the right. Goal: get **x alone** on one side.\n\n**The fixed routine**\n\n1. **Remove brackets** (multiply out, binomial formulas).\n2. **Remove fractions:** multiply both sides by the **common denominator**.\n3. **Sort:** all x terms on one side, all numbers on the other.\n4. **Combine** and **divide** by the number in front of x.\n5. **Check:** put x back into the original equation.\n6. State the **solution set**: L = { … }.\n\n**Binomial formulas**\n\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- (a + b)(a − b) = a² − b²\n\n**Special cases**\n\n- If a **false** statement remains (e.g. −2 = 0), there is **no solution**: L = { }.\n- If a **true** statement remains (e.g. 0 = 0), **every number** is a solution: L = ℚ.",
+                  "simple": "Brackets out, fractions out, x to the left, numbers to the right, divide, check."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "example",
+              "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Klammern: 12x − 12x² = 6x − 12x² − 15\n2. −12x² steht auf beiden Seiten und fällt weg: 12x = 6x − 15\n3. 6x abziehen: 6x = −15\n4. Teilen: x = **−2,5**, also L = { −2,5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binom links: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² fällt weg: 4 − 12x = 18x + 19\n3. Ordnen: −30x = 15\n4. x = **−0,5**",
+              "i18n": {
+                "de": {
+                  "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Klammern: 12x − 12x² = 6x − 12x² − 15\n2. −12x² steht auf beiden Seiten und fällt weg: 12x = 6x − 15\n3. 6x abziehen: 6x = −15\n4. Teilen: x = **−2,5**, also L = { −2,5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binom links: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² fällt weg: 4 − 12x = 18x + 19\n3. Ordnen: −30x = 15\n4. x = **−0,5**"
+                },
+                "en": {
+                  "markdown": "**4x(3 − 3x) = 6x(1 − 2x) − 15**\n\n1. Brackets: 12x − 12x² = 6x − 12x² − 15\n2. −12x² is on both sides and cancels: 12x = 6x − 15\n3. Subtract 6x: 6x = −15\n4. Divide: x = **−2.5**, so L = { −2.5 }\n\n**(2 − 3x)² = (x + 2) · 9x + 19**\n\n1. Binomial on the left: 4 − 12x + 9x² = 9x² + 18x + 19\n2. 9x² cancels: 4 − 12x = 18x + 19\n3. Sort: −30x = 15\n4. x = **−0.5**"
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "example",
+              "markdown": "**Brüche: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Hauptnenner 12, alles mal 12: 3 − 16x = 24 − 3(5x − 7)\n2. Klammer: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Ordnen: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**Keine Lösung: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Links: −2(x² − 2x + 1) = −2x² + 4x − 2. Rechts: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. Das ist **falsch**, also L = **{ }**",
+              "i18n": {
+                "de": {
+                  "markdown": "**Brüche: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Hauptnenner 12, alles mal 12: 3 − 16x = 24 − 3(5x − 7)\n2. Klammer: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Ordnen: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**Keine Lösung: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Links: −2(x² − 2x + 1) = −2x² + 4x − 2. Rechts: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. Das ist **falsch**, also L = **{ }**"
+                },
+                "en": {
+                  "markdown": "**Fractions: 1/4 − 4x/3 = 2 − (5x − 7)/4**\n\n1. Common denominator 12, multiply everything by 12: 3 − 16x = 24 − 3(5x − 7)\n2. Bracket: 3 − 16x = 24 − 15x + 21 = 45 − 15x\n3. Sort: −16x + 15x = 45 − 3 → −x = 42\n4. x = **−42**\n\n**No solution: −2 · (x − 1)² = x · (4 − 2x)**\n\n1. Left: −2(x² − 2x + 1) = −2x² + 4x − 2. Right: 4x − 2x²\n2. −2x² + 4x − 2 = 4x − 2x² → −2 = 0\n3. That is **false**, so L = **{ }**"
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b4",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "**Minus vor einer Klammer** dreht **alle** Vorzeichen in der Klammer um: 24 − 3(5x − 7) = 24 − 15x **+** 21.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Minus vor einer Klammer** dreht **alle** Vorzeichen in der Klammer um: 24 − 3(5x − 7) = 24 − 15x **+** 21."
+                },
+                "en": {
+                  "markdown": "**A minus in front of a bracket** flips **all** signs inside it: 24 − 3(5x − 7) = 24 − 15x **+** 21."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b5",
+              "type": "drill",
+              "drill": "linear",
+              "level": 2,
+              "count": 5
+            },
+            {
+              "id": "m1-l1-b6",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "(2x + 3)² = (2x − 3)². x = ?",
+                  "answer": 0,
+                  "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "(2x + 3)² = (2x − 3)². x = ?",
+                      "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0."
+                    },
+                    "en": {
+                      "prompt": "(2x + 3)² = (2x − 3)². x = ?",
+                      "explanation": "4x² + 12x + 9 = 4x² − 12x + 9 → 24x = 0 → x = 0."
+                    }
+                  },
+                  "id": "m1-l1-q1"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
+                  "answer": -2,
+                  "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
+                      "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2."
+                    },
+                    "en": {
+                      "prompt": "(x + 8)(x − 8) = x(x + 32). x = ?",
+                      "explanation": "x² − 64 = x² + 32x → −64 = 32x → x = −2."
+                    }
+                  },
+                  "id": "m1-l1-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "3/4 − 4x/3 = 1/12. x = ?",
+                  "answer": 0.5,
+                  "tolerance": 0.001,
+                  "explanation": "Mal 12: 9 − 16x = 1 → −16x = −8 → x = 0,5.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "3/4 − 4x/3 = 1/12. x = ?",
+                      "explanation": "Mal 12: 9 − 16x = 1 → −16x = −8 → x = 0,5."
+                    },
+                    "en": {
+                      "prompt": "3/4 − 4x/3 = 1/12. x = ?",
+                      "explanation": "Times 12: 9 − 16x = 1 → −16x = −8 → x = 0.5."
+                    }
+                  },
+                  "id": "m1-l1-q3"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
+                  "answer": 4,
+                  "explanation": "Mal 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
+                      "explanation": "Mal 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4."
+                    },
+                    "en": {
+                      "prompt": "1 − (5 − 2x)/2 = 5/2. x = ?",
+                      "explanation": "Times 2: 2 − (5 − 2x) = 5 → 2 − 5 + 2x = 5 → 2x = 8 → x = 4."
+                    }
+                  },
+                  "id": "m1-l1-q4"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
+                  "answer": -2.5,
+                  "tolerance": 0.001,
+                  "explanation": "12x = 6x − 15 → x = −2,5.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
+                      "explanation": "12x = 6x − 15 → x = −2,5."
+                    },
+                    "en": {
+                      "prompt": "4x(3 − 3x) = 6x(1 − 2x) − 15. x = ?",
+                      "explanation": "12x = 6x − 15 → x = −2.5."
+                    }
+                  },
+                  "id": "m1-l1-q5"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Lösungsmenge hat −2 · (x − 1)² = x · (4 − 2x)?",
+                  "options": [
+                    "L = { 0 }",
+                    "L = { 1 }",
+                    "L = { }",
+                    "L = ℚ"
+                  ],
+                  "answer": 2,
+                  "explanation": "Es bleibt −2 = 0 übrig, eine falsche Aussage: keine Lösung.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Lösungsmenge hat −2 · (x − 1)² = x · (4 − 2x)?",
+                      "explanation": "Es bleibt −2 = 0 übrig, eine falsche Aussage: keine Lösung.",
+                      "options": [
+                        "L = { 0 }",
+                        "L = { 1 }",
+                        "L = { }",
+                        "L = ℚ"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is the solution set of −2 · (x − 1)² = x · (4 − 2x)?",
+                      "explanation": "−2 = 0 remains, a false statement: no solution.",
+                      "options": [
+                        "L = { 0 }",
+                        "L = { 1 }",
+                        "L = { }",
+                        "L = ℚ"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q6"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Was ist (a − b)²?",
+                  "options": [
+                    "a² − 2ab + b²",
+                    "a² − b²",
+                    "a² + b²",
+                    "a² − 2ab − b²"
+                  ],
+                  "answer": 0,
+                  "explanation": "Zweite binomische Formel.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was ist (a − b)²?",
+                      "explanation": "Zweite binomische Formel.",
+                      "options": [
+                        "a² − 2ab + b²",
+                        "a² − b²",
+                        "a² + b²",
+                        "a² − 2ab − b²"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is (a − b)²?",
+                      "explanation": "Second binomial formula.",
+                      "options": [
+                        "a² − 2ab + b²",
+                        "a² − b²",
+                        "a² + b²",
+                        "a² − 2ab − b²"
+                      ]
+                    }
+                  },
+                  "id": "m1-l1-q7"
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Gleichungen lösen",
+              "goal": "Du löst lineare Gleichungen mit Klammern, Brüchen und Binomen und gibst die Lösungsmenge an."
+            },
+            "en": {
+              "title": "Solving equations",
+              "goal": "You solve linear equations with brackets, fractions and binomials and state the solution set."
+            }
+          }
         }
       ],
       "i18n": {
         "de": {
-          "title": "Werkzeug: Gleichungen und Formeln umstellen",
-          "summary": "Lineare Gleichungen sicher lösen und jede Formel der Elektrotechnik nach der gesuchten Größe umstellen."
+          "title": "Grundlagen: U, I, R und Formeln umstellen",
+          "summary": "Spannung, Strom und Widerstand mit dem ohmschen Gesetz, dann Formeln umstellen und lineare Gleichungen sicher lösen."
         },
         "en": {
-          "title": "Toolkit: equations and rearranging formulas",
-          "summary": "Solve linear equations safely and rearrange every electrical formula for the quantity you need."
+          "title": "Basics: U, I, R and rearranging formulas",
+          "summary": "Voltage, current and resistance with Ohm’s law, then rearranging formulas and solving linear equations safely."
         }
       },
       "test": {
@@ -819,9 +1378,79 @@
             {
               "id": "m2-l1-video",
               "type": "video",
-              "searchTerm": "elektrische Leistung P = U mal I einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m2-l1.mp4",
+              "poster": "videos/et/m2-l1.jpg",
+              "questions": [
+                {
+                  "id": "m2-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Gleich viel Wasser, ein Kocher mit 2000 W und einer mit 1000 W. Was stimmt?",
+                  "options": [
+                    "Der 2000-W-Kocher ist doppelt so schnell",
+                    "Beide sind gleich schnell",
+                    "Der 1000-W-Kocher ist schneller"
+                  ],
+                  "answer": 0,
+                  "explanation": "Doppelte Leistung heißt: doppelt so viel Energie pro Sekunde, also halbe Zeit.",
+                  "at": 27.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Gleich viel Wasser, ein Kocher mit 2000 W und einer mit 1000 W. Was stimmt?",
+                      "explanation": "Doppelte Leistung heißt: doppelt so viel Energie pro Sekunde, also halbe Zeit.",
+                      "options": [
+                        "Der 2000-W-Kocher ist doppelt so schnell",
+                        "Beide sind gleich schnell",
+                        "Der 1000-W-Kocher ist schneller"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Same amount of water, one kettle with 2000 W and one with 1000 W. What is true?",
+                      "explanation": "Twice the power means twice the energy each second, so half the time.",
+                      "options": [
+                        "The 2000 W kettle is twice as fast",
+                        "Both are equally fast",
+                        "The 1000 W kettle is faster"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l1-v2",
+                  "kind": "numeric",
+                  "prompt": "Ein Gerät an 230 V nimmt 2 A auf. Wie groß ist P in W?",
+                  "answer": 460,
+                  "explanation": "P = U · I = 230 V · 2 A = 460 W.",
+                  "at": 64.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Gerät an 230 V nimmt 2 A auf. Wie groß ist P in W?",
+                      "explanation": "P = U · I = 230 V · 2 A = 460 W."
+                    },
+                    "en": {
+                      "prompt": "A device on 230 V draws 2 A. What is P in W?",
+                      "explanation": "P = U · I = 230 V · 2 A = 460 W."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l1-v3",
+                  "kind": "numeric",
+                  "prompt": "Ein Widerstand mit 100 Ω liegt an 20 V. Wie groß ist P in W?",
+                  "answer": 4,
+                  "explanation": "U und R sind gegeben: P = U² / R = 400 / 100 = 4 W.",
+                  "at": 108.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Widerstand mit 100 Ω liegt an 20 V. Wie groß ist P in W?",
+                      "explanation": "U und R sind gegeben: P = U² / R = 400 / 100 = 4 W."
+                    },
+                    "en": {
+                      "prompt": "A 100 Ω resistor is on 20 V. What is P in W?",
+                      "explanation": "U and R are given: P = U² / R = 400 / 100 = 4 W."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m2-l1-b1",
@@ -1001,9 +1630,102 @@
             {
               "id": "m2-l2-video",
               "type": "video",
-              "searchTerm": "Belastbarkeit Widerstand maximale Spannung berechnen Leistung",
-              "url": null,
-              "title": null
+              "src": "videos/et/m2-l2.mp4",
+              "poster": "videos/et/m2-l2.jpg",
+              "questions": [
+                {
+                  "id": "m2-l2-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Die Lampe 24 V / 40 W bekommt nur 12 V. Was schätzt du?",
+                  "options": [
+                    "10 W, ein Viertel",
+                    "20 W, die Hälfte",
+                    "40 W, bleibt gleich",
+                    "80 W, doppelt"
+                  ],
+                  "answer": 0,
+                  "explanation": "R bleibt gleich und U steht im Quadrat: halbe Spannung, ein Viertel der Leistung.",
+                  "at": 28.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Die Lampe 24 V / 40 W bekommt nur 12 V. Was schätzt du?",
+                      "explanation": "R bleibt gleich und U steht im Quadrat: halbe Spannung, ein Viertel der Leistung.",
+                      "options": [
+                        "10 W, ein Viertel",
+                        "20 W, die Hälfte",
+                        "40 W, bleibt gleich",
+                        "80 W, doppelt"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "The 24 V / 40 W lamp only gets 12 V. What is your guess?",
+                      "explanation": "R stays the same and U is squared: half the voltage, a quarter of the power.",
+                      "options": [
+                        "10 W, a quarter",
+                        "20 W, half",
+                        "40 W, the same",
+                        "80 W, double"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-v2",
+                  "kind": "numeric",
+                  "prompt": "Dieselbe Lampe (R = 14,4 Ω) an 6 V. Wie groß ist P in W?",
+                  "answer": 2.5,
+                  "tolerance": 0.01,
+                  "explanation": "P = U² / R = 36 / 14,4 = 2,5 W.",
+                  "at": 84.8,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Dieselbe Lampe (R = 14,4 Ω) an 6 V. Wie groß ist P in W?",
+                      "explanation": "P = U² / R = 36 / 14,4 = 2,5 W."
+                    },
+                    "en": {
+                      "prompt": "The same lamp (R = 14.4 Ω) on 6 V. What is P in W?",
+                      "explanation": "P = U² / R = 36 / 14.4 = 2.5 W."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-v3",
+                  "kind": "numeric",
+                  "prompt": "Drei Geräte: 60 W, 100 W und 2 kW. Gesamtleistung in W?",
+                  "answer": 2160,
+                  "explanation": "Einfach addieren, in derselben Einheit: 60 + 100 + 2000 = 2160 W.",
+                  "at": 108.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Drei Geräte: 60 W, 100 W und 2 kW. Gesamtleistung in W?",
+                      "explanation": "Einfach addieren, in derselben Einheit: 60 + 100 + 2000 = 2160 W."
+                    },
+                    "en": {
+                      "prompt": "Three devices: 60 W, 100 W and 2 kW. Total power in W?",
+                      "explanation": "Just add them, in the same unit: 60 + 100 + 2000 = 2160 W."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-v4",
+                  "kind": "numeric",
+                  "prompt": "Widerstand 47 Ω, belastbar mit 5 W. Wie groß ist U_max in V?",
+                  "answer": 15.33,
+                  "tolerance": 0.1,
+                  "explanation": "U_max = √(P · R) = √(5 · 47) = √235 ≈ 15,3 V.",
+                  "at": 137.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Widerstand 47 Ω, belastbar mit 5 W. Wie groß ist U_max in V?",
+                      "explanation": "U_max = √(P · R) = √(5 · 47) = √235 ≈ 15,3 V."
+                    },
+                    "en": {
+                      "prompt": "Resistor 47 Ω, rated 5 W. What is U_max in V?",
+                      "explanation": "U_max = √(P · R) = √(5 · 47) = √235 ≈ 15.3 V."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m2-l2-b1",
@@ -1181,9 +1903,83 @@
             {
               "id": "m2-l3-video",
               "type": "video",
-              "searchTerm": "elektrische Arbeit kWh berechnen einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m2-l3.mp4",
+              "poster": "videos/et/m2-l3.jpg",
+              "questions": [
+                {
+                  "id": "m2-l3-v1",
+                  "kind": "numeric",
+                  "prompt": "Ein 500-W-Gerät läuft 4 Stunden. Wie groß ist W in kWh?",
+                  "answer": 2,
+                  "explanation": "W = P · t = 0,5 kW · 4 h = 2 kWh.",
+                  "at": 41.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein 500-W-Gerät läuft 4 Stunden. Wie groß ist W in kWh?",
+                      "explanation": "W = P · t = 0,5 kW · 4 h = 2 kWh."
+                    },
+                    "en": {
+                      "prompt": "A 500 W device runs for 4 hours. What is W in kWh?",
+                      "explanation": "W = P · t = 0.5 kW · 4 h = 2 kWh."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-v2",
+                  "kind": "numeric",
+                  "prompt": "Fernseher 140 W, täglich 4 h 15 min, 30 Tage. W in kWh?",
+                  "answer": 17.85,
+                  "tolerance": 0.01,
+                  "explanation": "0,14 kW · 4,25 h · 30 = 17,85 kWh. 15 min sind 0,25 h.",
+                  "at": 65.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Fernseher 140 W, täglich 4 h 15 min, 30 Tage. W in kWh?",
+                      "explanation": "0,14 kW · 4,25 h · 30 = 17,85 kWh. 15 min sind 0,25 h."
+                    },
+                    "en": {
+                      "prompt": "TV 140 W, 4 h 15 min a day, 30 days. W in kWh?",
+                      "explanation": "0.14 kW · 4.25 h · 30 = 17.85 kWh. 15 min is 0.25 h."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-v3",
+                  "kind": "numeric",
+                  "prompt": "1,1 kWh in 33 min. Wie groß ist P in W?",
+                  "answer": 2000,
+                  "explanation": "P = W / t = 1100 Wh / 0,55 h = 2000 W.",
+                  "at": 97.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "1,1 kWh in 33 min. Wie groß ist P in W?",
+                      "explanation": "P = W / t = 1100 Wh / 0,55 h = 2000 W."
+                    },
+                    "en": {
+                      "prompt": "1.1 kWh in 33 min. What is P in W?",
+                      "explanation": "P = W / t = 1100 Wh / 0.55 h = 2000 W."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-v4",
+                  "kind": "true-false",
+                  "prompt": "In W = P · t steht W für die Einheit Watt.",
+                  "answer": false,
+                  "explanation": "Hier ist W das Formelzeichen der Arbeit. Die Einheit ist kWh oder Wh.",
+                  "at": 147.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "In W = P · t steht W für die Einheit Watt.",
+                      "explanation": "Hier ist W das Formelzeichen der Arbeit. Die Einheit ist kWh oder Wh."
+                    },
+                    "en": {
+                      "prompt": "In W = P · t, the W stands for the unit watt.",
+                      "explanation": "Here W is the letter for energy. The unit is kWh or Wh."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m2-l3-b1",
@@ -1423,9 +2219,101 @@
             {
               "id": "m2-l4-video",
               "type": "video",
-              "searchTerm": "Wirkungsgrad berechnen Gesamtwirkungsgrad einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m2-l4.mp4",
+              "poster": "videos/et/m2-l4.jpg",
+              "questions": [
+                {
+                  "id": "m2-l4-v1",
+                  "kind": "numeric",
+                  "prompt": "100 l rein, 83 l bleiben drin. Wirkungsgrad in %?",
+                  "answer": 83,
+                  "explanation": "η = 83 / 100 = 0,83 = 83 %.",
+                  "at": 23.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "100 l rein, 83 l bleiben drin. Wirkungsgrad in %?",
+                      "explanation": "η = 83 / 100 = 0,83 = 83 %."
+                    },
+                    "en": {
+                      "prompt": "100 l in, 83 l stay in. Efficiency in %?",
+                      "explanation": "η = 83 / 100 = 0.83 = 83 %."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-v2",
+                  "kind": "true-false",
+                  "prompt": "Ein sehr gutes Gerät kann einen Wirkungsgrad von 1,2 haben.",
+                  "answer": false,
+                  "explanation": "Es kommt nie mehr heraus als hineingeht. η ist immer kleiner als 1.",
+                  "at": 44.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein sehr gutes Gerät kann einen Wirkungsgrad von 1,2 haben.",
+                      "explanation": "Es kommt nie mehr heraus als hineingeht. η ist immer kleiner als 1."
+                    },
+                    "en": {
+                      "prompt": "A very good device can have an efficiency of 1.2.",
+                      "explanation": "Nothing gives out more than it takes in. η is always below 1."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-v3",
+                  "kind": "numeric",
+                  "prompt": "Motor: 18 kW rein, 15 kW raus. Wirkungsgrad in %?",
+                  "answer": 83.3,
+                  "tolerance": 0.1,
+                  "explanation": "η = 15 / 18 ≈ 0,833 = 83,3 %.",
+                  "at": 49.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Motor: 18 kW rein, 15 kW raus. Wirkungsgrad in %?",
+                      "explanation": "η = 15 / 18 ≈ 0,833 = 83,3 %."
+                    },
+                    "en": {
+                      "prompt": "Motor: 18 kW in, 15 kW out. Efficiency in %?",
+                      "explanation": "η = 15 / 18 ≈ 0.833 = 83.3 %."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-v4",
+                  "kind": "multiple-choice",
+                  "prompt": "Motor, Getriebe, Seilwinde hintereinander. Wie verrechnest du die Wirkungsgrade?",
+                  "options": [
+                    "Multiplizieren",
+                    "Addieren",
+                    "Den kleinsten nehmen",
+                    "Den Mittelwert nehmen"
+                  ],
+                  "answer": 0,
+                  "explanation": "η_ges = η1 · η2 · η3. Jedes Gerät verliert etwas, darum wird es immer schlechter.",
+                  "at": 65.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Motor, Getriebe, Seilwinde hintereinander. Wie verrechnest du die Wirkungsgrade?",
+                      "explanation": "η_ges = η1 · η2 · η3. Jedes Gerät verliert etwas, darum wird es immer schlechter.",
+                      "options": [
+                        "Multiplizieren",
+                        "Addieren",
+                        "Den kleinsten nehmen",
+                        "Den Mittelwert nehmen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Motor, gearbox, winch one after the other. How do you combine the efficiencies?",
+                      "explanation": "η_total = η1 · η2 · η3. Every device loses some, so it only gets worse.",
+                      "options": [
+                        "Multiply them",
+                        "Add them",
+                        "Take the smallest",
+                        "Take the average"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m2-l4-b1",
@@ -1587,9 +2475,81 @@
             {
               "id": "m2-l5-video",
               "type": "video",
-              "searchTerm": "Stromkosten berechnen kWh Arbeitspreis Beispiel",
-              "url": null,
-              "title": null
+              "src": "videos/et/m2-l5.mp4",
+              "poster": "videos/et/m2-l5.jpg",
+              "questions": [
+                {
+                  "id": "m2-l5-v1",
+                  "kind": "numeric",
+                  "prompt": "Ein Arbeitsplatz braucht 180 W, 8 h am Tag. W in kWh pro Tag?",
+                  "answer": 1.44,
+                  "tolerance": 0.01,
+                  "explanation": "0,18 kW · 8 h = 1,44 kWh.",
+                  "at": 33.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Arbeitsplatz braucht 180 W, 8 h am Tag. W in kWh pro Tag?",
+                      "explanation": "0,18 kW · 8 h = 1,44 kWh."
+                    },
+                    "en": {
+                      "prompt": "One workplace uses 180 W, 8 h a day. W in kWh per day?",
+                      "explanation": "0.18 kW · 8 h = 1.44 kWh."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l5-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Variante 1 kostet 90 € Router und 2,38 €/Tag, Variante 2 nur 10 € Netzwerkkarte und 2,39 €/Tag. Welche ist wirtschaftlicher?",
+                  "options": [
+                    "Variante 2, ohne Router",
+                    "Variante 1, mit Router",
+                    "Beide sind gleich"
+                  ],
+                  "answer": 0,
+                  "explanation": "Nur 1 Cent mehr pro Tag, aber 80 € weniger am Anfang. Das holt Variante 1 erst nach etwa 22 Jahren ein.",
+                  "at": 101,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Variante 1 kostet 90 € Router und 2,38 €/Tag, Variante 2 nur 10 € Netzwerkkarte und 2,39 €/Tag. Welche ist wirtschaftlicher?",
+                      "explanation": "Nur 1 Cent mehr pro Tag, aber 80 € weniger am Anfang. Das holt Variante 1 erst nach etwa 22 Jahren ein.",
+                      "options": [
+                        "Variante 2, ohne Router",
+                        "Variante 1, mit Router",
+                        "Beide sind gleich"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Option 1 costs a 90 € router and 2.38 €/day, option 2 only a 10 € network card and 2.39 €/day. Which is the better deal?",
+                      "explanation": "Only 1 cent more a day but 80 € less at the start. Option 1 only catches up after about 22 years.",
+                      "options": [
+                        "Option 2, no router",
+                        "Option 1, with router",
+                        "Both are the same"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l5-v3",
+                  "kind": "numeric",
+                  "prompt": "Heizgerät 2 kW, 3 Stunden, 30 Cent pro kWh. Kosten in €?",
+                  "answer": 1.8,
+                  "tolerance": 0.01,
+                  "explanation": "W = 2 kW · 3 h = 6 kWh. K = 6 · 0,30 € = 1,80 €.",
+                  "at": 156.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizgerät 2 kW, 3 Stunden, 30 Cent pro kWh. Kosten in €?",
+                      "explanation": "W = 2 kW · 3 h = 6 kWh. K = 6 · 0,30 € = 1,80 €."
+                    },
+                    "en": {
+                      "prompt": "Heater 2 kW, 3 hours, 30 cents per kWh. Cost in €?",
+                      "explanation": "W = 2 kW · 3 h = 6 kWh. K = 6 · 0.30 € = 1.80 €."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m2-l5-b1",
@@ -2074,9 +3034,146 @@
             {
               "id": "m3-l1-video",
               "type": "video",
-              "searchTerm": "Sinusspannung Wechselspannung Scheitelwert Periodendauer Frequenz einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m3-l1.mp4",
+              "poster": "videos/et/m3-l1.jpg",
+              "questions": [
+                {
+                  "id": "m3-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie heißt eine Spannung, die ständig ihre Richtung wechselt?",
+                  "options": [
+                    "Wechselspannung",
+                    "Gleichspannung",
+                    "Spitzenspannung"
+                  ],
+                  "answer": 0,
+                  "explanation": "Wechselspannung. In der Steckdose wechselt sie 50-mal pro Sekunde.",
+                  "at": 23.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie heißt eine Spannung, die ständig ihre Richtung wechselt?",
+                      "explanation": "Wechselspannung. In der Steckdose wechselt sie 50-mal pro Sekunde.",
+                      "options": [
+                        "Wechselspannung",
+                        "Gleichspannung",
+                        "Spitzenspannung"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is a voltage called that keeps changing direction?",
+                      "explanation": "Alternating voltage, Wechselspannung. At the socket it changes 50 times a second.",
+                      "options": [
+                        "Alternating voltage (Wechselspannung)",
+                        "Direct voltage (Gleichspannung)",
+                        "Peak voltage"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-v2",
+                  "kind": "numeric",
+                  "prompt": "Spitzenwert û = 325 V. Wie groß ist der Spitze-Spitze-Wert in V?",
+                  "answer": 650,
+                  "explanation": "u_ss = 2 · û = 650 V.",
+                  "at": 94.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Spitzenwert û = 325 V. Wie groß ist der Spitze-Spitze-Wert in V?",
+                      "explanation": "u_ss = 2 · û = 650 V."
+                    },
+                    "en": {
+                      "prompt": "Peak value û = 325 V. What is the peak-to-peak value in V?",
+                      "explanation": "u_pp = 2 · û = 650 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-v3",
+                  "kind": "numeric",
+                  "prompt": "f = 60 Hz. Wie lang ist eine Periode T in ms?",
+                  "answer": 16.67,
+                  "tolerance": 0.05,
+                  "explanation": "T = 1 / f = 1 / 60 s ≈ 0,0167 s = 16,7 ms.",
+                  "at": 127.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "f = 60 Hz. Wie lang ist eine Periode T in ms?",
+                      "explanation": "T = 1 / f = 1 / 60 s ≈ 0,0167 s = 16,7 ms."
+                    },
+                    "en": {
+                      "prompt": "f = 60 Hz. How long is one period T in ms?",
+                      "explanation": "T = 1 / f = 1 / 60 s ≈ 0.0167 s = 16.7 ms."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-v4",
+                  "kind": "multiple-choice",
+                  "prompt": "Wo steht die Spannung nach einer Viertelperiode?",
+                  "options": [
+                    "Ganz oben, bei +û",
+                    "Bei null",
+                    "Ganz unten, bei −û"
+                  ],
+                  "answer": 0,
+                  "explanation": "Start bei 0, nach T/4 oben, nach T/2 wieder 0, nach 3T/4 unten.",
+                  "at": 176.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wo steht die Spannung nach einer Viertelperiode?",
+                      "explanation": "Start bei 0, nach T/4 oben, nach T/2 wieder 0, nach 3T/4 unten.",
+                      "options": [
+                        "Ganz oben, bei +û",
+                        "Bei null",
+                        "Ganz unten, bei −û"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Where is the voltage after a quarter of the period?",
+                      "explanation": "Start at 0, top after T/4, zero again after T/2, bottom after 3T/4.",
+                      "options": [
+                        "At the top, +û",
+                        "At zero",
+                        "At the bottom, −û"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-v5",
+                  "kind": "multiple-choice",
+                  "prompt": "Auf welchen Modus muss der Taschenrechner für sin(ωt)?",
+                  "options": [
+                    "RAD",
+                    "DEG",
+                    "Egal"
+                  ],
+                  "answer": 0,
+                  "explanation": "ω · t ist ein Winkel im Bogenmaß. Mit DEG wird jedes Ergebnis falsch.",
+                  "at": 200.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Auf welchen Modus muss der Taschenrechner für sin(ωt)?",
+                      "explanation": "ω · t ist ein Winkel im Bogenmaß. Mit DEG wird jedes Ergebnis falsch.",
+                      "options": [
+                        "RAD",
+                        "DEG",
+                        "Egal"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which mode must the calculator be in for sin(ωt)?",
+                      "explanation": "ω · t is an angle in radians. On DEG every answer is wrong.",
+                      "options": [
+                        "RAD",
+                        "DEG",
+                        "Does not matter"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m3-l1-b1",
@@ -2377,9 +3474,80 @@
             {
               "id": "m3-l2-video",
               "type": "video",
-              "searchTerm": "Effektivwert Wechselspannung Wurzel 2 einfach erklärt 230 V 325 V",
-              "url": null,
-              "title": null
+              "src": "videos/et/m3-l2.mp4",
+              "poster": "videos/et/m3-l2.jpg",
+              "questions": [
+                {
+                  "id": "m3-l2-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Was sind die „230 V“ der Steckdose?",
+                  "options": [
+                    "Der Effektivwert",
+                    "Der Spitzenwert",
+                    "Der Spitze-Spitze-Wert"
+                  ],
+                  "answer": 0,
+                  "explanation": "Die Spitze ist 325 V. 230 V heizt genauso wie 230 V Gleichspannung: das ist der Effektivwert.",
+                  "at": 12.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was sind die „230 V“ der Steckdose?",
+                      "explanation": "Die Spitze ist 325 V. 230 V heizt genauso wie 230 V Gleichspannung: das ist der Effektivwert.",
+                      "options": [
+                        "Der Effektivwert",
+                        "Der Spitzenwert",
+                        "Der Spitze-Spitze-Wert"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What are the \"230 V\" of the socket?",
+                      "explanation": "The peak is 325 V. 230 V heats like 230 V DC: that is the effective value.",
+                      "options": [
+                        "The effective value",
+                        "The peak value",
+                        "The peak-to-peak value"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l2-v2",
+                  "kind": "numeric",
+                  "prompt": "U = 400 V (effektiv). Wie groß ist û in V?",
+                  "answer": 565.7,
+                  "tolerance": 0.5,
+                  "explanation": "û = √2 · U = 1,414 · 400 ≈ 565,7 V.",
+                  "at": 63.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "U = 400 V (effektiv). Wie groß ist û in V?",
+                      "explanation": "û = √2 · U = 1,414 · 400 ≈ 565,7 V."
+                    },
+                    "en": {
+                      "prompt": "U = 400 V (effective). What is û in V?",
+                      "explanation": "û = √2 · U = 1.414 · 400 ≈ 565.7 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l2-v3",
+                  "kind": "true-false",
+                  "prompt": "Steht in einer Aufgabe nur „230 V Wechselspannung“, ist der Spitzenwert gemeint.",
+                  "answer": false,
+                  "explanation": "Ohne Hinweis ist immer der Effektivwert gemeint, geschrieben U ohne Dach.",
+                  "at": 78.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Steht in einer Aufgabe nur „230 V Wechselspannung“, ist der Spitzenwert gemeint.",
+                      "explanation": "Ohne Hinweis ist immer der Effektivwert gemeint, geschrieben U ohne Dach."
+                    },
+                    "en": {
+                      "prompt": "If a task just says \"230 V AC\", it means the peak value.",
+                      "explanation": "Unless it says otherwise it is always the effective value, written U without a hat."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m3-l2-b1",
@@ -2625,9 +3793,79 @@
             {
               "id": "m3-l3-video",
               "type": "video",
-              "searchTerm": "Leistung Wechselstrom ohmscher Widerstand Leistungskurve p = u mal i",
-              "url": null,
-              "title": null
+              "src": "videos/et/m3-l3.mp4",
+              "poster": "videos/et/m3-l3.jpg",
+              "questions": [
+                {
+                  "id": "m3-l3-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Sinusspannung am Widerstand: was ergibt u · i in der zweiten Halbwelle?",
+                  "options": [
+                    "Positiv",
+                    "Negativ",
+                    "Null"
+                  ],
+                  "answer": 0,
+                  "explanation": "Minus mal minus ist plus. Der Draht heizt in beide Richtungen.",
+                  "at": 25,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Sinusspannung am Widerstand: was ergibt u · i in der zweiten Halbwelle?",
+                      "explanation": "Minus mal minus ist plus. Der Draht heizt in beide Richtungen.",
+                      "options": [
+                        "Positiv",
+                        "Negativ",
+                        "Null"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Sine voltage on a resistor: what is u · i in the second half wave?",
+                      "explanation": "Minus times minus is plus. The wire heats in both directions.",
+                      "options": [
+                        "Positive",
+                        "Negative",
+                        "Zero"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l3-v2",
+                  "kind": "numeric",
+                  "prompt": "Heizelement 46 Ω an 230 V. Wie groß ist I in A?",
+                  "answer": 5,
+                  "explanation": "I = U / R = 230 / 46 = 5 A, ein Effektivwert.",
+                  "at": 51.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizelement 46 Ω an 230 V. Wie groß ist I in A?",
+                      "explanation": "I = U / R = 230 / 46 = 5 A, ein Effektivwert."
+                    },
+                    "en": {
+                      "prompt": "Heating element 46 Ω on 230 V. What is I in A?",
+                      "explanation": "I = U / R = 230 / 46 = 5 A, an effective value."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l3-v3",
+                  "kind": "numeric",
+                  "prompt": "Heizstab 23 Ω an 230 V. Wie groß ist P in W?",
+                  "answer": 2300,
+                  "explanation": "P = U² / R = 52.900 / 23 = 2300 W.",
+                  "at": 70.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizstab 23 Ω an 230 V. Wie groß ist P in W?",
+                      "explanation": "P = U² / R = 52.900 / 23 = 2300 W."
+                    },
+                    "en": {
+                      "prompt": "Heating rod 23 Ω on 230 V. What is P in W?",
+                      "explanation": "P = U² / R = 52,900 / 23 = 2300 W."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m3-l3-b1",
@@ -2865,9 +4103,83 @@
             {
               "id": "m3-l4-video",
               "type": "video",
-              "searchTerm": "Oszilloskop ablesen Spannung Periodendauer Frequenz berechnen",
-              "url": null,
-              "title": null
+              "src": "videos/et/m3-l4.mp4",
+              "poster": "videos/et/m3-l4.jpg",
+              "questions": [
+                {
+                  "id": "m3-l4-v1",
+                  "kind": "numeric",
+                  "prompt": "5 Kästchen von oben bis unten, 2 V/DIV. u_ss in V?",
+                  "answer": 10,
+                  "explanation": "u_ss = 5 DIV · 2 V/DIV = 10 V.",
+                  "at": 27.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "5 Kästchen von oben bis unten, 2 V/DIV. u_ss in V?",
+                      "explanation": "u_ss = 5 DIV · 2 V/DIV = 10 V."
+                    },
+                    "en": {
+                      "prompt": "5 boxes from top to bottom, 2 V/DIV. u_pp in V?",
+                      "explanation": "u_pp = 5 DIV · 2 V/DIV = 10 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-v2",
+                  "kind": "numeric",
+                  "prompt": "Eine Welle ist 4 Kästchen breit, 5 ms/DIV. T in ms?",
+                  "answer": 20,
+                  "explanation": "T = 4 · 5 ms = 20 ms, also f = 50 Hz.",
+                  "at": 44.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Eine Welle ist 4 Kästchen breit, 5 ms/DIV. T in ms?",
+                      "explanation": "T = 4 · 5 ms = 20 ms, also f = 50 Hz."
+                    },
+                    "en": {
+                      "prompt": "One wave is 4 boxes wide, 5 ms/DIV. T in ms?",
+                      "explanation": "T = 4 · 5 ms = 20 ms, so f = 50 Hz."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-v3",
+                  "kind": "true-false",
+                  "prompt": "Ein einfaches Multimeter zeigt bei jeder Kurvenform den richtigen Effektivwert.",
+                  "answer": false,
+                  "explanation": "Nur bei sauberem Sinus. Für andere Formen braucht man ein True-RMS-Messgerät.",
+                  "at": 64.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein einfaches Multimeter zeigt bei jeder Kurvenform den richtigen Effektivwert.",
+                      "explanation": "Nur bei sauberem Sinus. Für andere Formen braucht man ein True-RMS-Messgerät."
+                    },
+                    "en": {
+                      "prompt": "A simple multimeter shows the right effective value for any wave shape.",
+                      "explanation": "Only for a clean sine wave. Other shapes need a true RMS meter."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-v4",
+                  "kind": "numeric",
+                  "prompt": "Oszilloskop: û = 17 V. Effektivwert U in V?",
+                  "answer": 12.02,
+                  "tolerance": 0.1,
+                  "explanation": "U = û / √2 = 17 / 1,414 ≈ 12 V.",
+                  "at": 112.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Oszilloskop: û = 17 V. Effektivwert U in V?",
+                      "explanation": "U = û / √2 = 17 / 1,414 ≈ 12 V."
+                    },
+                    "en": {
+                      "prompt": "Oscilloscope: û = 17 V. Effective value U in V?",
+                      "explanation": "U = û / √2 = 17 / 1.414 ≈ 12 V."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m3-l4-b1",
@@ -3393,9 +4705,113 @@
             {
               "id": "m4-l1-video",
               "type": "video",
-              "searchTerm": "Leiterwiderstand berechnen R = rho mal l durch A einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m4-l1.mp4",
+              "poster": "videos/et/m4-l1.jpg",
+              "questions": [
+                {
+                  "id": "m4-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Kupferdraht hat den größten Widerstand?",
+                  "options": [
+                    "Lang und dünn",
+                    "Kurz und dick",
+                    "Kurz und dünn",
+                    "Lang und dick"
+                  ],
+                  "answer": 0,
+                  "explanation": "Länger heißt mehr Widerstand, dünner auch. Lang und dünn ist der schlechteste Strohhalm.",
+                  "at": 33.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Kupferdraht hat den größten Widerstand?",
+                      "explanation": "Länger heißt mehr Widerstand, dünner auch. Lang und dünn ist der schlechteste Strohhalm.",
+                      "options": [
+                        "Lang und dünn",
+                        "Kurz und dick",
+                        "Kurz und dünn",
+                        "Lang und dick"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which copper wire has the most resistance?",
+                      "explanation": "Longer means more resistance, and so does thinner. Long and thin is the worst straw.",
+                      "options": [
+                        "Long and thin",
+                        "Short and thick",
+                        "Short and thin",
+                        "Long and thick"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Material hat den größeren spezifischen Widerstand ρ?",
+                  "options": [
+                    "Aluminium (0,028)",
+                    "Kupfer (0,0178)"
+                  ],
+                  "answer": 0,
+                  "explanation": "Aluminium leitet schlechter als Kupfer, darum ist sein ρ größer.",
+                  "at": 93.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Material hat den größeren spezifischen Widerstand ρ?",
+                      "explanation": "Aluminium leitet schlechter als Kupfer, darum ist sein ρ größer.",
+                      "options": [
+                        "Aluminium (0,028)",
+                        "Kupfer (0,0178)"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which material has the larger specific resistance ρ?",
+                      "explanation": "Aluminium conducts worse than copper, so its ρ is bigger.",
+                      "options": [
+                        "Aluminium (0.028)",
+                        "Copper (0.0178)"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-v3",
+                  "kind": "numeric",
+                  "prompt": "Kupfer mit κ = 56, l = 56 m, A = 1 mm². R in Ω?",
+                  "answer": 1,
+                  "explanation": "R = l / (κ · A) = 56 / (56 · 1) = 1 Ω.",
+                  "at": 110.8,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kupfer mit κ = 56, l = 56 m, A = 1 mm². R in Ω?",
+                      "explanation": "R = l / (κ · A) = 56 / (56 · 1) = 1 Ω."
+                    },
+                    "en": {
+                      "prompt": "Copper with κ = 56, l = 56 m, A = 1 mm². R in Ω?",
+                      "explanation": "R = l / (κ · A) = 56 / (56 · 1) = 1 Ω."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-v4",
+                  "kind": "numeric",
+                  "prompt": "Kupfer, 100 m lang, 2,5 mm². R in Ω?",
+                  "answer": 0.712,
+                  "tolerance": 0.005,
+                  "explanation": "R = ρ · l / A = 0,0178 · 100 / 2,5 = 0,712 Ω.",
+                  "at": 122.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kupfer, 100 m lang, 2,5 mm². R in Ω?",
+                      "explanation": "R = ρ · l / A = 0,0178 · 100 / 2,5 = 0,712 Ω."
+                    },
+                    "en": {
+                      "prompt": "Copper, 100 m long, 2.5 mm². R in Ω?",
+                      "explanation": "R = ρ · l / A = 0.0178 · 100 / 2.5 = 0.712 Ω."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m4-l1-b1",
@@ -3625,9 +5041,80 @@
             {
               "id": "m4-l2-video",
               "type": "video",
-              "searchTerm": "Spannungsfall Leitung berechnen Hin- und Rückleitung",
-              "url": null,
-              "title": null
+              "src": "videos/et/m4-l2.mp4",
+              "poster": "videos/et/m4-l2.jpg",
+              "questions": [
+                {
+                  "id": "m4-l2-v1",
+                  "kind": "numeric",
+                  "prompt": "Das Gerät ist 30 m entfernt. Welche Länge l kommt in die Formel (m)?",
+                  "answer": 60,
+                  "explanation": "Hin und zurück: 2 · 30 m = 60 m.",
+                  "at": 8.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Das Gerät ist 30 m entfernt. Welche Länge l kommt in die Formel (m)?",
+                      "explanation": "Hin und zurück: 2 · 30 m = 60 m."
+                    },
+                    "en": {
+                      "prompt": "The device is 30 m away. Which length l goes into the formula (m)?",
+                      "explanation": "There and back: 2 · 30 m = 60 m."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l2-v2",
+                  "kind": "numeric",
+                  "prompt": "Kupfer, 60 m (hin und zurück), 2,5 mm². R der Leitung in Ω?",
+                  "answer": 0.427,
+                  "tolerance": 0.003,
+                  "explanation": "R = 0,0178 · 60 / 2,5 ≈ 0,427 Ω. Dann ΔU = R · I ≈ 6,84 V.",
+                  "at": 58.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kupfer, 60 m (hin und zurück), 2,5 mm². R der Leitung in Ω?",
+                      "explanation": "R = 0,0178 · 60 / 2,5 ≈ 0,427 Ω. Dann ΔU = R · I ≈ 6,84 V."
+                    },
+                    "en": {
+                      "prompt": "Copper, 60 m (there and back), 2.5 mm². Cable R in Ω?",
+                      "explanation": "R = 0.0178 · 60 / 2.5 ≈ 0.427 Ω. Then ΔU = R · I ≈ 6.84 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l2-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "Berechnet sind 6,4 mm². Welchen Querschnitt nimmst du?",
+                  "options": [
+                    "10 mm²",
+                    "6 mm²",
+                    "4 mm²"
+                  ],
+                  "answer": 0,
+                  "explanation": "Immer zur nächsten Normgröße aufrunden. 6 mm² wäre zu dünn.",
+                  "at": 139.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Berechnet sind 6,4 mm². Welchen Querschnitt nimmst du?",
+                      "explanation": "Immer zur nächsten Normgröße aufrunden. 6 mm² wäre zu dünn.",
+                      "options": [
+                        "10 mm²",
+                        "6 mm²",
+                        "4 mm²"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "You calculated 6.4 mm². Which cross section do you take?",
+                      "explanation": "Always round up to the next standard size. 6 mm² would be too thin.",
+                      "options": [
+                        "10 mm²",
+                        "6 mm²",
+                        "4 mm²"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m4-l2-b1",
@@ -3841,9 +5328,99 @@
             {
               "id": "m4-l3-video",
               "type": "video",
-              "searchTerm": "Reihenschaltung Widerstände Spannungsteiler Maschenregel einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m4-l3.mp4",
+              "poster": "videos/et/m4-l3.jpg",
+              "questions": [
+                {
+                  "id": "m4-l3-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie ist der Strom in einer Reihenschaltung verteilt?",
+                  "options": [
+                    "Überall gleich",
+                    "Er teilt sich auf",
+                    "Der größte Widerstand bekommt am meisten"
+                  ],
+                  "answer": 0,
+                  "explanation": "Jedes Elektron muss durch jeden Widerstand. Der Strom ist überall gleich.",
+                  "at": 14.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie ist der Strom in einer Reihenschaltung verteilt?",
+                      "explanation": "Jedes Elektron muss durch jeden Widerstand. Der Strom ist überall gleich.",
+                      "options": [
+                        "Überall gleich",
+                        "Er teilt sich auf",
+                        "Der größte Widerstand bekommt am meisten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "How is the current spread in a series circuit?",
+                      "explanation": "Every electron passes every resistor. The current is the same everywhere.",
+                      "options": [
+                        "The same everywhere",
+                        "It splits up",
+                        "The biggest resistor gets the most"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l3-v2",
+                  "kind": "numeric",
+                  "prompt": "25 Ω und 35 Ω in Reihe. R_ges in Ω?",
+                  "answer": 60,
+                  "explanation": "R_ges = R1 + R2 = 25 + 35 = 60 Ω.",
+                  "at": 49.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "25 Ω und 35 Ω in Reihe. R_ges in Ω?",
+                      "explanation": "R_ges = R1 + R2 = 25 + 35 = 60 Ω."
+                    },
+                    "en": {
+                      "prompt": "25 Ω and 35 Ω in series. R_total in Ω?",
+                      "explanation": "R_total = R1 + R2 = 25 + 35 = 60 Ω."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l3-v3",
+                  "kind": "numeric",
+                  "prompt": "U1 ≈ 91,67 V, U = 220 V. Wie groß ist U2 in V?",
+                  "answer": 128.33,
+                  "tolerance": 0.05,
+                  "explanation": "Maschenregel: U2 = 220 − 91,67 = 128,33 V.",
+                  "at": 77.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "U1 ≈ 91,67 V, U = 220 V. Wie groß ist U2 in V?",
+                      "explanation": "Maschenregel: U2 = 220 − 91,67 = 128,33 V."
+                    },
+                    "en": {
+                      "prompt": "U1 ≈ 91.67 V, U = 220 V. What is U2 in V?",
+                      "explanation": "Loop rule: U2 = 220 − 91.67 = 128.33 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l3-v4",
+                  "kind": "numeric",
+                  "prompt": "Kupfer, 50 m, 1,5 mm². R in Ω?",
+                  "answer": 0.593,
+                  "tolerance": 0.01,
+                  "explanation": "R = 0,0178 · 50 / 1,5 ≈ 0,59 Ω.",
+                  "at": 153.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kupfer, 50 m, 1,5 mm². R in Ω?",
+                      "explanation": "R = 0,0178 · 50 / 1,5 ≈ 0,59 Ω."
+                    },
+                    "en": {
+                      "prompt": "Copper, 50 m, 1.5 mm². R in Ω?",
+                      "explanation": "R = 0.0178 · 50 / 1.5 ≈ 0.59 Ω."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m4-l3-b1",
@@ -4331,9 +5908,145 @@
             {
               "id": "m5-l1-video",
               "type": "video",
-              "searchTerm": "Kabel Leitungen Kennzeichnung NYM-J H07RN-F Aderfarben erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m5-l1.mp4",
+              "poster": "videos/et/m5-l1.jpg",
+              "questions": [
+                {
+                  "id": "m5-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Was bedeutet das J in NYM-J?",
+                  "options": [
+                    "Mit grün-gelber Ader",
+                    "Ohne grün-gelbe Ader",
+                    "Für die Erde geeignet"
+                  ],
+                  "answer": 0,
+                  "explanation": "J: mit grün-gelbem Schutzleiter. O: ohne.",
+                  "at": 93.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was bedeutet das J in NYM-J?",
+                      "explanation": "J: mit grün-gelbem Schutzleiter. O: ohne.",
+                      "options": [
+                        "Mit grün-gelber Ader",
+                        "Ohne grün-gelbe Ader",
+                        "Für die Erde geeignet"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What does the J in NYM-J mean?",
+                      "explanation": "J: with the green and yellow protective earth. O: without.",
+                      "options": [
+                        "With a green and yellow core",
+                        "Without a green and yellow core",
+                        "Suitable for the ground"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "H07RN-F 3G2,5: was stimmt?",
+                  "options": [
+                    "3 Adern, mit grün-gelb, 2,5 mm²",
+                    "3 Adern, ohne grün-gelb, 2,5 mm²",
+                    "2 Adern, mit grün-gelb, 3 mm²"
+                  ],
+                  "answer": 0,
+                  "explanation": "Zahl vorn = Adern, G = mit grün-gelb, Zahl hinten = Querschnitt.",
+                  "at": 136.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "H07RN-F 3G2,5: was stimmt?",
+                      "explanation": "Zahl vorn = Adern, G = mit grün-gelb, Zahl hinten = Querschnitt.",
+                      "options": [
+                        "3 Adern, mit grün-gelb, 2,5 mm²",
+                        "3 Adern, ohne grün-gelb, 2,5 mm²",
+                        "2 Adern, mit grün-gelb, 3 mm²"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "H07RN-F 3G2.5: which is true?",
+                      "explanation": "First number = cores, G = with green and yellow, last number = cross section.",
+                      "options": [
+                        "3 cores, with green and yellow, 2.5 mm²",
+                        "3 cores, without green and yellow, 2.5 mm²",
+                        "2 cores, with green and yellow, 3 mm²"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Leitung gehört an ein Bügeleisen?",
+                  "options": [
+                    "Feindrähtig (F), flexibel",
+                    "Massive Adern",
+                    "NYM-J"
+                  ],
+                  "answer": 0,
+                  "explanation": "Bewegte Geräte brauchen feine Litzen, sonst bricht das Kupfer.",
+                  "at": 148.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Leitung gehört an ein Bügeleisen?",
+                      "explanation": "Bewegte Geräte brauchen feine Litzen, sonst bricht das Kupfer.",
+                      "options": [
+                        "Feindrähtig (F), flexibel",
+                        "Massive Adern",
+                        "NYM-J"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which cable belongs on an iron?",
+                      "explanation": "Devices that move need fine strands, otherwise the copper breaks.",
+                      "options": [
+                        "Fine strands (F), flexible",
+                        "Solid cores",
+                        "NYM-J"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-v4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Farbe hat der Neutralleiter N?",
+                  "options": [
+                    "Blau",
+                    "Braun",
+                    "Schwarz",
+                    "Grün-gelb"
+                  ],
+                  "answer": 0,
+                  "explanation": "L1 braun, L2 schwarz, L3 grau, N blau, PE grün-gelb.",
+                  "at": 180.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Farbe hat der Neutralleiter N?",
+                      "explanation": "L1 braun, L2 schwarz, L3 grau, N blau, PE grün-gelb.",
+                      "options": [
+                        "Blau",
+                        "Braun",
+                        "Schwarz",
+                        "Grün-gelb"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What colour is the neutral conductor N?",
+                      "explanation": "L1 brown, L2 black, L3 grey, N blue, PE green and yellow.",
+                      "options": [
+                        "Blue",
+                        "Brown",
+                        "Black",
+                        "Green and yellow"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m5-l1-b1",
@@ -4706,9 +6419,109 @@
             {
               "id": "m5-l2-video",
               "type": "video",
-              "searchTerm": "Verlegearten Kabel A1 A2 B1 B2 C E erklärt DIN VDE 0298",
-              "url": null,
-              "title": null
+              "src": "videos/et/m5-l2.mp4",
+              "poster": "videos/et/m5-l2.jpg",
+              "questions": [
+                {
+                  "id": "m5-l2-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Wo darf dieselbe Leitung mehr Strom tragen?",
+                  "options": [
+                    "Frei in der Luft",
+                    "In einer wärmegedämmten Wand"
+                  ],
+                  "answer": 0,
+                  "explanation": "In der Luft wird die Wärme gut abgeführt, also darf mehr Strom fließen.",
+                  "at": 26.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wo darf dieselbe Leitung mehr Strom tragen?",
+                      "explanation": "In der Luft wird die Wärme gut abgeführt, also darf mehr Strom fließen.",
+                      "options": [
+                        "Frei in der Luft",
+                        "In einer wärmegedämmten Wand"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Where may the same cable carry more current?",
+                      "explanation": "In the air the heat gets away well, so more current may flow.",
+                      "options": [
+                        "Free in the air",
+                        "In a thermally insulated wall"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Verlegeart ist am schlechtesten gekühlt?",
+                  "options": [
+                    "A1, in wärmegedämmter Wand",
+                    "C, direkt auf der Wand",
+                    "E, frei in der Luft"
+                  ],
+                  "answer": 0,
+                  "explanation": "A1 und A2 sind der schlechteste Fall: die Dämmung hält die Wärme fest.",
+                  "at": 64.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Verlegeart ist am schlechtesten gekühlt?",
+                      "explanation": "A1 und A2 sind der schlechteste Fall: die Dämmung hält die Wärme fest.",
+                      "options": [
+                        "A1, in wärmegedämmter Wand",
+                        "C, direkt auf der Wand",
+                        "E, frei in der Luft"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which installation method is cooled worst?",
+                      "explanation": "A1 and A2 are the worst case: the insulation traps the heat.",
+                      "options": [
+                        "A1, in an insulated wall",
+                        "C, directly on the wall",
+                        "E, free in the air"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "Mehradrige Leitung auf einer gelochten Kabelpritsche im Serverraum: welche Verlegeart?",
+                  "options": [
+                    "E",
+                    "C",
+                    "A1",
+                    "B2"
+                  ],
+                  "answer": 0,
+                  "explanation": "Mehradrige Leitung frei in der Luft: Verlegeart E.",
+                  "at": 72.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Mehradrige Leitung auf einer gelochten Kabelpritsche im Serverraum: welche Verlegeart?",
+                      "explanation": "Mehradrige Leitung frei in der Luft: Verlegeart E.",
+                      "options": [
+                        "E",
+                        "C",
+                        "A1",
+                        "B2"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A multi-core cable on a perforated cable tray in a server room: which installation method?",
+                      "explanation": "A multi-core cable free in the air: method E.",
+                      "options": [
+                        "E",
+                        "C",
+                        "A1",
+                        "B2"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m5-l2-b1",
@@ -4940,9 +6753,145 @@
             {
               "id": "m5-l3-video",
               "type": "video",
-              "searchTerm": "Leitungsschutzschalter Funktion Auslösecharakteristik B C D einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m5-l3.mp4",
+              "poster": "videos/et/m5-l3.jpg",
+              "questions": [
+                {
+                  "id": "m5-l3-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Was schaltet bei einem Kurzschluss sofort ab?",
+                  "options": [
+                    "Die Magnetspule",
+                    "Der Bimetallstreifen",
+                    "Beide gleich langsam"
+                  ],
+                  "answer": 0,
+                  "explanation": "Bimetall: Überlast, verzögert. Magnetspule: Kurzschluss, sofort.",
+                  "at": 35.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was schaltet bei einem Kurzschluss sofort ab?",
+                      "explanation": "Bimetall: Überlast, verzögert. Magnetspule: Kurzschluss, sofort.",
+                      "options": [
+                        "Die Magnetspule",
+                        "Der Bimetallstreifen",
+                        "Beide gleich langsam"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What switches off at once on a short circuit?",
+                      "explanation": "Bimetal: overload, with a delay. Magnet coil: short circuit, at once.",
+                      "options": [
+                        "The magnet coil",
+                        "The bimetal strip",
+                        "Both equally slowly"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l3-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Typ passt zu einem Motor mit hohem Einschaltstrom?",
+                  "options": [
+                    "C",
+                    "B",
+                    "Egal"
+                  ],
+                  "answer": 0,
+                  "explanation": "Typ C löst erst bei 5 bis 10 · I_N sofort aus, der Anlaufstrom passt durch.",
+                  "at": 73.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Typ passt zu einem Motor mit hohem Einschaltstrom?",
+                      "explanation": "Typ C löst erst bei 5 bis 10 · I_N sofort aus, der Anlaufstrom passt durch.",
+                      "options": [
+                        "C",
+                        "B",
+                        "Egal"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which type suits a motor with a high switch-on current?",
+                      "explanation": "Type C only trips at once at 5 to 10 · I_N, so the start-up current gets through.",
+                      "options": [
+                        "C",
+                        "B",
+                        "Does not matter"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l3-v3",
+                  "kind": "numeric",
+                  "prompt": "B13: Bei welchem Strom löst er sicher sofort aus (A)?",
+                  "answer": 65,
+                  "explanation": "Typ B: 5 · I_N = 5 · 13 A = 65 A.",
+                  "at": 105.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "B13: Bei welchem Strom löst er sicher sofort aus (A)?",
+                      "explanation": "Typ B: 5 · I_N = 5 · 13 A = 65 A."
+                    },
+                    "en": {
+                      "prompt": "B13: at what current does it surely trip at once (A)?",
+                      "explanation": "Type B: 5 · I_N = 5 · 13 A = 65 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l3-v4",
+                  "kind": "multiple-choice",
+                  "prompt": "Betriebsstrom, Nennstrom, Belastbarkeit: welche Reihenfolge muss gelten?",
+                  "options": [
+                    "I_b ≤ I_N ≤ I_z",
+                    "I_N ≤ I_b ≤ I_z",
+                    "I_z ≤ I_N ≤ I_b"
+                  ],
+                  "answer": 0,
+                  "explanation": "Gerätestrom, dann Schutzschalter, dann was die Leitung aushält.",
+                  "at": 146.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Betriebsstrom, Nennstrom, Belastbarkeit: welche Reihenfolge muss gelten?",
+                      "explanation": "Gerätestrom, dann Schutzschalter, dann was die Leitung aushält.",
+                      "options": [
+                        "I_b ≤ I_N ≤ I_z",
+                        "I_N ≤ I_b ≤ I_z",
+                        "I_z ≤ I_N ≤ I_b"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Operating current, rated current, current capacity: which order must hold?",
+                      "explanation": "Device current, then the breaker, then what the cable can carry.",
+                      "options": [
+                        "I_b ≤ I_N ≤ I_z",
+                        "I_N ≤ I_b ≤ I_z",
+                        "I_z ≤ I_N ≤ I_b"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l3-v5",
+                  "kind": "numeric",
+                  "prompt": "I_b = 14 A, die Leitung trägt 18 A. Welcher Nennstrom I_N in A?",
+                  "answer": 16,
+                  "explanation": "Zwischen 14 und 18 A gibt es nur 16 A.",
+                  "at": 190.4,
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_b = 14 A, die Leitung trägt 18 A. Welcher Nennstrom I_N in A?",
+                      "explanation": "Zwischen 14 und 18 A gibt es nur 16 A."
+                    },
+                    "en": {
+                      "prompt": "I_b = 14 A, the cable carries 18 A. Which rated current I_N in A?",
+                      "explanation": "Between 14 and 18 A there is only 16 A."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m5-l3-b1",
@@ -5630,9 +7579,113 @@
             {
               "id": "m6-l1-video",
               "type": "video",
-              "searchTerm": "Leitungsdimensionierung Querschnitt bestimmen Schritt für Schritt Betriebsstrom",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l1.mp4",
+              "poster": "videos/et/m6-l1.jpg",
+              "questions": [
+                {
+                  "id": "m6-l1-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Womit fängt jede Leitungsdimensionierung an?",
+                  "options": [
+                    "Mit dem Betriebsstrom I_b",
+                    "Mit der Tabelle",
+                    "Mit dem Spannungsfall"
+                  ],
+                  "answer": 0,
+                  "explanation": "Schritt 1 ist immer I_b. Alles andere baut darauf auf.",
+                  "at": 45.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Womit fängt jede Leitungsdimensionierung an?",
+                      "explanation": "Schritt 1 ist immer I_b. Alles andere baut darauf auf.",
+                      "options": [
+                        "Mit dem Betriebsstrom I_b",
+                        "Mit der Tabelle",
+                        "Mit dem Spannungsfall"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What does every cable sizing task start with?",
+                      "explanation": "Step 1 is always I_b. Everything else builds on it.",
+                      "options": [
+                        "With the operating current I_b",
+                        "With the table",
+                        "With the voltage drop"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l1-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welchen cos φ hat ein Heizgerät?",
+                  "options": [
+                    "1",
+                    "0,85",
+                    "0,5"
+                  ],
+                  "answer": 0,
+                  "explanation": "Heizungen: cos φ = 1. Nicht angegeben: auch 1.",
+                  "at": 85,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welchen cos φ hat ein Heizgerät?",
+                      "explanation": "Heizungen: cos φ = 1. Nicht angegeben: auch 1.",
+                      "options": [
+                        "1",
+                        "0,85",
+                        "0,5"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What cos φ does a heater have?",
+                      "explanation": "Heaters: cos φ = 1. Not given: take 1 too.",
+                      "options": [
+                        "1",
+                        "0.85",
+                        "0.5"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l1-v3",
+                  "kind": "numeric",
+                  "prompt": "Waschmaschine 2,3 kW an 230 V. I_b in A?",
+                  "answer": 10,
+                  "explanation": "I_b = P / U = 2300 / 230 = 10 A.",
+                  "at": 103.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Waschmaschine 2,3 kW an 230 V. I_b in A?",
+                      "explanation": "I_b = P / U = 2300 / 230 = 10 A."
+                    },
+                    "en": {
+                      "prompt": "Washing machine 2.3 kW on 230 V. I_b in A?",
+                      "explanation": "I_b = P / U = 2300 / 230 = 10 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l1-v4",
+                  "kind": "numeric",
+                  "prompt": "Drehstrom 18 kW, 400 V, cos φ = 1. I_b in A?",
+                  "answer": 25.98,
+                  "tolerance": 0.05,
+                  "explanation": "I_b = 18.000 / (√3 · 400) = 18.000 / 692,8 ≈ 25,98 A.",
+                  "at": 124.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Drehstrom 18 kW, 400 V, cos φ = 1. I_b in A?",
+                      "explanation": "I_b = 18.000 / (√3 · 400) = 18.000 / 692,8 ≈ 25,98 A."
+                    },
+                    "en": {
+                      "prompt": "Three phase 18 kW, 400 V, cos φ = 1. I_b in A?",
+                      "explanation": "I_b = 18,000 / (√3 · 400) = 18,000 / 692.8 ≈ 25.98 A."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l1-b1",
@@ -5868,9 +7921,91 @@
             {
               "id": "m6-l2-video",
               "type": "video",
-              "searchTerm": "Strombelastbarkeit Tabelle ablesen Leitung Querschnitt DIN VDE 0298-4",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l2.mp4",
+              "poster": "videos/et/m6-l2.jpg",
+              "questions": [
+                {
+                  "id": "m6-l2-v1",
+                  "kind": "numeric",
+                  "prompt": "I_b = 30,31 A. Welchen Nennstrom I_N wählst du (A)?",
+                  "answer": 32,
+                  "explanation": "Der nächste Nennstrom über 30,31 A ist 32 A.",
+                  "at": 3.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_b = 30,31 A. Welchen Nennstrom I_N wählst du (A)?",
+                      "explanation": "Der nächste Nennstrom über 30,31 A ist 32 A."
+                    },
+                    "en": {
+                      "prompt": "I_b = 30.31 A. Which rated current I_N do you choose (A)?",
+                      "explanation": "The next rated current above 30.31 A is 32 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l2-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie viele belastete Adern zählst du bei einphasigem Anschluss?",
+                  "options": [
+                    "2",
+                    "3",
+                    "5"
+                  ],
+                  "answer": 0,
+                  "explanation": "Einphasig: L und N tragen Strom, also 2. Drehstrom: 3.",
+                  "at": 32.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele belastete Adern zählst du bei einphasigem Anschluss?",
+                      "explanation": "Einphasig: L und N tragen Strom, also 2. Drehstrom: 3.",
+                      "options": [
+                        "2",
+                        "3",
+                        "5"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "How many loaded cores do you count for single phase?",
+                      "explanation": "Single phase: L and N carry current, so 2. Three phase: 3.",
+                      "options": [
+                        "2",
+                        "3",
+                        "5"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l2-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "Spalte C, 3 Adern, 20 A: 1,5 mm² trägt 17,5 A, 2,5 mm² trägt 24 A. Welcher Querschnitt?",
+                  "options": [
+                    "2,5 mm²",
+                    "1,5 mm²"
+                  ],
+                  "answer": 0,
+                  "explanation": "Der erste Wert, der reicht: 24 A ≥ 20 A, also 2,5 mm².",
+                  "at": 54.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Spalte C, 3 Adern, 20 A: 1,5 mm² trägt 17,5 A, 2,5 mm² trägt 24 A. Welcher Querschnitt?",
+                      "explanation": "Der erste Wert, der reicht: 24 A ≥ 20 A, also 2,5 mm².",
+                      "options": [
+                        "2,5 mm²",
+                        "1,5 mm²"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Column C, 3 cores, 20 A: 1.5 mm² carries 17.5 A, 2.5 mm² carries 24 A. Which size?",
+                      "explanation": "The first value that is enough: 24 A ≥ 20 A, so 2.5 mm².",
+                      "options": [
+                        "2.5 mm²",
+                        "1.5 mm²"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l2-b1",
@@ -6138,9 +8273,114 @@
             {
               "id": "m6-l3-video",
               "type": "video",
-              "searchTerm": "Umrechnungsfaktoren Häufung Umgebungstemperatur Strombelastbarkeit Leitung",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l3.mp4",
+              "poster": "videos/et/m6-l3.jpg",
+              "questions": [
+                {
+                  "id": "m6-l3-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Was passiert mit der erlaubten Belastbarkeit bei 45 °C statt 30 °C?",
+                  "options": [
+                    "Sie sinkt",
+                    "Sie steigt",
+                    "Sie bleibt gleich"
+                  ],
+                  "answer": 0,
+                  "explanation": "Wärmere Umgebung, schlechtere Kühlung: der Faktor f1 ist kleiner als 1.",
+                  "at": 25.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was passiert mit der erlaubten Belastbarkeit bei 45 °C statt 30 °C?",
+                      "explanation": "Wärmere Umgebung, schlechtere Kühlung: der Faktor f1 ist kleiner als 1.",
+                      "options": [
+                        "Sie sinkt",
+                        "Sie steigt",
+                        "Sie bleibt gleich"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What happens to the allowed current at 45 °C instead of 30 °C?",
+                      "explanation": "Warmer surroundings, worse cooling: the factor f1 is below 1.",
+                      "options": [
+                        "It goes down",
+                        "It goes up",
+                        "It stays the same"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l3-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Wofür steht f2?",
+                  "options": [
+                    "Häufung, mehrere Leitungen zusammen",
+                    "Umgebungstemperatur",
+                    "Oberschwingungen"
+                  ],
+                  "answer": 0,
+                  "explanation": "f1 Temperatur, f2 Häufung, f3 mehr als drei belastete Adern, f4 Oberschwingungen.",
+                  "at": 45.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wofür steht f2?",
+                      "explanation": "f1 Temperatur, f2 Häufung, f3 mehr als drei belastete Adern, f4 Oberschwingungen.",
+                      "options": [
+                        "Häufung, mehrere Leitungen zusammen",
+                        "Umgebungstemperatur",
+                        "Oberschwingungen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is f2 for?",
+                      "explanation": "f1 temperature, f2 grouping, f3 more than three loaded cores, f4 harmonics.",
+                      "options": [
+                        "Grouping, several cables together",
+                        "Ambient temperature",
+                        "Harmonics"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l3-v3",
+                  "kind": "numeric",
+                  "prompt": "I_r = 43 A, f1 = 0,79, f2 = 0,82. I_z in A?",
+                  "answer": 27.86,
+                  "tolerance": 0.1,
+                  "explanation": "I_z = 43 · 0,79 · 0,82 ≈ 27,86 A.",
+                  "at": 76.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_r = 43 A, f1 = 0,79, f2 = 0,82. I_z in A?",
+                      "explanation": "I_z = 43 · 0,79 · 0,82 ≈ 27,86 A."
+                    },
+                    "en": {
+                      "prompt": "I_r = 43 A, f1 = 0.79, f2 = 0.82. I_z in A?",
+                      "explanation": "I_z = 43 · 0.79 · 0.82 ≈ 27.86 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l3-v4",
+                  "kind": "numeric",
+                  "prompt": "I_N = 25 A, alle Faktoren zusammen 0,8. I_r mindestens in A?",
+                  "answer": 31.25,
+                  "tolerance": 0.01,
+                  "explanation": "Für die Tabelle teilen: 25 / 0,8 = 31,25 A.",
+                  "at": 98,
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_N = 25 A, alle Faktoren zusammen 0,8. I_r mindestens in A?",
+                      "explanation": "Für die Tabelle teilen: 25 / 0,8 = 31,25 A."
+                    },
+                    "en": {
+                      "prompt": "I_N = 25 A, all factors together 0.8. I_r at least in A?",
+                      "explanation": "For the table, divide: 25 / 0.8 = 31.25 A."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l3-b1",
@@ -6384,9 +8624,80 @@
             {
               "id": "m6-l4-video",
               "type": "video",
-              "searchTerm": "Spannungsfall berechnen Wechselstrom Drehstrom Formel Beispiel",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l4.mp4",
+              "poster": "videos/et/m6-l4.jpg",
+              "questions": [
+                {
+                  "id": "m6-l4-v1",
+                  "kind": "numeric",
+                  "prompt": "Wie viel Volt sind 3 % von 400 V?",
+                  "answer": 12,
+                  "explanation": "0,03 · 400 V = 12 V.",
+                  "at": 16.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viel Volt sind 3 % von 400 V?",
+                      "explanation": "0,03 · 400 V = 12 V."
+                    },
+                    "en": {
+                      "prompt": "How many volts are 3 % of 400 V?",
+                      "explanation": "0.03 · 400 V = 12 V."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l4-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Einphasig, die Leitung ist 20 m lang. Welches l setzt du in ΔU = 2 · l · I · cos φ / (κ · A) ein?",
+                  "options": [
+                    "20 m",
+                    "40 m",
+                    "10 m"
+                  ],
+                  "answer": 0,
+                  "explanation": "Die 2 für hin und zurück steht schon in der Formel.",
+                  "at": 38.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Einphasig, die Leitung ist 20 m lang. Welches l setzt du in ΔU = 2 · l · I · cos φ / (κ · A) ein?",
+                      "explanation": "Die 2 für hin und zurück steht schon in der Formel.",
+                      "options": [
+                        "20 m",
+                        "40 m",
+                        "10 m"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Single phase, the cable is 20 m long. Which l goes into ΔU = 2 · l · I · cos φ / (κ · A)?",
+                      "explanation": "The 2 for there and back is already in the formula.",
+                      "options": [
+                        "20 m",
+                        "40 m",
+                        "10 m"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l4-v3",
+                  "kind": "numeric",
+                  "prompt": "230 V, 20 m, 1,5 mm², 10 A, cos φ = 1. ΔU in V?",
+                  "answer": 4.76,
+                  "tolerance": 0.03,
+                  "explanation": "ΔU = 2 · 20 · 10 / (56 · 1,5) = 400 / 84 ≈ 4,76 V.",
+                  "at": 49.7,
+                  "i18n": {
+                    "de": {
+                      "prompt": "230 V, 20 m, 1,5 mm², 10 A, cos φ = 1. ΔU in V?",
+                      "explanation": "ΔU = 2 · 20 · 10 / (56 · 1,5) = 400 / 84 ≈ 4,76 V."
+                    },
+                    "en": {
+                      "prompt": "230 V, 20 m, 1.5 mm², 10 A, cos φ = 1. ΔU in V?",
+                      "explanation": "ΔU = 2 · 20 · 10 / (56 · 1.5) = 400 / 84 ≈ 4.76 V."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l4-b1",
@@ -6583,9 +8894,112 @@
             {
               "id": "m6-l5-video",
               "type": "video",
-              "searchTerm": "Oberschwingungen Neutralleiter Belastung einfach erklärt",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l5.mp4",
+              "poster": "videos/et/m6-l5.jpg",
+              "questions": [
+                {
+                  "id": "m6-l5-v1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Geräte machen Oberschwingungen?",
+                  "options": [
+                    "Computer, Monitore, LED-Netzteile",
+                    "Heizlüfter",
+                    "Glühlampen"
+                  ],
+                  "answer": 0,
+                  "explanation": "Schaltnetzteile ziehen den Strom stoßweise. Heizdrähte nicht.",
+                  "at": 13.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Geräte machen Oberschwingungen?",
+                      "explanation": "Schaltnetzteile ziehen den Strom stoßweise. Heizdrähte nicht.",
+                      "options": [
+                        "Computer, Monitore, LED-Netzteile",
+                        "Heizlüfter",
+                        "Glühlampen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which devices cause harmonics?",
+                      "explanation": "Switched power supplies draw current in bursts. Heating wires do not.",
+                      "options": [
+                        "Computers, monitors, LED power supplies",
+                        "Fan heaters",
+                        "Incandescent lamps"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l5-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "Oberschwingungen im Drehstromnetz: welcher Leiter wird dadurch warm?",
+                  "options": [
+                    "Der Neutralleiter N",
+                    "Der Schutzleiter PE",
+                    "Keiner"
+                  ],
+                  "answer": 0,
+                  "explanation": "Die Oberschwingungen heben sich im N nicht auf, sie addieren sich.",
+                  "at": 28.1,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Oberschwingungen im Drehstromnetz: welcher Leiter wird dadurch warm?",
+                      "explanation": "Die Oberschwingungen heben sich im N nicht auf, sie addieren sich.",
+                      "options": [
+                        "Der Neutralleiter N",
+                        "Der Schutzleiter PE",
+                        "Keiner"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Harmonics in a three-phase supply: which conductor gets warm because of them?",
+                      "explanation": "The harmonics do not cancel in N, they add up.",
+                      "options": [
+                        "The neutral conductor N",
+                        "The protective earth PE",
+                        "None"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l5-v3",
+                  "kind": "numeric",
+                  "prompt": "600 W Netzteile von 2000 W gesamt. Anteil in %?",
+                  "answer": 30,
+                  "explanation": "600 / 2000 · 100 % = 30 %.",
+                  "at": 48.5,
+                  "i18n": {
+                    "de": {
+                      "prompt": "600 W Netzteile von 2000 W gesamt. Anteil in %?",
+                      "explanation": "600 / 2000 · 100 % = 30 %."
+                    },
+                    "en": {
+                      "prompt": "600 W of power supplies out of 2000 W in total. Share in %?",
+                      "explanation": "600 / 2000 · 100 % = 30 %."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l5-v4",
+                  "kind": "numeric",
+                  "prompt": "Oberschwingungsanteil 12 %. Wie groß ist f4?",
+                  "answer": 1,
+                  "explanation": "Bis 15 % ist f4 = 1.",
+                  "at": 56.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Oberschwingungsanteil 12 %. Wie groß ist f4?",
+                      "explanation": "Bis 15 % ist f4 = 1."
+                    },
+                    "en": {
+                      "prompt": "Harmonics share 12 %. What is f4?",
+                      "explanation": "Up to 15 %, f4 = 1."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l5-b1",
@@ -6789,9 +9203,162 @@
             {
               "id": "m6-l6-video",
               "type": "video",
-              "searchTerm": "Leitungsberechnung komplettes Beispiel Querschnitt LS-Schalter Spannungsfall",
-              "url": null,
-              "title": null
+              "src": "videos/et/m6-l6.mp4",
+              "poster": "videos/et/m6-l6.jpg",
+              "questions": [
+                {
+                  "id": "m6-l6-v1",
+                  "kind": "numeric",
+                  "prompt": "22 kW, Drehstrom, 400 V. I_b in A?",
+                  "answer": 31.75,
+                  "tolerance": 0.05,
+                  "explanation": "I_b = 22.000 / (√3 · 400) ≈ 31,75 A.",
+                  "at": 16.8,
+                  "i18n": {
+                    "de": {
+                      "prompt": "22 kW, Drehstrom, 400 V. I_b in A?",
+                      "explanation": "I_b = 22.000 / (√3 · 400) ≈ 31,75 A."
+                    },
+                    "en": {
+                      "prompt": "22 kW, three phase, 400 V. I_b in A?",
+                      "explanation": "I_b = 22,000 / (√3 · 400) ≈ 31.75 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v2",
+                  "kind": "multiple-choice",
+                  "prompt": "I_r ≥ 44,86 A. Spalte E, 3 Adern: 6 mm² → 43 A, 10 mm² → 60 A. Welcher Querschnitt?",
+                  "options": [
+                    "10 mm²",
+                    "6 mm²"
+                  ],
+                  "answer": 0,
+                  "explanation": "43 A reicht nicht, also 10 mm² mit 60 A.",
+                  "at": 55.2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_r ≥ 44,86 A. Spalte E, 3 Adern: 6 mm² → 43 A, 10 mm² → 60 A. Welcher Querschnitt?",
+                      "explanation": "43 A reicht nicht, also 10 mm² mit 60 A.",
+                      "options": [
+                        "10 mm²",
+                        "6 mm²"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "I_r ≥ 44.86 A. Column E, 3 cores: 6 mm² → 43 A, 10 mm² → 60 A. Which size?",
+                      "explanation": "43 A is not enough, so 10 mm² with 60 A.",
+                      "options": [
+                        "10 mm²",
+                        "6 mm²"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v3",
+                  "kind": "multiple-choice",
+                  "prompt": "ΔU = 14,73 V bei 400 V. Reicht 1,5 mm²?",
+                  "options": [
+                    "Nein, das sind über 3 %",
+                    "Ja, die Wärme passt ja"
+                  ],
+                  "answer": 0,
+                  "explanation": "14,73 / 400 ≈ 3,68 %, mehr als 3 %. Der nächste Querschnitt muss her.",
+                  "at": 146.3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "ΔU = 14,73 V bei 400 V. Reicht 1,5 mm²?",
+                      "explanation": "14,73 / 400 ≈ 3,68 %, mehr als 3 %. Der nächste Querschnitt muss her.",
+                      "options": [
+                        "Nein, das sind über 3 %",
+                        "Ja, die Wärme passt ja"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "ΔU = 14.73 V at 400 V. Is 1.5 mm² enough?",
+                      "explanation": "14.73 / 400 ≈ 3.68 %, more than 3 %. The next size up is needed.",
+                      "options": [
+                        "No, that is over 3 %",
+                        "Yes, the heat is fine"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v4",
+                  "kind": "numeric",
+                  "prompt": "6 kW, einphasig, 230 V. I_b in A?",
+                  "answer": 26.09,
+                  "tolerance": 0.05,
+                  "explanation": "I_b = 6000 / 230 ≈ 26,09 A.",
+                  "at": 190.9,
+                  "i18n": {
+                    "de": {
+                      "prompt": "6 kW, einphasig, 230 V. I_b in A?",
+                      "explanation": "I_b = 6000 / 230 ≈ 26,09 A."
+                    },
+                    "en": {
+                      "prompt": "6 kW, single phase, 230 V. I_b in A?",
+                      "explanation": "I_b = 6000 / 230 ≈ 26.09 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v5",
+                  "kind": "true-false",
+                  "prompt": "f1 = 1,17 muss ein Fehler sein, Faktoren sind immer kleiner als 1.",
+                  "answer": false,
+                  "explanation": "Bei Kälte kühlt die Leitung besser, dann ist f1 größer als 1.",
+                  "at": 205.6,
+                  "i18n": {
+                    "de": {
+                      "prompt": "f1 = 1,17 muss ein Fehler sein, Faktoren sind immer kleiner als 1.",
+                      "explanation": "Bei Kälte kühlt die Leitung besser, dann ist f1 größer als 1."
+                    },
+                    "en": {
+                      "prompt": "f1 = 1.17 must be a mistake, factors are always below 1.",
+                      "explanation": "In the cold the cable cools better, so f1 is above 1."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v6a",
+                  "kind": "numeric",
+                  "prompt": "Heizgerät 3,68 kW an 230 V. I_b in A?",
+                  "answer": 16,
+                  "explanation": "I_b = 3680 / 230 = 16 A.",
+                  "at": 295,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizgerät 3,68 kW an 230 V. I_b in A?",
+                      "explanation": "I_b = 3680 / 230 = 16 A."
+                    },
+                    "en": {
+                      "prompt": "Heater 3.68 kW on 230 V. I_b in A?",
+                      "explanation": "I_b = 3680 / 230 = 16 A."
+                    }
+                  }
+                },
+                {
+                  "id": "m6-l6-v6b",
+                  "kind": "numeric",
+                  "prompt": "Heizgerät mit I_b = 16 A. Welchen Nennstrom I_N wählst du (A)?",
+                  "answer": 16,
+                  "explanation": "I_N muss mindestens 16 A sein: also 16 A.",
+                  "at": 295,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizgerät mit I_b = 16 A. Welchen Nennstrom I_N wählst du (A)?",
+                      "explanation": "I_N muss mindestens 16 A sein: also 16 A."
+                    },
+                    "en": {
+                      "prompt": "Heater with I_b = 16 A. Which rated current I_N do you choose (A)?",
+                      "explanation": "I_N must be at least 16 A: so 16 A."
+                    }
+                  }
+                }
+              ]
             },
             {
               "id": "m6-l6-b1",

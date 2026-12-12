@@ -26,6 +26,8 @@
   // A warm-up (pretest) quiz: guess before the lesson. One guess per question, the answer is shown
   // straight away, and nothing is saved - it never counts for mastery or review.
   const pretest = $derived(block.pretest === true);
+  // A stop inside a video clip: no results screen, the last answer hands back to the video.
+  const checkpoint = $derived(block.checkpoint === true);
   let localAnswers = $state<Record<string, AnswerRecord>>({});
   // A practice set, and practising mistakes, start every question fresh: the saved answers are
   // already right (you retry until you are), so the run keeps its own answers and still saves each.
@@ -546,6 +548,9 @@
   function continueOn() {
     ctx.onSetContinue?.();
   }
+  $effect(() => {
+    if (checkpoint && finished) untrack(() => ctx.onSetContinue?.());
+  });
 
 </script>
 
@@ -563,6 +568,8 @@
       <p class="results-kicker">{t('quiz.warmup')}</p>
       <p>{t('quiz.warmupDone')}</p>
     </div>
+  {:else if finished && checkpoint}
+    <!-- The video takes over again. -->
   {:else if finished}
     <div class="quiz-results" role="region" aria-label={t('results.title')}>
       {#if ctx.celebrations !== false && levelUps.length > 0}
@@ -653,7 +660,8 @@
     {#if pretest}
       <p class="warmup-label"><strong>{t('quiz.warmup')}</strong> <span class="muted">{t('quiz.warmupIntro')}</span></p>
     {/if}
-    <p class="quiz-progress muted small">
+{#if !(checkpoint && active.length === 1)}
+        <p class="quiz-progress muted small">
       {t('quiz.questionOf', { current: index + 1, total: active.length })}
       {#if exam}
         <span class="exam-clock" class:low={secondsLeft <= 60} role="timer" aria-label={t('exam.timeLeftLabel', { time: timeLeft })}>{t('exam.timeLeft', { time: timeLeft })}</span>
@@ -664,6 +672,7 @@
         </span>
       {/if}
     </p>
+    {/if}
 
     <article class="question" data-state={answeredCorrect ? 'right' : showWrong ? 'wrong' : 'open'}>
       <div class="prose question-prompt">{@html renderMarkdown(current.prompt)}</div>
@@ -932,7 +941,7 @@
           {/if}
           <div class="row">
             <button type="button" class="btn primary" onclick={advance}>
-              {index + 1 < active.length ? t('quiz.nextQuestion') : t('results.seeResults')}
+              {index + 1 < active.length ? t('quiz.nextQuestion') : checkpoint ? t('video.resume') : t('results.seeResults')}
             </button>
           </div>
         </div>
@@ -971,7 +980,7 @@
           </button>
         {:else if answeredCorrect}
           <button type="button" class="btn primary" onclick={advance}>
-            {index + 1 < active.length ? t('quiz.nextQuestion') : t('results.seeResults')}
+            {index + 1 < active.length ? t('quiz.nextQuestion') : checkpoint ? t('video.resume') : t('results.seeResults')}
           </button>
         {/if}
       </div>

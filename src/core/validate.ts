@@ -2,6 +2,7 @@ import type { Course, Question, QuestionKind } from './types.ts';
 import { chessBlockErrors, chessQuestionErrors } from './chess.ts';
 import { drillById } from './drills.ts';
 import { graphErrors } from './graph.ts';
+import { clipSource, posterSource } from './videoCheckpoints.ts';
 
 export interface ValidationResult {
   ok: boolean;
@@ -364,7 +365,19 @@ export function validateCourse(input: unknown): ValidationResult {
     } else if (type === 'video') {
       const hasTerm = isNonEmptyString(b.searchTerm);
       const hasUrl = isNonEmptyString(b.url);
-      if (!hasTerm && !hasUrl) errors.push(`${path}: a video block needs "searchTerm" or "url".`);
+      const hasSrc = b.src !== undefined && b.src !== null;
+      if (!hasTerm && !hasUrl && !hasSrc) errors.push(`${path}: a video block needs "src", "url" or "searchTerm".`);
+      if (hasSrc && !clipSource(b.src)) errors.push(`${path}.src: a video file inside the app ("videos/clip.mp4") or an https link.`);
+      if (b.poster !== undefined && b.poster !== null && !posterSource(b.poster)) errors.push(`${path}.poster: a picture inside the app or an https link.`);
+      if (b.questions !== undefined) {
+        if (!Array.isArray(b.questions)) errors.push(`${path}.questions: must be a list.`);
+        else
+          b.questions.forEach((q, i) => {
+            checkQuestion(q, `${path}.questions[${i}]`);
+            const at = isObject(q) ? q.at : undefined;
+            if (at !== undefined && !(typeof at === 'number' && Number.isFinite(at) && at >= 0)) errors.push(`${path}.questions[${i}].at: seconds into the video, 0 or more.`);
+          });
+      }
     } else if (type === 'image') {
       const hasTerm = isNonEmptyString(b.searchTerm);
       const hasUrl = isNonEmptyString(b.url);

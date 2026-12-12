@@ -1,0 +1,76 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// A lesson clip that stops at set moments and asks a question; the answer counts and is kept.
+
+const course = readFileSync(fileURLToPath(new URL('../../courses/elektrotechnik-leistung-leitungen.json', import.meta.url)));
+
+async function openLesson(page: Page) {
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'et.json', mimeType: 'application/json', buffer: course });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported', { exact: false })).toBeVisible();
+  await page.goto('./#/settings/elektrotechnik-leistung-leitungen');
+  await page.getByLabel(/^Lesson gating/).selectOption('free');
+  await page.goto('./#/course/elektrotechnik-leistung-leitungen/m6-l5');
+}
+
+/** Starts the clip a little before `seconds`, muted so the browser lets it play on its own. */
+async function playFrom(page: Page, seconds: number) {
+  await page.locator('.block.video video').evaluate(async (el: HTMLVideoElement, at) => {
+    el.muted = true;
+    if (el.readyState < 1) await new Promise((r) => el.addEventListener('loadedmetadata', r, { once: true }));
+    el.currentTime = at;
+    await new Promise((r) => el.addEventListener('seeked', r, { once: true }));
+    await el.play();
+  }, seconds);
+}
+
+test('the clip pauses at a stop, the answer counts, and it plays on', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+
+  const block = page.locator('.block.video.clip');
+  const video = block.locator('video');
+  await expect(block.getByText('Questions in this video: 0 / 4 answered')).toBeVisible();
+  await expect(block.getByRole('list', { name: 'Questions in this video' }).getByRole('button')).toHaveCount(4);
+
+  // Seeking past the first two stops does not stop the clip; playing into the third one does.
+  await playFrom(page, 46);
+  const card = block.locator('.clip-question');
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  await expect(card.getByText('Paused at 0:48', { exact: false })).toBeVisible();
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const stoppedAt = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+  expect(stoppedAt).toBeGreaterThan(48.3);
+  expect(stoppedAt).toBeLessThan(49.2);
+
+  await card.locator('input').first().fill('30');
+  await card.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(card.getByText('Correct', { exact: false }).first()).toBeVisible();
+  await card.getByRole('button', { name: 'Continue the video' }).first().click();
+  await expect(card).toHaveCount(0);
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.paused || el.ended)).toBe(true);
+  await expect(block.getByText('Questions in this video: 1 / 4 answered')).toBeVisible();
+
+  // The answer is saved: after a reload the stop is still marked as answered.
+  await page.reload();
+  await expect(page.locator('.block.video.clip').getByText('Questions in this video: 1 / 4 answered')).toBeVisible();
+  await expect(page.locator('.clip-stop-btn.done')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('a stop picked from the list opens its question at once', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+  const block = page.locator('.block.video.clip');
+  await block.getByRole('button', { name: /0:56/ }).click();
+  const card = block.locator('.clip-question');
+  await expect(card.getByText('Paused at 0:56', { exact: false })).toBeVisible();
+  await expect(block.getByRole('button', { name: /0:56/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await block.locator('video').evaluate((el: HTMLVideoElement) => Math.round(el.currentTime))).toBe(56);
+  expect(errors).toEqual([]);
+});

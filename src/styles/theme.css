@@ -683,6 +683,26 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .video-title { margin: 0 0 10px; font-size: 1.15rem; }
 .video-frame { border-radius: var(--radius-ctl); box-shadow: none; }
 .video-offline { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; color: #fff; text-align: center; }
+.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.clip .video-offline { background: rgb(0 0 0 / 0.72); }
+.clip-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; }
+.clip-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.clip-rate {
+  margin-left: auto; min-width: 3.4rem; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-ctl);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.clip-stops { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.clip-stop-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.clip-stop-btn:hover, .clip-rate:hover { border-color: var(--accent); }
+.clip-stop-btn.done { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-soft); }
+.clip-stop-btn.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.clip-question { margin-top: 18px; outline: none; scroll-margin-top: calc(var(--header-h) + 16px); }
+.clip-question-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--accent); font-weight: 700; }
+.clip-question .block.quiz, .clip-question > .block { margin-top: 0; }
 .cf-levelup { color: var(--accent); font-weight: 700; }
 
 /* Spaced review: "Review soon" on fading skills, the Today card, the course challenge. */

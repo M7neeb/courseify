@@ -1,20 +1,127 @@
 <script lang="ts">
-  // A YouTube video, ready to play inside the lesson. Course files carry the
-  // link; a link that does not lead to a real video (YouTube serves its small placeholder thumbnail
-  // for unknown ids) hides the block instead of showing a broken player. No link, no block.
-  import type { Block, BlockContext } from '../../core/types.ts';
+  // A video inside the lesson. Two kinds:
+  // - a clip that ships with the app (`src`), which can stop at set moments and ask a question
+  //   (questions with `at`, in seconds). The answers count like any lesson question.
+  // - a YouTube link (`url`). A link that does not lead to a real video (YouTube serves its small
+  //   placeholder thumbnail for unknown ids) hides the block instead of showing a broken player.
+  import { tick } from 'svelte';
+  import type { Block, BlockContext, Question } from '../../core/types.ts';
   import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
+  import { checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, type Checkpoint } from '../../core/videoCheckpoints.ts';
+  import { getBlockRenderer } from '../registry.ts';
+  import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { block, ctx }: { block: Block; ctx: BlockContext } = $props();
 
+  const title = $derived(typeof block.title === 'string' && block.title.trim() !== '' ? block.title : '');
+  let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+
+  // ---------- a clip with question stops ----------
+
+  const clip = $derived(clipSource(block.src));
+  const poster = $derived(posterSource(block.poster) ?? undefined);
+  const checkpoints = $derived(checkpointsOf(Array.isArray(block.questions) ? (block.questions as Question[]) : []));
+  const Quiz = getBlockRenderer('quiz');
+
+  let video = $state<HTMLVideoElement>();
+  let card = $state<HTMLElement>();
+  let open = $state<number | null>(null);
+  let failed = $state(false);
+  let rate = $state(1);
+  let autoplayed = false;
+  const RATES = [1, 1.25, 1.5];
+  // Where playback was at the last reading, to spot a stop being passed.
+  let last = 0;
+  let frame = 0;
+
+  const done = (cp: Checkpoint) => cp.questions.every((q) => ctx.getAnswer(q.id)?.correct === true);
+  const stopsLeft = $derived(checkpoints.filter((cp) => !done(cp)).length);
+  const openStop = $derived(open !== null ? checkpoints[open] : undefined);
+  const stopBlock = $derived(
+    openStop && open !== null ? { id: `${block.id}-stop-${open}`, type: 'quiz', questions: openStop.questions, checkpoint: true } : undefined
+  );
+  const stopCtx = $derived({ ...ctx, onSetContinue: resume });
+
+  /** True when playback just passed an open stop (and the video was stopped there). */
+  function check(): boolean {
+    const el = video;
+    if (!el || el.paused || open !== null) return false;
+    const now = el.currentTime;
+    const cp = passedCheckpoint(checkpoints, last, now, done);
+    last = now;
+    if (cp) void stopAt(cp);
+    return cp !== undefined;
+  }
+
+  // Every frame while playing, so the stop lands on the right word. timeupdate (a few times a
+  // second) covers a hidden tab, where frames pause but the sound plays on.
+  function watch() {
+    cancelAnimationFrame(frame);
+    const step = () => {
+      if (!video || video.paused || check()) return;
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  $effect(() => () => cancelAnimationFrame(frame));
+
+  async function stopAt(cp: Checkpoint) {
+    const el = video;
+    if (!el) return;
+    el.pause();
+    // A question cannot show over a full-screen video (the iPhone player above all).
+    const ios = el as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitExitFullscreen?: () => void };
+    if (ios.webkitDisplayingFullscreen) ios.webkitExitFullscreen?.();
+    if (typeof document !== 'undefined' && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    open = checkpoints.indexOf(cp);
+    await tick();
+    card?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    card?.focus({ preventScroll: true });
+  }
+
+  function resume() {
+    open = null;
+    const el = video;
+    if (!el || el.ended) return;
+    last = el.currentTime;
+    void el.play().catch(() => {});
+  }
+
+  /** A stop picked from the list: go to that moment and ask its questions. */
+  function jumpTo(index: number) {
+    const cp = checkpoints[index];
+    const el = video;
+    if (!cp || !el) return;
+    el.pause();
+    if (Number.isFinite(cp.at)) {
+      el.currentTime = cp.at;
+      last = cp.at;
+    }
+    void stopAt(cp);
+  }
+
+  function ended() {
+    const el = video;
+    if (!el) return;
+    const cp = endCheckpoint(checkpoints, el.duration, done);
+    if (cp) void stopAt(cp);
+  }
+
+  function nextRate() {
+    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length] ?? 1;
+    if (video) video.playbackRate = rate;
+  }
+
+  const rateLabel = (r: number) => t('video.rate', { rate: String(r).replace('.', t('video.decimal')) });
+
+  // ---------- a YouTube link ----------
+
   // A link saved for this block earlier still wins over the course file.
   const override = $derived(ctx.getVideoOverride(block.id));
-  const videoId = $derived(videoIdOf(override ?? block.url));
-  const title = $derived(typeof block.title === 'string' && block.title.trim() !== '' ? block.title : '');
-
+  const videoId = $derived(clip ? null : videoIdOf(override ?? block.url));
   let missing = $state(false);
-  let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
 
   $effect(() => {
     const id = videoId;
@@ -31,7 +138,79 @@
 
 <svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
 
-{#if videoId && !missing}
+{#if clip}
+  <section class="block video clip" aria-label={title || t('video.clip')}>
+    {#if title}<h2 class="video-title">{title}</h2>{/if}
+    <div class="video-frame">
+      <!-- The narration is the lesson itself; its text is in the blocks around the clip. -->
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={video}
+        src={clip}
+        {poster}
+        controls
+        playsinline
+        preload="metadata"
+        onplay={() => {
+          open = null;
+          if (video) video.playbackRate = rate;
+          watch();
+        }}
+        ontimeupdate={check}
+        onseeked={() => (last = video?.currentTime ?? 0)}
+        onended={ended}
+        onerror={() => (failed = true)}
+        onloadeddata={() => {
+          failed = false;
+          // The "Autoplay videos" setting; browsers that only allow playing after a tap say no quietly.
+          if (ctx.autoplayVideo && !autoplayed && video?.paused && video.currentTime === 0) {
+            autoplayed = true;
+            void video.play().catch(() => {});
+          }
+        }}
+      ></video>
+      {#if failed}
+        <p class="video-offline">{online ? t('video.failed') : t('video.offline')}</p>
+      {/if}
+    </div>
+
+    <div class="clip-bar">
+      {#if checkpoints.length > 0}
+        <p class="clip-count">
+          {t('video.progress', { done: checkpoints.length - stopsLeft, total: checkpoints.length })}
+        </p>
+      {/if}
+      <button type="button" class="clip-rate" onclick={nextRate} aria-label={t('video.speed', { rate: rateLabel(rate) })}>{rateLabel(rate)}</button>
+    </div>
+
+    {#if checkpoints.length > 0}
+      <ol class="clip-stops" aria-label={t('video.stops')}>
+        {#each checkpoints as cp, i (i)}
+          {@const ok = done(cp)}
+          <li>
+            <button type="button" class="clip-stop-btn" class:done={ok} class:current={open === i} aria-pressed={open === i} onclick={() => jumpTo(i)}>
+              <NavIcon name={ok ? 'check' : 'exercise'} size={15} />
+              <span>{Number.isFinite(cp.at) ? clock(cp.at) : t('video.atEnd')}</span>
+              <span class="sr-only">{ok ? t('video.stopDone') : t('video.stopOpen')}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+
+    {#if openStop && stopBlock && Quiz}
+      <div class="clip-question" bind:this={card} tabindex="-1" role="region" aria-label={t('video.pausedAt', { time: Number.isFinite(openStop.at) ? clock(openStop.at) : t('video.atEnd') })}>
+        <p class="clip-question-head">
+          <NavIcon name="play" size={16} />
+          {Number.isFinite(openStop.at) ? t('video.pausedAt', { time: clock(openStop.at) }) : t('video.afterClip')}
+        </p>
+        {#key open}
+          <Quiz block={stopBlock} ctx={stopCtx} />
+        {/key}
+      </div>
+    {/if}
+  </section>
+{:else if videoId && !missing}
   <section class="block video" aria-label={title || t('video.title')}>
     {#if title}<h2 class="video-title">{title}</h2>{/if}
     <div class="video-frame">

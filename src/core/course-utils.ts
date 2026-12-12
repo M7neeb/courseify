@@ -1,4 +1,5 @@
 import { videoIdOf } from './youtube.ts';
+import { clipSource } from './videoCheckpoints.ts';
 import type { Block, Course, Lesson, Module } from './types.ts';
 
 export type FlatKind = 'lesson' | 'test' | 'exam';
@@ -52,8 +53,8 @@ export type LessonKind = 'video' | 'exercise' | 'article';
  */
 export function lessonKind(lesson: Lesson): LessonKind {
   const blocks = lesson.blocks ?? [];
-  // Only a video with a real YouTube link is shown, so only that makes it a video lesson.
-  if (blocks.some((b) => b.type === 'video' && videoIdOf(b.url) !== null)) return 'video';
+  // Only a video that is shown makes it a video lesson: a clip in the app or a real YouTube link.
+  if (blocks.some((b) => b.type === 'video' && (clipSource(b.src) !== null || videoIdOf(b.url) !== null))) return 'video';
   const types = new Set(blocks.map((b) => b.type));
   if (types.has('quiz')) return 'exercise';
   return 'article';

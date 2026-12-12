@@ -122,6 +122,8 @@ export interface Question {
    * questions inside a module test or the final exam should name the lesson's skill explicitly.
    */
   skillId?: string;
+  /** In a video block that plays a clip: the second the clip pauses to ask this question. */
+  at?: number;
   /**
    * Questions that test the same thing but with different wording. When one of a group is due for
    * review, the exercise engine asks a sibling from the same group instead of the exact question.

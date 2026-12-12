@@ -49,9 +49,9 @@ export const CATALOG_INFO: CatalogInfo[] = [
     id: 'elektrotechnik-leistung-leitungen',
     title: 'Elektrotechnik: Leistung, Effektivwert und Leitungsdimensionierung',
     subject: 'Elektrotechnik',
-    summary: 'Gleichungen umstellen, Leistung, Arbeit, Wirkungsgrad und Stromkosten, Sinusspannung und Effektivwert, Leiterwiderstand und Reihenschaltung, Leitungen, Verlegearten und LS-Schalter, dazu die komplette Leitungsdimensionierung mit Korrekturfaktoren und Spannungsfall.',
-    version: '1.1',
-    lessons: 23
+    summary: 'Spannung, Strom und Widerstand, Gleichungen umstellen, Leistung, Arbeit, Wirkungsgrad und Stromkosten, Sinusspannung und Effektivwert, Leiterwiderstand und Reihenschaltung, Leitungen, Verlegearten und LS-Schalter, dazu die komplette Leitungsdimensionierung mit Korrekturfaktoren und Spannungsfall. Jede Lektion hat ein Video, das an wichtigen Stellen anhält und eine Frage stellt.',
+    version: '1.2',
+    lessons: 24
   },
   {
     id: 'hardware-datendarstellung-uebung',
