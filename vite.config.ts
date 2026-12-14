@@ -36,8 +36,9 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f7f8fa',
-        theme_color: '#ffffff',
+        // The first start opens dark in the Board theme; the splash screen matches it.
+        background_color: '#302e2b',
+        theme_color: '#1f1e1b',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

@@ -3,8 +3,9 @@ import type { CourseOverrides, CourseSettingKey, Settings } from './types.ts';
 
 export function defaultSettings(): Settings {
   return {
-    theme: 'system',
-    colorTheme: 'default',
+    // A first start opens dark, in the Board theme. A saved choice always wins over this.
+    theme: 'dark',
+    colorTheme: 'board',
     lastBackupAt: null,
     fontSize: 17,
     uiLanguage: 'en',

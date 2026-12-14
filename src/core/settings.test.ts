@@ -5,7 +5,7 @@ import { defaultSettings, mergeSettings } from './settings.ts';
 test('missing and invalid keys fall back to defaults', () => {
   assert.deepEqual(mergeSettings(undefined), defaultSettings());
   const s = mergeSettings({ theme: 'neon', fontSize: 'big', uiLanguage: 'de', autoplayVideo: 'yes' });
-  assert.equal(s.theme, 'system');
+  assert.equal(s.theme, 'dark');
   assert.equal(s.fontSize, 17);
   assert.equal(s.uiLanguage, 'de');
   assert.equal(s.autoplayVideo, false);
@@ -26,5 +26,15 @@ test('a saved theme that no longer exists moves to the closest new one', () => {
   assert.equal(mergeSettings({ colorTheme: 'forest' }).colorTheme, 'board');
   assert.equal(mergeSettings({ colorTheme: 'midnight' }).colorTheme, 'harbour');
   assert.equal(mergeSettings({ colorTheme: 'paper' }).colorTheme, 'paper');
-  assert.equal(mergeSettings({ colorTheme: 'neon' }).colorTheme, 'default');
+  assert.equal(mergeSettings({ colorTheme: 'neon' }).colorTheme, 'board');
+});
+
+test('a first start is dark in the Board theme, and a saved choice is kept', () => {
+  const fresh = mergeSettings(undefined);
+  assert.equal(fresh.theme, 'dark');
+  assert.equal(fresh.colorTheme, 'board');
+  const chosen = mergeSettings({ theme: 'light', colorTheme: 'default' });
+  assert.equal(chosen.theme, 'light');
+  assert.equal(chosen.colorTheme, 'default');
+  assert.equal(mergeSettings({ theme: 'system', colorTheme: 'paper' }).theme, 'system');
 });

@@ -9,7 +9,11 @@ test('picking a theme recolours the app, changes its type and is kept after a re
   await page.goto('./#/settings');
   const tiles = page.locator('[data-theme-tile]');
   await expect(tiles).toHaveCount(5);
-  await expect(page.locator('[data-theme-tile="default"]')).toHaveAttribute('aria-pressed', 'true');
+  // A first start is dark, in the Board theme.
+  await expect(page.locator('[data-theme-tile="board"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByLabel('Light or dark')).toHaveValue('dark');
+  await page.getByLabel('Light or dark').selectOption('light');
 
   await page.locator('[data-theme-tile="paper"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'paper');
@@ -32,6 +36,8 @@ test('picking a theme recolours the app, changes its type and is kept after a re
 });
 
 test('the themes differ in shape, not only in colour', async ({ page }) => {
+  await page.goto('./#/settings');
+  await page.getByLabel('Light or dark').selectOption('light');
   const pick = async (theme: string) => {
     await page.goto('./#/settings');
     await page.locator(`[data-theme-tile="${theme}"]`).click();
@@ -75,6 +81,7 @@ test('Board looks like the Games area, and the Games area looks the same in ever
 test('the light or dark setting gives each theme its dark palette', async ({ page }) => {
   await page.goto('./#/settings');
   await page.locator('[data-theme-tile="ink"]').click();
+  await page.getByLabel('Light or dark').selectOption('light');
   expect(await page.evaluate(css, '--bg')).toBe('#f8f8f6');
   await page.getByLabel('Light or dark').selectOption('dark');
   expect(await page.evaluate(css, '--bg')).toBe('#0e0e0e');
