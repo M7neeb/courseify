@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test --no-warnings=ExperimentalWarning \"src/**/*.test.ts\" \"server/**/*.test.ts\"",
     "e2e": "playwright test",
     "e2e:report": "playwright show-report"
   },
