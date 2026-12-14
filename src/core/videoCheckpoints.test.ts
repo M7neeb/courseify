@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Question } from './types.ts';
-import { checkpointsOf, clipSource, clock, endCheckpoint, passedCheckpoint, posterSource, MAX_PLAY_STEP } from './videoCheckpoints.ts';
+import { checkpointsOf, clipSource, clock, endCheckpoint, passedCheckpoint, posterSource, resumeTime, MAX_PLAY_STEP } from './videoCheckpoints.ts';
 import { courseSkills } from './mastery.ts';
 import { lessonKind } from './course-utils.ts';
 import type { Course } from './types.ts';
@@ -82,4 +82,13 @@ test('questions in a video clip count for the lesson skill and make it a video l
   } as unknown as Course;
   assert.deepEqual(courseSkills(course).find((s) => s.id === 'l')?.questionIds, ['v1', 'v2', 'z1']);
   assert.equal(lessonKind(course.modules[0]!.lessons[0]!), 'video');
+});
+
+test('a clip picks up a little before where it was left, or from the start after the end', () => {
+  assert.equal(resumeTime(undefined, 300), 0);
+  assert.equal(resumeTime(2, 300), 0);
+  assert.equal(resumeTime(120, 300), 117);
+  assert.equal(resumeTime(120, NaN), 117);
+  assert.equal(resumeTime(298.5, 300), 0);
+  assert.equal(resumeTime(Infinity, 300), 0);
 });

@@ -51,6 +51,15 @@ export function normalizeProgress(raw: unknown): CourseProgress | null {
       )
     );
   }
+  if (typeof r.videos === 'object' && r.videos !== null && !Array.isArray(r.videos)) {
+    const videos: NonNullable<CourseProgress['videos']> = {};
+    for (const [id, raw] of Object.entries(r.videos as Record<string, unknown>)) {
+      const spot = raw as { time?: unknown; watched?: unknown; at?: unknown } | null;
+      if (!spot || typeof spot.time !== 'number' || !Number.isFinite(spot.time) || spot.time < 0 || typeof spot.at !== 'string') continue;
+      videos[id] = { time: spot.time, at: spot.at, ...(spot.watched === true ? { watched: true } : {}) };
+    }
+    p.videos = videos;
+  }
   if (Array.isArray(r.bookmarks)) p.bookmarks = [...new Set(r.bookmarks.filter((x): x is string => typeof x === 'string'))];
   if (typeof r.lastOpened === 'string') p.lastOpened = r.lastOpened;
   const pos = r.position as { lessonId?: unknown } | undefined;

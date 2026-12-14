@@ -74,3 +74,49 @@ test('a stop picked from the list opens its question at once', async ({ page }) 
   expect(await block.locator('video').evaluate((el: HTMLVideoElement) => Math.round(el.currentTime))).toBe(56);
   expect(errors).toEqual([]);
 });
+
+test('the clip picks up where it was left, also after a reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+  const video = page.locator('.block.video video');
+  await playFrom(page, 20);
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(21);
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.pause();
+    el.currentTime = 22;
+  });
+  await page.waitForTimeout(300);
+  await video.evaluate((el: HTMLVideoElement) => el.dispatchEvent(new Event('pause')));
+
+  await page.reload();
+  const block = page.locator('.block.video.clip');
+  await expect(block.getByText('Picking up at 0:19, where you left off.')).toBeVisible();
+  await expect.poll(() => block.locator('video').evaluate((el: HTMLVideoElement) => Math.round(el.currentTime))).toBe(19);
+
+  await block.getByRole('button', { name: 'Start from the beginning' }).click();
+  await expect(block.getByText('Picking up at', { exact: false })).toHaveCount(0);
+  expect(await block.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('a clip played to the end is marked watched and starts over next time', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+  const block = page.locator('.block.video.clip');
+  await expect(block.getByText('Watched', { exact: true })).toHaveCount(0);
+  const duration = await block.locator('video').evaluate(async (el: HTMLVideoElement) => {
+    if (el.readyState < 1) await new Promise((r) => el.addEventListener('loadedmetadata', r, { once: true }));
+    return el.duration;
+  });
+  await playFrom(page, duration - 1);
+  await expect(block.getByText('Watched', { exact: true })).toBeVisible({ timeout: 10_000 });
+
+  await page.reload();
+  const again = page.locator('.block.video.clip');
+  await expect(again.getByText('Watched', { exact: true })).toBeVisible();
+  await expect(again.getByText('Picking up at', { exact: false })).toHaveCount(0);
+  expect(await again.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(0);
+  expect(errors).toEqual([]);
+});

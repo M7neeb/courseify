@@ -687,6 +687,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .clip .video-offline { background: rgb(0 0 0 / 0.72); }
 .clip-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; }
 .clip-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.clip-watched { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: var(--good); font-size: 0.88rem; font-weight: 600; }
+.clip-resume { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
 .clip-rate {
   margin-left: auto; min-width: 3.4rem; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-ctl);
   background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;

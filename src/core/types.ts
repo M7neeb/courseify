@@ -358,7 +358,17 @@ export interface CourseProgress {
   reflections?: Record<string, Reflection>;
   /** Questions the learner reported as faulty, keyed by question id. */
   reports?: Record<string, QuestionReport>;
+  /** Where each video clip was left, keyed by block id. */
+  videos?: Record<string, VideoSpot>;
   lastOpened: string;
+}
+
+/** Where a clip was stopped, and whether it was ever played to the end. */
+export interface VideoSpot {
+  /** Seconds into the clip. */
+  time: number;
+  watched?: boolean;
+  at: string;
 }
 
 /** A question the learner flagged as faulty, to be fixed later with a prompt. */
@@ -671,6 +681,9 @@ export interface BlockContext {
   recordAnswer(questionId: string, record: AnswerRecord): void;
   getVideoOverride(blockId: string): string | undefined;
   setVideoOverride(blockId: string, url: string): void;
+  /** Where a clip was left last time. */
+  getVideoSpot?(blockId: string): VideoSpot | undefined;
+  saveVideoSpot?(blockId: string, time: number, watched: boolean): void;
   /** A pasted image URL for a block, or undefined to use the course's own. */
   getImageOverride(blockId: string): string | undefined;
   setImageOverride(blockId: string, url: string): void;

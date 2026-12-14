@@ -70,3 +70,16 @@ export function clock(seconds: number): string {
   const s = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** Rewound a little on return, so the sentence that was cut off is heard again. */
+export const RESUME_REWIND = 3;
+
+/**
+ * Where a clip picks up when it is opened again: a little before where it was left, or the
+ * start when it was left at the very end (watching it again is the only reason to be back).
+ */
+export function resumeTime(saved: number | undefined, duration: number): number {
+  if (saved === undefined || !Number.isFinite(saved) || saved <= RESUME_REWIND) return 0;
+  if (Number.isFinite(duration) && duration > 0 && saved >= duration - RESUME_REWIND) return 0;
+  return saved - RESUME_REWIND;
+}

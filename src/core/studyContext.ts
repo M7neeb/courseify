@@ -75,6 +75,15 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
         p.videoOverrides[bid] = url;
       });
     },
+    getVideoSpot: (bid) => app.progress[courseId]?.videos?.[bid],
+    saveVideoSpot: (bid, time, watched) => {
+      if (!Number.isFinite(time) || time < 0) return;
+      void updateProgress(courseId, (p) => {
+        p.videos ??= {};
+        const before = p.videos[bid];
+        p.videos[bid] = { time: Math.round(time * 10) / 10, at: new Date().toISOString(), ...(watched || before?.watched ? { watched: true } : {}) };
+      });
+    },
     getImageOverride: (bid) => (media ? app.progress[courseId]?.imageOverrides?.[bid] : undefined),
     setImageOverride: (bid, url) => {
       if (!media) return;

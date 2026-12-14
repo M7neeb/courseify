@@ -7,7 +7,7 @@
   import { tick } from 'svelte';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
   import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
-  import { checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, type Checkpoint } from '../../core/videoCheckpoints.ts';
+  import { checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, type Checkpoint } from '../../core/videoCheckpoints.ts';
   import { getBlockRenderer } from '../registry.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
@@ -35,6 +35,62 @@
   let last = 0;
   let frame = 0;
 
+  // Where the clip was left, saved per block so it picks up there next time (on any device).
+  const saved = $derived(ctx.getVideoSpot?.(block.id));
+  let endedNow = $state(false);
+  const watched = $derived(endedNow || saved?.watched === true);
+  let resumedAt = $state(0);
+  let pending = 0;
+  let pos = 0;
+  let savedPos = -1;
+  let played = false;
+  let lastSave = 0;
+  const SAVE_EVERY = 15_000;
+
+  function save(force = false) {
+    if (!ctx.saveVideoSpot || !clip || !played) return;
+    if (!force && Math.abs(pos - savedPos) < 1) return;
+    savedPos = pos;
+    lastSave = Date.now();
+    ctx.saveVideoSpot(block.id, pos, watched);
+  }
+
+  function restore() {
+    const el = video;
+    if (!el || !saved || el.currentTime > 0.5) return;
+    const from = resumeTime(saved.time, el.duration);
+    if (from <= 0) return;
+    pending = from;
+    el.currentTime = from;
+    last = from;
+    pos = from;
+    resumedAt = from;
+  }
+
+  function startOver() {
+    const el = video;
+    resumedAt = 0;
+    pending = 0;
+    if (!el) return;
+    el.currentTime = 0;
+    last = 0;
+    pos = 0;
+  }
+
+  $effect(() => {
+    const leave = () => save();
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', hidden);
+      save();
+    };
+  });
+
   const done = (cp: Checkpoint) => cp.questions.every((q) => ctx.getAnswer(q.id)?.correct === true);
   const stopsLeft = $derived(checkpoints.filter((cp) => !done(cp)).length);
   const openStop = $derived(open !== null ? checkpoints[open] : undefined);
@@ -46,7 +102,10 @@
   /** True when playback just passed an open stop (and the video was stopped there). */
   function check(): boolean {
     const el = video;
-    if (!el || el.paused || open !== null) return false;
+    if (!el) return false;
+    pos = el.currentTime;
+    if (!el.paused && Date.now() - lastSave > SAVE_EVERY) save();
+    if (el.paused || open !== null) return false;
     const now = el.currentTime;
     const cp = passedCheckpoint(checkpoints, last, now, done);
     last = now;
@@ -105,6 +164,9 @@
   function ended() {
     const el = video;
     if (!el) return;
+    endedNow = true;
+    pos = el.duration;
+    save(true);
     const cp = endCheckpoint(checkpoints, el.duration, done);
     if (cp) void stopAt(cp);
   }
@@ -152,18 +214,30 @@
         playsinline
         preload="metadata"
         onplay={() => {
+          // Some phones ignore a jump made before the first play; make it again.
+          if (video && pending > 0 && video.currentTime < pending - 1) {
+            video.currentTime = pending;
+            last = pending;
+          }
+          pending = 0;
+          played = true;
           open = null;
           if (video) video.playbackRate = rate;
           watch();
         }}
         ontimeupdate={check}
-        onseeked={() => (last = video?.currentTime ?? 0)}
+        onseeked={() => {
+          last = video?.currentTime ?? 0;
+          pos = last;
+        }}
+        onpause={() => save()}
+        onloadedmetadata={restore}
         onended={ended}
         onerror={() => (failed = true)}
         onloadeddata={() => {
           failed = false;
           // The "Autoplay videos" setting; browsers that only allow playing after a tap say no quietly.
-          if (ctx.autoplayVideo && !autoplayed && video?.paused && video.currentTime === 0) {
+          if (ctx.autoplayVideo && !autoplayed && video?.paused && !video.ended) {
             autoplayed = true;
             void video.play().catch(() => {});
           }
@@ -174,11 +248,21 @@
       {/if}
     </div>
 
+    {#if resumedAt > 0}
+      <p class="clip-resume">
+        {t('video.resumed', { time: clock(resumedAt) })}
+        <button type="button" class="link small" onclick={startOver}>{t('video.startOver')}</button>
+      </p>
+    {/if}
+
     <div class="clip-bar">
       {#if checkpoints.length > 0}
         <p class="clip-count">
           {t('video.progress', { done: checkpoints.length - stopsLeft, total: checkpoints.length })}
         </p>
+      {/if}
+      {#if watched}
+        <p class="clip-watched"><NavIcon name="check" size={14} />{t('video.watched')}</p>
       {/if}
       <button type="button" class="clip-rate" onclick={nextRate} aria-label={t('video.speed', { rate: rateLabel(rate) })}>{rateLabel(rate)}</button>
     </div>

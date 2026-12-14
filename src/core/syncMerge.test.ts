@@ -92,6 +92,27 @@ test('progress: a cleared report stays cleared, a new one from the other device 
   assert.deepEqual(Object.keys(merged.progress[0]?.reports ?? {}), ['q3']);
 });
 
+test('video spots: the newer place wins, and a clip watched on either device stays watched', () => {
+  const phone = progress('a', '2026-10-20T10:00:00.000Z', {
+    videos: {
+      v1: { time: 300, watched: true, at: '2026-10-20T09:00:00.000Z' },
+      v2: { time: 40, at: '2026-10-20T09:30:00.000Z' }
+    }
+  });
+  const laptop = progress('a', '2026-10-21T10:00:00.000Z', {
+    videos: {
+      v1: { time: 12, at: '2026-10-21T09:00:00.000Z' },
+      v3: { time: 5, at: '2026-10-21T09:10:00.000Z' }
+    }
+  });
+  const merged = mergeSyncData(data({ courses: [course('a')], progress: [phone] }), data({ courses: [course('a')], progress: [laptop] }), NOW);
+  assert.deepEqual(merged.progress[0]?.videos, {
+    v1: { time: 12, watched: true, at: '2026-10-21T09:00:00.000Z' },
+    v2: { time: 40, at: '2026-10-20T09:30:00.000Z' },
+    v3: { time: 5, at: '2026-10-21T09:10:00.000Z' }
+  });
+});
+
 test('reflections: the newer brain dump and the newer explanation are kept separately', () => {
   const a = progress('a', '2026-10-20T10:00:00.000Z', { reflections: { l1: { dump: 'old', dumpAt: '2026-10-01', explain: 'new', explainAt: '2026-10-05' } } });
   const b = progress('a', '2026-10-21T10:00:00.000Z', { reflections: { l1: { dump: 'new', dumpAt: '2026-10-04', explain: 'old', explainAt: '2026-10-02' } } });

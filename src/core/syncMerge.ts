@@ -351,6 +351,13 @@ export function mergeProgress(l: CourseProgress | undefined, r: CourseProgress |
     }
     out.reports = reports;
   }
+  if (primary.videos || other.videos) {
+    out.videos = mergeKeyed(primary.videos ?? {}, other.videos ?? {}, (a, b) => {
+      const newer = b.at > a.at ? b : a;
+      // Played to the end on either device counts, wherever it was left since.
+      return a.watched || b.watched ? { ...newer, watched: true } : newer;
+    });
+  }
   return out;
 }
 
