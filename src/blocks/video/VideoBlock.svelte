@@ -9,6 +9,7 @@
   import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
   import { captionSource, checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, RATES, type Checkpoint } from '../../core/videoCheckpoints.ts';
   import { cueAt, parseVtt, type Cue } from '../../core/vtt.ts';
+import { canSaveClips, clipFiles, isSaved, removeClip, saveClip } from '../../core/offlineVideo.ts';
 import { getBlockRenderer } from '../registry.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
@@ -224,6 +225,43 @@ import { getBlockRenderer } from '../registry.ts';
     return () => el.removeEventListener('load', show);
   });
 
+  // ---------- kept for offline use ----------
+
+  // Only clips that ship with the app; a clip from another site is that site's to keep.
+  const files = $derived(clip && !/^https:/i.test(clip) ? clipFiles(clip, poster, captions) : []);
+  let keep = $state<'unknown' | 'no' | 'saving' | 'yes' | 'failed'>('unknown');
+
+  $effect(() => {
+    const list = files;
+    keep = 'unknown';
+    if (list.length === 0 || !canSaveClips()) return;
+    let live = true;
+    void isSaved(list, document.baseURI)
+      .then((yes) => {
+        if (live) keep = yes ? 'yes' : 'no';
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  });
+
+  async function toggleKeep() {
+    if (keep === 'saving') return;
+    if (keep === 'yes') {
+      await removeClip(files, document.baseURI).catch(() => {});
+      keep = 'no';
+      return;
+    }
+    keep = 'saving';
+    try {
+      await saveClip(files, document.baseURI);
+      keep = 'yes';
+    } catch {
+      keep = 'failed';
+    }
+  }
+
   // ---------- the transcript ----------
 
   let lines = $state<Cue[] | null>(null);
@@ -373,6 +411,12 @@ import { getBlockRenderer } from '../registry.ts';
       {/if}
       {#if watched}
         <p class="clip-watched"><NavIcon name="check" size={14} />{t('video.watched')}</p>
+      {/if}
+      {#if keep !== 'unknown'}
+        <button type="button" class="clip-rate clip-keep" class:kept={keep === 'yes'} aria-pressed={keep === 'yes'} disabled={keep === 'saving' || (!online && keep !== 'yes')} onclick={toggleKeep}>
+          <NavIcon name={keep === 'yes' ? 'check' : 'import'} size={15} />
+          <span>{keep === 'saving' ? t('video.keeping') : keep === 'yes' ? t('video.kept') : keep === 'failed' ? t('video.keepFailed') : t('video.keep')}</span>
+        </button>
       {/if}
       {#if captions}
         <button type="button" class="clip-rate clip-subs" aria-pressed={subsOn} onclick={toggleSubs} title={t('video.subtitles')}>

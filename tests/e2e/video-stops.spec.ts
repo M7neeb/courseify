@@ -177,3 +177,35 @@ test('the strip under the clip shows the stops, and a question can be heard agai
   await expect(block.locator('.clip-question').getByText('Paused at 0:48', { exact: false })).toBeVisible({ timeout: 25_000 });
   expect(errors).toEqual([]);
 });
+
+test.describe('offline', () => {
+  // This one needs the app's service worker, which the other tests keep switched off.
+  test.use({ serviceWorkers: 'allow' });
+
+  test('a clip saved offline plays without a connection', async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    await openLesson(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // The worker takes over the page from the next load on.
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+    const block = page.locator('.block.video.clip');
+    await block.getByRole('button', { name: 'Save offline' }).click();
+    await expect(block.getByRole('button', { name: 'Saved offline' })).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.locator('.block.video.clip').getByRole('button', { name: 'Saved offline' })).toBeVisible();
+
+    await context.setOffline(true);
+    await playFrom(page, 30);
+    await expect.poll(() => page.locator('.block.video video').evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 10_000 }).toBeGreaterThan(31);
+    expect(await page.locator('.video-offline').count()).toBe(0);
+
+    // Taking it off the device again.
+    await context.setOffline(false);
+    await page.locator('.block.video.clip').getByRole('button', { name: 'Saved offline' }).click();
+    await expect(page.locator('.block.video.clip').getByRole('button', { name: 'Save offline' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

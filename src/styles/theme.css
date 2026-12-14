@@ -703,8 +703,12 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   margin-left: auto; min-width: 3.4rem; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-ctl);
   background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
 }
+.clip-keep { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; }
+.clip-keep.kept { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.clip-keep:disabled { opacity: 0.6; cursor: default; }
 .clip-subs { min-width: 2.75rem; margin-left: auto; letter-spacing: 0.04em; }
-.clip-subs + .clip-rate { margin-left: 0; }
+.clip-keep + .clip-subs, .clip-subs + .clip-rate, .clip-keep + .clip-rate { margin-left: 0; }
+.clip-bar { flex-wrap: wrap; }
 .clip-subs[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .clip-transcript { margin-top: 14px; border-top: 1px solid var(--line); }
 .clip-transcript > summary { padding: 12px 0 4px; color: var(--ink); font-weight: 600; cursor: pointer; }

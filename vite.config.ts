@@ -23,6 +23,20 @@ export default defineConfig({
             options: { cacheName: 'python', expiration: { maxEntries: 12 } }
           },
           {
+            // Lesson clips the learner saved for offline use (see core/offlineVideo.ts). Only whole
+            // files are kept: the 206 answers a playing video gets are passed through untouched,
+            // and a saved file answers those seek requests itself.
+            urlPattern: ({ url }) => url.pathname.includes('/videos/') && url.pathname.endsWith('.mp4'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'videos', rangeRequests: true, cacheableResponse: { statuses: [200] } }
+          },
+          {
+            // Posters and subtitles are small: kept as they are seen, refreshed when they change.
+            urlPattern: ({ url }) => url.pathname.includes('/videos/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'videos', cacheableResponse: { statuses: [200] } }
+          },
+          {
             urlPattern: ({ url }) => url.pathname.endsWith('.wasm') || url.pathname.endsWith('/sql/sql-worker.js'),
             handler: 'CacheFirst',
             options: { cacheName: 'chess-engine', expiration: { maxEntries: 4 } }
