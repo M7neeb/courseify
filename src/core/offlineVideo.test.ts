@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipFiles, isSaved, removeClip, saveClip, VIDEO_CACHE } from './offlineVideo.ts';
+import type { Course } from './types.ts';
+import { clipFiles, courseClips, isSaved, removeClip, saveClip, VIDEO_CACHE } from './offlineVideo.ts';
 
 /** A small in-memory stand-in for the browser's CacheStorage. */
 function fakeCaches() {
@@ -54,4 +55,33 @@ test('nothing is kept when one file of the clip does not arrive whole', async ()
   await assert.rejects(saveClip(['videos/a.mp4', 'videos/a.vtt'], BASE, storage, get));
   assert.equal(stores.get(VIDEO_CACHE)?.size ?? 0, 0);
   assert.equal(await isSaved(['videos/a.mp4'], BASE, null), false);
+});
+
+test('a course lists the files of the clips it ships, not linked ones', () => {
+  const course = {
+    schemaVersion: 2,
+    id: 'c',
+    title: 'C',
+    version: 1,
+    modules: [
+      {
+        id: 'm1',
+        title: 'M1',
+        lessons: [
+          {
+            id: 'l1',
+            title: 'L1',
+            blocks: [
+              { id: 'a', type: 'video', src: 'videos/a.mp4', poster: 'videos/a.jpg', captions: 'videos/a.vtt' },
+              { id: 'b', type: 'video', src: 'https://cdn.example.org/b.mp4' },
+              { id: 'y', type: 'video', url: 'https://youtu.be/dQw4w9WgXcQ' },
+              { id: 'c', type: 'video', src: 'videos/c.mp4', poster: '../c.jpg' },
+              { id: 't', type: 'text', markdown: 'Hi', src: 'videos/t.mp4' }
+            ]
+          }
+        ]
+      }
+    ]
+  } as unknown as Course;
+  assert.deepEqual(courseClips(course), [['videos/a.mp4', 'videos/a.jpg', 'videos/a.vtt'], ['videos/c.mp4']]);
 });

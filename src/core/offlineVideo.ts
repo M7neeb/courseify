@@ -2,6 +2,9 @@
 // when the learner asks. The service worker answers from this cache (also for the seek requests a
 // video makes), so a saved clip plays without a connection.
 
+import type { Course } from './types.ts';
+import { captionSource, clipSource, posterSource } from './videoCheckpoints.ts';
+
 export const VIDEO_CACHE = 'videos';
 
 /** The files that make up a clip: the video and, when there are any, its poster and subtitles. */
@@ -53,4 +56,19 @@ export async function removeClip(paths: string[], base: string, storage: CacheSt
 /** Whether this browser can keep clips at all (it needs the Cache API and a service worker). */
 export function canSaveClips(): boolean {
   return store() !== null && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+}
+
+/** The files of every clip that ships with the course, one list per clip. */
+export function courseClips(course: Course): string[][] {
+  const out: string[][] = [];
+  for (const mod of course.modules ?? []) {
+    for (const lesson of mod.lessons ?? []) {
+      for (const block of lesson.blocks ?? []) {
+        const src = block.type === 'video' ? clipSource(block.src) : null;
+        if (!src || /^https:/i.test(src)) continue;
+        out.push(clipFiles(src, posterSource(block.poster), captionSource(block.captions)));
+      }
+    }
+  }
+  return out;
 }

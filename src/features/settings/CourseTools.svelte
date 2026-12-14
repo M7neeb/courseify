@@ -1,11 +1,12 @@
 <script lang="ts">
   // Course tools in a course's settings: questions reported as faulty (with one prompt to fix them
-  // all) and sharing the course as a file.
+  // all), the course's videos for offline use, and sharing the course as a file.
   import { app, getCourse, navigate } from '../../core/state.svelte.ts';
   import { fixQuestionsPrompt, reportedQuestions } from '../../core/reports.ts';
   import { shareCourse } from '../../ui/shareCourse.ts';
   import { copyText } from '../../ui/clipboard.ts';
   import type { Course } from '../../core/types.ts';
+  import { canSaveClips, courseClips, isSaved, removeClip, saveClip } from '../../core/offlineVideo.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { courseId }: { courseId: string } = $props();
@@ -19,6 +20,52 @@
     if (!course) return;
     copied = await copyText(fixQuestionsPrompt($state.snapshot(course) as Course, $state.snapshot(reported) as typeof reported));
     setTimeout(() => (copied = false), 2500);
+  }
+
+  const clips = $derived(course && canSaveClips() ? courseClips(course) : []);
+  let savedCount = $state<number | null>(null);
+  let saving = $state<number | null>(null);
+  let saveFailed = $state(false);
+
+  async function countSaved(list: string[][]) {
+    let n = 0;
+    for (const files of list) if (await isSaved(files, document.baseURI).catch(() => false)) n++;
+    return n;
+  }
+
+  $effect(() => {
+    const list = clips;
+    if (list.length === 0) return;
+    let live = true;
+    void countSaved(list).then((n) => {
+      if (live) savedCount = n;
+    });
+    return () => {
+      live = false;
+    };
+  });
+
+  async function saveAll() {
+    saveFailed = false;
+    let n = 0;
+    for (const files of clips) {
+      saving = n + 1;
+      try {
+        if (!(await isSaved(files, document.baseURI))) await saveClip(files, document.baseURI);
+        n++;
+        savedCount = Math.max(savedCount ?? 0, n);
+      } catch {
+        saveFailed = true;
+        break;
+      }
+    }
+    saving = null;
+    savedCount = await countSaved(clips);
+  }
+
+  async function removeAll() {
+    for (const files of clips) await removeClip(files, document.baseURI).catch(() => {});
+    savedCount = 0;
   }
 
   async function share() {
@@ -54,6 +101,25 @@
       </div>
     {/if}
   </fieldset>
+
+  {#if clips.length > 0}
+    <fieldset>
+      <legend>{t('offline.videos')}</legend>
+      <p class="muted small">{t('offline.videosHelp')}</p>
+      {#if savedCount !== null}
+        <p class="small" role="status">
+          {saving !== null ? t('offline.saving', { n: saving, total: clips.length }) : t('offline.savedCount', { n: savedCount, total: clips.length })}
+        </p>
+      {/if}
+      {#if saveFailed}<p class="small" role="alert">{t('offline.failed')}</p>{/if}
+      <div class="row">
+        <button type="button" class="btn primary" disabled={saving !== null || savedCount === clips.length} onclick={saveAll}>{t('offline.saveAll')}</button>
+        {#if (savedCount ?? 0) > 0 && saving === null}
+          <button type="button" class="btn" onclick={removeAll}>{t('offline.removeAll')}</button>
+        {/if}
+      </div>
+    </fieldset>
+  {/if}
 
   <fieldset>
     <legend>{t('share.title')}</legend>

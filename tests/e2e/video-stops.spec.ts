@@ -208,4 +208,24 @@ test.describe('offline', () => {
     await expect(page.locator('.block.video.clip').getByRole('button', { name: 'Save offline' })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('the course settings save every clip at once, and remove them again', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    await openLesson(page);
+    await page.goto('./#/settings/elektrotechnik-leistung-leitungen');
+    const box = page.getByRole('group', { name: 'Videos on this device' });
+    await expect(box.getByText('0 of 24 videos saved')).toBeVisible();
+    await box.getByRole('button', { name: 'Save all videos' }).click();
+    await expect(box.getByText('24 of 24 videos saved')).toBeVisible({ timeout: 60_000 });
+    await expect(box.getByRole('button', { name: 'Save all videos' })).toBeDisabled();
+
+    await page.goto('./#/course/elektrotechnik-leistung-leitungen/m6-l5');
+    await expect(page.locator('.block.video.clip').getByRole('button', { name: 'Saved offline' })).toBeVisible();
+
+    await page.goto('./#/settings/elektrotechnik-leistung-leitungen');
+    await page.getByRole('group', { name: 'Videos on this device' }).getByRole('button', { name: 'Remove saved videos' }).click();
+    await expect(page.getByText('0 of 24 videos saved')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
