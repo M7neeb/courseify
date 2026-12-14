@@ -1240,8 +1240,6 @@ p.code-error { color: var(--bad); font-weight: 700; }
 @media (hover: none), (pointer: coarse) { .cf-cards-keys { display: none; } }
 .cf-cards-done h2 { margin-top: 0; }
 
-.profile-preview { border-radius: var(--radius-lg); }
-
 /* ---------- cheat sheet ---------- */
 /* A reference page, read fast and printed. Dense type, ruled sections like a notebook page, no
    cards: on paper only the content should be left. */
@@ -1419,15 +1417,6 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
 .cf-stat-value { font-variant-numeric: tabular-nums; }
 
 /* ---------- Profile ---------- */
-.profile-preview { border-radius: var(--radius-lg); padding: 28px 16px; }
-@media (max-width: 900px) {
-  .profile-preview {
-    grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center;
-    padding: 16px; text-align: left; gap: 14px;
-  }
-  .profile-avatar-large { width: 56px; height: 56px; font-size: 1.25rem; }
-  .profile-preview h2 { font-size: 1.3rem; }
-}
 
 /* ---------- segmented choices: theme-aware edges, and they share the width on a phone ---------- */
 .cf-segmented, .level-switch { border-color: color-mix(in srgb, var(--ink) 30%, transparent); max-width: 100%; }

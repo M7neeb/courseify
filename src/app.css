@@ -565,9 +565,6 @@ body { background: var(--bg); }
 .dashboard-course-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 0.15rem; border-bottom: 1px solid var(--line); }
 .dashboard-course-list h3 { margin: 0 0 0.1rem; font-family: var(--serif); font-size: 1.15rem; font-weight: var(--head-weight, 700); }
 .dashboard-course-list .course-subject { display: block; }
-.profile-edit-layout { display: grid; grid-template-columns: minmax(12rem, 0.75fr) minmax(18rem, 1.25fr); gap: 1rem; align-items: start; }
-.profile-preview { display: grid; justify-items: center; gap: 0.7rem; padding: 1.7rem 1rem; border: 1px solid var(--line); background: var(--surface); text-align: center; }
-.profile-preview h2 { margin: 0; font-family: var(--serif); font-weight: var(--head-weight, 700); }
 .profile-color-control { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.35rem; }
 .profile-color-control input { width: 3.2rem; height: 2.6rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
 .backup-inline { display: flex; align-items: center; gap: 0.55rem; }
@@ -625,7 +622,6 @@ body { background: var(--bg); }
 :root[data-reduce-motion='true'] *, :root[data-reduce-motion='true'] *::before, :root[data-reduce-motion='true'] *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 @media (max-width: 900px) {
   .app-topbar { padding-inline: 1.2rem; }
-  .profile-edit-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .app-topbar { padding: 0.45rem 0.9rem 0; }
