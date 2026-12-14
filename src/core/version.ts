@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.32.0';
+export const VERSION = '1.33.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.33.0',
+    date: '2026-12-14',
+    changes: [
+      'A lesson video picks up where you left it, on any of your devices, and a video you watched to the end gets a tick here and on the unit page.',
+      'Lesson videos have subtitles and a transcript. Tap a line of the transcript to hear it again.',
+      'A strip under the video shows where its questions come. When a question stops the video, "Hear the last bit again" replays the part before it.',
+      'The speed you pick and whether subtitles are on are kept for every video.',
+      'Videos can be saved for watching without internet, one at a time or all of a course at once from its settings.',
+      'On a first start the app opens dark, in the Board theme. A theme you already chose stays as it is.'
+    ]
+  },
   {
     version: '1.32.0',
     date: '2026-12-12',
