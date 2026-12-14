@@ -284,6 +284,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-learn-link:hover { color: var(--accent); }
 .cf-locked-title { color: var(--muted); }
 .cf-kind-label { margin-left: auto; font-size: 0.85rem; }
+.cf-watched { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-weight: 600; }
 .cf-gate { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
 .cf-practice-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
 .cf-practice-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }

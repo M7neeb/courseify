@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Question } from './types.ts';
 import { checkpointsOf, clipSource, clock, endCheckpoint, passedCheckpoint, posterSource, resumeTime, MAX_PLAY_STEP } from './videoCheckpoints.ts';
 import { courseSkills } from './mastery.ts';
-import { lessonKind } from './course-utils.ts';
+import { clipsWatched, lessonKind } from './course-utils.ts';
 import type { Course } from './types.ts';
 
 const q = (id: string, at?: number): Question => ({ id, kind: 'numeric', prompt: id, answer: 1, ...(at === undefined ? {} : { at }) });
@@ -91,4 +91,20 @@ test('a clip picks up a little before where it was left, or from the start after
   assert.equal(resumeTime(120, NaN), 117);
   assert.equal(resumeTime(298.5, 300), 0);
   assert.equal(resumeTime(Infinity, 300), 0);
+});
+
+test('a lesson counts as watched once every clip in it was played to the end', () => {
+  const lesson = {
+    id: 'l1',
+    title: 'L1',
+    blocks: [
+      { id: 'a', type: 'video', src: 'videos/a.mp4' },
+      { id: 'b', type: 'video', src: 'videos/b.mp4' },
+      { id: 'y', type: 'video', url: 'https://youtu.be/dQw4w9WgXcQ' }
+    ]
+  };
+  assert.equal(clipsWatched(lesson, undefined), false);
+  assert.equal(clipsWatched(lesson, { a: { watched: true } }), false);
+  assert.equal(clipsWatched(lesson, { a: { watched: true }, b: { watched: true } }), true);
+  assert.equal(clipsWatched({ id: 'l2', title: 'L2', blocks: [{ id: 't', type: 'text' }] }, {}), false);
 });

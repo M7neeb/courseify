@@ -5,7 +5,7 @@
   // Learn and Practice rows. Gating is decided by the shared `gateForItem`, so 'free' mode never
   // locks anything while still showing the recommendation.
   import { app, courseSettings, displayTitle, getCourse, moduleMasteryPercentFor, navigate, saveReflection } from '../../core/state.svelte.ts';
-  import { flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
+  import { clipsWatched, flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
   import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
   import { courseAccent } from '../../core/home.ts';
@@ -255,7 +255,11 @@
             {:else}
               <button type="button" class="cf-link cf-learn-link" onclick={() => openItem(lesson.id)}>{lesson.title}</button>
             {/if}
-            <span class="cf-muted cf-kind-label">{t('unit.type.' + kind)}</span>
+            {#if kind === 'video' && clipsWatched(lesson, app.progress[courseId]?.videos)}
+              <span class="cf-kind-label cf-watched"><NavIcon name="check" size={13} />{t('unit.watched')}</span>
+            {:else}
+              <span class="cf-muted cf-kind-label">{t('unit.type.' + kind)}</span>
+            {/if}
           </div>
           {#if gate.locked}
             <p class="cf-gate"><NavIcon name="lock" size={13} /><span>{gateText(gate)} {t('gate.current', { current: gate.current, target: gate.target })}</span></p>

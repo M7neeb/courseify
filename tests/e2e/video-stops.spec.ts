@@ -118,6 +118,12 @@ test('a clip played to the end is marked watched and starts over next time', asy
   await expect(again.getByText('Watched', { exact: true })).toBeVisible();
   await expect(again.getByText('Picking up at', { exact: false })).toHaveCount(0);
   expect(await again.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(0);
+
+  // The unit page marks the lesson's video as watched; lessons not watched still say "Video".
+  await page.goto('./#/unit/elektrotechnik-leistung-leitungen/m6');
+  const card = page.locator('.cf-lesson-card').filter({ has: page.getByRole('heading', { name: 'Oberschwingungen', exact: true }) });
+  await expect(card.getByText('Video watched')).toBeVisible();
+  await expect(page.getByText('Video watched')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

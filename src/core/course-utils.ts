@@ -60,6 +60,12 @@ export function lessonKind(lesson: Lesson): LessonKind {
   return 'article';
 }
 
+/** True when the lesson has clips and every one of them was played to the end. */
+export function clipsWatched(lesson: Lesson, videos: Record<string, { watched?: boolean }> | undefined): boolean {
+  const clips = (lesson.blocks ?? []).filter((b) => b.type === 'video' && clipSource(b.src) !== null);
+  return clips.length > 0 && clips.every((b) => videos?.[b.id]?.watched === true);
+}
+
 /** First item not yet completed, or undefined when everything is done. */
 export function firstOpenItem(course: Course, completed: string[]): FlatItem | undefined {
   const done = new Set(completed);
