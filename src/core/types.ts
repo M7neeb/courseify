@@ -1,6 +1,7 @@
 // All shared data shapes live here. Content (Course) is read-only; user data
 // (progress, settings, library meta) is stored separately and refers to content by stable ids.
 
+import type { LbAccount } from './leaderboard/account.ts';
 import type { ArcadeRecord } from './arcade.ts';
 
 import type { ColorTheme } from './themes.ts';
@@ -631,6 +632,8 @@ export interface ChessRecord {
   achievements?: Record<string, string>;
   /** Minesweeper, Sudoku and 2048. Kept here so they share the chess record's saving, backup and sync. */
   arcade?: ArcadeRecord;
+  /** The public leaderboard: joined (with the key) or declined. */
+  leaderboard?: LbAccount;
 }
 
 export type RushMode = 'three' | 'five' | 'survival';

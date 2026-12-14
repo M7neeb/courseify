@@ -20,6 +20,7 @@ import type {
   TrashedCourse
 } from './types.ts';
 import { mergeArcade } from './arcade.ts';
+import { mergeAccount } from './leaderboard/account.ts';
 import { analyzeImport } from './import.ts';
 import { reviewInterval } from './exercise.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
@@ -513,6 +514,8 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
   if (achievements) out.achievements = achievements;
   const arcade = mergeArcade(l.arcade, r.arcade);
   if (arcade) out.arcade = arcade;
+  const leaderboard = mergeAccount(l.leaderboard, r.leaderboard);
+  if (leaderboard) out.leaderboard = leaderboard;
   return out;
 }
 

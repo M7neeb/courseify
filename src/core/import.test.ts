@@ -186,3 +186,12 @@ test('backups drop trash entries that are damaged instead of restoring them', ()
   if (result.kind !== 'backup') return;
   assert.deepEqual(result.backup.trash?.map((t) => t.courseId), [sample.id]);
 });
+
+test('backups keep the leaderboard membership, and a broken one is dropped', () => {
+  const account = { choice: 'joined', at: '2026-12-14T10:00:00Z', id: 'abc123def456', key: 'k'.repeat(43), name: 'Muneeb', tag: '4821' };
+  const make = (leaderboard: unknown) => JSON.stringify({ kind: 'course-app-backup', schemaVersion: 3, exportedAt: '2026-12-14T00:00:00Z', courses: [], progress: [], courseMeta: [], settings: {}, chess: { endgames: {}, leaderboard } });
+  const ok = analyzeImport(make(account));
+  assert.ok(ok.kind === 'backup' && ok.backup.chess?.leaderboard?.tag === '4821');
+  const broken = analyzeImport(make({ ...account, key: '' }));
+  assert.ok(broken.kind === 'backup' && broken.backup.chess?.leaderboard === undefined);
+});

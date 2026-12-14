@@ -11,6 +11,7 @@ import { syncDataFrom, type SyncData } from './syncMerge.ts';
 import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
 import { readAchievements } from './achievements.ts';
+import { keepAccount, readAccount } from './leaderboard/account.ts';
 
 interface CourseAppDB extends DBSchema {
   courses: { key: string; value: Course };
@@ -26,7 +27,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 5;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -172,7 +173,16 @@ export const storage = {
     const puzzles = readPuzzleRecord(saved?.puzzles);
     const achievements = readAchievements(saved?.achievements);
     const arcade = readArcade(saved?.arcade);
-    return { endgames: { ...(saved?.endgames ?? {}) }, ...(rating ? { rating } : {}), ...(ratings ? { ratings } : {}), ...(puzzles ? { puzzles } : {}), ...(achievements ? { achievements } : {}), ...(arcade ? { arcade } : {}) };
+    const leaderboard = readAccount(saved?.leaderboard);
+    return {
+      endgames: { ...(saved?.endgames ?? {}) },
+      ...(rating ? { rating } : {}),
+      ...(ratings ? { ratings } : {}),
+      ...(puzzles ? { puzzles } : {}),
+      ...(achievements ? { achievements } : {}),
+      ...(arcade ? { arcade } : {}),
+      ...(leaderboard ? { leaderboard } : {})
+    };
   },
   async saveChess(record: ChessRecord): Promise<void> {
     writes++;
@@ -244,7 +254,7 @@ export const storage = {
     for (const t of b.trash ?? []) jobs.push(tx.objectStore('trash').put(t));
     for (const m of b.mastery ?? []) jobs.push(tx.objectStore('mastery').put(m));
     for (const g of b.games ?? []) jobs.push(tx.objectStore('games').put(g));
-    if (b.chess) jobs.push(tx.objectStore('kv').put(b.chess, 'chess'));
+    if (b.chess) jobs.push(tx.objectStore('kv').put(keepAccount(b.chess, (await tx.objectStore('kv').get('chess')) as ChessRecord | undefined), 'chess'));
     jobs.push(tx.objectStore('kv').put(b.settings, 'settings'));
     await Promise.all(jobs);
   },

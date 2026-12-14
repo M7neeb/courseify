@@ -404,3 +404,10 @@ test('a backup restored on this device is not undone by the next sync', () => {
   assert.equal(stale.courses.length, 0);
   assert.equal(stale.settings.uiLanguage, 'en');
 });
+
+test('the newer leaderboard choice wins in a sync, so the PC and the phone are the same player', () => {
+  const joined = { choice: 'joined' as const, at: '2026-12-14T10:00:00Z', id: 'abc123def456', key: 'k'.repeat(43), name: 'Muneeb', tag: '4821' };
+  const declined = { choice: 'declined' as const, at: '2026-12-13T10:00:00Z' };
+  const merged = mergeSyncData(data({ chess: { endgames: {}, leaderboard: declined } }), data({ chess: { endgames: {}, leaderboard: joined } }), NOW);
+  assert.deepEqual(merged.chess.leaderboard, joined);
+});

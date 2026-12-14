@@ -1,3 +1,4 @@
+import { readAccount } from './leaderboard/account.ts';
 import { readArcade } from './arcade.ts';
 import type { Backup, Block, ChessRecord, Course, CourseMastery, Module, Question, SavedGame, TrashedCourse } from './types.ts';
 import { replaceQuestions } from './reports.ts';
@@ -129,6 +130,7 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
   const puzzles = isObject(b.chess) ? readPuzzleRecord(b.chess.puzzles) : undefined;
   const achievements = isObject(b.chess) ? readAchievements(b.chess.achievements) : undefined;
   const arcade = isObject(b.chess) ? readArcade(b.chess.arcade) : undefined;
+  const leaderboard = isObject(b.chess) ? readAccount(b.chess.leaderboard) : undefined;
   const chess: ChessRecord | undefined =
     isObject(b.chess) && isObject(b.chess.endgames)
       ? {
@@ -137,7 +139,8 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
           ...(ratings ? { ratings } : {}),
           ...(puzzles ? { puzzles } : {}),
           ...(achievements ? { achievements } : {}),
-          ...(arcade ? { arcade } : {})
+          ...(arcade ? { arcade } : {}),
+          ...(leaderboard ? { leaderboard } : {})
         }
       : undefined;
   const backup: Backup = {
