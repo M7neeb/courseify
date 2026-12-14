@@ -600,6 +600,7 @@
   "video.stopOpen": "not answered yet",
   "video.pausedAt": "Paused at {time}: your turn",
   "video.afterClip": "End of the video: your turn",
+  "video.replay": "Hear the last bit again",
   "video.resumed": "Picking up at {time}, where you left off.",
   "video.startOver": "Start from the beginning",
   "video.watched": "Watched",

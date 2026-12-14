@@ -600,6 +600,7 @@
   "video.stopOpen": "noch offen",
   "video.pausedAt": "Angehalten bei {time}: du bist dran",
   "video.afterClip": "Ende des Videos: du bist dran",
+  "video.replay": "Letzten Teil nochmal hören",
   "video.resumed": "Weiter bei {time}, wo du aufgehört hast.",
   "video.startOver": "Von vorn anfangen",
   "video.watched": "Angesehen",

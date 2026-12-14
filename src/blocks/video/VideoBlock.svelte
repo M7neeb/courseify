@@ -37,6 +37,7 @@ import { getBlockRenderer } from '../registry.ts';
   const subsOn = $derived(chosenSubs ?? ctx.videoCaptions === true);
   let track = $state<HTMLTrackElement>();
   let now = $state(0);
+  let duration = $state(0);
   let autoplayed = false;
   // Where playback was at the last reading, to spot a stop being passed.
   let last = 0;
@@ -53,6 +54,7 @@ import { getBlockRenderer } from '../registry.ts';
   let played = false;
   let lastSave = 0;
   const SAVE_EVERY = 15_000;
+  const REPLAY = 15;
 
   function save(force = false) {
     if (!ctx.saveVideoSpot || !clip || !played) return;
@@ -168,6 +170,24 @@ import { getBlockRenderer } from '../registry.ts';
     }
     void stopAt(cp);
   }
+
+  /** Back a few sentences before the open stop, then the same question comes up again. */
+  function replay() {
+    const cp = openStop;
+    const el = video;
+    if (!cp || !el) return;
+    const end = Number.isFinite(cp.at) ? cp.at : el.duration;
+    const from = Math.max(0, end - REPLAY);
+    open = null;
+    el.currentTime = from;
+    last = from;
+    pos = from;
+    now = from;
+    void el.play().catch(() => {});
+  }
+
+  /** Where a moment sits on the strip under the clip, in percent. */
+  const along = (at: number) => (duration > 0 ? Math.min(100, Math.max(0, ((Number.isFinite(at) ? at : duration) / duration) * 100)) : 0);
 
   function ended() {
     const el = video;
@@ -303,7 +323,10 @@ import { getBlockRenderer } from '../registry.ts';
           now = last;
         }}
         onpause={() => save()}
-        onloadedmetadata={restore}
+        onloadedmetadata={() => {
+          duration = Number.isFinite(video?.duration) ? (video?.duration ?? 0) : 0;
+          restore();
+        }}
         onended={ended}
         onerror={() => (failed = true)}
         onloadeddata={() => {
@@ -323,6 +346,17 @@ import { getBlockRenderer } from '../registry.ts';
         <p class="video-offline">{online ? t('video.failed') : t('video.offline')}</p>
       {/if}
     </div>
+
+    {#if checkpoints.length > 0 && duration > 0}
+      <!-- A map of the clip: how far along it is and where the questions come. The list of stops
+           below does the same job for screen readers and keyboards. -->
+      <div class="clip-map" aria-hidden="true">
+        <div class="clip-map-fill" style:width="{along(now)}%"></div>
+        {#each checkpoints as cp, i (i)}
+          <button type="button" tabindex="-1" class="clip-map-stop" class:done={done(cp)} class:current={open === i} style:left="{along(cp.at)}%" title={Number.isFinite(cp.at) ? clock(cp.at) : t('video.atEnd')} onclick={() => jumpTo(i)}></button>
+        {/each}
+      </div>
+    {/if}
 
     {#if resumedAt > 0}
       <p class="clip-resume">
@@ -389,7 +423,8 @@ import { getBlockRenderer } from '../registry.ts';
       <div class="clip-question" bind:this={card} tabindex="-1" role="region" aria-label={t('video.pausedAt', { time: Number.isFinite(openStop.at) ? clock(openStop.at) : t('video.atEnd') })}>
         <p class="clip-question-head">
           <NavIcon name="play" size={16} />
-          {Number.isFinite(openStop.at) ? t('video.pausedAt', { time: clock(openStop.at) }) : t('video.afterClip')}
+          <span>{Number.isFinite(openStop.at) ? t('video.pausedAt', { time: clock(openStop.at) }) : t('video.afterClip')}</span>
+          <button type="button" class="link small clip-replay" onclick={replay}>{t('video.replay')}</button>
         </p>
         {#key open}
           <Quiz block={stopBlock} ctx={stopCtx} />

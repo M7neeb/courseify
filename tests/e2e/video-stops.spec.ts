@@ -148,3 +148,26 @@ test('subtitles and the transcript follow the clip, and the choices are kept', a
   await expect(again.getByRole('button', { name: 'Playback speed 1.25×. Tap to change.' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the strip under the clip shows the stops, and a question can be heard again', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+  const block = page.locator('.block.video.clip');
+  await expect(block.locator('.clip-map-stop')).toHaveCount(4);
+
+  // A tap on the strip's third mark opens that stop, like the list does.
+  await block.locator('.clip-map-stop').nth(2).click();
+  const card = block.locator('.clip-question');
+  await expect(card.getByText('Paused at 0:48', { exact: false })).toBeVisible();
+
+  // "Hear it again" goes back 15 seconds, plays, and stops at the same question again.
+  await block.locator('video').evaluate((el: HTMLVideoElement) => (el.muted = true));
+  await card.getByRole('button', { name: 'Hear the last bit again' }).click();
+  await expect(card).toHaveCount(0);
+  const back = await block.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime);
+  expect(back).toBeGreaterThan(33);
+  expect(back).toBeLessThan(36);
+  await expect(block.locator('.clip-question').getByText('Paused at 0:48', { exact: false })).toBeVisible({ timeout: 25_000 });
+  expect(errors).toEqual([]);
+});

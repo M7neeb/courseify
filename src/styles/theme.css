@@ -687,6 +687,15 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .clip .video-offline { background: rgb(0 0 0 / 0.72); }
 .clip-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; }
 .clip-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.clip-map { position: relative; height: 6px; margin: 14px 6px 4px; border-radius: 3px; background: var(--line); }
+.clip-map-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.clip-map-stop {
+  position: absolute; top: 50%; width: 14px; height: 14px; padding: 0; transform: translate(-50%, -50%);
+  border: 2px solid var(--bg); border-radius: 50%; background: var(--accent); cursor: pointer;
+}
+.clip-map-stop::before { content: ''; position: absolute; inset: -10px; }
+.clip-map-stop.done { background: var(--good); }
+.clip-map-stop.current { box-shadow: 0 0 0 3px var(--accent-soft); }
 .clip-watched { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: var(--good); font-size: 0.88rem; font-weight: 600; }
 .clip-resume { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
 .clip-rate {
@@ -717,7 +726,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .clip-stop-btn.done { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-soft); }
 .clip-stop-btn.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .clip-question { margin-top: 18px; outline: none; scroll-margin-top: calc(var(--header-h) + 16px); }
-.clip-question-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--accent); font-weight: 700; }
+.clip-question-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 4px; color: var(--accent); font-weight: 700; }
+.clip-replay { margin-left: auto; font-weight: 600; }
 .clip-question .block.quiz, .clip-question > .block { margin-top: 0; }
 .cf-levelup { color: var(--accent); font-weight: 700; }
 
