@@ -1,4 +1,5 @@
 import { normalizeColorTheme } from './themes.ts';
+import { RATES } from './videoCheckpoints.ts';
 import type { CourseOverrides, CourseSettingKey, Settings } from './types.ts';
 
 export function defaultSettings(): Settings {
@@ -13,6 +14,8 @@ export function defaultSettings(): Settings {
     explanationLanguage: 'en',
     questionLanguage: 'en',
     autoplayVideo: false,
+    videoRate: 1,
+    videoCaptions: false,
     libraryShowProgress: true,
     libraryShowLastOpened: true,
     backupReminderDismissed: false,
@@ -95,6 +98,8 @@ export function mergeSettings(saved: unknown): Settings {
   if (s.explanationLanguage === 'en' || s.explanationLanguage === 'de') out.explanationLanguage = s.explanationLanguage;
   if (s.questionLanguage === 'en' || s.questionLanguage === 'de') out.questionLanguage = s.questionLanguage;
   if (typeof s.autoplayVideo === 'boolean') out.autoplayVideo = s.autoplayVideo;
+  if (typeof s.videoRate === 'number' && (RATES as readonly number[]).includes(s.videoRate)) out.videoRate = s.videoRate;
+  if (typeof s.videoCaptions === 'boolean') out.videoCaptions = s.videoCaptions;
   if (typeof s.libraryShowProgress === 'boolean') out.libraryShowProgress = s.libraryShowProgress;
   if (typeof s.libraryShowLastOpened === 'boolean') out.libraryShowLastOpened = s.libraryShowLastOpened;
   if (typeof s.backupReminderDismissed === 'boolean') out.backupReminderDismissed = s.backupReminderDismissed;

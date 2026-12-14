@@ -1,0 +1,131 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.510
+In the exam, you might have to read a sine wave from an oscilloscope.
+
+00:00:04.940 --> 00:00:06.430
+In German: Oszilloskop.
+
+00:00:07.240 --> 00:00:09.090
+It's a screen with a grid of boxes.
+
+00:00:09.600 --> 00:00:11.650
+In German, a box is called a division,
+
+00:00:11.880 --> 00:00:13.490
+written d i v.
+
+00:00:13.740 --> 00:00:16.770
+Next to the screen, it says how much each box is worth.
+
+00:00:17.280 --> 00:00:23.370
+Example: 2 volts per division going up, and 5 milliseconds per division going across.
+
+00:00:24.020 --> 00:00:25.640
+From the top of the wave to the bottom,
+
+00:00:25.660 --> 00:00:26.970
+you count 5 boxes.
+
+00:00:27.280 --> 00:00:30.470
+So the peak to peak value is 5 times 2 volts,
+
+00:00:30.640 --> 00:00:31.610
+which is 10 volts.
+
+00:00:31.980 --> 00:00:34.630
+The peak value is half of that, 5 volts.
+
+00:00:34.960 --> 00:00:38.000
+And the effective value is 5 divided by root 2,
+
+00:00:38.200 --> 00:00:40.290
+which is about 3.54 volts.
+
+00:00:40.820 --> 00:00:43.970
+For the time: one full wave is 4 boxes across.
+
+00:00:44.100 --> 00:00:46.770
+So the period is 4 times 5 milliseconds,
+
+00:00:47.080 --> 00:00:48.390
+which is 20 milliseconds.
+
+00:00:48.920 --> 00:00:52.410
+And the frequency is 1 divided by 0.02 seconds,
+
+00:00:52.560 --> 00:00:53.910
+which is 50 hertz.
+
+00:00:54.320 --> 00:00:55.570
+One more thing about measuring.
+
+00:00:55.710 --> 00:01:00.220
+A simple multimeter only shows the right effective value if the voltage is a
+
+00:01:00.240 --> 00:01:01.310
+clean sine wave.
+
+00:01:01.700 --> 00:01:04.790
+For other shapes, you need a meter called True RMS.
+
+00:01:06.790 --> 00:01:08.480
+Let's sum up chapter three.
+
+00:01:08.810 --> 00:01:13.760
+Alternating voltage, in German Wechselspannung, keeps changing in the shape of a sine wave.
+
+00:01:14.030 --> 00:01:16.800
+The peak value, u hat, is the highest point.
+
+00:01:17.150 --> 00:01:19.540
+The period T is the time for one wave,
+
+00:01:19.670 --> 00:01:22.740
+and the frequency is f equals 1 divided by T,
+
+00:01:22.850 --> 00:01:26.520
+in hertz. The socket has 50 hertz and 20 milliseconds.
+
+00:01:27.230 --> 00:01:32.690
+The effective value, in German Effektivwert, is what counts in practice: U equals u
+
+00:01:32.710 --> 00:01:34.280
+hat divided by root 2.
+
+00:01:34.490 --> 00:01:39.940
+The socket has 230 volts effective and about 325 volts peak.
+
+00:01:40.290 --> 00:01:43.720
+And with effective values, power works just like in chapter two.
+
+00:01:43.970 --> 00:01:44.880
+Now it's your turn.
+
+00:01:45.090 --> 00:01:46.700
+Pause the video and try this.
+
+00:01:46.890 --> 00:01:50.520
+An oscilloscope shows a sine wave with a peak value of 17 volts.
+
+00:01:50.910 --> 00:01:52.320
+What is the effective value?
+
+00:01:59.670 --> 00:02:00.480
+Here's the answer.
+
+00:02:00.750 --> 00:02:03.360
+U equals u hat divided by root 2.
+
+00:02:03.470 --> 00:02:08.140
+That's 17 volts divided by 1.414, which is about 12 volts.
+
+00:02:08.290 --> 00:02:12.110
+In the next chapter, we'll look at the wire itself: why every cable has
+
+00:02:12.130 --> 00:02:15.420
+a resistance, and how voltage gets lost along the way.
+
+00:02:15.690 --> 00:02:18.410
+In German: Leiterwiderstand and Spannungsfall.
+

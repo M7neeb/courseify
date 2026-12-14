@@ -120,3 +120,31 @@ test('a clip played to the end is marked watched and starts over next time', asy
   expect(await again.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('subtitles and the transcript follow the clip, and the choices are kept', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await openLesson(page);
+  const block = page.locator('.block.video.clip');
+  const subs = block.getByRole('button', { name: 'Subtitles' });
+  await expect(subs).toHaveAttribute('aria-pressed', 'false');
+  await subs.click();
+  await expect(subs).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => block.locator('video').evaluate((el: HTMLVideoElement) => el.textTracks[0]?.mode)).toBe('showing');
+  await block.getByRole('button', { name: 'Playback speed 1×. Tap to change.' }).click();
+
+  await block.getByText('Transcript: tap a line to hear it').click();
+  const lines = block.getByRole('list', { name: 'Transcript: tap a line to hear it' });
+  await expect(lines.getByText('In German: Oberschwingungen.')).toBeVisible();
+  await lines.getByRole('button', { name: /That adds small extra waves/ }).click();
+  const video = block.locator('video');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(13.8);
+  await expect(lines.getByRole('button', { name: /That adds small extra waves/ })).toHaveAttribute('aria-current', 'true');
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
+
+  await page.reload();
+  const again = page.locator('.block.video.clip');
+  await expect(again.getByRole('button', { name: 'Subtitles' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(again.getByRole('button', { name: 'Playback speed 1.25×. Tap to change.' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

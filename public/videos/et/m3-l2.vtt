@@ -1,0 +1,71 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.950
+Here's a question you might already have.
+
+00:00:03.240 --> 00:00:08.870
+The socket voltage swings between plus 325 and minus 325 volts.
+
+00:00:09.340 --> 00:00:12.350
+So why does everyone say 230 volts?
+
+00:00:13.140 --> 00:00:16.350
+Because 230 volts is the effective value.
+
+00:00:16.640 --> 00:00:18.190
+In German: Effektivwert.
+
+00:00:18.940 --> 00:00:23.150
+It answers one question: how strong is this voltage in practice?
+
+00:00:23.700 --> 00:00:28.020
+The effective value is the steady voltage that would heat a resistor exactly as
+
+00:00:28.040 --> 00:00:29.750
+much, in the same time.
+
+00:00:30.240 --> 00:00:30.930
+Think of a heater.
+
+00:00:31.360 --> 00:00:34.820
+On the socket, it gets exactly as warm as it would on a battery
+
+00:00:34.840 --> 00:00:36.410
+with 230 volts.
+
+00:00:36.980 --> 00:00:41.270
+The alternating voltage reaches 325 volts only for a moment.
+
+00:00:41.600 --> 00:00:45.530
+Most of the time it's lower, and twice in every period it's zero.
+
+00:00:45.740 --> 00:00:48.410
+On average, it heats like 230 volts.
+
+00:00:48.920 --> 00:00:50.750
+For a sine wave, the rule is simple.
+
+00:00:51.100 --> 00:00:55.290
+The effective value is the peak value divided by the square root of 2.
+
+00:00:55.620 --> 00:00:58.830
+U equals u hat divided by root 2.
+
+00:00:59.240 --> 00:01:03.410
+And the other way round, u hat equals root 2 times U.
+
+00:01:03.740 --> 00:01:05.570
+Root 2 is about 1.414.
+
+00:01:06.220 --> 00:01:07.510
+The same works for current.
+
+00:01:07.960 --> 00:01:12.540
+And remember: when a task gives an alternating voltage or current and doesn't say
+
+00:01:12.560 --> 00:01:15.350
+otherwise, it's always the effective value.
+
+00:01:15.640 --> 00:01:18.270
+It's written with a capital U, without a hat.
+

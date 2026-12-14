@@ -7,8 +7,9 @@
   import { tick } from 'svelte';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
   import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
-  import { checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, type Checkpoint } from '../../core/videoCheckpoints.ts';
-  import { getBlockRenderer } from '../registry.ts';
+  import { captionSource, checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, RATES, type Checkpoint } from '../../core/videoCheckpoints.ts';
+  import { cueAt, parseVtt, type Cue } from '../../core/vtt.ts';
+import { getBlockRenderer } from '../registry.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -28,9 +29,15 @@
   let card = $state<HTMLElement>();
   let open = $state<number | null>(null);
   let failed = $state(false);
-  let rate = $state(1);
+  // A speed or subtitle choice made here is kept for every clip.
+  let chosenRate = $state<number | null>(null);
+  const rate = $derived(chosenRate ?? ctx.videoRate ?? 1);
+  const captions = $derived(captionSource(block.captions));
+  let chosenSubs = $state<boolean | null>(null);
+  const subsOn = $derived(chosenSubs ?? ctx.videoCaptions === true);
+  let track = $state<HTMLTrackElement>();
+  let now = $state(0);
   let autoplayed = false;
-  const RATES = [1, 1.25, 1.5];
   // Where playback was at the last reading, to spot a stop being passed.
   let last = 0;
   let frame = 0;
@@ -104,11 +111,12 @@
     const el = video;
     if (!el) return false;
     pos = el.currentTime;
+    now = pos;
     if (!el.paused && Date.now() - lastSave > SAVE_EVERY) save();
     if (el.paused || open !== null) return false;
-    const now = el.currentTime;
-    const cp = passedCheckpoint(checkpoints, last, now, done);
-    last = now;
+    const at = el.currentTime;
+    const cp = passedCheckpoint(checkpoints, last, at, done);
+    last = at;
     if (cp) void stopAt(cp);
     return cp !== undefined;
   }
@@ -172,9 +180,72 @@
   }
 
   function nextRate() {
-    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length] ?? 1;
-    if (video) video.playbackRate = rate;
+    const next = RATES[(RATES.indexOf(rate as (typeof RATES)[number]) + 1) % RATES.length] ?? 1;
+    chosenRate = next;
+    if (video) video.playbackRate = next;
+    ctx.setVideoPrefs?.({ videoRate: next });
   }
+
+  function toggleSubs() {
+    chosenSubs = !subsOn;
+    ctx.setVideoPrefs?.({ videoCaptions: chosenSubs });
+  }
+
+  $effect(() => {
+    const on = subsOn;
+    const el = track;
+    if (!el) return;
+    const show = () => {
+      if (el.track) el.track.mode = on ? 'showing' : 'hidden';
+    };
+    show();
+    // The mode can only be set for sure once the file has loaded.
+    el.addEventListener('load', show);
+    return () => el.removeEventListener('load', show);
+  });
+
+  // ---------- the transcript ----------
+
+  let lines = $state<Cue[] | null>(null);
+  let linesFailed = $state(false);
+  let transcriptBox = $state<HTMLElement>();
+  const current = $derived(lines ? cueAt(lines, now) : -1);
+
+  async function loadTranscript() {
+    if (lines || !captions) return;
+    linesFailed = false;
+    try {
+      const res = await fetch(captions);
+      if (!res.ok) throw new Error(String(res.status));
+      lines = parseVtt(await res.text());
+    } catch {
+      linesFailed = true;
+    }
+  }
+
+  function playLine(cue: Cue) {
+    const el = video;
+    if (!el) return;
+    open = null;
+    el.currentTime = cue.start;
+    last = cue.start;
+    pos = cue.start;
+    now = cue.start;
+    void el.play().catch(() => {});
+  }
+
+  // Keeps the spoken line in view inside the transcript box, without moving the page.
+  $effect(() => {
+    const i = current;
+    const box = transcriptBox;
+    if (i < 0 || !box) return;
+    const row = box.querySelector<HTMLElement>(`[data-cue="${i}"]`);
+    if (!row) return;
+    const top = row.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: 'smooth' });
+    }
+  });
 
   const rateLabel = (r: number) => t('video.rate', { rate: String(r).replace('.', t('video.decimal')) });
 
@@ -204,7 +275,7 @@
   <section class="block video clip" aria-label={title || t('video.clip')}>
     {#if title}<h2 class="video-title">{title}</h2>{/if}
     <div class="video-frame">
-      <!-- The narration is the lesson itself; its text is in the blocks around the clip. -->
+      <!-- Clips without a subtitle file have their text in the blocks around them. -->
       <!-- svelte-ignore a11y_media_has_caption -->
       <video
         bind:this={video}
@@ -229,6 +300,7 @@
         onseeked={() => {
           last = video?.currentTime ?? 0;
           pos = last;
+          now = last;
         }}
         onpause={() => save()}
         onloadedmetadata={restore}
@@ -242,7 +314,11 @@
             void video.play().catch(() => {});
           }
         }}
-      ></video>
+      >
+        {#if captions}
+          <track bind:this={track} kind="captions" src={captions} srclang="en" label={t('video.subtitles')} default={subsOn} />
+        {/if}
+      </video>
       {#if failed}
         <p class="video-offline">{online ? t('video.failed') : t('video.offline')}</p>
       {/if}
@@ -264,6 +340,11 @@
       {#if watched}
         <p class="clip-watched"><NavIcon name="check" size={14} />{t('video.watched')}</p>
       {/if}
+      {#if captions}
+        <button type="button" class="clip-rate clip-subs" aria-pressed={subsOn} onclick={toggleSubs} title={t('video.subtitles')}>
+          <span aria-hidden="true">CC</span><span class="sr-only">{t('video.subtitles')}</span>
+        </button>
+      {/if}
       <button type="button" class="clip-rate" onclick={nextRate} aria-label={t('video.speed', { rate: rateLabel(rate) })}>{rateLabel(rate)}</button>
     </div>
 
@@ -280,6 +361,28 @@
           </li>
         {/each}
       </ol>
+    {/if}
+
+    {#if captions}
+      <details class="clip-transcript" ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && loadTranscript()}>
+        <summary>{t('video.transcript')}</summary>
+        {#if lines}
+          <ol class="clip-lines" bind:this={transcriptBox} aria-label={t('video.transcript')}>
+            {#each lines as cue, i (i)}
+              <li data-cue={i}>
+                <button type="button" class:current={i === current} aria-current={i === current ? 'true' : undefined} onclick={() => playLine(cue)}>
+                  <span class="clip-line-time">{clock(cue.start)}</span>
+                  <span>{cue.text}</span>
+                </button>
+              </li>
+            {/each}
+          </ol>
+        {:else if linesFailed}
+          <p class="clip-lines-note">{online ? t('video.transcriptFailed') : t('video.offline')}</p>
+        {:else}
+          <p class="clip-lines-note">{t('video.transcriptLoading')}</p>
+        {/if}
+      </details>
     {/if}
 
     {#if openStop && stopBlock && Quiz}

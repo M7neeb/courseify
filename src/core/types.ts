@@ -423,6 +423,10 @@ export interface Settings {
   /** Language for question prompts, options and answers. */
   questionLanguage: 'en' | 'de';
   autoplayVideo: boolean;
+  /** Playback speed for lesson clips. */
+  videoRate?: number;
+  /** Show subtitles on lesson clips that have them. */
+  videoCaptions?: boolean;
   libraryShowProgress: boolean;
   libraryShowLastOpened: boolean;
   backupReminderDismissed: boolean;
@@ -683,6 +687,10 @@ export interface BlockContext {
   setVideoOverride(blockId: string, url: string): void;
   /** Where a clip was left last time. */
   getVideoSpot?(blockId: string): VideoSpot | undefined;
+  /** The speed and subtitle choice kept for every clip. */
+  videoRate?: number;
+  videoCaptions?: boolean;
+  setVideoPrefs?(patch: { videoRate?: number; videoCaptions?: boolean }): void;
   saveVideoSpot?(blockId: string, time: number, watched: boolean): void;
   /** A pasted image URL for a block, or undefined to use the course's own. */
   getImageOverride(blockId: string): string | undefined;

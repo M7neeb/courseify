@@ -1,0 +1,158 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:03.350
+Welcome to chapter five.
+
+00:00:03.730 --> 00:00:07.510
+This one is about real cables, the kind you find in walls and in
+
+00:00:07.530 --> 00:00:10.180
+server rooms. First, three words.
+
+00:00:10.410 --> 00:00:13.880
+A single wire with its own insulation is called a core.
+
+00:00:14.290 --> 00:00:15.670
+In German: Ader.
+
+00:00:16.290 --> 00:00:20.400
+Several cores inside one shared outer sheath make a cable for buildings.
+
+00:00:20.850 --> 00:00:22.380
+In German: Leitung.
+
+00:00:22.810 --> 00:00:27.260
+And a cable with extra strong protection, for example one buried in the ground,
+
+00:00:27.370 --> 00:00:29.820
+is called Kabel in German.
+
+00:00:30.590 --> 00:00:36.096
+On every Leitung there's a code printed, like NYM-J 5 times 2.5.
+
+00:00:36.610 --> 00:00:38.620
+Think of it like a number plate on a car.
+
+00:00:39.070 --> 00:00:40.640
+Every letter has a fixed meaning.
+
+00:00:41.190 --> 00:00:44.430
+Once you know the important letters, you can read the code and know straight
+
+00:00:44.450 --> 00:00:47.720
+away what kind of cable it is, how many cores it has,
+
+00:00:47.850 --> 00:00:49.100
+and how thick they are.
+
+00:00:51.100 --> 00:00:56.090
+Let's read NYM-J 5 times 2.5, letter by letter.
+
+00:00:56.520 --> 00:00:59.750
+N means it's a standard cable, made to the German norm.
+
+00:01:00.340 --> 00:01:03.490
+Y means the insulation and the sheath are made of PVC,
+
+00:01:03.660 --> 00:01:04.630
+a kind of plastic.
+
+00:01:05.320 --> 00:01:10.210
+M means Mantelleitung, a sheathed cable, the normal cable inside walls.
+
+00:01:11.060 --> 00:01:13.130
+J means it has a green and yellow core,
+
+00:01:13.320 --> 00:01:14.310
+the protective earth.
+
+00:01:14.780 --> 00:01:16.550
+If there's an O instead of a J,
+
+00:01:16.740 --> 00:01:18.390
+there's no green and yellow core.
+
+00:01:18.780 --> 00:01:23.680
+And 5 times 2.5 means five cores, each with 2.5 square millimetres.
+
+00:01:24.100 --> 00:01:28.500
+Two more you might see: NYY is a plastic cable that can also go
+
+00:01:28.520 --> 00:01:33.210
+into the ground, and NYIF is a flat cable that goes inside the plaster.
+
+00:01:35.210 --> 00:01:37.320
+There's also a European code.
+
+00:01:37.810 --> 00:01:41.433
+Example: H07RN-F 5G1.5.
+
+00:01:42.950 --> 00:01:46.220
+H means it's a harmonised type, the same across Europe.
+
+00:01:46.890 --> 00:01:51.540
+07 is the rated voltage: 450 over 750 volts.
+
+00:01:52.190 --> 00:01:54.033
+R means the insulation is rubber.
+
+00:01:54.053 --> 00:01:55.900
+A V would mean PVC.
+
+00:01:56.670 --> 00:01:59.690
+N here means the sheath is made of a special synthetic rubber.
+
+00:01:59.710 --> 00:02:03.150
+F means the cores are made of very fine strands,
+
+00:02:03.170 --> 00:02:04.920
+so the cable is flexible.
+
+00:02:05.410 --> 00:02:10.380
+And 5G1.5 means five cores, G means with green and yellow,
+
+00:02:10.670 --> 00:02:12.440
+and 1.5 square millimetres.
+
+00:02:12.510 --> 00:02:16.220
+An X instead of the G means without green and yellow.
+
+00:02:16.570 --> 00:02:20.760
+Why flexible? A cable that's fixed in a wall can have solid cores.
+
+00:02:20.950 --> 00:02:23.290
+But a device you move around, like an iron,
+
+00:02:23.310 --> 00:02:27.940
+needs a cable with fine strands, otherwise the copper breaks after a while.
+
+00:02:29.940 --> 00:02:32.550
+The colours of the cores are fixed too.
+
+00:02:32.920 --> 00:02:37.310
+The outer conductors, in German Außenleiter, are L1 brown,
+
+00:02:37.700 --> 00:02:39.910
+L2 black and L3 grey.
+
+00:02:40.160 --> 00:02:42.730
+The neutral conductor, N, is blue.
+
+00:02:43.120 --> 00:02:46.550
+The protective earth, PE, is green and yellow.
+
+00:02:47.020 --> 00:02:48.970
+If a cable has more than five cores,
+
+00:02:49.260 --> 00:02:51.600
+they're all black with numbers printed on them.
+
+00:02:51.620 --> 00:02:55.920
+And one rule you must never break: the green and yellow core may only
+
+00:02:55.940 --> 00:02:58.210
+ever be used as the protective earth.
+
+00:02:58.600 --> 00:03:00.170
+Never as a live conductor.
+

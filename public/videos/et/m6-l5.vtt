@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.970
+Now the harmonics.
+
+00:00:02.320 --> 00:00:04.100
+In German: Oberschwingungen.
+
+00:00:05.040 --> 00:00:10.460
+Modern devices like computers, monitors and LED lights have power supplies that don't take
+
+00:00:10.480 --> 00:00:13.430
+current smoothly. They take it in short bursts.
+
+00:00:13.860 --> 00:00:16.210
+That adds small extra waves to the current.
+
+00:00:16.640 --> 00:00:17.670
+Why is that a problem?
+
+00:00:18.260 --> 00:00:23.700
+With three-phase current, the currents of L1, L2 and L3 normally cancel out in
+
+00:00:23.720 --> 00:00:24.750
+the neutral conductor.
+
+00:00:25.120 --> 00:00:27.950
+But these extra waves don't cancel, they add up.
+
+00:00:28.200 --> 00:00:32.410
+So the neutral conductor gets warm, almost like a fourth loaded core.
+
+00:00:32.700 --> 00:00:34.270
+That's what f4 is for.
+
+00:00:34.520 --> 00:00:37.450
+You work out the share: the power of these devices,
+
+00:00:37.780 --> 00:00:40.540
+divided by the total power, times 100 percent.
+
+00:00:40.560 --> 00:00:42.950
+Then you look up f4 in its table.
+
+00:00:43.720 --> 00:00:48.370
+Example: 600 watts of power supplies out of 2000 watts in total.
+
+00:00:48.740 --> 00:00:52.930
+That's 30 percent, and the table gives f4 equals 0.9.
+
+00:00:53.340 --> 00:00:55.890
+Up to 15 percent, f4 is simply 1.
+

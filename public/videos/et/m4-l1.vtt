@@ -1,0 +1,137 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:03.310
+Welcome to chapter four.
+
+00:00:03.610 --> 00:00:06.240
+Until now, we treated wires as perfect.
+
+00:00:06.510 --> 00:00:09.440
+But every wire has a small resistance of its own.
+
+00:00:09.850 --> 00:00:11.540
+In German: Leiterwiderstand.
+
+00:00:12.410 --> 00:00:15.740
+With a long or thin cable, this resistance matters.
+
+00:00:16.170 --> 00:00:19.500
+Some voltage gets lost on the way, and the cable gets warm.
+
+00:00:19.930 --> 00:00:23.240
+You'll need this in the last chapter, when we choose the right cable.
+
+00:00:23.790 --> 00:00:24.520
+Here's a picture.
+
+00:00:25.230 --> 00:00:26.740
+Think of drinking through a straw.
+
+00:00:27.230 --> 00:00:30.020
+Through a long straw, it's harder than through a short one.
+
+00:00:30.490 --> 00:00:33.220
+Through a thick straw, it's easier than through a thin one.
+
+00:00:33.810 --> 00:00:35.360
+Electricity works the same way.
+
+00:00:35.690 --> 00:00:38.220
+Three things decide the resistance of a wire.
+
+00:00:38.630 --> 00:00:39.840
+First, the length.
+
+00:00:40.190 --> 00:00:42.140
+A longer wire has more resistance.
+
+00:00:42.670 --> 00:00:46.380
+Second, the cross-section, which means how thick the wire is.
+
+00:00:46.770 --> 00:00:48.220
+In German: Querschnitt.
+
+00:00:48.830 --> 00:00:50.640
+It's measured in square millimetres.
+
+00:00:51.050 --> 00:00:52.900
+A thicker wire has less resistance.
+
+00:00:53.330 --> 00:00:54.620
+And third, the material.
+
+00:00:55.390 --> 00:00:57.200
+Copper conducts much better than iron.
+
+00:00:59.200 --> 00:01:00.430
+Here's the formula.
+
+00:01:01.060 --> 00:01:03.810
+R equals rho times l divided by A.
+
+00:01:04.160 --> 00:01:06.240
+l is the length, in metres.
+
+00:01:06.600 --> 00:01:09.160
+A is the cross-section, in square millimetres.
+
+00:01:09.600 --> 00:01:12.150
+And rho is a number that depends on the material.
+
+00:01:12.420 --> 00:01:15.290
+It's the Greek letter rho, which looks like a small p.
+
+00:01:15.540 --> 00:01:19.350
+In German: spezifischer Widerstand, the specific resistance.
+
+00:01:19.820 --> 00:01:22.990
+For copper, rho is 0.0178.
+
+00:01:23.300 --> 00:01:25.840
+For aluminium, it's 0.028.
+
+00:01:25.860 --> 00:01:29.270
+So aluminium has a bit more resistance than copper.
+
+00:01:29.720 --> 00:01:32.520
+You'll find these values in a table, you don't have to learn them by
+
+00:01:32.540 --> 00:01:36.630
+heart. Some books use a different number instead: the conductivity,
+
+00:01:36.860 --> 00:01:39.030
+kappa. In German: Leitfähigkeit.
+
+00:01:39.800 --> 00:01:42.250
+For copper, kappa is about 56.
+
+00:01:42.760 --> 00:01:46.910
+Then the formula is R equals l divided by kappa times A.
+
+00:01:47.120 --> 00:01:48.330
+It gives the same result.
+
+00:01:48.720 --> 00:01:50.630
+Use whichever one your task gives you.
+
+00:01:52.630 --> 00:01:54.240
+Let's do an example.
+
+00:01:54.670 --> 00:02:00.000
+A copper cable is 100 metres long and has a cross-section of 2.5 square
+
+00:02:00.150 --> 00:02:02.140
+millimetres. What is its resistance?
+
+00:02:02.870 --> 00:02:05.540
+R equals rho times l divided by A.
+
+00:02:05.850 --> 00:02:10.980
+That's 0.0178 times 100, divided by 2.5.
+
+00:02:11.350 --> 00:02:20.760
+0.0178 times 100 is 1.78, and 1.78 divided by 2.5 is 0.712 ohms.
+
+00:02:21.250 --> 00:02:23.240
+Now a trap that catches a lot of people.
+

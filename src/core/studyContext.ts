@@ -10,7 +10,8 @@ import {
   moduleMasteryPercentFor,
   recordActivity,
   recordMasteryAttempt,
-  updateProgress
+  updateProgress,
+  updateSettings
 } from './state.svelte.ts';
 import { answerInTest, skillIndex, skillPoints, skillTitle } from './mastery.ts';
 import type { BlockContext } from './types.ts';
@@ -75,6 +76,9 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
         p.videoOverrides[bid] = url;
       });
     },
+    videoRate: settings.videoRate ?? 1,
+    videoCaptions: settings.videoCaptions === true,
+    setVideoPrefs: (patch) => void updateSettings(patch),
     getVideoSpot: (bid) => app.progress[courseId]?.videos?.[bid],
     saveVideoSpot: (bid, time, watched) => {
       if (!Number.isFinite(time) || time < 0) return;

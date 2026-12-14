@@ -1,0 +1,257 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:03.460
+Welcome to chapter three.
+
+00:00:03.870 --> 00:00:05.980
+So far, every voltage was steady.
+
+00:00:06.270 --> 00:00:09.780
+A battery with 12 volts always has 12 volts.
+
+00:00:10.110 --> 00:00:11.680
+That's called direct voltage.
+
+00:00:12.050 --> 00:00:13.570
+In German: Gleichspannung.
+
+00:00:14.350 --> 00:00:16.080
+The socket in your wall is different.
+
+00:00:16.490 --> 00:00:17.980
+Its voltage keeps changing.
+
+00:00:18.230 --> 00:00:21.600
+It rises, falls, goes below zero, and comes back,
+
+00:00:22.290 --> 00:00:23.700
+50 times every second.
+
+00:00:24.110 --> 00:00:25.960
+That's called alternating voltage.
+
+00:00:26.350 --> 00:00:27.940
+In German: Wechselspannung.
+
+00:00:28.830 --> 00:00:31.460
+The shape of this wave is called a sine wave.
+
+00:00:31.790 --> 00:00:33.440
+In German: Sinus.
+
+00:00:33.850 --> 00:00:35.600
+Here's an easy way to picture it.
+
+00:00:35.930 --> 00:00:38.740
+Think of a Ferris wheel that turns at a steady speed.
+
+00:00:39.150 --> 00:00:42.680
+Watch only the height of one cabin compared to the middle of the wheel.
+
+00:00:43.090 --> 00:00:44.100
+First it goes up.
+
+00:00:44.330 --> 00:00:46.020
+At the top, it's at its highest.
+
+00:00:46.410 --> 00:00:48.560
+Then it comes down, goes below the middle,
+
+00:00:48.710 --> 00:00:51.200
+which is the negative part, and comes back up.
+
+00:00:51.630 --> 00:00:55.500
+If you draw that height over time, you get exactly a sine wave.
+
+00:00:55.850 --> 00:00:58.560
+One full turn of the wheel is one full wave.
+
+00:01:00.560 --> 00:01:04.310
+A sine wave has a few values with special names.
+
+00:01:04.680 --> 00:01:06.250
+You need all of them for the exam.
+
+00:01:06.760 --> 00:01:10.830
+The voltage at one exact moment is the instantaneous value.
+
+00:01:11.220 --> 00:01:12.780
+In German: Augenblickswert.
+
+00:01:13.640 --> 00:01:15.110
+It's written with a small u.
+
+00:01:15.640 --> 00:01:18.310
+The highest point of the wave is the peak value.
+
+00:01:18.640 --> 00:01:20.050
+In German: Scheitelwert.
+
+00:01:20.740 --> 00:01:23.490
+It's written as a small u with a little hat on top,
+
+00:01:23.700 --> 00:01:25.517
+so we call it u hat.
+
+00:01:25.800 --> 00:01:29.280
+From the highest point down to the lowest point is the peak to peak
+
+00:01:29.300 --> 00:01:31.720
+value. In German: Spitze-Spitze-Wert.
+
+00:01:32.520 --> 00:01:34.110
+It's twice the peak value.
+
+00:01:34.560 --> 00:01:37.230
+The time for one full wave is the period.
+
+00:01:37.560 --> 00:01:39.220
+In German: Periodendauer.
+
+00:01:40.040 --> 00:01:41.690
+Its letter is a capital T.
+
+00:01:42.400 --> 00:01:45.210
+How many waves happen in one second is the frequency.
+
+00:01:45.580 --> 00:01:47.040
+In German: Frequenz.
+
+00:01:47.640 --> 00:01:50.710
+Its letter is a small f, and the unit is the hertz,
+
+00:01:50.840 --> 00:01:52.197
+written H z.
+
+00:01:52.540 --> 00:01:56.710
+Frequency and period are opposites: f equals 1 divided by T.
+
+00:01:57.320 --> 00:01:59.650
+In Germany, the socket has 50 hertz.
+
+00:01:59.940 --> 00:02:03.070
+So one period takes 1 divided by 50 seconds,
+
+00:02:03.440 --> 00:02:07.010
+which is 0.02 seconds, or 20 milliseconds.
+
+00:02:09.010 --> 00:02:11.360
+Now the formula for the sine wave.
+
+00:02:11.770 --> 00:02:14.480
+First, one more value: the angular frequency.
+
+00:02:14.770 --> 00:02:16.290
+In German: Kreisfrequenz.
+
+00:02:17.130 --> 00:02:20.060
+Its letter is the Greek letter omega, the small one,
+
+00:02:20.170 --> 00:02:21.660
+which looks like a round w.
+
+00:02:22.150 --> 00:02:24.840
+Omega equals 2 times pi times f.
+
+00:02:25.110 --> 00:02:28.360
+At 50 hertz, that's 2 times pi times 50,
+
+00:02:28.530 --> 00:02:31.000
+which is about 314 per second.
+
+00:02:31.410 --> 00:02:36.630
+With that, the voltage at any moment is: u equals u hat times the
+
+00:02:36.650 --> 00:02:38.620
+sine of omega times t.
+
+00:02:39.010 --> 00:02:42.140
+Omega times t is an angle, but not in degrees.
+
+00:02:42.390 --> 00:02:43.400
+It's in radians.
+
+00:02:43.690 --> 00:02:45.080
+In German: Bogenmaß.
+
+00:02:45.690 --> 00:02:50.280
+One full wave is 360 degrees, which is 2 pi radians.
+
+00:02:50.670 --> 00:02:51.740
+Some points to remember.
+
+00:02:52.130 --> 00:02:54.220
+At the start, the voltage is zero.
+
+00:02:54.550 --> 00:02:57.000
+After a quarter of the period, it's at the top,
+
+00:02:57.190 --> 00:02:58.020
+plus u hat.
+
+00:02:58.350 --> 00:03:00.780
+After half the period, it's zero again.
+
+00:03:01.270 --> 00:03:04.700
+After three quarters, it's at the bottom, minus u hat.
+
+00:03:05.070 --> 00:03:07.480
+And after one full period, it starts again.
+
+00:03:08.030 --> 00:03:10.180
+A warning that costs many people points.
+
+00:03:10.530 --> 00:03:13.910
+Your calculator must be set to RAD, not DEG,
+
+00:03:13.930 --> 00:03:17.080
+when you calculate the sine of omega times t.
+
+00:03:17.390 --> 00:03:20.280
+If it's on DEG, every answer is wrong.
+
+00:03:22.280 --> 00:03:23.570
+Let's do an example.
+
+00:03:24.120 --> 00:03:27.540
+The socket has 230 volts and 50 hertz.
+
+00:03:27.860 --> 00:03:32.210
+What is the voltage exactly 2.5 milliseconds after the start?
+
+00:03:33.160 --> 00:03:34.990
+Step one: the peak value.
+
+00:03:35.520 --> 00:03:40.810
+For the socket, u hat equals the square root of 2 times 230 volts,
+
+00:03:41.260 --> 00:03:43.530
+which is about 325 volts.
+
+00:03:44.040 --> 00:03:46.970
+I'll explain where the square root of 2 comes from in a moment.
+
+00:03:47.210 --> 00:03:48.870
+Step two: omega.
+
+00:03:49.380 --> 00:03:55.130
+2 times pi times 50 hertz is about 314.16 per second.
+
+00:03:55.760 --> 00:03:57.190
+Step three: the angle.
+
+00:03:57.760 --> 00:04:04.270
+Omega times t is 314.16 times 0.0025 seconds,
+
+00:04:04.720 --> 00:04:07.170
+which is 0.785 radians.
+
+00:04:07.540 --> 00:04:12.620
+That's 45 degrees, because 2.5 milliseconds is one eighth of 20 milliseconds.
+
+00:04:12.640 --> 00:04:19.990
+Step four: u equals 325 volts times the sine of 0.785.
+
+00:04:20.860 --> 00:04:26.110
+The sine is about 0.707, so u is about 230 volts.
+

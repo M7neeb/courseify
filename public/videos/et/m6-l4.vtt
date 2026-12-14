@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.890
+The last check is the voltage drop.
+
+00:00:03.340 --> 00:00:05.710
+A cable can be thick enough not to get hot,
+
+00:00:05.940 --> 00:00:10.010
+but if it's very long, too little voltage still arrives at the device.
+
+00:00:10.620 --> 00:00:13.120
+The rules usually allow at most 3 percent.
+
+00:00:13.140 --> 00:00:16.530
+At 230 volts that's 6.9 volts.
+
+00:00:16.880 --> 00:00:18.940
+At 400 volts it's 12 volts.
+
+00:00:18.960 --> 00:00:25.080
+For single-phase: delta U equals 2 times l times I times cos phi,
+
+00:00:25.100 --> 00:00:27.110
+divided by kappa times q.
+
+00:00:27.560 --> 00:00:30.750
+q is the cross-section, and kappa for copper is 56.
+
+00:00:31.280 --> 00:00:34.110
+For three-phase, the 2 becomes root 3.
+
+00:00:34.520 --> 00:00:38.200
+Careful here. The 2 for the way there and back is already inside the
+
+00:00:38.220 --> 00:00:41.430
+formula. So for l, you put in the simple length,
+
+00:00:41.500 --> 00:00:45.510
+not double. Example: a socket circuit, 230 volts,
+
+00:00:45.700 --> 00:00:49.550
+20 metres, 1.5 square millimetres, 10 amperes.
+
+00:00:50.080 --> 00:00:52.800
+Delta U equals 2 times 20 times 10,
+
+00:00:52.820 --> 00:00:55.530
+divided by 56 times 1.5.
+
+00:00:55.780 --> 00:00:59.990
+That's 400 divided by 84, about 4.76 volts.
+
+00:01:00.460 --> 00:01:06.320
+In percent: 4.76 divided by 230 is about 2.07 percent.
+
+00:01:06.340 --> 00:01:07.370
+That's fine.
+

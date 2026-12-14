@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:03.130
+Step two: choose the circuit breaker.
+
+00:00:03.820 --> 00:00:07.470
+Take the next rated current that's at least as big as I b.
+
+00:00:07.760 --> 00:00:11.370
+For 30.31 amperes, that's 32 amperes.
+
+00:00:11.760 --> 00:00:12.710
+Now the table.
+
+00:00:13.060 --> 00:00:14.770
+In German: Strombelastbarkeit.
+
+00:00:15.740 --> 00:00:19.380
+For every cable size, it tells you how much current the cable may carry
+
+00:00:19.400 --> 00:00:20.890
+under ideal conditions.
+
+00:00:21.240 --> 00:00:23.377
+That value is called I r.
+
+00:00:23.620 --> 00:00:25.070
+Read it like a train timetable.
+
+00:00:25.780 --> 00:00:27.270
+First pick the right column.
+
+00:00:27.720 --> 00:00:32.010
+The column depends on the installation method, and on how many cores carry current.
+
+00:00:32.420 --> 00:00:34.300
+For single-phase, that's 2.
+
+00:00:34.480 --> 00:00:36.260
+For three-phase, it's 3.
+
+00:00:36.440 --> 00:00:40.050
+Then go down the column until you reach the first value that's big enough.
+
+00:00:40.360 --> 00:00:42.450
+The cable size is on the left of that row.
+
+00:00:43.020 --> 00:00:47.750
+Example: 20 amperes, installation method C, 3 loaded cores.
+
+00:00:48.500 --> 00:00:53.950
+1.5 square millimetres carries only 17.5 amperes, too little.
+
+00:00:54.200 --> 00:00:58.010
+2.5 square millimetres carries 24 amperes.
+
+00:00:58.260 --> 00:00:58.950
+That's enough.
+

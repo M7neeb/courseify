@@ -38,3 +38,15 @@ test('a first start is dark in the Board theme, and a saved choice is kept', () 
   assert.equal(chosen.colorTheme, 'default');
   assert.equal(mergeSettings({ theme: 'system', colorTheme: 'paper' }).theme, 'system');
 });
+
+test('the clip speed and subtitle choice are kept, odd values are not', () => {
+  const fresh = mergeSettings(undefined);
+  assert.equal(fresh.videoRate, 1);
+  assert.equal(fresh.videoCaptions, false);
+  const kept = mergeSettings({ videoRate: 1.5, videoCaptions: true });
+  assert.equal(kept.videoRate, 1.5);
+  assert.equal(kept.videoCaptions, true);
+  const odd = mergeSettings({ videoRate: 7, videoCaptions: 'yes' });
+  assert.equal(odd.videoRate, 1);
+  assert.equal(odd.videoCaptions, false);
+});

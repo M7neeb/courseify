@@ -1,0 +1,125 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.910
+Now energy. In German, the electrical energy is called Arbeit.
+
+00:00:05.360 --> 00:00:08.650
+Power is how fast, energy is how much in total.
+
+00:00:09.160 --> 00:00:12.890
+Your electricity meter at home counts energy, and that's what you pay for.
+
+00:00:13.360 --> 00:00:14.170
+Think of a car.
+
+00:00:14.620 --> 00:00:17.330
+Power is like the speed, in kilometres per hour.
+
+00:00:17.720 --> 00:00:19.610
+Energy is like the distance you drove.
+
+00:00:20.140 --> 00:00:22.010
+Distance is speed times time.
+
+00:00:22.220 --> 00:00:24.870
+In the same way, energy is power times time.
+
+00:00:25.240 --> 00:00:27.230
+W equals P times t.
+
+00:00:27.820 --> 00:00:30.670
+Careful: here W is the letter for energy,
+
+00:00:30.920 --> 00:00:31.950
+not the unit watt.
+
+00:00:32.280 --> 00:00:35.110
+The unit you'll use most is the kilowatt hour,
+
+00:00:35.380 --> 00:00:37.000
+written k W h.
+
+00:00:37.280 --> 00:00:41.750
+One kilowatt hour is what a 1000 watt device uses in one hour.
+
+00:00:42.300 --> 00:00:43.030
+Here's the trap.
+
+00:00:43.440 --> 00:00:46.090
+Put the power in kilowatts and the time in hours,
+
+00:00:46.320 --> 00:00:49.010
+then the answer comes out directly in kilowatt hours.
+
+00:00:49.260 --> 00:00:52.370
+If the time is in minutes, divide by 60 first.
+
+00:00:52.800 --> 00:00:57.790
+33 minutes is 33 divided by 60, which is 0.55 hours.
+
+00:00:58.560 --> 00:01:03.920
+Example: a TV with 140 watts runs 4 hours and 15 minutes a day,
+
+00:01:03.940 --> 00:01:05.290
+for 30 days.
+
+00:01:05.820 --> 00:01:09.090
+140 watts is 0.14 kilowatts.
+
+00:01:09.580 --> 00:01:12.830
+4 hours 15 minutes is 4.25 hours.
+
+00:01:13.280 --> 00:01:21.010
+W equals 0.14 times 4.25 times 30, which is 17.85 kilowatt hours.
+
+00:01:23.010 --> 00:01:26.120
+Here's an exam style task that goes the other way.
+
+00:01:26.470 --> 00:01:30.140
+A fan heater has a heating wire with 26.5 ohms.
+
+00:01:30.430 --> 00:01:34.940
+After 33 minutes, the meter has gone up by 1.1 kilowatt hours.
+
+00:01:35.230 --> 00:01:37.560
+Find the power, the current and the voltage.
+
+00:01:38.090 --> 00:01:43.440
+Power first. W equals P times t, so P equals W divided by t.
+
+00:01:43.810 --> 00:01:47.450
+1.1 kilowatt hours is 1100 watt hours.
+
+00:01:47.470 --> 00:01:50.620
+33 minutes is 0.55 hours.
+
+00:01:51.230 --> 00:01:55.640
+1100 divided by 0.55 is 2000 watts.
+
+00:01:56.170 --> 00:01:56.980
+Now the current.
+
+00:01:57.390 --> 00:02:01.140
+We know P and R, so we use P equals I squared times R.
+
+00:02:01.390 --> 00:02:05.080
+Rearranged, I equals the square root of P divided by R.
+
+00:02:05.410 --> 00:02:11.870
+2000 divided by 26.5 is about 75.5, and the square root of that is
+
+00:02:11.890 --> 00:02:13.780
+about 8.7 amperes.
+
+00:02:14.050 --> 00:02:16.180
+And the voltage, with Ohm's law.
+
+00:02:16.670 --> 00:02:21.800
+U equals R times I, so 26.5 ohms times 8.7 amperes,
+
+00:02:22.090 --> 00:02:23.880
+which is about 230 volts.
+
+00:02:24.390 --> 00:02:27.000
+That makes sense: it's plugged into a normal socket.
+

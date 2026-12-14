@@ -1,0 +1,65 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.070
+What about power on alternating voltage?
+
+00:00:03.360 --> 00:00:05.330
+Take a resistor, like a heating wire.
+
+00:00:05.900 --> 00:00:08.270
+Voltage and current rise and fall together.
+
+00:00:08.540 --> 00:00:12.140
+They pass zero at the same moment and reach their peak at the same
+
+00:00:12.160 --> 00:00:14.170
+moment. We say they're in phase.
+
+00:00:14.760 --> 00:00:17.630
+The power at each moment is voltage times current.
+
+00:00:18.020 --> 00:00:20.830
+In the first half of the wave, both are positive,
+
+00:00:21.120 --> 00:00:22.470
+so the power is positive.
+
+00:00:22.800 --> 00:00:24.870
+In the second half, both are negative.
+
+00:00:25.200 --> 00:00:29.290
+But minus times minus is plus, so the power is positive again.
+
+00:00:29.760 --> 00:00:33.750
+That makes sense: the wire gets warm no matter which way the current flows.
+
+00:00:34.240 --> 00:00:39.170
+The good news: with effective values, you calculate exactly like with direct voltage.
+
+00:00:39.680 --> 00:00:43.530
+P equals U times I, P equals I squared times R,
+
+00:00:43.740 --> 00:00:46.250
+and P equals U squared divided by R.
+
+00:00:46.740 --> 00:00:51.570
+Example: a heating element with 46 ohms on 230 volts.
+
+00:00:51.940 --> 00:00:56.500
+The current is 230 divided by 46, which is 5 amperes.
+
+00:00:56.520 --> 00:00:58.170
+That's the effective value.
+
+00:00:58.600 --> 00:01:01.230
+The peak current is root 2 times 5,
+
+00:01:01.260 --> 00:01:04.090
+which is about 7.07 amperes.
+
+00:01:04.280 --> 00:01:07.850
+And the power is 230 volts times 5 amperes,
+
+00:01:08.060 --> 00:01:10.330
+which is 1150 watts.
+

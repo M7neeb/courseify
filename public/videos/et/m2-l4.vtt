@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.690
+No device turns all its energy into something useful.
+
+00:00:04.240 --> 00:00:06.610
+Some of it is always lost, mostly as heat.
+
+00:00:06.940 --> 00:00:09.950
+How much arrives as useful energy is called efficiency.
+
+00:00:10.420 --> 00:00:11.970
+In German: Wirkungsgrad.
+
+00:00:12.780 --> 00:00:16.420
+Its letter is the Greek letter eta, which looks like a small n with
+
+00:00:16.440 --> 00:00:17.250
+a long tail.
+
+00:00:17.720 --> 00:00:19.050
+Picture a bucket with a hole.
+
+00:00:19.340 --> 00:00:23.130
+You pour in 100 litres, but only 83 litres stay in.
+
+00:00:23.520 --> 00:00:28.130
+The efficiency is 83 divided by 100, which is 0.83,
+
+00:00:28.300 --> 00:00:29.460
+or 83 percent.
+
+00:00:29.480 --> 00:00:32.390
+What runs out through the hole is the power loss.
+
+00:00:32.720 --> 00:00:34.380
+In German: Verlustleistung.
+
+00:00:35.340 --> 00:00:38.890
+The formula: eta equals P out divided by P in.
+
+00:00:39.360 --> 00:00:42.570
+Efficiency has no unit, and it's always smaller than 1,
+
+00:00:42.700 --> 00:00:44.580
+or smaller than 100 percent.
+
+00:00:44.600 --> 00:00:49.715
+Example: a motor takes in 18 kilowatts and gives out 15 kilowatts.
+
+00:00:49.735 --> 00:00:54.330
+Eta equals 15 divided by 18, which is 0.833,
+
+00:00:54.760 --> 00:00:56.420
+so 83.3 percent.
+
+00:00:56.440 --> 00:00:58.890
+The other 3 kilowatts turn into heat.
+
+00:00:59.320 --> 00:01:02.090
+If several devices are connected one after the other,
+
+00:01:02.280 --> 00:01:04.930
+for example a motor, then a gearbox, then a winch,
+
+00:01:05.100 --> 00:01:06.690
+each one has its own hole.
+
+00:01:06.820 --> 00:01:08.370
+You multiply the efficiencies.
+
+00:01:08.980 --> 00:01:15.630
+0.83 times 0.91 times 0.72 is about 0.544.
+
+00:01:16.480 --> 00:01:17.450
+Never add them.
+
+00:01:17.600 --> 00:01:20.350
+The total is always worse than the worst single device.
+

@@ -1,0 +1,194 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.130
+Now the device that protects the cable: the circuit breaker.
+
+00:00:04.500 --> 00:00:09.290
+In German: Leitungsschutzschalter, or LS-Schalter for short.
+
+00:00:09.680 --> 00:00:11.210
+You find it in the fuse box.
+
+00:00:11.660 --> 00:00:13.190
+Think of a bouncer at a club.
+
+00:00:13.540 --> 00:00:16.090
+He lets in as many people as the room can hold.
+
+00:00:16.420 --> 00:00:19.780
+If it gets a bit crowded, he waits a while and then sends everyone
+
+00:00:19.800 --> 00:00:23.090
+out. If there's a panic, he shuts the door at once.
+
+00:00:23.680 --> 00:00:26.750
+The circuit breaker has two parts that do exactly this.
+
+00:00:27.000 --> 00:00:29.950
+For a small overload, there's a bimetal strip.
+
+00:00:30.300 --> 00:00:31.950
+In German: Bimetall.
+
+00:00:32.280 --> 00:00:34.970
+It heats up slowly and switches off after a delay.
+
+00:00:35.460 --> 00:00:39.710
+For a short circuit, in German Kurzschluss, there's a magnet coil.
+
+00:00:40.040 --> 00:00:44.010
+It switches off instantly, before the current can reach its highest value.
+
+00:00:44.400 --> 00:00:48.520
+And unlike an old fuse, you can switch a circuit breaker back on after
+
+00:00:48.540 --> 00:00:49.350
+it has tripped.
+
+00:00:51.350 --> 00:00:55.380
+Circuit breakers come in types, B, C and D.
+
+00:00:55.870 --> 00:00:59.460
+The type tells you at what current the magnet switches off instantly,
+
+00:00:59.570 --> 00:01:01.720
+as a multiple of the rated current.
+
+00:01:02.330 --> 00:01:05.110
+The rated current is the number printed on it,
+
+00:01:05.130 --> 00:01:06.580
+called I N.
+
+00:01:06.910 --> 00:01:10.740
+Type B switches off instantly at 3 to 5 times I N.
+
+00:01:10.930 --> 00:01:13.160
+It's the normal one for lights and sockets.
+
+00:01:13.870 --> 00:01:16.627
+Type C: 5 to 10 times I N.
+
+00:01:16.810 --> 00:01:19.440
+For devices with a high current when they switch on,
+
+00:01:19.570 --> 00:01:21.500
+like motors or power supplies.
+
+00:01:22.130 --> 00:01:24.833
+Type D: 10 to 20 times I N.
+
+00:01:24.970 --> 00:01:28.060
+For very high switch-on currents, like transformers.
+
+00:01:28.430 --> 00:01:31.840
+The common rated currents are 6, 10, 13,
+
+00:01:31.970 --> 00:01:38.600
+16, 20, 25, 32, 40, 50 and 63 amperes.
+
+00:01:39.110 --> 00:01:41.640
+Example: a breaker B13.
+
+00:01:42.130 --> 00:01:45.380
+At what current does it switch off within 0.4 seconds?
+
+00:01:46.010 --> 00:01:49.900
+For type B, the magnet is sure to trip at 5 times I N.
+
+00:01:50.050 --> 00:01:53.640
+So 5 times 13 amperes is 65 amperes.
+
+00:01:55.640 --> 00:01:57.690
+Now the most important rule of this chapter.
+
+00:01:58.120 --> 00:02:01.170
+I b is smaller than or equal to I N,
+
+00:02:01.380 --> 00:02:04.660
+and I N is smaller than or equal to I Z.
+
+00:02:04.680 --> 00:02:07.730
+I b is the current the device actually uses.
+
+00:02:08.300 --> 00:02:10.790
+I N is the rated current of the circuit breaker.
+
+00:02:11.060 --> 00:02:14.830
+And I Z is how much current the cable can carry where it's installed.
+
+00:02:15.060 --> 00:02:18.030
+So the breaker must be bigger than the device's current,
+
+00:02:18.100 --> 00:02:20.350
+otherwise it trips during normal use.
+
+00:02:20.680 --> 00:02:23.290
+And it must be smaller than what the cable can carry,
+
+00:02:23.500 --> 00:02:26.730
+otherwise the cable gets too hot before the breaker reacts.
+
+00:02:27.020 --> 00:02:29.830
+There's a second condition with the factor 1.45,
+
+00:02:30.200 --> 00:02:32.820
+but normal circuit breakers meet that one on their own.
+
+00:02:32.840 --> 00:02:34.760
+Let's sum up chapter five.
+
+00:02:35.120 --> 00:02:40.510
+A Leitung code like NYM-J 5 times 2.5 tells you the type,
+
+00:02:40.740 --> 00:02:44.250
+the green and yellow core, the number of cores and their size.
+
+00:02:44.680 --> 00:02:47.230
+Green and yellow is only ever the protective earth.
+
+00:02:47.520 --> 00:02:50.550
+The Verlegeart decides how well the cable cools.
+
+00:02:50.700 --> 00:02:55.530
+The LS-Schalter switches off slowly on overload and instantly on a short circuit.
+
+00:02:55.900 --> 00:02:59.670
+And always: I b, then I N, then I Z.
+
+00:03:00.240 --> 00:03:01.350
+Now it's your turn.
+
+00:03:01.680 --> 00:03:03.210
+Pause the video and try this.
+
+00:03:03.600 --> 00:03:05.730
+A device uses 14 amperes.
+
+00:03:05.940 --> 00:03:08.090
+The cable can carry 18 amperes.
+
+00:03:08.520 --> 00:03:10.250
+Which circuit breaker do you choose?
+
+00:03:17.460 --> 00:03:18.290
+Here's the answer.
+
+00:03:18.600 --> 00:03:21.850
+We need I N between 14 and 18 amperes.
+
+00:03:22.080 --> 00:03:24.270
+From the list, that's 16 amperes.
+
+00:03:24.660 --> 00:03:28.090
+13 would be too small, and 20 would be too big for the cable.
+
+00:03:28.640 --> 00:03:32.860
+In the next and last chapter, we'll put everything together and choose a complete
+
+00:03:32.880 --> 00:03:34.300
+cable, step by step.
+
+00:03:34.320 --> 00:03:36.250
+In German: Leitungsdimensionierung.
+

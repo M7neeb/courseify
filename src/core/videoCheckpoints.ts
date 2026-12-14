@@ -32,6 +32,18 @@ export function posterSource(value: unknown): string | null {
   return null;
 }
 
+/** Subtitles for a clip: a .vtt file inside the app, or https. */
+export function captionSource(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const src = value.trim();
+  if (/^https:\/\/[^\s]+$/i.test(src)) return src;
+  if (/^[A-Za-z0-9_-][A-Za-z0-9_./-]*\.vtt$/i.test(src) && !src.split('/').includes('..')) return src;
+  return null;
+}
+
+/** The speeds the player offers. */
+export const RATES = [1, 1.25, 1.5] as const;
+
 function stopOf(question: Question): number {
   const at = (question as { at?: unknown }).at;
   return typeof at === 'number' && Number.isFinite(at) && at >= 0 ? at : Infinity;

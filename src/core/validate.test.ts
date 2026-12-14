@@ -303,16 +303,16 @@ test('a broken drill or graph block is reported', () => {
 test('a video clip with question stops validates; bad sources and times are reported', () => {
   const c = clone();
   const stop = { id: 'x-clip-q1', kind: 'numeric', prompt: '2 + 2?', answer: 4, at: 12.5 };
-  c.modules[0].lessons[0].blocks.push({ id: 'x-clip', type: 'video', src: 'videos/x.mp4', poster: 'videos/x.jpg', questions: [stop] });
+  c.modules[0].lessons[0].blocks.push({ id: 'x-clip', type: 'video', src: 'videos/x.mp4', poster: 'videos/x.jpg', captions: 'videos/x.vtt', questions: [stop] });
   const ok = validateCourse(c);
   assert.equal(ok.ok, true, ok.errors.join('\n'));
 
   const bad = clone();
   bad.modules[0].lessons[0].blocks.push({
-    id: 'x-clip', type: 'video', src: '../x.mp4', poster: 'x.mp4',
+    id: 'x-clip', type: 'video', src: '../x.mp4', poster: 'x.mp4', captions: 'subs.srt',
     questions: [{ ...stop, at: -1 }, { id: 'x-clip-q2', kind: 'numeric', prompt: 'no answer' }]
   });
   const r = validateCourse(bad);
   assert.equal(r.ok, false);
-  for (const part of ['.src:', '.poster:', 'questions[0].at:', 'questions[1]']) assert.ok(r.errors.some((e) => e.includes(part)), part);
+  for (const part of ['.src:', '.poster:', '.captions:', 'questions[0].at:', 'questions[1]']) assert.ok(r.errors.some((e) => e.includes(part)), part);
 });

@@ -1,0 +1,95 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:05.520
+But the table is only true for ideal conditions: 30 degrees around the cable,
+
+00:00:05.540 --> 00:00:07.310
+and the cable lying alone.
+
+00:00:07.720 --> 00:00:09.370
+Real life is often worse.
+
+00:00:10.020 --> 00:00:11.630
+Then the cable may carry less.
+
+00:00:11.940 --> 00:00:13.890
+That's what the correction factors are for.
+
+00:00:14.240 --> 00:00:15.820
+In German: Korrekturfaktoren.
+
+00:00:16.780 --> 00:00:17.950
+Think of running a race.
+
+00:00:18.300 --> 00:00:20.430
+At 30 degrees you run your normal time.
+
+00:00:20.680 --> 00:00:22.630
+At 45 degrees, you're slower.
+
+00:00:23.060 --> 00:00:25.350
+In a tight group of runners, you get even hotter.
+
+00:00:25.920 --> 00:00:28.650
+Every factor takes something off your best result.
+
+00:00:29.160 --> 00:00:30.490
+f1 is for the temperature.
+
+00:00:31.000 --> 00:00:34.860
+f2 is for several cables lying together, in German Häufung.
+
+00:00:35.340 --> 00:00:38.610
+f3 is for more than three loaded cores in one cable.
+
+00:00:39.100 --> 00:00:41.890
+And f4 is for harmonics, which we'll meet in a moment.
+
+00:00:42.560 --> 00:00:45.340
+Any factor the task doesn't mention is 1.
+
+00:00:45.480 --> 00:00:50.560
+The real current the cable can carry is I Z equals I r times
+
+00:00:50.580 --> 00:00:54.650
+f1 times f2 times f3 times f4.
+
+00:00:54.960 --> 00:00:58.930
+Example: a cable with 6 square millimetres, method E,
+
+00:00:58.950 --> 00:01:02.810
+3 loaded cores, so I r is 43 amperes.
+
+00:01:03.060 --> 00:01:05.640
+It lies in a cable tray with two other cables,
+
+00:01:05.660 --> 00:01:07.370
+at 45 degrees.
+
+00:01:07.880 --> 00:01:11.450
+f1 at 45 degrees is 0.79.
+
+00:01:11.840 --> 00:01:15.950
+f2 for three cables in a tray is 0.82.
+
+00:01:16.380 --> 00:01:21.710
+So I Z is 43 times 0.79 times 0.82,
+
+00:01:22.120 --> 00:01:24.890
+about 27.86 amperes.
+
+00:01:25.320 --> 00:01:29.060
+And a common mistake: for I Z you multiply by the factors,
+
+00:01:29.080 --> 00:01:30.290
+so it gets smaller.
+
+00:01:30.480 --> 00:01:32.550
+But to find the table value you need,
+
+00:01:32.780 --> 00:01:37.280
+you divide: I r must be at least I N divided by all the
+
+00:01:37.300 --> 00:01:37.900
+factors.
+

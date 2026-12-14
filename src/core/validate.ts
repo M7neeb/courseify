@@ -2,7 +2,7 @@ import type { Course, Question, QuestionKind } from './types.ts';
 import { chessBlockErrors, chessQuestionErrors } from './chess.ts';
 import { drillById } from './drills.ts';
 import { graphErrors } from './graph.ts';
-import { clipSource, posterSource } from './videoCheckpoints.ts';
+import { captionSource, clipSource, posterSource } from './videoCheckpoints.ts';
 
 export interface ValidationResult {
   ok: boolean;
@@ -369,6 +369,7 @@ export function validateCourse(input: unknown): ValidationResult {
       if (!hasTerm && !hasUrl && !hasSrc) errors.push(`${path}: a video block needs "src", "url" or "searchTerm".`);
       if (hasSrc && !clipSource(b.src)) errors.push(`${path}.src: a video file inside the app ("videos/clip.mp4") or an https link.`);
       if (b.poster !== undefined && b.poster !== null && !posterSource(b.poster)) errors.push(`${path}.poster: a picture inside the app or an https link.`);
+      if (b.captions !== undefined && b.captions !== null && !captionSource(b.captions)) errors.push(`${path}.captions: a .vtt subtitle file inside the app or an https link.`);
       if (b.questions !== undefined) {
         if (!Array.isArray(b.questions)) errors.push(`${path}.questions: must be a list.`);
         else

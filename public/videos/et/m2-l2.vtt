@@ -1,0 +1,140 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.610
+One more word you'll see on every device: the rated values.
+
+00:00:04.040 --> 00:00:07.270
+In German: Bemessungsleistung and Bemessungsspannung.
+
+00:00:07.880 --> 00:00:12.580
+A lamp marked 24 volts, 40 watts gives 40 watts only when it gets
+
+00:00:12.600 --> 00:00:14.000
+exactly 24 volts.
+
+00:00:14.020 --> 00:00:17.070
+On a different voltage, it gives a different power.
+
+00:00:19.070 --> 00:00:20.840
+Let's see that with an example.
+
+00:00:21.290 --> 00:00:24.320
+We have the lamp with 24 volts and 40 watts,
+
+00:00:24.710 --> 00:00:26.940
+but we connect it to only 12 volts.
+
+00:00:27.370 --> 00:00:28.720
+What power does it give now?
+
+00:00:29.130 --> 00:00:31.660
+Step one: find the resistance of the lamp.
+
+00:00:32.030 --> 00:00:35.060
+The resistance stays the same, whatever voltage you use.
+
+00:00:35.630 --> 00:00:37.940
+R equals U squared divided by P.
+
+00:00:38.230 --> 00:00:43.640
+That's 24 volts squared, which is 576, divided by 40 watts.
+
+00:00:44.270 --> 00:00:46.450
+R equals 14.4 ohms.
+
+00:00:46.470 --> 00:00:49.320
+Step two: the power at 12 volts.
+
+00:00:49.830 --> 00:00:52.060
+P equals U squared divided by R.
+
+00:00:52.490 --> 00:00:57.240
+12 squared is 144, divided by 14.4 ohms,
+
+00:00:57.310 --> 00:00:58.300
+gives 10 watts.
+
+00:00:58.810 --> 00:01:00.580
+Step three: the current.
+
+00:01:01.310 --> 00:01:05.640
+I equals P divided by U, so 10 watts divided by 12 volts,
+
+00:01:05.890 --> 00:01:08.340
+which is about 0.83 amperes.
+
+00:01:08.610 --> 00:01:11.960
+At 24 volts it was 1.67 amperes.
+
+00:01:12.070 --> 00:01:12.730
+Look at what happened.
+
+00:01:12.750 --> 00:01:17.380
+Half the voltage gave half the current, but only a quarter of the power.
+
+00:01:17.870 --> 00:01:19.660
+40 watts became 10 watts.
+
+00:01:19.990 --> 00:01:22.480
+That's because the voltage is squared in the formula.
+
+00:01:22.930 --> 00:01:24.600
+The lamp glows much weaker.
+
+00:01:26.600 --> 00:01:29.650
+Two quick rules for circuits with several devices,
+
+00:01:29.880 --> 00:01:31.010
+and for small parts.
+
+00:01:31.360 --> 00:01:33.090
+First, total power.
+
+00:01:33.320 --> 00:01:35.410
+In German: Gesamtleistung.
+
+00:01:35.880 --> 00:01:39.550
+Every device uses its own power, no matter how it's connected.
+
+00:01:39.900 --> 00:01:42.250
+So you just add them up, like the items on a bill.
+
+00:01:42.700 --> 00:01:46.110
+Two lamps with 40 watts each use 80 watts together,
+
+00:01:46.220 --> 00:01:48.490
+whether they're in a row or side by side.
+
+00:01:49.040 --> 00:01:51.350
+Second, how much a resistor can take.
+
+00:01:51.600 --> 00:01:53.250
+In German: Belastbarkeit.
+
+00:01:54.100 --> 00:01:58.350
+Small resistors have a printed power limit, for example a quarter watt.
+
+00:01:58.640 --> 00:02:00.490
+If you put too much voltage on them,
+
+00:02:00.660 --> 00:02:02.630
+the power gets too high and they burn.
+
+00:02:03.240 --> 00:02:07.780
+You can work out the highest voltage from P equals U squared divided by
+
+00:02:07.800 --> 00:02:12.810
+R. Rearranged, U max equals the square root of P times R.
+
+00:02:13.300 --> 00:02:17.010
+Example: a resistor with 47 ohms and 5 watts.
+
+00:02:17.460 --> 00:02:22.190
+U max equals the square root of 5 watts times 47 ohms.
+
+00:02:22.480 --> 00:02:28.980
+5 times 47 is 235, and the square root of 235 is about 15.3
+
+00:02:29.000 --> 00:02:32.330
+volts. Any more than that and the resistor overheats.
+

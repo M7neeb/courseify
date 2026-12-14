@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:03.180
+Welcome to chapter two.
+
+00:00:03.510 --> 00:00:06.660
+In chapter one you learned voltage, current and resistance.
+
+00:00:07.130 --> 00:00:08.380
+Now we put them to work.
+
+00:00:08.790 --> 00:00:13.860
+This chapter is about power, energy, efficiency, and what electricity costs.
+
+00:00:14.330 --> 00:00:16.160
+These come up in almost every exam.
+
+00:00:16.630 --> 00:00:17.620
+Let's start with power.
+
+00:00:18.150 --> 00:00:19.840
+In German: Leistung.
+
+00:00:20.370 --> 00:00:22.940
+Power tells you how fast a device uses energy.
+
+00:00:23.350 --> 00:00:24.240
+Take two kettles.
+
+00:00:24.650 --> 00:00:27.420
+One has 2000 watts, the other 1000 watts.
+
+00:00:28.190 --> 00:00:31.320
+The 2000 watt kettle boils the water twice as fast,
+
+00:00:31.610 --> 00:00:35.480
+because every second it turns twice as much electrical energy into heat.
+
+00:00:36.130 --> 00:00:37.540
+Power has the letter P.
+
+00:00:37.830 --> 00:00:40.620
+The unit is the watt, written with a capital W.
+
+00:00:41.210 --> 00:00:43.620
+How do you get power from voltage and current?
+
+00:00:44.070 --> 00:00:45.480
+Think of the water picture again.
+
+00:00:46.230 --> 00:00:49.320
+Voltage is the pressure, current is how much water flows.
+
+00:00:49.810 --> 00:00:51.940
+High pressure and a lot of water together,
+
+00:00:52.110 --> 00:00:54.500
+like a fire hose, give you a lot of power.
+
+00:00:54.890 --> 00:00:57.200
+So power is voltage times current.
+
+00:00:57.810 --> 00:00:59.340
+P equals U times I.
+
+00:00:59.870 --> 00:01:04.080
+Example: a device on 230 volts draws 2 amperes.
+
+00:01:04.550 --> 00:01:09.600
+P equals 230 volts times 2 amperes, which is 460 watts.
+
+00:01:11.600 --> 00:01:15.310
+There are three formulas for power, and you'll need all of them.
+
+00:01:15.740 --> 00:01:19.070
+The first one you know: P equals U times I.
+
+00:01:19.420 --> 00:01:23.790
+For the second one, remember Ohm's law: U equals R times I.
+
+00:01:24.160 --> 00:01:26.430
+If you put R times I in place of U,
+
+00:01:26.580 --> 00:01:29.110
+you get P equals I squared times R.
+
+00:01:29.540 --> 00:01:33.570
+For the third one, you use I equals U divided by R instead,
+
+00:01:33.960 --> 00:01:37.210
+and you get P equals U squared divided by R.
+
+00:01:37.780 --> 00:01:38.870
+Which one do you use?
+
+00:01:39.200 --> 00:01:41.690
+Simply the one where you already know the values.
+
+00:01:42.340 --> 00:01:44.730
+If the task gives you voltage and resistance,
+
+00:01:44.820 --> 00:01:48.730
+but not the current, use P equals U squared divided by R.
+

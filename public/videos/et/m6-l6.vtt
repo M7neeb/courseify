@@ -1,0 +1,251 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.550
+Let's do a complete task.
+
+00:00:02.820 --> 00:00:06.730
+A workshop distribution board with 22 kilowatts, three-phase,
+
+00:00:07.240 --> 00:00:10.830
+400 volts. The cable lies on a perforated cable tray,
+
+00:00:11.000 --> 00:00:13.330
+method E, together with two other cables.
+
+00:00:13.700 --> 00:00:16.650
+It's 40 degrees, and the cable is 30 metres long.
+
+00:00:16.960 --> 00:00:23.070
+Step one: I b equals 22000 divided by root 3 times 400,
+
+00:00:23.400 --> 00:00:26.050
+about 31.75 amperes.
+
+00:00:26.580 --> 00:00:29.570
+Step two: the breaker is 32 amperes.
+
+00:00:29.980 --> 00:00:31.470
+Step three: the factors.
+
+00:00:31.840 --> 00:00:34.750
+f1 at 40 degrees is 0.87.
+
+00:00:35.260 --> 00:00:38.690
+f2 for three cables in a tray is 0.82.
+
+00:00:38.880 --> 00:00:44.950
+Together: 0.87 times 0.82 is about 0.7134.
+
+00:00:45.580 --> 00:00:51.570
+Step four: I r must be at least 32 divided by 0.7134,
+
+00:00:52.120 --> 00:00:55.050
+which is about 44.86 amperes.
+
+00:00:55.440 --> 00:01:00.230
+In column E with 3 cores, 6 square millimetres gives only 43,
+
+00:01:00.420 --> 00:01:03.530
+too little. 10 square millimetres gives 60.
+
+00:01:03.800 --> 00:01:10.870
+That's enough. Step five, the check: I Z equals 60 times 0.7134,
+
+00:01:11.260 --> 00:01:13.630
+about 42.80 amperes.
+
+00:01:14.180 --> 00:01:19.690
+31.75 is less than 32, and 32 is less than 42.80.
+
+00:01:20.040 --> 00:01:26.720
+It works. Step six: delta U equals root 3 times 30 times 31.75,
+
+00:01:26.740 --> 00:01:29.110
+divided by 56 times 10.
+
+00:01:29.380 --> 00:01:33.450
+That's about 2.95 volts, or 0.74 percent.
+
+00:01:33.740 --> 00:01:38.870
+Fine. Result: 10 square millimetres, with a 32 ampere breaker.
+
+00:01:40.870 --> 00:01:43.740
+Here's a task where the voltage drop decides.
+
+00:01:44.330 --> 00:01:48.690
+An electric cooker with 11 kilowatts, three-phase, 400 volts,
+
+00:01:48.930 --> 00:01:51.860
+in the wall, method C, 3 loaded cores.
+
+00:01:52.290 --> 00:01:54.200
+The cable is 45 metres long.
+
+00:01:54.610 --> 00:01:57.320
+No special conditions, so all factors are 1.
+
+00:01:57.790 --> 00:02:02.120
+I b equals 11000 divided by root 3 times 400,
+
+00:02:02.470 --> 00:02:04.920
+about 15.88 amperes.
+
+00:02:05.030 --> 00:02:07.360
+The breaker is 16 amperes.
+
+00:02:07.910 --> 00:02:13.660
+Column C, 3 cores: 1.5 square millimetres carries 17.5 amperes.
+
+00:02:14.030 --> 00:02:15.200
+That's enough for 16.
+
+00:02:15.670 --> 00:02:17.100
+But now the voltage drop.
+
+00:02:17.550 --> 00:02:23.700
+Root 3 times 45 times 15.88, divided by 56 times 1.5,
+
+00:02:23.870 --> 00:02:26.120
+is about 14.73 volts.
+
+00:02:26.690 --> 00:02:28.470
+That's 3.68 percent.
+
+00:02:28.490 --> 00:02:31.540
+Too much! So take the next size up,
+
+00:02:31.810 --> 00:02:33.480
+2.5 square millimetres.
+
+00:02:33.850 --> 00:02:38.930
+Now delta U is about 8.84 volts, or 2.21 percent.
+
+00:02:38.950 --> 00:02:41.050
+That's below 3 percent.
+
+00:02:41.070 --> 00:02:46.520
+Result: NYM-J 5 times 2.5, with a B16 breaker.
+
+00:02:46.970 --> 00:02:49.100
+Here the length decided, not the heat.
+
+00:02:51.100 --> 00:02:54.810
+One more, a server cabinet in a cold store.
+
+00:02:55.160 --> 00:02:56.470
+In German: Kühlhaus.
+
+00:02:57.100 --> 00:03:00.390
+6 kilowatts, single-phase, 230 volts.
+
+00:03:00.760 --> 00:03:03.810
+The cable is 25 metres long, under the plaster,
+
+00:03:03.860 --> 00:03:06.080
+so method C with 2 loaded cores.
+
+00:03:06.100 --> 00:03:10.780
+It's 15 degrees in there, and the harmonics share is 15 percent.
+
+00:03:10.800 --> 00:03:16.610
+I b equals 6000 divided by 230, about 26.09 amperes.
+
+00:03:16.980 --> 00:03:21.190
+25 amperes would be too small, so the breaker is 32 amperes.
+
+00:03:21.420 --> 00:03:25.470
+The factors: at 15 degrees, f1 is 1.17.
+
+00:03:25.820 --> 00:03:29.200
+That's bigger than 1, because the cold helps the cable cool down.
+
+00:03:29.220 --> 00:03:32.820
+And 15 percent harmonics gives f4 equals 1.
+
+00:03:32.840 --> 00:03:37.250
+I r must be at least 32 divided by 1.17,
+
+00:03:37.560 --> 00:03:40.050
+about 27.35 amperes.
+
+00:03:40.620 --> 00:03:45.110
+Column C, 2 cores: 2.5 square millimetres gives 27,
+
+00:03:45.460 --> 00:03:46.270
+just too little.
+
+00:03:46.560 --> 00:03:48.630
+4 square millimetres gives 36.
+
+00:03:48.670 --> 00:03:54.810
+I Z equals 36 times 1.17, about 42.12 amperes.
+
+00:03:55.160 --> 00:04:00.240
+That works. Voltage drop: 2 times 25 times 26.09,
+
+00:04:00.260 --> 00:04:04.710
+divided by 56 times 4, is about 5.82 volts,
+
+00:04:05.020 --> 00:04:06.740
+or 2.53 percent.
+
+00:04:06.760 --> 00:04:12.910
+Fine. Result: NYM-J 3 times 4, with a 32 ampere breaker.
+
+00:04:13.420 --> 00:04:16.450
+Because server power supplies have a high switch-on current,
+
+00:04:16.760 --> 00:04:18.070
+type C is a good choice.
+
+00:04:20.070 --> 00:04:21.780
+Let's sum up the whole chapter.
+
+00:04:22.330 --> 00:04:23.940
+Always work in the same order.
+
+00:04:24.270 --> 00:04:25.420
+The current I b.
+
+00:04:25.730 --> 00:04:28.480
+The breaker I N, at least as big as I b.
+
+00:04:28.630 --> 00:04:33.310
+The factors. The table value, I r at least I N divided by the
+
+00:04:33.330 --> 00:04:36.820
+factors. The check, I Z at least I N.
+
+00:04:37.210 --> 00:04:39.550
+The voltage drop, at most 3 percent.
+
+00:04:39.570 --> 00:04:43.820
+And at the end, write a clear result: the cable and its size,
+
+00:04:44.110 --> 00:04:44.840
+and the breaker.
+
+00:04:45.390 --> 00:04:46.340
+Now it's your turn.
+
+00:04:46.710 --> 00:04:48.140
+Pause the video and try this.
+
+00:04:48.330 --> 00:04:52.160
+A heater uses 3.68 kilowatts at 230 volts.
+
+00:04:52.610 --> 00:04:54.860
+What is I b, and which breaker do you choose?
+
+00:05:02.390 --> 00:05:03.180
+Here's the answer.
+
+00:05:03.790 --> 00:05:10.460
+I b equals 3680 divided by 230, which is exactly 16 amperes.
+
+00:05:10.670 --> 00:05:13.340
+The breaker must be at least 16 amperes,
+
+00:05:13.390 --> 00:05:14.820
+so it's 16 amperes.
+
