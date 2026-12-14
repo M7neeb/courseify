@@ -23,7 +23,14 @@ export interface Env {
 }
 
 const ORIGINS = ['https://m7neeb.github.io', 'http://localhost:5173', 'http://localhost:4173'];
-const DEFAULT_COLOR = '#81b64c';
+// Players who never picked a colour get one of these, chosen by their id, so a board isn't one colour.
+const COLORS = ['#2346b5', '#1f7a4d', '#a8551d', '#6a46a8', '#0f7480', '#b8322f', '#7a5c12', '#356a8a'];
+
+export function colorFor(id: string): string {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return COLORS[h % COLORS.length]!;
+}
 const MAX_BODY = 100_000;
 const MAX_RESULTS = 100;
 /** Results can't be dated before the leaderboard existed, or in the future. */
@@ -138,7 +145,6 @@ function checkBio(raw: unknown): string {
 }
 
 function checkColor(raw: unknown): string {
-  if (raw === undefined) return DEFAULT_COLOR;
   if (typeof raw !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(raw)) throw new Problem(400, 'bad_request');
   return raw.toLowerCase();
 }
@@ -357,9 +363,9 @@ async function route(request: Request, env: Env, now: Date): Promise<unknown> {
     if (typeof data.key !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(data.key)) throw new Problem(400, 'bad_request');
     const name = checkName(data.name);
     const bio = checkBio(data.bio);
-    const color = checkColor(data.color);
-    const tag = await freeTag(db, name);
     const id = randomId(12);
+    const color = data.color === undefined ? colorFor(id) : checkColor(data.color);
+    const tag = await freeTag(db, name);
     const at = now.toISOString();
     await db
       .prepare('INSERT INTO players (id, name, tag, key_hash, bio, color, joined, seen, hidden) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, 0)')

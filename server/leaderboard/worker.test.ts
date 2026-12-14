@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, type Env } from './worker.ts';
+import { colorFor, handle, type Env } from './worker.ts';
 import { memoryDb } from './memoryDb.ts';
 
 const APP = 'https://m7neeb.github.io';
@@ -164,4 +164,13 @@ test('the browser may ask first (CORS)', async () => {
   assert.equal(r.status, 204);
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'http://localhost:4173');
   assert.match(r.headers.get('Access-Control-Allow-Methods')!, /PATCH/);
+});
+
+test('a player without a chosen colour gets one from the set, picked by id; a chosen colour is kept', async () => {
+  const { join, call } = server();
+  const plain = await join('Plain');
+  assert.equal(plain.color, colorFor(plain.id));
+  assert.notEqual(colorFor('aaaaaaaaaaaa'), colorFor('aaaaaaaaaaab'));
+  const r = await call('POST', '/players', { name: 'Picked', key: 'p'.repeat(40), color: '#AA1122' });
+  assert.equal(r.body.color, '#aa1122');
 });
