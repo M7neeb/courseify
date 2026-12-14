@@ -17,10 +17,10 @@
   --sq-good: rgb(46 160 67 / 0.6);
   --sq-bad: rgb(214 52 52 / 0.62);
   --sq-hint: rgb(53 120 229 / 0.5);
-  --arrow-plan: rgb(255 170 0 / 0.85);
-  --arrow-hint: rgb(53 120 229 / 0.85);
-  --arrow-good: rgb(46 160 67 / 0.88);
-  --arrow-bad: rgb(214 52 52 / 0.85);
+  --arrow-plan: rgb(255 170 0 / 0.8);
+  --arrow-hint: rgb(53 120 229 / 0.8);
+  --arrow-good: rgb(46 160 67 / 0.8);
+  --arrow-bad: rgb(214 52 52 / 0.8);
 }
 
 /* The whole board fits on the screen: never wider than the window is tall (minus the header). */
@@ -141,14 +141,12 @@
 .cf-sq.dark .cf-coord { color: var(--sq-light); }
 
 .cf-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
-.cf-arrows .shaft { fill: none; stroke-width: 0.16; stroke-linecap: round; stroke-linejoin: round; }
-.cf-arrows .shaft.user { stroke-width: 0.19; opacity: 0.85; }
-.cf-arrows .shaft.ghost { opacity: 0.5; }
-.cf-arrows .shaft.plan, .cf-arrows .head.plan { stroke: var(--arrow-plan); fill: var(--arrow-plan); }
-.cf-arrows .shaft.hint, .cf-arrows .head.hint { stroke: var(--arrow-hint); fill: var(--arrow-hint); }
-.cf-arrows .shaft.good, .cf-arrows .head.good { stroke: var(--arrow-good); fill: var(--arrow-good); }
-.cf-arrows .shaft.bad, .cf-arrows .head.bad { stroke: var(--arrow-bad); fill: var(--arrow-bad); }
-.cf-arrows .head { stroke: none !important; }
+.cf-arrows .arrow { stroke: none; }
+.cf-arrows .arrow.ghost { opacity: 0.55; }
+.cf-arrows .arrow.plan { fill: var(--arrow-plan); }
+.cf-arrows .arrow.hint { fill: var(--arrow-hint); }
+.cf-arrows .arrow.good { fill: var(--arrow-good); }
+.cf-arrows .arrow.bad { fill: var(--arrow-bad); }
 
 .cf-promo {
   position: absolute; inset: 0; z-index: 7; display: grid; place-content: center; justify-items: center; gap: 10px;

@@ -41,11 +41,11 @@ test('right-click draws arrows and coloured squares; a left click clears them', 
 
   await e4.click({ button: 'right' });
   await expect(e4).toHaveAttribute('data-user', 'plan');
-  // A knight jump bends like an L.
+  // A knight jump bends like an L, drawn as one solid shape.
   await rightDrag(page, 'b1', 'c3');
   const arrow = page.locator('.cf-arrows path.user');
   await expect(arrow).toHaveCount(1);
-  expect((await arrow.getAttribute('d'))!.split('L').length).toBe(3);
+  expect((await arrow.getAttribute('d'))!.split('L').length).toBe(9);
   // Shift draws green; drawing the same arrow again removes it.
   await page.keyboard.down('Shift');
   await rightDrag(page, 'g1', 'f3');

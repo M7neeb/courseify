@@ -13,6 +13,7 @@
   import { soundFor, track, type Tracked } from '../../core/pieceTrack.ts';
   import { playBoardSound } from './chessSounds.ts';
   import { checkedKing, type BoardArrow as Arrow, type Color } from '../../core/chess.ts';
+  import { arrowOutline } from '../../core/arrowShape.ts';
 
   type Tone = 'plan' | 'hint' | 'good' | 'bad';
 
@@ -62,8 +63,6 @@
 
   const FILES = 'abcdefgh';
   const NAMES: Record<string, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-  const TONES: Tone[] = ['hint', 'good', 'bad', 'plan'];
-  const uid = Math.random().toString(36).slice(2, 8);
 
   /** Square name -> piece ("wn", "bp"), read from the FEN placement field. */
   const pieces = $derived.by(() => {
@@ -383,30 +382,6 @@
     return piece ? `${square}, ${pieceName(piece)}` : square;
   }
 
-  /** The arrow's path in board units. A knight jump bends like an L, long leg first. */
-  function arrowPath(a: Arrow): string {
-    const f = cell(a.from);
-    const tt = cell(a.to);
-    const x1 = f.col + 0.5;
-    const y1 = f.row + 0.5;
-    const x2 = tt.col + 0.5;
-    const y2 = tt.row + 0.5;
-    const dx = Math.abs(tt.col - f.col);
-    const dy = Math.abs(tt.row - f.row);
-    const knight = (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
-    if (knight) {
-      const cx = dy === 2 ? x1 : x2;
-      const cy = dy === 2 ? y2 : y1;
-      const len = Math.hypot(x2 - cx, y2 - cy) || 1;
-      const ex = x2 - ((x2 - cx) / len) * 0.3;
-      const ey = y2 - ((y2 - cy) / len) * 0.3;
-      return `M${x1} ${y1} L${cx} ${cy} L${ex} ${ey}`;
-    }
-    // Stop short of the centre so the head sits on the target square.
-    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-    return `M${x1} ${y1} L${x2 - ((x2 - x1) / len) * 0.3} ${y2 - ((y2 - y1) / len) * 0.3}`;
-  }
-
   const shownArrows = $derived<(Arrow & { user?: boolean; ghost?: boolean })[]>([
     ...arrows,
     ...userArrows.map((a) => ({ ...a, user: true })),
@@ -496,15 +471,8 @@
 
     {#if shownArrows.length > 0}
       <svg class="cf-arrows" viewBox="0 0 8 8" aria-hidden="true">
-        <defs>
-          {#each TONES as tone (tone)}
-            <marker id={`cf-head-${uid}-${tone}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" class={'head ' + tone} />
-            </marker>
-          {/each}
-        </defs>
         {#each shownArrows as a, ai (ai)}
-          <path d={arrowPath(a)} class={'shaft ' + (a.tone ?? 'plan')} class:user={a.user} class:ghost={a.ghost} marker-end={`url(#cf-head-${uid}-${a.tone ?? 'plan'})`} />
+          <path d={arrowOutline(cell(a.from), cell(a.to))} class={'arrow ' + (a.tone ?? 'plan')} class:user={a.user} class:ghost={a.ghost} />
         {/each}
       </svg>
     {/if}
