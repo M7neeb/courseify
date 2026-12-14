@@ -51,7 +51,13 @@
 </script>
 
 <section class="cf-games-hub">
-  <h1 class="cf-games-title">{t('games.title')}</h1>
+  <div class="cf-games-hub-head">
+    <h1 class="cf-games-title">{t('games.title')}</h1>
+    <a class="btn" href="#/games/leaderboard" data-testid="leaderboard-link">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 17V10h4v7M8 17V4h4v13M13 17V7h4v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+      {t('lb.open')}
+    </a>
+  </div>
 
   <article class="cf-game-card" aria-labelledby="cf-card-chess">
     <a class="cf-game-card-board" href={waiting ? '#/play/game/' + encodeURIComponent(waiting.id) : '#/play'} tabindex="-1" aria-hidden="true">

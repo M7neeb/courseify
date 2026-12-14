@@ -5,6 +5,8 @@
   import ArcadeHead from './ArcadeHead.svelte';
   import { typingIn } from '../../ui/keys.ts';
   import { canMove, fromGrid, highest, move, newTiles, spawn, toGrid, type Direction, type Tile } from '../../core/game2048.ts';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { record2048, takeBack2048, type Save2048 } from '../../core/arcade.ts';
   import { arcadeRecord, chess, saveArcade } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -66,6 +68,7 @@
     ended = true;
     const rec = record2048(arcadeRecord(), score, highest(tiles), help, true);
     await saveArcade(rec, true);
+    if (!help && score > 0) void report('2048', score, { score, tile: highest(tiles) });
   }
 
   async function undo() {
@@ -85,6 +88,7 @@
       // A game left unfinished still counts as played.
       const rec = record2048(arcadeRecord(), score, highest(tiles), help, true);
       void saveArcade(rec);
+      if (!help) void report('2048', score, { score, tile: highest(tiles) });
     }
     tiles = newTiles();
     score = 0;
@@ -188,4 +192,5 @@
     <span>{t('arcade.help')}</span>
   </label>
   <p class="muted small">{helpOffNext ? t('arcade.helpOffNext') : help ? t('g2048.helpOn') : t('g2048.helpOff')}</p>
+  <LbPanel board="2048" />
 </section>

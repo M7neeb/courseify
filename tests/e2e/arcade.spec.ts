@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 // Minesweeper, Sudoku and 2048: play them through, close and reopen, help mode, records.
 

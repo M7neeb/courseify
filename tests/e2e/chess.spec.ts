@@ -10,6 +10,9 @@ async function gameButton(page: Page, name: string) {
 }
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 // The chess course: adding it, stepping through an example, solving and missing puzzles, playing a
 // position out against the computer and the practice board.

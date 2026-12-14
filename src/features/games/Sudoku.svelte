@@ -5,6 +5,8 @@
   import ArcadeHead from './ArcadeHead.svelte';
   import { typingIn } from '../../ui/keys.ts';
   import { PEERS, SUDOKU_LEVELS, clearNotes, dailySudoku, makeSudoku, type SudokuLevel } from '../../core/sudoku.ts';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { formatTime, recordSudoku, type SudokuSave } from '../../core/arcade.ts';
   import { dayKey } from '../../core/puzzles.ts';
   import { arcadeRecord, chess, saveArcade } from '../play/chessStore.svelte.ts';
@@ -96,6 +98,8 @@
       result = { ms: game.ms, newBest };
       selected = null;
       await saveArcade(next, true);
+      // The daily Sudoku is the same for everyone, so only the normal levels have boards.
+      if (!game.help && !game.day) void report(`sudoku.${game.level}`, Math.round(game.ms), { level: game.level, ms: Math.round(game.ms) });
       return;
     }
     if (filled) checked = true;
@@ -301,4 +305,5 @@
       {/if}
     </div>
   </div>
+  {#if !isDaily}<LbPanel board={'sudoku.' + game.level} />{/if}
 </section>

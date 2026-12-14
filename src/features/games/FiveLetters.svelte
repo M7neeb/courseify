@@ -5,6 +5,8 @@
   import ArcadeHead from './ArcadeHead.svelte';
   import LetterKeys from './LetterKeys.svelte';
   import { arcadeRecord, saveArcade } from '../play/chessStore.svelte.ts';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { app } from '../../core/state.svelte.ts';
   import { dayKey } from '../../core/activity.ts';
   import {
@@ -125,6 +127,8 @@
     note = '';
     if (isOver(next)) {
       await save(recordFive(record, next), true);
+      // Only the daily word counts: it is the same word for everyone that day.
+      if (next.day && isWon(next)) void report('five', 1, { tries: next.guesses.length, lang: next.lang }, undefined, `five-${next.lang}-${next.day}`);
     } else if (next.day) {
       await save({ ...record, daily: { ...record.daily, [lang]: next } });
     } else {
@@ -246,4 +250,5 @@
   {/if}
 
   <p class="muted small cf-arcade-howto">{t('five.howto')}</p>
+  <LbPanel board="five" />
 </section>

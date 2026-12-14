@@ -237,6 +237,8 @@ export async function saveFinishedGame(game: SavedGame): Promise<SavedGame> {
     /* not kept */
   }
   await checkAchievements();
+  // Loaded on demand: the leaderboard store itself reads this one.
+  void import('../leaderboard/leaderboard.svelte.ts').then((m) => m.reportChessGame(rated));
   return rated;
 }
 

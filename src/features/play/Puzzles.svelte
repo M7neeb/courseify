@@ -3,6 +3,8 @@
   // fails the puzzle (it can still be finished, unrated); a hint makes the puzzle unrated.
   import { onMount } from 'svelte';
   import PuzzleBoard from '../../ui/chess/PuzzleBoard.svelte';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { FILTER_THEMES, applyPuzzle, dailyStreak, dayKey, emptyPuzzles, pickPuzzle, type Puzzle } from '../../core/puzzles.ts';
   import { START_RATING } from '../../core/rating.ts';
   import { chess, savePuzzles } from './chessStore.svelte.ts';
@@ -60,6 +62,8 @@
     const result = applyPuzzle(chess.record.puzzles, current, solved, rated, new Date().toISOString());
     change = rated ? result.change : null;
     await savePuzzles(result.next);
+    const r = result.next.rating;
+    if (rated && r) void report('puzzles', Math.round(r.value), undefined, r.at);
   }
 
   function pickTheme(next_: string) {
@@ -164,4 +168,5 @@
       </a>
     </nav>
   </aside>
+  <LbPanel board="puzzles" />
 </div>

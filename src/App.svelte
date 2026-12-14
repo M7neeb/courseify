@@ -38,6 +38,10 @@
   import ExploreMenu from './ui/ExploreMenu.svelte';
   import LearnerNav from './ui/LearnerNav.svelte';
   import TabBar from './ui/TabBar.svelte';
+  import Leaderboard from './features/leaderboard/Leaderboard.svelte';
+  import GamerProfile from './features/leaderboard/GamerProfile.svelte';
+  import JoinSheet from './features/leaderboard/JoinSheet.svelte';
+  import { loadLeaderboard } from './features/leaderboard/leaderboard.svelte.ts';
   import { t } from './i18n/i18n.ts';
   import { watchDiagrams } from './ui/diagrams.ts';
   import { watchGlossary } from './ui/glossaryLayer.ts';
@@ -86,7 +90,11 @@
     style.id = 'theme-vars';
     style.textContent = themeCss();
     document.head.appendChild(style);
-    void initApp().then(startSync);
+    void initApp().then(() => {
+      startSync();
+      // Results played offline go out once the app is open again.
+      void loadLeaderboard();
+    });
     watchDiagrams();
     watchGlossary();
     return () => style.remove();
@@ -312,6 +320,10 @@
           <Arcade game={route.game} daily={route.daily} />
         {:else if route.name === 'games'}
           <GamesHub />
+        {:else if route.name === 'leaderboard'}
+          <Leaderboard board={route.board} />
+        {:else if route.name === 'gamer'}
+          {#key route.id}<GamerProfile id={route.id} />{/key}
         {:else if route.name === 'play'}
           <Play view={route.view} id={route.id} />
         {:else}
@@ -328,6 +340,10 @@
 
 {#if isGamesRoute(route)}
   <AchievementToast />
+{/if}
+
+{#if app.ready}
+  <JoinSheet />
 {/if}
 
 {#if app.toast}

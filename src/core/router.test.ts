@@ -83,3 +83,11 @@ test('the study games have their own addresses', () => {
   }
   assert.deepEqual(parseHash('#/games/crossword'), { name: 'games' });
 });
+
+test('the leaderboard and public profiles have their own routes in the Games area', () => {
+  for (const r of [{ name: 'leaderboard' }, { name: 'leaderboard', board: 'chess.rapid' }, { name: 'gamer', id: 'abc123def456' }] as const) {
+    assert.deepEqual(parseHash(formatHash(r)), r);
+  }
+  assert.equal(formatHash({ name: 'gamer', id: 'abc123def456' }), '#/games/players/abc123def456');
+  assert.deepEqual(parseHash('#/games/players'), { name: 'games' });
+});

@@ -2,6 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/assets/puzzles/puzzles.json', import.meta.url)), 'utf8')) as {
   puzzles: [string, string, string, number, number[]][];

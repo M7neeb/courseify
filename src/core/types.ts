@@ -741,6 +741,8 @@ export type Route =
   | { name: 'prompt' }
   | { name: 'settings'; courseId?: string }
   | { name: 'games'; game?: ArcadeGame; daily?: boolean }
+  | { name: 'leaderboard'; board?: string }
+  | { name: 'gamer'; id: string }
   | { name: 'play'; view?: ChessView; id?: string }
   | { name: 'drills'; id?: string }
   | { name: 'profile' }

@@ -3,6 +3,8 @@
   // puzzle and counts as a strike; three strikes, or the clock, end the run.
   import { onDestroy, onMount } from 'svelte';
   import PuzzleBoard from '../../ui/chess/PuzzleBoard.svelte';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { RUSH_MODES, emptyPuzzles, pickRush, recordRush, type Puzzle } from '../../core/puzzles.ts';
   import type { RushMode } from '../../core/types.ts';
   import { chess, savePuzzles } from './chessStore.svelte.ts';
@@ -114,6 +116,7 @@
     endReason = reason;
     phase = 'over';
     await savePuzzles(recordRush(chess.record.puzzles, mode, score, new Date().toISOString()));
+    if (score > 0) void report(`rush.${mode}`, score, { score });
   }
 
   const clock = (ms: number) => {
@@ -193,5 +196,6 @@
         <button type="button" class="btn" onclick={() => void end('quit')}>{t('rush.quit')}</button>
       {/if}
     </aside>
+    <LbPanel board={'rush.' + mode} link={phase === 'over'} />
   </div>
 {/if}

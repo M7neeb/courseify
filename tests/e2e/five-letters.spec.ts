@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { dailyWord, wordList, type WordFile } from '../../src/core/fiveLetters.ts';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 // Five letters: the daily word in English and German, practice words, the streak across days, and
 // everything surviving a reload.

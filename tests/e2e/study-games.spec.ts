@@ -1,5 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 // Memory, word search, word guess and Hangman: they take their terms from a course, play through,
 // survive a reload, keep help rounds out of the records and show the terms afterwards.

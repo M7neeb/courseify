@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
+import { skipLeaderboardQuestion } from './leaderboardQuestion.ts';
+
+test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 
 // The Games area: its own page in the menu, a dark look on every chess screen whatever the app
 // theme is, and a game screen that fits a phone without scrolling.

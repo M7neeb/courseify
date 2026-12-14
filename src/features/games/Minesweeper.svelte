@@ -7,6 +7,8 @@
     MINES_LEVELS, chord, emptyBoard, isLost, isOver, isWon, minesLeft, minesSize, numbers, reveal, safeSquare, toggleFlag,
     type MinesBoard, type MinesLevel
   } from '../../core/minesweeper.ts';
+  import { report } from '../leaderboard/leaderboard.svelte.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { formatTime, recordMines, takeBackMines, type MinesSave } from '../../core/arcade.ts';
   import { arcadeRecord, chess, saveArcade } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -72,6 +74,7 @@
       const { next: rec, newBest } = recordMines(arcadeRecord(), game.level, isWon(next), game.ms, game.help);
       result = { won: isWon(next), ms: game.ms, newBest };
       await saveArcade(rec, true);
+      if (result.won && !game.help) void report(`mines.${game.level}`, Math.round(game.ms), { level: game.level, ms: Math.round(game.ms) });
       return;
     }
     await persist();
@@ -256,4 +259,5 @@
   </label>
   <p class="muted small">{pendingHelpOff ? t('arcade.helpOffNext') : game.help ? t('mines.helpOn') : t('mines.helpOff')}</p>
   <p class="muted small cf-arcade-howto">{t('mines.howto')}</p>
+  <LbPanel board={'mines.' + game.level} />
 </section>

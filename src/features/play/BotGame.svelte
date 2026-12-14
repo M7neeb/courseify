@@ -18,6 +18,7 @@
   import { botById } from '../../core/bots.ts';
   import { botThinkTime, canMate, capturedPieces, formatClock, timeLabel } from '../../core/clock.ts';
   import { poolFor, poolRating, ratingText } from '../../core/rating.ts';
+  import LbPanel from '../leaderboard/LbPanel.svelte';
   import { app, navigate } from '../../core/state.svelte.ts';
   import type { SavedGame } from '../../core/types.ts';
   import { bestMoveFor, botAcceptsDraw, botMove, chess, deleteGame, gameById, newGameId, saveFinishedGame, saveGame } from './chessStore.svelte.ts';
@@ -677,6 +678,7 @@
       </div>
       <p class="muted small cf-draw-tip cf-wide-only">{t('chess.drawTip')}</p>
     </div>
+    <LbPanel board={'chess.' + (record.ratingPool ?? poolFor(tc))} fallback="chess" link={!!record.result} />
   </div>
 
   <div class="cf-action-bar" role="toolbar" aria-label={t('bots.actions')}>

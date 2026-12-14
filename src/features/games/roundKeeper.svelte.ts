@@ -4,6 +4,8 @@
 import { onDestroy, onMount } from 'svelte';
 import { recordStudy, type StudyRound } from '../../core/studyRecord.ts';
 import type { StudyGame } from '../../core/studyTerms.ts';
+import { CATALOG_INFO } from '../../core/catalogEntries.ts';
+import { report } from '../leaderboard/leaderboard.svelte.ts';
 import { courseChoices, saveStudy, startingChoice, studyRecord, type CourseChoice } from './studyStore.svelte.ts';
 
 export interface RoundEnd {
@@ -116,6 +118,8 @@ export class RoundKeeper {
     const { next, newBest } = recordStudy(studyRecord(), this.game, { won, help: r.help, ms: r.ms, ...extra });
     this.end = { won, ms: r.ms, newBest, ...(extra.moves !== undefined ? { moves: extra.moves } : {}) };
     await saveStudy(next, true);
+    // Only courses that come with the app count: everyone has the same terms there.
+    if (won && !r.help && CATALOG_INFO.some((c) => c.id === r.courseId)) void report(`study.${this.game}`, 1, { game: this.game });
   }
 
   /** Help on counts for the whole round at once; off waits for the next round if anything was done. */

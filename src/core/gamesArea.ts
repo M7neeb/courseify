@@ -3,7 +3,7 @@
 import type { Route } from './types.ts';
 
 export function isGamesRoute(route: Route): boolean {
-  return route.name === 'games' || route.name === 'play';
+  return route.name === 'games' || route.name === 'play' || route.name === 'leaderboard' || route.name === 'gamer';
 }
 
 /** Board screens bring their own bottom bar on phones, so the app's tab bar steps aside. */

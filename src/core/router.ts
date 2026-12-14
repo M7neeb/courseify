@@ -21,6 +21,10 @@ export function formatHash(route: Route): string {
     case 'games':
       if (!route.game) return '#/games';
       return route.daily ? `#/games/${route.game}/daily` : `#/games/${route.game}`;
+    case 'leaderboard':
+      return route.board ? `#/games/leaderboard/${encodeURIComponent(route.board)}` : '#/games/leaderboard';
+    case 'gamer':
+      return `#/games/players/${encodeURIComponent(route.id)}`;
     case 'play':
       if (!route.view || route.view === 'bots') return '#/play';
       return route.id ? `#/play/${route.view}/${encodeURIComponent(route.id)}` : `#/play/${route.view}`;
@@ -64,6 +68,8 @@ export function parseHash(hash: string): Route {
   if (first === 'trash') return { name: 'trash' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') {
+    if (second === 'leaderboard') return third ? { name: 'leaderboard', board: decodeURIComponent(third) } : { name: 'leaderboard' };
+    if (second === 'players' && third) return { name: 'gamer', id: decodeURIComponent(third) };
     const game = second as ArcadeGame;
     const known: ArcadeGame[] = ['minesweeper', 'sudoku', '2048', 'memory', 'wordsearch', 'wordguess', 'hangman', 'five', 'blocky'];
     if (!known.includes(game)) return { name: 'games' };
