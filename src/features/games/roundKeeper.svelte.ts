@@ -92,7 +92,8 @@ export class RoundKeeper {
       this.bank();
       rec = recordStudy(rec, this.game, { won: false, help: old.help, ms: old.ms }).next;
     }
-    const help = !!old && old.help && !this.helpOffNext;
+    // A new round starts with help off, like every other game.
+    const help = false;
     this.helpOffNext = false;
     this.end = null;
     this.onNewRound?.();

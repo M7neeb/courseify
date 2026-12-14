@@ -17,15 +17,14 @@
   const PREF_KEY = 'courseify:chessBot';
   type ColorChoice = 'w' | 'random' | 'b';
 
-  function readPref(): { bot: string; color: ColorChoice; assist: boolean; time: TimeControl | null; custom: number } {
-    const fallback = { bot: 'mara', color: 'w' as ColorChoice, assist: true, time: null, custom: 1200 };
+  function readPref(): { bot: string; color: ColorChoice; time: TimeControl | null; custom: number } {
+    const fallback = { bot: 'mara', color: 'w' as ColorChoice, time: null, custom: 1200 };
     try {
       const raw = JSON.parse(localStorage.getItem(PREF_KEY) ?? '{}');
       const time = TIME_CONTROLS.find((tc) => sameTime(tc, raw.time)) ?? null;
       return {
         bot: typeof raw.bot === 'string' && botById(raw.bot) ? raw.bot : fallback.bot,
         color: raw.color === 'b' || raw.color === 'random' ? raw.color : 'w',
-        assist: raw.assist !== false,
         time,
         custom: typeof raw.custom === 'number' ? raw.custom : fallback.custom
       };
@@ -38,7 +37,8 @@
   let selectedId = $state(pref.bot.startsWith('custom-') ? 'custom' : pref.bot);
   let customElo = $state(pref.custom);
   let colorChoice = $state<ColorChoice>(pref.color);
-  let assist = $state(pref.assist);
+  // Every game starts with help off; it is switched on for one game at a time.
+  let assist = $state(false);
   let time = $state<TimeControl | null>(pref.time);
   let engine = $state<EngineStatus>('idle');
   const stop = watchEngineStatus((s) => (engine = s));
@@ -74,7 +74,7 @@
     const color = colorChoice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : colorChoice;
     const bot = selected;
     try {
-      localStorage.setItem(PREF_KEY, JSON.stringify({ bot: bot.id, color: colorChoice, assist, time, custom: customElo }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ bot: bot.id, color: colorChoice, time, custom: customElo }));
     } catch {
       /* only a convenience */
     }

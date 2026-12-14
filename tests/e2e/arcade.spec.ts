@@ -69,6 +69,23 @@ test('Minesweeper: a game in progress survives a reload; help mode can take back
   await page.getByRole('button', { name: 'Take it back' }).click();
   await expect(page.getByTestId('minesweeper').locator('.cf-mines-board')).toHaveAttribute('data-state', 'playing');
   await expect(page.locator('.cf-mine-cell.open')).toHaveCount(opened);
+  // The take-back counts the lost game out again, and the next game starts with help off.
+  await expect.poll(async () => (await arcade(page)).mines.played).toBe(0);
+  await page.getByRole('button', { name: 'New game' }).first().click();
+  await expect(page.getByRole('switch', { name: 'Help mode' })).not.toBeChecked();
+});
+
+test('every game starts with help mode off', async ({ page }) => {
+  await page.goto('./#/play');
+  await expect(page.getByLabel('Help mode')).not.toBeChecked();
+  await page.getByLabel('Help mode').check();
+  await page.goto('./#/games');
+  await page.goto('./#/play');
+  await expect(page.getByLabel('Help mode')).not.toBeChecked();
+  for (const game of ['2048', 'minesweeper', 'sudoku']) {
+    await page.goto('./#/games/' + game);
+    await expect(page.getByRole('switch', { name: 'Help mode' })).not.toBeChecked();
+  }
 });
 
 test('Sudoku: wrong numbers show once the grid is full, then fixing them solves it', async ({ page }) => {

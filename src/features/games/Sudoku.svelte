@@ -150,7 +150,7 @@
 
   function newGame(level = game.level) {
     pendingLevel = null;
-    game = fresh(level, game.help && !helpOffNext);
+    game = fresh(level, false);
     helpOffNext = false;
     history = [];
     selected = null;

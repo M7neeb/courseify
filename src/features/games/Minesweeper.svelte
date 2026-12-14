@@ -126,7 +126,7 @@
   }
 
   function newGame(level = game.level) {
-    game = fresh(level, game.help && !pendingHelpOff);
+    game = fresh(level, false);
     pendingHelpOff = false;
     result = null;
     hint = null;

@@ -92,7 +92,7 @@
     over = false;
     ended = false;
     goingOn = false;
-    if (helpOffNext) help = false;
+    help = false;
     helpOffNext = false;
     void persist();
   }
