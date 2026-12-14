@@ -1,0 +1,8 @@
+Board sounds, recorded by el_boss on Freesound, released under CC0 1.0 (public domain):
+
+move.wav, check.wav, premove.wav  "Piece Placement"  https://freesound.org/people/el_boss/sounds/546119/
+capture.wav                        "Piece Capture"    https://freesound.org/people/el_boss/sounds/546120/
+notify.wav                         "Board Start"      https://freesound.org/people/el_boss/sounds/546121/
+
+Trimmed and levelled; check and premove are the placement sound pitched up.
+https://creativecommons.org/publicdomain/zero/1.0/

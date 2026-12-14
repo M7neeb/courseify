@@ -202,8 +202,8 @@ test('pieces slide to their new square instead of jumping, and the piece style c
   await expect(page.locator('.cf-pieces .cf-piece').first()).toHaveAttribute('data-set', 'simple');
 });
 
-test('a move plays the recorded wooden knock, and the board sound switch turns it off', async ({ page }) => {
-  // Note the length of every sound buffer the page starts (the move knock is 0.137 s long).
+test('a move plays the recorded piece on a wooden board, and the board sound switch turns it off', async ({ page }) => {
+  // Note the length of every sound buffer the page starts (the move sound is 0.113 s long).
   await page.addInitScript(() => {
     const w = window as unknown as { __played: number[] };
     w.__played = [];
@@ -218,7 +218,7 @@ test('a move plays the recorded wooden knock, and the board sound switch turns i
   // No switch in the app's Settings is needed: the board's own one is on by default.
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
-  await expect.poll(played).toContain(137);
+  await expect.poll(played).toContain(113);
   // Switch the sounds off and play Black's reply.
   await page.locator('.cf-board-settings > summary').click();
   await page.getByRole('checkbox', { name: 'Sounds' }).uncheck();

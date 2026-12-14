@@ -1,7 +1,9 @@
-// Board sounds: recorded wooden knocks for moves and captures and a bell for the start and end of
-// a game (Kenney's "Impact Sounds", CC0; see src/assets/sounds/LICENSE.txt). They are decoded once
-// into Web Audio buffers, so a sound starts the moment the piece lands. Played while "Sounds" is on
-// in the board settings. If a file cannot be loaded, a short made-up knock plays instead.
+// Board sounds: a real piece set down on a wooden board for moves, a capture knock, and the
+// pieces being set up for the start and end of a game. Recorded by el_boss on Freesound and
+// released under CC0 (see src/assets/sounds/CREDITS.txt). The check and premove sounds are the
+// move recording played a little higher. They are decoded once into Web Audio buffers, so a sound
+// starts the moment the piece lands. Played while "Sounds" is on in the board settings. If a file
+// cannot be loaded, a short made-up knock plays instead.
 
 import { chessPrefs } from './prefs.svelte.ts';
 import moveUrl from '../../assets/sounds/move.wav?url';
