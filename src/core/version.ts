@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.33.0';
+export const VERSION = '1.34.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,20 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.34.0',
+    date: '2026-12-14',
+    changes: [
+      'A public leaderboard for the games: chess by speed and all of chess together, puzzles, Puzzle Rush, Minesweeper, Sudoku, 2048, Five letters and the study games, for this week and for all time.',
+      'After your first finished game the app asks once whether your results should count. You pick a name, shown with four numbers of its own. Games with help mode on never count.',
+      'Tap a name to see that player\'s ratings, best results, achievements and recent games.',
+      'On a big screen the board of the game you are playing sits next to it. A chess speed nobody has played yet shows all of chess instead.',
+      'Your profile shows your studying and games at a glance. From there you can hide yourself, change your name or leave the leaderboard, which deletes your results from it.',
+      'Help mode is off when a game starts.',
+      'Board arrows are drawn as one solid shape, and knight moves get an L-shaped arrow.',
+      'Chess moves and captures use recorded wooden board sounds.'
+    ]
+  },
   {
     version: '1.33.0',
     date: '2026-12-14',
