@@ -2677,5 +2677,22 @@
   "lb.me.allAchievements": "Alle Erfolge",
   "lb.me.allGames": "Alle Partien",
   "lb.me.edit": "Profil bearbeiten",
-  "lb.me.done": "Fertig"
+  "lb.me.done": "Fertig",
+  "cday.title": "Kurs des Tages",
+  "cday.text": "Sechs Fragen aus deinem Kurs, heute für alle mit diesem Kurs gleich.",
+  "cday.card.done": "Heute: {n} von {of} gleich richtig",
+  "cday.empty": "Der Kurs des Tages braucht einen Kurs mit Fragen.",
+  "cday.course": "Kurs",
+  "cday.intro": "{n} Fragen aus diesem Kurs, heute für alle mit diesem Kurs gleich. Für das Raster zählt deine erste Antwort.",
+  "cday.start": "Los",
+  "cday.playing": "{n} Fragen. Deine erste Antwort zählt.",
+  "cday.score": "{n} von {of} gleich richtig",
+  "cday.gridLabel": "{right} von {of} gleich richtig",
+  "cday.legend": "Grün: gleich richtig. Gelb: richtig nach Tipp oder zweitem Versuch. Rot: nicht richtig.",
+  "cday.streak": "{n} Tage in Folge",
+  "cday.tomorrow": "Morgen gibt es neue Fragen.",
+  "cday.again": "Noch einmal üben",
+  "share.result": "Ergebnis teilen",
+  "share.copied": "Kopiert. Füge es in einen Chat ein.",
+  "share.failed": "Teilen und Kopieren hat nicht geklappt."
 }

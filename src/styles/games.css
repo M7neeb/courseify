@@ -1086,3 +1086,21 @@ html:root[data-area='games'][data-area] {
 .cf-bk-recipe-text { display: grid; gap: 1px; min-width: 0; }
 .cf-bk-recipe-text span { color: var(--g-muted); font-size: 0.85rem; }
 .cf-bk-dead { background: rgb(80 10 10 / 0.6); }
+
+/* ---------- Course of the day ---------- */
+.cf-art-daily rect { fill: var(--g-raised); }
+.cf-art-daily .r { fill: var(--g-go); }
+.cf-art-daily .h { fill: var(--g-warn); }
+.cf-art-daily .w { fill: var(--g-bad); }
+.cf-daily-pick { display: grid; gap: 4px; width: min(100%, 420px); font-weight: 700; }
+.cf-daily-pick select { min-height: 44px; }
+.cf-daily-intro, .cf-daily-result { display: grid; gap: 12px; justify-items: start; padding: 16px; background: var(--g-panel); border-radius: 8px; width: min(100%, 560px); }
+.cf-daily-intro p, .cf-daily-result p { margin: 0; }
+.cf-daily-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+.cf-daily-square { width: 36px; height: 36px; border-radius: 6px; background: var(--g-raised); }
+.cf-daily-square[data-mark='r'] { background: var(--g-go); }
+.cf-daily-square[data-mark='h'] { background: var(--g-warn); }
+.cf-daily-square[data-mark='w'] { background: var(--g-bad); }
+.cf-daily-quiz { width: min(100%, 760px); }
+.cf-share-result { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cf-share-note { color: var(--g-muted); font-size: 0.9rem; }

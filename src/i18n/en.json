@@ -2677,5 +2677,22 @@
   "lb.me.allAchievements": "All achievements",
   "lb.me.allGames": "All games",
   "lb.me.edit": "Edit profile",
-  "lb.me.done": "Done"
+  "lb.me.done": "Done",
+  "cday.title": "Course of the day",
+  "cday.text": "Six questions from your course, the same for everyone who has it today.",
+  "cday.card.done": "Today: {n} of {of} right first time",
+  "cday.empty": "The course of the day needs a course with questions.",
+  "cday.course": "Course",
+  "cday.intro": "{n} questions from this course, the same for everyone who has it today. Your first answer to each one counts for the grid.",
+  "cday.start": "Start",
+  "cday.playing": "{n} questions. Your first answer to each one counts.",
+  "cday.score": "{n} of {of} right first time",
+  "cday.gridLabel": "{right} of {of} right first time",
+  "cday.legend": "Green: right first time. Yellow: right after a hint or a second try. Red: not right.",
+  "cday.streak": "{n} days in a row",
+  "cday.tomorrow": "New questions tomorrow.",
+  "cday.again": "Practise them again",
+  "share.result": "Share result",
+  "share.copied": "Copied. Paste it into a chat.",
+  "share.failed": "Could not share or copy."
 }

@@ -13,6 +13,7 @@
   import { isOver } from '../../core/minesweeper.ts';
   import { isOver as isFiveOver, isWon as isFiveWon } from '../../core/fiveLetters.ts';
   import { canPlayBlocky } from './blocky/device.ts';
+  import { score } from '../../core/dailyChallenge.ts';
 
   onMount(() => void loadChess());
 
@@ -30,6 +31,8 @@
   const sudokuToday = $derived(arc?.sudoku.daily[today]);
   const g2048Waiting = $derived((arc?.g2048.current?.score ?? 0) > 0);
   const study = $derived(arc?.study);
+  /** Today's course challenge, the first course played. */
+  const courseToday = $derived(Object.values(arc?.courseDaily?.[today] ?? {})[0]);
   // Blocky needs a keyboard and mouse, so phones and tablets don't list it.
   const blocky = canPlayBlocky();
   const lastWorld = $derived(arc?.blocky?.worlds.reduce<{ name: string; at: string } | undefined>((a, w) => (!a || w.at > a.at ? w : a), undefined));
@@ -182,6 +185,16 @@
   <h2 class="cf-games-sub">{t('study.title')}</h2>
   <p class="cf-games-sub-text">{t('study.text')}</p>
   <div class="cf-arcade-cards cf-study-cards">
+    <article class="cf-arcade-card cf-arcade-card-wide" aria-labelledby="cf-card-course" data-testid="card-course">
+      <a class="cf-arcade-card-art" href="#/games/course" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-daily">{#each ['r', 'r', 'h', 'r', 'w', 'r'] as m, i (i)}<rect class={m} x={4 + (i % 3) * 18} y={i < 3 ? 14 : 32} width="15" height="15" rx="2" />{/each}</g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-course">{t('cday.title')}</h2>
+        <p>{courseToday ? t('cday.card.done', { n: score(courseToday), of: courseToday.length }) : t('cday.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/course">{t('arcade.play')}</a>
+    </article>
     {#each studyGames as g (g.id)}
       <article class="cf-arcade-card" aria-labelledby={'cf-card-' + g.id} data-testid={'card-' + g.id}>
         <a class="cf-arcade-card-art" href={'#/games/' + g.id} tabindex="-1" aria-hidden="true">
