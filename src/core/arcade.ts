@@ -6,6 +6,7 @@ import { mergeBlocky, readBlocky, type BlockyRecord } from './blocky/save.ts';
 import { MINES_LEVELS, type MinesBoard, type MinesLevel } from './minesweeper.ts';
 import { SUDOKU_LEVELS, type SudokuLevel } from './sudoku.ts';
 import { mergeStudy, readStudy, type StudyRecord } from './studyRecord.ts';
+import { mergeDaily, readDaily, type CourseDaily } from './dailyChallenge.ts';
 
 export interface MinesSave {
   level: MinesLevel;
@@ -71,6 +72,8 @@ export interface ArcadeRecord {
   five?: FiveRecord;
   /** Blocky worlds. */
   blocky?: BlockyRecord;
+  /** The daily course challenge: day -> course -> marks. */
+  courseDaily?: CourseDaily;
 }
 
 export function emptyArcade(): ArcadeRecord {
@@ -182,6 +185,8 @@ export function mergeArcade(a: ArcadeRecord | undefined, b: ArcadeRecord | undef
   if (five) out.five = five;
   const blocky = mergeBlocky(a.blocky, b.blocky);
   if (blocky) out.blocky = blocky;
+  const courseDaily = mergeDaily(a.courseDaily, b.courseDaily);
+  if (courseDaily) out.courseDaily = courseDaily;
   return out;
 }
 
@@ -274,6 +279,8 @@ export function readArcade(raw: unknown): ArcadeRecord | undefined {
   if (five) out.five = five;
   const blocky = readBlocky(raw.blocky);
   if (blocky) out.blocky = blocky;
+  const courseDaily = readDaily(raw.courseDaily);
+  if (courseDaily) out.courseDaily = courseDaily;
   return out;
 }
 
