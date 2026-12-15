@@ -3,6 +3,7 @@
 
 import { STUDY_GAMES, type StudyGame, type StudyTerm } from './studyTerms.ts';
 import type { MemoryState, WordSearch } from './studyGames.ts';
+import { MISSED_CAP } from './termFocus.ts';
 
 /** A round in progress. It carries its own terms, so it still opens after the course changes. */
 export interface StudyRound {
@@ -37,7 +38,12 @@ export interface StudyStats {
   current?: StudyRound;
 }
 
-export type StudyRecord = Record<StudyGame, StudyStats> & { course?: string; module?: string };
+export type StudyRecord = Record<StudyGame, StudyStats> & {
+  course?: string;
+  module?: string;
+  /** Per course, the terms lost in a word game and not won since, oldest first. */
+  missed?: Record<string, string[]>;
+};
 
 export const emptyStats = (): StudyStats => ({ played: 0, won: 0, streak: 0, bestStreak: 0 });
 
@@ -112,6 +118,13 @@ export function mergeStudy(a: StudyRecord | undefined, b: StudyRecord | undefine
   if (course) out.course = course;
   const module = b.course ? b.module : a.module;
   if (module) out.module = module;
+  // Lost terms from both devices: a term won on one of them may come back once, which is harmless.
+  const missed: Record<string, string[]> = {};
+  for (const id of new Set([...Object.keys(a.missed ?? {}), ...Object.keys(b.missed ?? {})])) {
+    const both = [...new Set([...(a.missed?.[id] ?? []), ...(b.missed?.[id] ?? [])])].slice(-MISSED_CAP);
+    if (both.length) missed[id] = both;
+  }
+  if (Object.keys(missed).length) out.missed = missed;
   return out;
 }
 
@@ -186,5 +199,13 @@ export function readStudy(raw: unknown): StudyRecord | undefined {
   for (const g of STUDY_GAMES) out[g] = readStats(raw[g], g);
   if (typeof raw.course === 'string') out.course = raw.course;
   if (typeof raw.module === 'string') out.module = raw.module;
+  if (isObj(raw.missed)) {
+    const missed: Record<string, string[]> = {};
+    for (const [id, list] of Object.entries(raw.missed)) {
+      const terms = strs(list)?.slice(-MISSED_CAP);
+      if (terms?.length) missed[id] = terms;
+    }
+    if (Object.keys(missed).length) out.missed = missed;
+  }
   return out;
 }
