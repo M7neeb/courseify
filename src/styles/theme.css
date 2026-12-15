@@ -1587,3 +1587,5 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 ::view-transition-old(*.course-title), ::view-transition-new(*.course-title) {
   width: auto; height: auto; object-fit: none; object-position: left top; inset: 0 auto auto 0;
 }
+/* The title is what the eye follows, so it travels a little longer than the page and lands last. */
+::view-transition-group(*.course-title), ::view-transition-old(*.course-title), ::view-transition-new(*.course-title) { animation-duration: var(--dur-long); }
