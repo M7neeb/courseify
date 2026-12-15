@@ -35,6 +35,8 @@
   import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
   import { fade } from 'svelte/transition';
   import { slideFrom, sink, motionMs } from './ui/motion.ts';
+  import { needsDarkStrip } from './core/statusBar.ts';
+  import { swipeBack } from './ui/swipeBack.ts';
   import Drills from './features/drills/Drills.svelte';
   import MockExam from './features/challenge/MockExam.svelte';
   import NavIcon from './ui/NavIcon.svelte';
@@ -133,6 +135,8 @@
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       const header = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
       if (meta && header) meta.content = header;
+      if (needsDarkStrip(header)) document.documentElement.dataset.statusStrip = 'dark';
+      else delete document.documentElement.dataset.statusStrip;
     };
     paint();
     const media = matchMedia('(prefers-color-scheme: dark)');
@@ -206,7 +210,7 @@
 <svelte:window onkeydown={onKeydown} />
 <Shortcuts bind:open={app.shortcutsOpen} />
 
-<div class="cf-app" class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
+<div class="cf-app" use:swipeBack class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
   {#if !app.focusMode}
     <header class="cf-header" class:scrolled>
       <div class="cf-header-inner">
