@@ -14,6 +14,7 @@
   import { isOver as isFiveOver, isWon as isFiveWon } from '../../core/fiveLetters.ts';
   import { canPlayBlocky } from './blocky/device.ts';
   import { score } from '../../core/dailyChallenge.ts';
+  import { weekStart } from '../../core/goals.ts';
 
   onMount(() => void loadChess());
 
@@ -33,6 +34,7 @@
   const study = $derived(arc?.study);
   /** Today's course challenge, the first course played. */
   const courseToday = $derived(Object.values(arc?.courseDaily?.[today] ?? {})[0]);
+  const bossWeek = $derived((arc?.boss?.[weekStart(today)]?.length ?? 0) > 0);
   // Blocky needs a keyboard and mouse, so phones and tablets don't list it.
   const blocky = canPlayBlocky();
   const lastWorld = $derived(arc?.blocky?.worlds.reduce<{ name: string; at: string } | undefined>((a, w) => (!a || w.at > a.at ? w : a), undefined));
@@ -194,6 +196,16 @@
         <p>{courseToday ? t('cday.card.done', { n: score(courseToday), of: courseToday.length }) : t('cday.text')}</p>
       </div>
       <a class="btn primary" href="#/games/course">{t('arcade.play')}</a>
+    </article>
+    <article class="cf-arcade-card" aria-labelledby="cf-card-boss" data-testid="card-boss">
+      <a class="cf-arcade-card-art" href="#/games/boss" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-boss"><rect class="hp" x="8" y="6" width="44" height="6" rx="3" /><path class="body" d="M14 52V30a16 16 0 0 1 32 0v22l-6-5-5 5-5-5-5 5-5-5Z" /><circle class="eye" cx="24" cy="30" r="3" /><circle class="eye" cx="36" cy="30" r="3" /></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-boss">{t('boss.title')}</h2>
+        <p>{bossWeek ? t('boss.card.beaten') : t('boss.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/boss">{t('arcade.play')}</a>
     </article>
     {#each studyGames as g (g.id)}
       <article class="cf-arcade-card" aria-labelledby={'cf-card-' + g.id} data-testid={'card-' + g.id}>

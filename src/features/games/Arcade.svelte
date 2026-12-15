@@ -12,6 +12,7 @@
   import FiveLetters from './FiveLetters.svelte';
   import Blocky from './blocky/Blocky.svelte';
   import DailyCourse from './DailyCourse.svelte';
+  import Boss from './Boss.svelte';
   import { chess, loadChess } from '../play/chessStore.svelte.ts';
   import type { ArcadeGame } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -39,6 +40,8 @@
   <FiveLetters />
 {:else if game === 'course'}
   <DailyCourse />
+{:else if game === 'boss'}
+  <Boss />
 {:else if game === 'blocky'}
   <Blocky />
 {:else}

@@ -1104,3 +1104,17 @@ html:root[data-area='games'][data-area] {
 .cf-daily-quiz { width: min(100%, 760px); }
 .cf-share-result { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cf-share-note { color: var(--g-muted); font-size: 0.9rem; }
+
+/* ---------- Weekly boss ---------- */
+.cf-boss-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; width: min(100%, 760px); padding: 12px 14px; background: var(--g-panel); border-radius: 8px; }
+.cf-boss-hp { flex: 1 1 220px; display: grid; gap: 6px; }
+.cf-boss-hp-label { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cf-boss-hp-track { height: 12px; border-radius: 6px; background: var(--g-raised); overflow: hidden; }
+.cf-boss-hp-fill { display: block; height: 100%; background: var(--g-bad); transition: width 0.35s ease-out; }
+.cf-boss-hearts { display: flex; gap: 4px; }
+.cf-boss-hearts path { fill: var(--g-bad); }
+.cf-boss-hearts svg.empty path { fill: none; stroke: var(--g-muted); stroke-width: 1.5; }
+.cf-art-boss .body { fill: var(--g-raised); }
+.cf-art-boss .hp { fill: var(--g-bad); }
+.cf-art-boss .eye { fill: var(--g-text); }
+@media (prefers-reduced-motion: reduce) { .cf-boss-hp-fill { transition: none; } }
