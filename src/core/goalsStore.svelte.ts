@@ -2,6 +2,7 @@
 // start of each week (so the report can say what grew), last week's finished report, and the
 // dates milestones were first earned.
 
+import { milestonesToAnnounce } from './bigMoments.ts';
 import { app, showToast } from './state.svelte.ts';
 import { storage } from './storage.ts';
 import { t } from '../i18n/i18n.ts';
@@ -140,8 +141,9 @@ export async function syncMilestones(announce = true): Promise<void> {
   } catch {
     /* not kept */
   }
-  if (announce && !firstLook && fresh.length > 0) {
-    showToast(fresh.length === 1 ? t('milestone.new', { name: t('milestone.' + fresh[0] + '.name') }) : t('milestone.newMany', { n: fresh.length }), {
+  const toAnnounce = milestonesToAnnounce(fresh, app.settings.celebrations);
+  if (announce && !firstLook && toAnnounce.length > 0) {
+    showToast(toAnnounce.length === 1 ? t('milestone.new', { name: t('milestone.' + toAnnounce[0] + '.name') }) : t('milestone.newMany', { n: toAnnounce.length }), {
       actionLabel: t('milestone.see'),
       onAction: () => {
         location.hash = '#/stats';

@@ -2791,5 +2791,10 @@
   "anki.export": "Save as Anki deck",
   "anki.none": "This course has no cards or short-answer questions to put in an Anki deck.",
   "anki.saved": "The Anki deck was downloaded. Open it in Anki to add it.",
-  "anki.help": "Makes an Anki deck from the course's flashcards and its questions with a short answer."
+  "anki.help": "Makes an Anki deck from the course's flashcards and its questions with a short answer.",
+  "moment.continue": "Continue",
+  "moment.streak.title": "{n} days in a row",
+  "moment.streak.text": "You studied every day for {n} days.",
+  "moment.course.title": "Course finished",
+  "moment.course.text": "You worked through every lesson of {title}."
 }

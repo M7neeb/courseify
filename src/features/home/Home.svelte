@@ -31,8 +31,13 @@
   import { examPlan, weekStart } from '../../core/goals.ts';
   import { dismissReport, goals, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
   import { previousDay } from '../../core/activity.ts';
+  import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
   import CountUp from '../../ui/CountUp.svelte';
+  import BigMoment from '../../ui/BigMoment.svelte';
+  import { nextMoment, parseSeen, type Moment } from '../../core/bigMoments.ts';
+  import { courseProgressPercent } from '../../core/course-utils.ts';
+  import { playCelebrate } from '../../ui/sound.ts';
 
   /** Unit rows shown before "See all" reveals the rest. */
   const MODULE_LIMIT = 5;
@@ -106,6 +111,39 @@
     goalBurst = true;
   });
   const goalPercent = $derived(goal > 0 ? Math.min(100, Math.round((todayXp / goal) * 100)) : 0);
+
+  // A streak milestone or a finished course, checked once per visit after the data has loaded
+  // (before that the streak reads 0 and would be taken as the starting point).
+  const MOMENTS_KEY = 'courseify.moments';
+  let moment = $state<Moment | null>(null);
+  let momentChecked = false;
+  $effect(() => {
+    if (!app.ready || momentChecked) return;
+    momentChecked = true;
+    const finished = app.courses
+      .filter((c) => courseProgressPercent(c, app.progress[c.id]?.completedLessons ?? []) === 100)
+      .map((c) => c.id);
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(MOMENTS_KEY);
+    } catch {
+      return;
+    }
+    const result = nextMoment(parseSeen(stored), stats.streak, finished);
+    try {
+      localStorage.setItem(MOMENTS_KEY, JSON.stringify(result.seen));
+    } catch {
+      return;
+    }
+    if (result.moment && app.settings.celebrations) {
+      moment = result.moment;
+      if (app.settings.sounds) playCelebrate();
+    }
+  });
+  const momentCourse = $derived.by(() => {
+    const m = moment;
+    return m?.kind === 'course' ? app.courses.find((c) => c.id === m.courseId) : undefined;
+  });
 
   onMount(() => {
     void syncWeek();
@@ -339,7 +377,7 @@
           {@const entry = entryModule(course)}
           {@const pct = coursePercent(course)}
           <li class="cf-big-course" style:--course-accent={courseAccent(course.id)}>
-            <h2>{displayTitle(course)}</h2>
+            <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
             {#if entry}<p class="cf-muted">{t('unit.heading', { n: entry.index + 1, title: entry.module.title })}</p>{/if}
             <span class="cf-progress cf-progress-wide" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" aria-label={t('home.courseMastery', { percent: pct })}><span style:width={pct + '%'}></span></span>
             <p class="cf-small">{t('home.courseMastery', { percent: pct })}</p>
@@ -358,7 +396,7 @@
           {@const accent = courseAccent(course.id)}
           <section class="cf-course-group" style:--course-accent={accent}>
             <header>
-              <h2>{displayTitle(course)}</h2>
+              <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
               {#if course.modules.length > MODULE_LIMIT && !shows(layout, 'allUnits')}
                 <button type="button" class="cf-link" onclick={() => (expanded[course.id] = !expanded[course.id])}>
                   {expanded[course.id] ? t('home.showLess') : t('home.seeAll', { n: course.modules.length })}
@@ -400,3 +438,9 @@
     <CourseCatalog onlyMissing compact />
   </main>
 </div>
+
+{#if moment?.kind === 'streak'}
+  <BigMoment figure={String(moment.days)} title={t('moment.streak.title', { n: moment.days })} text={t('moment.streak.text', { n: moment.days })} onclose={() => (moment = null)} />
+{:else if moment?.kind === 'course' && momentCourse}
+  <BigMoment title={t('moment.course.title')} text={t('moment.course.text', { title: displayTitle(momentCourse) })} onclose={() => (moment = null)} />
+{/if}

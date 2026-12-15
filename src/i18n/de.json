@@ -2791,5 +2791,10 @@
   "anki.export": "Als Anki-Deck speichern",
   "anki.none": "Dieser Kurs hat keine Karteikarten oder Fragen mit kurzer Antwort für ein Anki-Deck.",
   "anki.saved": "Das Anki-Deck wurde heruntergeladen. Öffne es in Anki, um es hinzuzufügen.",
-  "anki.help": "Macht ein Anki-Deck aus den Karteikarten des Kurses und seinen Fragen mit kurzer Antwort."
+  "anki.help": "Macht ein Anki-Deck aus den Karteikarten des Kurses und seinen Fragen mit kurzer Antwort.",
+  "moment.continue": "Weiter",
+  "moment.streak.title": "{n} Tage am Stück",
+  "moment.streak.text": "Du hast {n} Tage lang jeden Tag gelernt.",
+  "moment.course.title": "Kurs geschafft",
+  "moment.course.text": "Du hast jede Lektion von {title} durchgearbeitet."
 }
