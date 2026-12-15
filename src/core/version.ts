@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.34.0';
+export const VERSION = '1.35.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.35.0',
+    date: '2026-12-15',
+    changes: [
+      'Games has its own tab in the bottom bar on phones, in the middle. A dot on it means today\'s puzzle is still open.',
+      'Settings moved from the bottom bar to the menu behind your initials, top right.',
+      'On a computer, Games sits next to Explore in the top bar.',
+      'The bottom bar\'s highlight slides to the tab you tap, the phone menu slides in and out, and menus open from their button. "Reduce interface motion" in Settings turns this off.',
+      'The sidebar links have icons.'
+    ]
+  },
   {
     version: '1.34.0',
     date: '2026-12-14',
