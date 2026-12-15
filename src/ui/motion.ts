@@ -42,8 +42,12 @@ export function shake(node: HTMLElement): void {
   );
 }
 
-/** The toast sinks and fades as it goes. It is centred with transform, so this moves `translate`. */
-export function sink(_node: Element, { duration = 200 }: { duration?: number } = {}) {
+/**
+ * The toast sinks and fades as it goes. It is centred with transform, so this moves `translate`.
+ * From the moment it starts to leave it lets taps through to whatever is underneath.
+ */
+export function sink(node: Element, { duration = 200 }: { duration?: number } = {}) {
+  (node as HTMLElement).style.pointerEvents = 'none';
   return {
     duration,
     easing: easeOutExpo,

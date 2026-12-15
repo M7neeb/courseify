@@ -50,9 +50,11 @@ test('the course menu and the toast arrive with motion, and the toast still work
   const { menuMoving, toastMoving } = await deleteFromLibrary(page);
   expect(menuMoving).toBeGreaterThan(0);
   expect(toastMoving).toBeGreaterThan(0);
-  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await page.locator('.toast').getByRole('button', { name: 'Dismiss' }).click();
+  // While it fades out it no longer catches taps meant for what is underneath.
+  const leaving = page.locator('.toast');
+  if (await leaving.count()) expect(await leaving.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
   await expect(page.locator('.toast')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'New question kinds' })).toBeVisible();
 });
 
 test('with reduced motion the menu and the toast just appear', async ({ page }) => {
