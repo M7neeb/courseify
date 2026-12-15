@@ -74,7 +74,9 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   position: sticky; top: 0; z-index: 30;
   background: var(--surface); border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top, 0px);
+  transition: box-shadow 200ms ease;
 }
+.cf-header.scrolled { box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.35); }
 .cf-header-inner {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
   max-width: var(--cf-container); height: var(--cf-header-h); margin: 0 auto; padding: 0 24px;
@@ -130,6 +132,33 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-explore-empty { margin: 0; color: var(--muted); }
 .cf-explore-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .cf-explore-foot button { color: var(--accent); font-weight: 600; }
+
+/* Games beside Explore, so the section is one click away on computers too. */
+.cf-head-link {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 8px 0;
+  color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.cf-head-link .icon { transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.cf-head-link:hover .icon { transform: rotate(-8deg) scale(1.08); }
+.cf-head-link::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: currentColor; transform: scaleX(0); transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cf-head-link:hover::after, .cf-head-link.active::after { transform: scaleX(1); }
+
+/* Menus open from the button that opened them. */
+.cf-explore[open] .cf-explore-panel { transform-origin: top left; animation: cf-menu-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.cf-user[open] .cf-user-menu { transform-origin: top right; animation: cf-menu-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes cf-menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+.cf-explore > summary .cf-caret, .cf-user > summary .cf-caret { transition: transform 200ms ease; }
+.cf-explore[open] > summary .cf-caret, .cf-user[open] > summary .cf-caret { transform: rotate(180deg); }
+.cf-user-avatar { transition: box-shadow 160ms ease; }
+.cf-user > summary:hover .cf-user-avatar, .cf-user[open] .cf-user-avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px color-mix(in srgb, var(--accent) 60%, transparent); }
+.cf-user-menu a { transition: background-color 120ms ease, color 120ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-explore[open] .cf-explore-panel, .cf-user[open] .cf-user-menu { animation-name: cf-menu-fade; }
+  @keyframes cf-menu-fade { from { opacity: 0; } }
+}
 
 /* learner menu */
 .cf-user { position: relative; }
@@ -323,7 +352,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   .cf-header-inner { grid-template-columns: auto 1fr auto; padding: 0 8px; gap: 8px; }
   .cf-menu-btn { display: inline-flex; }
   .cf-header-left { gap: 4px; }
-  .cf-header-left .cf-explore, .cf-search { display: none; }
+  .cf-header-left .cf-explore, .cf-search, .cf-head-link { display: none; }
   .cf-brand { justify-self: center; font-size: 1.15rem; }
   .cf-user-name { max-width: 7rem; }
 

@@ -54,7 +54,10 @@
 :root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user > summary,
 :root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn,
 :root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn { color: var(--head-ink); }
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn,
+:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-head-link,
+:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-head-link,
+:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-head-link { color: var(--head-ink); }
 :root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
 :root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
 :root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn:hover,

@@ -31,6 +31,8 @@
   import Arcade from './features/games/Arcade.svelte';
   import AchievementToast from './features/play/AchievementToast.svelte';
   import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
+  import { fade } from 'svelte/transition';
+  import { slideFrom, motionMs } from './ui/motion.ts';
   import Drills from './features/drills/Drills.svelte';
   import MockExam from './features/challenge/MockExam.svelte';
   import NavIcon from './ui/NavIcon.svelte';
@@ -50,6 +52,8 @@
   const courseRoute = $derived(route.name === 'player' || route.name === 'unit' || route.name === 'exercise' || route.name === 'challenge' || route.name === 'cards' || route.name === 'sheet' || route.name === 'exam');
   let drawerOpen = $state(false);
   let profileMenuOpen = $state(false);
+  // The header gets a shadow once the page moves under it.
+  let scrolled = $state(false);
 
   const profileLabel = $derived(app.settings.profileName.trim() || t('profile.defaultName'));
   const initials = $derived(profileLabel.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toLocaleUpperCase());
@@ -148,7 +152,10 @@
   const scrollByHash = new Map<string, number>();
   let wentBack = false;
   onMount(() => {
-    const remember = () => scrollByHash.set(location.hash, window.scrollY);
+    const remember = () => {
+      scrollByHash.set(location.hash, window.scrollY);
+      scrolled = window.scrollY > 4;
+    };
     const back = () => (wentBack = true);
     // A tap outside the profile menu closes it.
     const outside = (event: PointerEvent) => {
@@ -199,7 +206,7 @@
 
 <div class="cf-app" class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
   {#if !app.focusMode}
-    <header class="cf-header">
+    <header class="cf-header" class:scrolled>
       <div class="cf-header-inner">
         <div class="cf-header-left">
           <button
@@ -216,6 +223,10 @@
             <span>{t('app.name')}</span>
           </a>
           <ExploreMenu />
+          <a class="cf-head-link" class:active={isGamesRoute(route)} href="#/games" aria-current={isGamesRoute(route) ? 'page' : undefined}>
+            <NavIcon name="games" size={20} />
+            <span>{t('games.nav')}</span>
+          </a>
           <div class="cf-search"><SearchBox /></div>
         </div>
 
@@ -243,11 +254,13 @@
   {/if}
 
   {#if drawerOpen && !app.focusMode}
-    <div class="cf-overlay" role="presentation" onclick={closeDrawer}></div>
+    <div class="cf-overlay" role="presentation" onclick={closeDrawer} transition:fade={{ duration: motionMs(220) }}></div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_element_to_interactive_role -->
     <aside
       bind:this={drawerEl}
       class="cf-drawer"
+      in:slideFrom={{ duration: motionMs(320) }}
+      out:slideFrom={{ duration: motionMs(200) }}
       role="dialog"
       aria-modal="true"
       aria-label={t('nav.label')}
