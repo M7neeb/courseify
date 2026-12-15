@@ -14,6 +14,7 @@ import { applyCard, daysRightFromLog } from './srs.ts';
 import { makeTrashed, purgeExpired } from './trash.ts';
 import { CATALOG } from './catalog.ts';
 import { validateCourse } from './validate.ts';
+import { applyEdit, type QuestionEdit } from './editQuestion.ts';
 import {
   MASTERY,
   applyOutcome,
@@ -234,6 +235,24 @@ export async function resetCourseSettings(courseId: string): Promise<void> {
 }
 
 /** Saves a course. If it already exists its content is replaced and progress is kept. */
+/**
+ * Saves a hand-made fix to one question (see editQuestion.ts) and drops its report, since the
+ * problem is fixed. Returns null, or why the edit was not saved.
+ */
+export function saveQuestionEdit(courseId: string, questionId: string, lang: string, edit: QuestionEdit): string | null {
+  const current = getCourse(courseId);
+  if (!current) return 'missing';
+  const result = applyEdit($state.snapshot(current) as Course, questionId, lang, edit);
+  if (!result.ok) return result.error;
+  void saveCourse(result.course);
+  if (app.progress[courseId]?.reports?.[questionId]) {
+    void updateProgress(courseId, (p) => {
+      delete p.reports?.[questionId];
+    });
+  }
+  return null;
+}
+
 export async function saveCourse(course: Course): Promise<void> {
   await storage.saveCourse(course);
   // The course is back: an old copy in the trash must not overwrite it later. When the library had

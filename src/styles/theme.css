@@ -1472,3 +1472,11 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
   .block.quiz.has-attachments > .quiz-main { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
   .block.quiz.has-attachments > .quiz-attachments { grid-column: 2; grid-row: 1; }
 }
+
+/* Editing a question in place */
+.edit-q-line { margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; }
+.edit-q input[type='text'] { width: 100%; min-height: 40px; font: inherit; padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); }
+.edit-q-option { display: flex; align-items: center; gap: 0.6rem; }
+.edit-q-option input[type='radio'], .edit-q-option input[type='checkbox'] { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.edit-q-label { margin: 0.4rem 0 0; font-weight: 700; }
+.edit-q-error { margin: 0; color: var(--bad); }

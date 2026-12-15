@@ -10,10 +10,12 @@ import {
   moduleMasteryPercentFor,
   recordActivity,
   recordMasteryAttempt,
+  saveQuestionEdit,
   updateProgress,
   updateSettings
 } from './state.svelte.ts';
 import { answerInTest, skillIndex, skillPoints, skillTitle } from './mastery.ts';
+import { editValues, findQuestion, isEditable } from './editQuestion.ts';
 import type { BlockContext } from './types.ts';
 
 export interface StudyItem {
@@ -104,6 +106,13 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
       });
     },
     isReported: (qid) => app.progress[courseId]?.reports?.[qid] !== undefined,
+    editableQuestion: (qid) => {
+      const q = course ? findQuestion(course, qid) : undefined;
+      return q && isEditable(q) ? editValues(q, settings.questionLanguage) : null;
+    },
+    editQuestion: (qid, edit) => {
+      return saveQuestionEdit(courseId, qid, settings.questionLanguage, edit);
+    },
     skillIdFor: (qid) => questionSkills.get(qid) ?? item.lessonId,
     skillTitleFor: (sid) => (course ? skillTitle(course, sid) : sid),
     getSkillMastery: (sid) => app.mastery[courseId]?.skills[sid],

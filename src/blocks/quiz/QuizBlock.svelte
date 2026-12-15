@@ -5,6 +5,7 @@
   import { guessCovered } from '../../core/reflect.ts';
   import HotspotPicture from './HotspotPicture.svelte';
   import ReportQuestion from './ReportQuestion.svelte';
+  import EditQuestion from './EditQuestion.svelte';
   import CodeExercise from '../../ui/code/CodeExercise.svelte';
   import SqlExercise from '../../ui/sql/SqlExercise.svelte';
   import TraceTable from './TraceTable.svelte';
@@ -953,7 +954,7 @@
 
     </article>
     {#if !pretest && !exam}
-      {#key current.id}<ReportQuestion {ctx} questionId={current.id} />{/key}
+      {#key current.id}<ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
     {/if}
 
     <div class="quiz-bar">

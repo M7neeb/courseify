@@ -53,6 +53,8 @@
       getAnswer: () => undefined,
       recordAnswer: () => {},
       reportQuestion: undefined,
+      editableQuestion: undefined,
+      editQuestion: undefined,
       recordMasteryAttempt: (attempt) => {
         if (duel) duel = answer(duel, attempt.correct);
       }

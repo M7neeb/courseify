@@ -1,6 +1,7 @@
 // All shared data shapes live here. Content (Course) is read-only; user data
 // (progress, settings, library meta) is stored separately and refers to content by stable ids.
 
+import type { QuestionEdit } from './editQuestion.ts';
 import type { LbAccount } from './leaderboard/account.ts';
 import type { ArcadeRecord } from './arcade.ts';
 
@@ -706,6 +707,10 @@ export interface BlockContext {
   reportQuestion?(questionId: string, report: QuestionReport | null): void;
   /** Whether a question is flagged. */
   isReported?(questionId: string): boolean;
+  /** The question as shown, for the edit form; null when it cannot be edited here. */
+  editableQuestion?(questionId: string): QuestionEdit | null;
+  /** Saves a hand-made fix to a question; returns null, or why it was not saved. */
+  editQuestion?(questionId: string, edit: QuestionEdit): string | null;
   /** Display name of a skill, for the results screen. */
   skillTitleFor(skillId: string): string;
   getSkillMastery(skillId: string): SkillMastery | undefined;
