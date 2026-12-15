@@ -2735,5 +2735,7 @@
   "duel.leave": "Stop",
   "quiz.tryAgainNoHint": "Not quite - try again",
   "duel.gotIt": "Right, one point.",
-  "duel.missed": "Wrong, no point. You can still try until you find the answer."
+  "duel.missed": "Wrong, no point. You can still try until you find the answer.",
+  "srs.locked": "Locked in: {n} of {m} questions",
+  "srs.lockedHint": "A question is locked in once you answer it right on {days} separate days. Until then it comes back within a week."
 }

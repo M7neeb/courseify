@@ -778,6 +778,9 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-today-review, .cf-today { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
 .cf-today-review h2, .cf-today h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
 .cf-today-review p, .cf-today p { margin: 0.15rem 0; }
+.cf-locked { margin-top: 0.5rem; max-width: 34rem; }
+.cf-locked-track { display: block; height: 6px; margin: 0.3rem 0; border-radius: 3px; background: var(--line); overflow: hidden; }
+.cf-locked-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .cf-today-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .cf-challenge-card { margin-top: 1rem; }
 .cf-challenge-points { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }

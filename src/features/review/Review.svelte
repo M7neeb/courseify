@@ -4,7 +4,7 @@
   // wrong). Each practice run is frozen when it starts, so answering never reshuffles it.
   import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { groupMistakes, indexQuestions, listMistakes, mistakesToBlock, type MistakeEntry } from '../../core/mistakes.ts';
-  import { dueCards, examBoost, reviewedToday, todayQueue, type DueCard } from '../../core/srs.ts';
+  import { STICK_DAYS, dueCards, examBoost, reviewedToday, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
   import { examFocus } from '../../core/goals.ts';
   import { dayKey } from '../../core/activity.ts';
   import { studyContext } from '../../core/studyContext.ts';
@@ -29,6 +29,17 @@
     const due = dueCards(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
+
+  // Questions answered right on enough separate days, over every course.
+  const locked = $derived(
+    app.courses.reduce(
+      (sum, course) => {
+        const s = sticking(app.mastery[course.id]);
+        return { stuck: sum.stuck + s.stuck, started: sum.started + s.started };
+      },
+      { stuck: 0, started: 0 }
+    )
+  );
 
   function startMistakes(entries: MistakeEntry[]) {
     session = [...entries];
@@ -139,6 +150,13 @@
           {t('review.doneToday', { done: queue.done, limit: queue.limit })}
           {#if queue.waiting > 0}<span> {t('review.waiting', { n: queue.waiting })}</span>{/if}
         </p>
+        {#if locked.started > 0}
+          <div class="cf-locked" data-testid="review-locked">
+            <p class="cf-small"><strong>{t('srs.locked', { n: locked.stuck, m: locked.started })}</strong></p>
+            <span class="cf-locked-track" aria-hidden="true"><span style={`width: ${(locked.stuck / locked.started) * 100}%`}></span></span>
+            <p class="cf-muted cf-small">{t('srs.lockedHint', { days: STICK_DAYS })}</p>
+          </div>
+        {/if}
       </div>
       {#if queue.cards.length > 0}
         <button type="button" class="cf-btn cf-btn-primary" onclick={() => startDue(queue.cards)}>{t('review.startToday')}</button>

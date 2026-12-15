@@ -9,7 +9,7 @@
   import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
   import { courseAccent } from '../../core/home.ts';
-  import { isFading } from '../../core/srs.ts';
+  import { STICK_DAYS, isFading, sticking } from '../../core/srs.ts';
   import { lessonDigest, unitKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
   import type { Lesson, MasteryTier } from '../../core/types.ts';
@@ -276,6 +276,7 @@
               <div class="cf-practice-text">
                 <span class="cf-practice-title">{lesson.title}</span>
                 <span class="cf-muted cf-small">{tierName(tier)}{#if fading(skillId)}<span class="cf-review-soon">{t('srs.reviewSoon')}</span>{/if}</span>
+                {#if sticking(mastery, skillId).started > 0}<span class="cf-small cf-muted" data-testid="skill-locked" title={t('srs.lockedHint', { days: STICK_DAYS })}>{t('srs.locked', { n: sticking(mastery, skillId).stuck, m: sticking(mastery, skillId).started })}</span>{/if}
                 {#if tier !== 'mastered'}<span class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(total), m: total })}</span>{/if}
                 {#if extra}
                   {@const memory = memoryOf(skillId)}

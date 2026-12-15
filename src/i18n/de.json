@@ -2735,5 +2735,7 @@
   "duel.leave": "Beenden",
   "quiz.tryAgainNoHint": "Nicht ganz - versuche es erneut",
   "duel.gotIt": "Richtig, ein Punkt.",
-  "duel.missed": "Falsch, kein Punkt. Du kannst weiter probieren, bis du die Antwort findest."
+  "duel.missed": "Falsch, kein Punkt. Du kannst weiter probieren, bis du die Antwort findest.",
+  "srs.locked": "Sitzt: {n} von {m} Fragen",
+  "srs.lockedHint": "Eine Frage sitzt, wenn du sie an {days} verschiedenen Tagen richtig beantwortest. Bis dahin kommt sie spätestens nach einer Woche wieder."
 }
