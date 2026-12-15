@@ -1,9 +1,10 @@
 <script lang="ts">
-  // The learner sidebar: "My stuff" and "My account" groups with a
-  // blue bar on the current page. Shared by every learner screen so the navigation never moves.
+  // The learner sidebar: "My stuff" and "My account" groups with the
+  // current page highlighted. Shared by every learner screen so the navigation never moves.
   import { app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
   import { isGamesRoute } from '../core/gamesArea.ts';
+  import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
   const reviewCount = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage).length);
@@ -12,26 +13,26 @@
     {
       key: 'home.nav.myStuff',
       links: [
-        { route: 'home', href: '#/home', key: 'home.nav.courses' },
-        { route: 'review', href: '#/review', key: 'home.nav.review' },
-        { route: 'library', href: '#/library', key: 'home.nav.library' },
-        { route: 'drills', href: '#/drills', key: 'drills.nav' },
-        { route: 'games', href: '#/games', key: 'games.nav' }
+        { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.courses' },
+        { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
+        { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
+        { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
+        { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' }
       ]
     },
     {
       key: 'home.nav.newCourses',
       links: [
-        { route: 'prompt', href: '#/prompt', key: 'home.nav.create' },
-        { route: 'import', href: '#/import', key: 'home.nav.import' }
+        { route: 'prompt', href: '#/prompt', icon: 'create', key: 'home.nav.create' },
+        { route: 'import', href: '#/import', icon: 'import', key: 'home.nav.import' }
       ]
     },
     {
       key: 'home.nav.myAccount',
       links: [
-        { route: 'stats', href: '#/stats', key: 'home.nav.progress' },
-        { route: 'profile', href: '#/profile', key: 'home.nav.profile' },
-        { route: 'settings', href: '#/settings', key: 'home.nav.settings' }
+        { route: 'stats', href: '#/stats', icon: 'stats', key: 'home.nav.progress' },
+        { route: 'profile', href: '#/profile', icon: 'profile', key: 'home.nav.profile' },
+        { route: 'settings', href: '#/settings', icon: 'settings', key: 'home.nav.settings' }
       ]
     }
   ] as const;
@@ -45,7 +46,8 @@
         {@const current = link.route === 'games' ? isGamesRoute(app.route) : app.route.name === link.route}
         <li>
           <a href={link.href} class:active={current} aria-current={current ? 'page' : undefined}>
-            {t(link.key)}
+            <NavIcon name={link.icon} size={18} />
+            <span class="cf-learner-label">{t(link.key)}</span>
             {#if link.route === 'review' && reviewCount > 0}<span class="cf-count">{reviewCount}</span>{/if}
           </a>
         </li>
