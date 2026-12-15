@@ -8,8 +8,9 @@
   import StudyRecap from './StudyRecap.svelte';
   import StudyEmpty from './StudyEmpty.svelte';
   import { RoundKeeper } from './roundKeeper.svelte.ts';
-  import { gameTerms, newSeed, studyRecord } from './studyStore.svelte.ts';
-  import { MEMORY_PAIRS, dealMemory, flipCard, memoryDone, memoryMiss, pairOf, pickTerms, seededRng } from '../../core/studyGames.ts';
+  import { focusFor, gameTerms, newSeed, studyRecord } from './studyStore.svelte.ts';
+  import { focusOrder } from '../../core/termFocus.ts';
+  import { MEMORY_PAIRS, dealMemory, flipCard, memoryDone, memoryMiss, pairOf, seededRng } from '../../core/studyGames.ts';
   import { formatTime } from '../../core/arcade.ts';
   import { chess } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -22,7 +23,7 @@
       const all = gameTerms('memory', courseId, moduleId);
       // Short meanings fit a card on a phone; long ones only when there aren't enough short ones.
       const short = all.filter((x) => x.clue.length <= MEMORY_CLUE);
-      const terms = pickTerms(short.length >= MEMORY_PAIRS ? short : all, MEMORY_PAIRS, rng);
+      const terms = focusOrder(short.length >= MEMORY_PAIRS ? short : all, focusFor(courseId), rng).slice(0, MEMORY_PAIRS);
       if (terms.length < 2) return null;
       return { courseId, ...(moduleId ? { moduleId } : {}), terms, help, ms: 0, at: new Date().toISOString(), memory: dealMemory(terms.length, rng) };
     },

@@ -310,3 +310,38 @@ test('the study games fit a 360 pixel wide phone without sideways scrolling', as
     expect(wide, game || 'hub').toBeLessThanOrEqual(0);
   }
 });
+
+test('Hangman: a lost term is marked to review and comes back first, until it is won', async ({ page }) => {
+  const errors = watchErrors(page);
+  await importCourse(page);
+  await page.goto('./#/games/hangman');
+  const miss = async (term: { letters: string }) => {
+    for (const ch of [...'QXJYVZKWPFBCGM'].filter((c) => !term.letters.includes(c)).slice(0, 7)) await page.locator(`[data-key="${ch}"]`).click();
+  };
+  const solve = async (term: { letters: string }) => {
+    for (const ch of new Set(term.letters)) await page.locator(`[data-key="${ch}"]`).click();
+  };
+
+  const lost = (await currentRound(page, 'hangman')).terms[0];
+  await miss(lost);
+  await expect(page.getByTestId('hangman-result')).toContainText(`The term was ${lost.term}`);
+  await expect(page.getByTestId('study-recap').getByTestId('study-due')).toHaveText('To review');
+  expect((await study(page)).missed['elektrotechnik-grundlagen']).toEqual([lost.id]);
+
+  // Never the same term twice running, so another one comes between.
+  await page.getByRole('button', { name: 'Next term' }).click();
+  await expect.poll(async () => (await study(page)).hangman.current?.terms[0].id).not.toBe(lost.id);
+  const other = (await study(page)).hangman.current.terms[0];
+  await solve(other);
+  await expect(page.getByTestId('hangman-result')).toContainText('Got it!');
+  await expect(page.getByTestId('study-recap').getByTestId('study-due')).toHaveCount(0);
+
+  // Then the lost term is dealt again; winning it clears the mark, and it survives a reload in between.
+  await page.getByRole('button', { name: 'Next term' }).click();
+  await expect.poll(async () => (await study(page)).hangman.current?.terms[0].id).toBe(lost.id);
+  await page.reload();
+  await solve(lost);
+  await expect(page.getByTestId('hangman-result')).toContainText('Got it!');
+  await expect.poll(async () => (await study(page)).missed).toBeUndefined();
+  expect(errors).toEqual([]);
+});

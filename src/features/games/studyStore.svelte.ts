@@ -5,6 +5,7 @@ import { app, courseSettings, displayTitle } from '../../core/state.svelte.ts';
 import { MIN_TERMS, studyTerms, termsFor, type StudyGame, type StudyTerm } from '../../core/studyTerms.ts';
 import { emptyStudy, type StudyRecord } from '../../core/studyRecord.ts';
 import { arcadeRecord, saveArcade } from '../play/chessStore.svelte.ts';
+import { weakLessons, type Focus } from '../../core/termFocus.ts';
 import type { Course } from '../../core/types.ts';
 
 export function studyRecord(): StudyRecord {
@@ -49,6 +50,13 @@ export function startingChoice(game: StudyGame, choices: readonly CourseChoice[]
   const last = choices.find((c) => c.id === rec.course);
   if (last) return last.units.some((u) => u.id === rec.module) ? { courseId: last.id, moduleId: rec.module } : { courseId: last.id };
   return choices[0] ? { courseId: choices[0].id } : undefined;
+}
+
+/** What to practise in a course: lessons with reviews due or wrong answers, and terms lost in a game. */
+export function focusFor(courseId: string): Focus {
+  const course = app.courses.find((c) => c.id === courseId);
+  const lessons = course ? weakLessons(course, app.mastery[courseId], app.progress[courseId]) : new Set<string>();
+  return { lessons, missed: new Set(studyRecord().missed?.[courseId] ?? []) };
 }
 
 /** A random number seed for a new round. */

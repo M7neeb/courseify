@@ -4,6 +4,7 @@
 import { onDestroy, onMount } from 'svelte';
 import { recordStudy, type StudyRound } from '../../core/studyRecord.ts';
 import type { StudyGame } from '../../core/studyTerms.ts';
+import { noteResult } from '../../core/termFocus.ts';
 import { CATALOG_INFO } from '../../core/catalogEntries.ts';
 import { report } from '../leaderboard/leaderboard.svelte.ts';
 import { courseChoices, saveStudy, startingChoice, studyRecord, type CourseChoice } from './studyStore.svelte.ts';
@@ -116,6 +117,14 @@ export class RoundKeeper {
     if (!r || this.end) return;
     this.bank();
     const { next, newBest } = recordStudy(studyRecord(), this.game, { won, help: r.help, ms: r.ms, ...extra });
+    // A word lost in a one-word game is dealt first next time, until it is won without help.
+    const word = r.terms.length === 1 ? r.terms[0] : undefined;
+    if (word) {
+      const missed = { ...next.missed, [r.courseId]: noteResult(next.missed?.[r.courseId], word.id, won, r.help) };
+      if (missed[r.courseId]!.length === 0) delete missed[r.courseId];
+      next.missed = missed;
+      if (Object.keys(missed).length === 0) delete next.missed;
+    }
     this.end = { won, ms: r.ms, newBest, ...(extra.moves !== undefined ? { moves: extra.moves } : {}) };
     await saveStudy(next, true);
     // Only courses that come with the app count: everyone has the same terms there.

@@ -745,6 +745,7 @@ html:root[data-area='games'][data-area] {
 .cf-study-recap dl { margin: 0; display: grid; gap: 1px; background: var(--g-line); border-radius: 8px; overflow: hidden; }
 .cf-study-recap dl > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 12px; padding: 10px 14px; background: var(--g-panel); }
 .cf-study-recap dt { font-weight: 800; overflow-wrap: anywhere; }
+.cf-study-due { display: inline-block; margin-left: 4px; padding: 0 6px; border: 1px solid var(--g-warn); border-radius: 4px; color: var(--g-warn); font-size: 0.75rem; font-weight: 700; vertical-align: 0.1em; white-space: nowrap; }
 .cf-study-recap dd { margin: 0; color: var(--g-muted); line-height: 1.45; }
 .cf-study-recap dd a { margin-left: 6px; color: var(--g-go-hover); font-weight: 700; white-space: nowrap; }
 .cf-study-empty { display: grid; gap: 8px; padding: 16px; background: var(--g-panel); border-radius: 8px; width: min(100%, 520px); }

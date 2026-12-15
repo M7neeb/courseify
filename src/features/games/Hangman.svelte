@@ -9,8 +9,9 @@
   import StudyEmpty from './StudyEmpty.svelte';
   import LetterKeys from './LetterKeys.svelte';
   import { RoundKeeper } from './roundKeeper.svelte.ts';
-  import { gameTerms, langOf, newSeed, studyRecord } from './studyStore.svelte.ts';
-  import { HANGMAN_MISSES, hangmanMask, hangmanMisses, hangmanWon, hintLetter, keyboardRows, seededRng, shuffle, type LetterMark } from '../../core/studyGames.ts';
+  import { focusFor, gameTerms, langOf, newSeed, studyRecord } from './studyStore.svelte.ts';
+  import { focusOrder } from '../../core/termFocus.ts';
+  import { HANGMAN_MISSES, hangmanMask, hangmanMisses, hangmanWon, hintLetter, keyboardRows, seededRng, type LetterMark } from '../../core/studyGames.ts';
   import { typingIn } from '../../ui/keys.ts';
   import { chess } from '../play/chessStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -21,7 +22,7 @@
     (courseId, moduleId, help) => {
       const terms = gameTerms('hangman', courseId, moduleId);
       const pool = terms.length > 1 ? terms.filter((x) => x.id !== previous) : terms;
-      const term = shuffle(pool, seededRng(newSeed()))[0];
+      const term = focusOrder(pool, focusFor(courseId), seededRng(newSeed()))[0];
       if (!term) return null;
       return { courseId, ...(moduleId ? { moduleId } : {}), terms: [term], help, ms: 0, at: new Date().toISOString(), tried: [] };
     },
