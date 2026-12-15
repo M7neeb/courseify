@@ -32,6 +32,7 @@
   import { dismissReport, goals, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
   import { previousDay } from '../../core/activity.ts';
   import { t } from '../../i18n/i18n.ts';
+  import CountUp from '../../ui/CountUp.svelte';
 
   /** Unit rows shown before "See all" reveals the rest. */
   const MODULE_LIMIT = 5;
@@ -176,7 +177,7 @@
     <div class="cf-streak-stats">
       <span class="cf-streak-count">
         <span class="cf-flame"><NavIcon name="flame" size={22} /></span>
-        <strong>{weeks}</strong>
+        <strong><CountUp id="home.weeks" value={weeks} /></strong>
         <span class="cf-streak-unit">{t('home.weekStreakUnit')}</span>
       </span>
       <span class="cf-level">
@@ -212,9 +213,9 @@
     <div class="cf-profile-side">
       <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'profile' })}>{t('home.editProfile')}</button>
       <div class="cf-profile-stats">
-        <span class="cf-points" title={t('home.energyPoints')}>{stats.totalXp.toLocaleString(app.settings.uiLanguage)}</span>
-        <span class="cf-stat" title={t('mastery.tier.mastered')}><MasteryIcon tier="mastered" size={16} />{masteredCount}</span>
-        <span class="cf-stat" title={t('home.badge.familiar')}><MasteryIcon tier="familiar" size={16} />{familiarCount}</span>
+        <span class="cf-points" title={t('home.energyPoints')}><CountUp id="home.xp" value={stats.totalXp} format={(n) => n.toLocaleString(app.settings.uiLanguage)} /></span>
+        <span class="cf-stat" title={t('mastery.tier.mastered')}><MasteryIcon tier="mastered" size={16} /><CountUp id="home.mastered" value={masteredCount} /></span>
+        <span class="cf-stat" title={t('home.badge.familiar')}><MasteryIcon tier="familiar" size={16} /><CountUp id="home.familiar" value={familiarCount} /></span>
       </div>
     </div>
   </div>

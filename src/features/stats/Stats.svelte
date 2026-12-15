@@ -20,6 +20,7 @@
     void syncWeek();
     void syncMilestones(false);
   });
+  import CountUp from '../../ui/CountUp.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   const today = $derived(dayKey(new Date(clock.now)));
@@ -134,13 +135,13 @@
   <div class="cf-stat-grid">
     <div class="cf-stat-tile cf-stat-wide">
       <p class="cf-stat-label">{t('stats.overallMastery')}</p>
-      <p class="cf-stat-value">{everything.percent}%</p>
+      <p class="cf-stat-value"><CountUp id="stats.percent" value={everything.percent} format={(n) => n + '%'} /></p>
       {@render tierBar(everything, t('stats.overallMastery'))}
       <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
     </div>
     <div class="cf-stat-tile">
       <p class="cf-stat-label">{t('stats.skillsMastered')}</p>
-      <p class="cf-stat-value"><MasteryIcon tier="mastered" size={24} /> {everything.counts.mastered}</p>
+      <p class="cf-stat-value"><MasteryIcon tier="mastered" size={24} /> <CountUp id="stats.mastered" value={everything.counts.mastered} /></p>
       <p class="cf-muted cf-small">{t('stats.proficientLine', { n: proficientUp(everything), total: everything.total })}</p>
     </div>
     <div class="cf-stat-tile">
@@ -150,7 +151,7 @@
     </div>
     <div class="cf-stat-tile">
       <p class="cf-stat-label">{t('stats.level')} {stats.level}</p>
-      <p class="cf-stat-value">{stats.totalXp} {t('stats.xp')}</p>
+      <p class="cf-stat-value"><CountUp id="stats.xp" value={stats.totalXp} /> {t('stats.xp')}</p>
       <span class="cf-progress cf-progress-full" role="progressbar" aria-valuenow={stats.totalXp} aria-valuemin={levelBase} aria-valuemax={levelNext} aria-label={`${t('stats.level')} ${stats.level}`}>
         <span style:width={levelPercent + '%'}></span>
       </span>

@@ -1510,3 +1510,4 @@ dialog.quiz-attachment-sheet:not([open]) { opacity: 0; translate: 0 32px; }
 dialog.cf-keys::backdrop { transition: opacity var(--dur-medium) var(--ease-out), overlay var(--dur-medium) allow-discrete, display var(--dur-medium) allow-discrete; }
 dialog.cf-keys:not([open])::backdrop { opacity: 0; }
 @starting-style { dialog.cf-keys[open]::backdrop { opacity: 0; } }
+.cf-countup { font-variant-numeric: tabular-nums; }

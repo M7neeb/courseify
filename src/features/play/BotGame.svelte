@@ -22,6 +22,7 @@
   import { app, navigate } from '../../core/state.svelte.ts';
   import type { SavedGame } from '../../core/types.ts';
   import { bestMoveFor, botAcceptsDraw, botMove, chess, deleteGame, gameById, newGameId, saveFinishedGame, saveGame } from './chessStore.svelte.ts';
+  import { prefersLessMotion } from '../../ui/motion.ts';
   import { newGame as engineNewGame } from '../../ui/chess/stockfish.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -188,7 +189,7 @@
 
   /** Counts a number up (or down) to its new value, the way the rating moves after a game. */
   function countUp(node: HTMLElement, { from, to }: { from: number; to: number }) {
-    if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (from === to || prefersLessMotion()) return;
     const started = performance.now();
     const ms = 900;
     let raf = 0;
