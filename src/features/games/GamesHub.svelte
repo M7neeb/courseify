@@ -207,6 +207,16 @@
       </div>
       <a class="btn primary" href="#/games/boss">{t('arcade.play')}</a>
     </article>
+    <article class="cf-arcade-card" aria-labelledby="cf-card-duel" data-testid="card-duel">
+      <a class="cf-arcade-card-art" href="#/games/duel" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 60 60"><g class="cf-art-duel"><rect class="a" x="6" y="14" width="20" height="32" rx="3" /><rect class="b" x="34" y="14" width="20" height="32" rx="3" /><path class="vs" d="M27 24l3 12 3-12" /></g></svg>
+      </a>
+      <div class="cf-arcade-card-text">
+        <h2 id="cf-card-duel">{t('duel.title')}</h2>
+        <p>{t('duel.text')}</p>
+      </div>
+      <a class="btn primary" href="#/games/duel">{t('arcade.play')}</a>
+    </article>
     {#each studyGames as g (g.id)}
       <article class="cf-arcade-card" aria-labelledby={'cf-card-' + g.id} data-testid={'card-' + g.id}>
         <a class="cf-arcade-card-art" href={'#/games/' + g.id} tabindex="-1" aria-hidden="true">

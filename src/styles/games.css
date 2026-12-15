@@ -1118,3 +1118,27 @@ html:root[data-area='games'][data-area] {
 .cf-art-boss .hp { fill: var(--g-bad); }
 .cf-art-boss .eye { fill: var(--g-text); }
 @media (prefers-reduced-motion: reduce) { .cf-boss-hp-fill { transition: none; } }
+
+/* ---------- Quiz duel ---------- */
+.cf-duel-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; width: min(100%, 560px); }
+.cf-duel-names label { display: grid; gap: 4px; font-weight: 700; }
+.cf-duel-names input { min-height: 44px; }
+.cf-duel-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 560px); }
+.cf-duel-side { display: grid; gap: 6px; padding: 12px 14px; background: var(--g-panel); border-radius: 8px; border: 2px solid transparent; transition: border-color 0.2s; }
+.cf-duel-side.turn { border-color: var(--g-go); }
+.cf-duel-name { font-weight: 700; overflow-wrap: anywhere; }
+.cf-duel-points { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.cf-duel-marks { display: flex; gap: 4px; }
+.cf-duel-marks span { width: 12px; height: 12px; border-radius: 3px; background: var(--g-raised); }
+.cf-duel-marks span.r { background: var(--g-go); }
+.cf-duel-marks span.w { background: var(--g-bad); }
+.cf-duel-handoff { display: grid; gap: 12px; justify-items: start; padding: 24px 16px; background: var(--g-panel); border-radius: 8px; width: min(100%, 560px); }
+.cf-duel-handoff p { margin: 0; }
+.cf-duel-pass { font-size: 1.3rem; font-weight: 800; }
+.cf-duel-stop { align-self: start; }
+.cf-art-duel .a { fill: var(--g-go); }
+.cf-art-duel .b { fill: var(--g-warn); }
+.cf-art-duel .vs { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .cf-duel-side { transition: none; } }
+.cf-duel-verdict { margin: 0; font-weight: 800; color: var(--g-bad); }
+.cf-duel-verdict.r { color: var(--g-go); }
