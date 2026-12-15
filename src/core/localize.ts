@@ -135,3 +135,28 @@ export function blockLanguages(blocks: Block[]): Lang[] {
   }
   return LANGS.filter((lang) => found.has(lang));
 }
+
+/** A document a set of exam tasks refers to (Anlage): a customer letter, a data sheet, a table. */
+export interface Attachment {
+  title: string;
+  /** Markdown; tables are the usual case. */
+  body: string;
+}
+
+/**
+ * The attachments of a quiz block in the chosen language. Entries without a title or a body are
+ * left out, so a half-written attachment never shows as an empty pane.
+ */
+export function resolveAttachments(block: Block, lang: Lang): Attachment[] {
+  if (!Array.isArray(block.attachments)) return [];
+  const out: Attachment[] = [];
+  for (const raw of block.attachments as unknown[]) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const a = raw as Record<string, unknown>;
+    const localized = langEntry(a.i18n, lang);
+    const title = pick(localized?.title, a.title);
+    const body = pick(localized?.body, a.body);
+    if (title && body) out.push({ title, body });
+  }
+  return out;
+}

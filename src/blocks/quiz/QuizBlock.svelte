@@ -10,7 +10,8 @@
   import TraceTable from './TraceTable.svelte';
   import ShellExercise from '../../ui/shell/ShellExercise.svelte';
   import { renderMarkdown } from '../../core/markdown.ts';
-  import { rationaleFor, resolveQuestions } from '../../core/localize.ts';
+  import { rationaleFor, resolveAttachments, resolveQuestions } from '../../core/localize.ts';
+  import QuizAttachments from './QuizAttachments.svelte';
   import { TIER_ORDER, tierForPoints } from '../../core/mastery.ts';
   import { playCelebrate, playCorrect, playWrong } from '../../ui/sound.ts';
   import Celebrate from '../../ui/Celebrate.svelte';
@@ -22,6 +23,7 @@
 
   // Questions are resolved for the chosen question language before anything is rendered or graded.
   const questions = $derived(resolveQuestions(block, ctx.questionLanguage));
+  const attachments = $derived(resolveAttachments(block, ctx.questionLanguage));
   const lang = $derived(typeof block.language === 'string' ? block.language : undefined);
   // A warm-up (pretest) quiz: guess before the lesson. One guess per question, the answer is shown
   // straight away, and nothing is saved - it never counts for mastery or review.
@@ -560,7 +562,9 @@
   <span class="option-text">{#each codeParts(text) as part, i (i)}{#if part.code}<code>{part.text}</code>{:else}{part.text}{/if}{/each}</span>
 {/snippet}
 
-<section class="block quiz" {lang} bind:this={root}>
+<section class="block quiz" class:has-attachments={attachments.length > 0} {lang} bind:this={root}>
+  {#if attachments.length > 0 && !hidden}<QuizAttachments items={attachments} />{/if}
+  <div class="quiz-main">
   {#if hidden}
     <!-- Warm-ups are switched off in Settings. -->
   {:else if finished && pretest}
@@ -986,4 +990,5 @@
       </div>
     </div>
   {/if}
+  </div>
 </section>

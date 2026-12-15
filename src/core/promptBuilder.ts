@@ -641,6 +641,9 @@ function questionRules(s: PromptSettings): string {
       : '',
     s.examOperators && s.purpose === 'exam'
       ? 'Use the task verbs of German exams ("Operatoren") in the question wording where they fit: nennen, beschreiben, erklären, erläutern, berechnen, vergleichen, beurteilen. Spread the three requirement levels (Anforderungsbereiche I reproduce, II apply, III evaluate) across every unit.'
+      : '',
+    s.purpose === 'exam'
+      ? 'Where the real exam gives documents to work from (a customer letter, a data sheet, a price list, a table of measurements), add them to the quiz, module-test or final-exam block as "attachments": [ { "title": "Customer letter", "body": "<markdown; tables welcome>" } ]. The questions then refer to them ("See attachment 1"). Write your own documents in that style; never copy real exam papers.'
       : ''
   ];
   return section('Questions', list(lines));

@@ -39,6 +39,7 @@ Flashcards: { "id": "m1-l1-b6", "type": "flashcards", "cards": [ { "front": "cue
 Quiz (last block of every lesson): { "id": "m1-l1-b7", "type": "quiz", "questions": [ Question ] }
 Warm-up (optional, first block of a lesson): { "id": "m1-l1-b0", "type": "quiz", "pretest": true, "questions": [ Question ] }
   Guess-first questions before the lesson; they give feedback but do not count for mastery.
+Attachments (optional, any quiz, unit test or final exam; for exam-style tasks): "attachments": [ { "title": "Customer letter", "body": "markdown, tables welcome", "i18n": { "de": { "title": "Kundenanschreiben", "body": "..." } } } ]. Shown next to the questions; questions refer to them as "attachment 1", "attachment 2".
 
 ModuleTest: { "id": "m1-test", "type": "module-test", "questions": [ Question ] }
 FinalExam: { "id": "final-exam", "type": "final-exam", "questions": [ Question ] }

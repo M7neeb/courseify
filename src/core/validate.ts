@@ -409,6 +409,15 @@ export function validateCourse(input: unknown): ValidationResult {
       } else {
         b.questions.forEach((q, i) => checkQuestion(q, `${path}.questions[${i}]`));
       }
+      if (b.attachments !== undefined) {
+        if (!Array.isArray(b.attachments)) warnings.push(`${path}.attachments: must be a list; ignored.`);
+        else
+          b.attachments.forEach((a, ai) => {
+            if (!isObject(a) || !isNonEmptyString(a.title) || !isNonEmptyString(a.body)) {
+              warnings.push(`${path}.attachments[${ai}]: needs a title and a body; it is skipped.`);
+            }
+          });
+      }
     } else if (type === 'flashcards') {
       if (!Array.isArray(b.cards) || b.cards.length === 0) {
         errors.push(`${path}.cards: need at least one flashcard.`);

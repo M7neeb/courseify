@@ -1464,3 +1464,11 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
   .cf-segmented { display: flex; width: 100%; }
   .cf-segmented button { flex: 1 1 0; min-width: 0; padding: 6px 6px; line-height: 1.2; font-size: 0.84rem; overflow-wrap: anywhere; hyphens: auto; }
 }
+
+/* A quiz with attachments (Anlagen): on wide screens the documents get their own column. */
+.quiz-main { display: contents; }
+@media (min-width: 1200px) {
+  .block.quiz.has-attachments { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .block.quiz.has-attachments > .quiz-main { display: block; grid-column: 1; grid-row: 1; min-width: 0; }
+  .block.quiz.has-attachments > .quiz-attachments { grid-column: 2; grid-row: 1; }
+}

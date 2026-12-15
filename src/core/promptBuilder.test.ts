@@ -296,3 +296,8 @@ test('the SQL example\'s model answer returns the Berlin rows from its own pract
   db.run(q.setup);
   assert.deepEqual(db.exec(q.answer)[0].values, [['Ana', 'Berlin'], ['Cem', 'Berlin']]);
 });
+
+test('exam courses are told how to add attachments; other courses are not', () => {
+  assert.ok(unitPrompt(settings({ purpose: 'exam' }), sample, 'm1', schema).includes('never copy real exam papers'));
+  assert.ok(!unitPrompt(settings({ purpose: 'understand' }), sample, 'm1', schema).includes('never copy real exam papers'));
+});

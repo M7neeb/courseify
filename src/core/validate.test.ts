@@ -316,3 +316,16 @@ test('a video clip with question stops validates; bad sources and times are repo
   assert.equal(r.ok, false);
   for (const part of ['.src:', '.poster:', '.captions:', 'questions[0].at:', 'questions[1]']) assert.ok(r.errors.some((e) => e.includes(part)), part);
 });
+
+test('quiz attachments need a title and a body, but a bad one only warns', () => {
+  const c = clone();
+  const quiz = c.modules.flatMap((m: { lessons: { blocks: { type: string }[] }[] }) => m.lessons.flatMap((l) => l.blocks)).find((b: { type: string }) => b.type === 'quiz');
+  quiz.attachments = [{ title: 'Data sheet', body: '| a | b |' }];
+  let r = validateCourse(c);
+  assert.equal(r.ok, true);
+  assert.equal(r.warnings.length, 0, r.warnings.join('\n'));
+  quiz.attachments = [{ title: 'No body' }];
+  r = validateCourse(c);
+  assert.equal(r.ok, true);
+  assert.ok(r.warnings.some((w) => w.includes('attachments[0]')));
+});
