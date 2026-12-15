@@ -7,6 +7,7 @@ import { MINES_LEVELS, type MinesBoard, type MinesLevel } from './minesweeper.ts
 import { SUDOKU_LEVELS, type SudokuLevel } from './sudoku.ts';
 import { mergeStudy, readStudy, type StudyRecord } from './studyRecord.ts';
 import { mergeDaily, readDaily, type CourseDaily } from './dailyChallenge.ts';
+import { mergeBoss, readBoss, type BossRecord } from './boss.ts';
 
 export interface MinesSave {
   level: MinesLevel;
@@ -74,6 +75,8 @@ export interface ArcadeRecord {
   blocky?: BlockyRecord;
   /** The daily course challenge: day -> course -> marks. */
   courseDaily?: CourseDaily;
+  /** Weekly bosses beaten: week -> courses. */
+  boss?: BossRecord;
 }
 
 export function emptyArcade(): ArcadeRecord {
@@ -187,6 +190,8 @@ export function mergeArcade(a: ArcadeRecord | undefined, b: ArcadeRecord | undef
   if (blocky) out.blocky = blocky;
   const courseDaily = mergeDaily(a.courseDaily, b.courseDaily);
   if (courseDaily) out.courseDaily = courseDaily;
+  const boss = mergeBoss(a.boss, b.boss);
+  if (boss) out.boss = boss;
   return out;
 }
 
@@ -281,6 +286,8 @@ export function readArcade(raw: unknown): ArcadeRecord | undefined {
   if (blocky) out.blocky = blocky;
   const courseDaily = readDaily(raw.courseDaily);
   if (courseDaily) out.courseDaily = courseDaily;
+  const boss = readBoss(raw.boss);
+  if (boss) out.boss = boss;
   return out;
 }
 
