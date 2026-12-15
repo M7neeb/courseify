@@ -1534,7 +1534,7 @@ dialog.cf-keys:not([open])::backdrop { opacity: 0; }
    title carries its view-transition-name from the list into the course page. Only runs where
    state.svelte.ts starts a view transition, which it skips when motion is reduced. */
 ::view-transition-group(*) { animation-duration: var(--dur-medium); animation-timing-function: var(--ease-out); }
-::view-transition-old(root) { animation: cf-page-out var(--dur-short) var(--ease-out) both; }
+::view-transition-old(root) { animation: cf-page-out var(--dur-medium) var(--ease-out) both; }
 ::view-transition-new(root) { animation: cf-page-in var(--dur-medium) var(--ease-out) both; }
 :root[data-nav='forward'] { --page-from: 28px; }
 :root[data-nav='back'] { --page-from: -28px; }
@@ -1581,3 +1581,9 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 @keyframes cf-moment-figure { from { opacity: 0; scale: 0.6; } }
 :root[data-reduce-motion='true'] .cf-moment-piece { display: none; }
 @media (prefers-reduced-motion: reduce) { .cf-moment-piece { display: none; } }
+/* A course title wraps differently in the list and in the course page; stretching one picture into
+   the other squashes the text. Keep both at their real size, pinned top left, and crossfade. */
+[style*='view-transition-name: course-'] { view-transition-class: course-title; }
+::view-transition-old(*.course-title), ::view-transition-new(*.course-title) {
+  width: auto; height: auto; object-fit: none; object-position: left top; inset: 0 auto auto 0;
+}
