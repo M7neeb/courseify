@@ -735,7 +735,7 @@
             {#if current.kind === 'written'}
               {t('quiz.writtenShort', { have: writtenCovered(current, draftOf(current)).length, need: writtenNeeded(current) })}
             {:else}
-              {partialMulti ? t('quiz.partial') : t('quiz.tryAgain')}
+              {partialMulti ? t('quiz.partial') : hintsAllowed ? t('quiz.tryAgain') : t('quiz.tryAgainNoHint')}
             {/if}
           </p>
           {#if currentRationale}
