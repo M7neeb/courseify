@@ -70,7 +70,7 @@
   "library.partOne": "1 Abschnitt",
   "library.partMany": "{n} Abschnitte",
   "import.title": "Import",
-  "import.intro": "Füge einen Kurs, ein einzelnes Modul, ein Backup oder eine Begriffsliste hinzu. Füge sie hier ein oder wähle eine Datei.",
+  "import.intro": "Füge einen Kurs, ein einzelnes Modul, ein Backup, eine Begriffsliste oder ein Anki-Deck (.apkg) hinzu. Füge sie hier ein oder wähle eine Datei.",
   "import.pickFile": "Datei wählen",
   "import.paste": "Oder hier einfügen",
   "import.pasteHint": "Füge eine Kursdatei ein (sie beginnt mit {) oder Begriffe wie:\nRAM - Arbeitsspeicher\nCPU - Prozessor",
@@ -2782,5 +2782,13 @@
   "editq.error.options": "Jede Antwort braucht einen Text.",
   "editq.error.answer": "Gib mindestens eine richtige Antwort an.",
   "editq.error.number": "Die richtige Antwort muss eine Zahl sein.",
-  "editq.error.other": "Diese Änderung ließ sich nicht speichern. Prüfe die Antworten und versuch es noch einmal."
+  "editq.error.other": "Diese Änderung ließ sich nicht speichern. Prüfe die Antworten und versuch es noch einmal.",
+  "import.anki.reading": "Anki-Deck wird gelesen...",
+  "import.anki.none": "Dieses Anki-Deck hat keine Karten mit Vorder- und Rückseite, aus denen Fragen werden können.",
+  "import.anki.failed": "Diese Datei ließ sich nicht als Anki-Deck lesen. Wähle in Anki Exportieren, dann Anki-Stapelpaket (.apkg), und versuch es noch einmal.",
+  "import.anki.leftOut": "Weggelassen: {cloze} Lückentext-Karten und {empty} Karten ohne Text auf einer Seite (nur Bilder oder Töne).",
+  "anki.export": "Als Anki-Deck speichern",
+  "anki.none": "Dieser Kurs hat keine Karteikarten oder Fragen mit kurzer Antwort für ein Anki-Deck.",
+  "anki.saved": "Das Anki-Deck wurde heruntergeladen. Öffne es in Anki, um es hinzuzufügen.",
+  "anki.help": "Macht ein Anki-Deck aus den Karteikarten des Kurses und seinen Fragen mit kurzer Antwort."
 }

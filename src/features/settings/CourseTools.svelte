@@ -1,9 +1,10 @@
 <script lang="ts">
   // Course tools in a course's settings: questions reported as faulty (with one prompt to fix them
   // all), the course's videos for offline use, and sharing the course as a file.
-  import { app, getCourse, navigate } from '../../core/state.svelte.ts';
+  import { app, courseSettings, getCourse, navigate } from '../../core/state.svelte.ts';
   import { fixQuestionsPrompt, reportedQuestions } from '../../core/reports.ts';
   import { shareCourse, shareCourseLink } from '../../ui/shareCourse.ts';
+  import { saveApkg } from '../../ui/ankiFile.ts';
   import { copyText } from '../../ui/clipboard.ts';
   import type { Course } from '../../core/types.ts';
   import { canSaveClips, courseClips, isSaved, removeClip, saveClip } from '../../core/offlineVideo.ts';
@@ -75,6 +76,13 @@
     shareNote = result === 'downloaded' ? t('share.downloaded') : '';
   }
 
+  async function anki() {
+    if (!course) return;
+    const data = $state.snapshot(course) as Course;
+    const ok = await saveApkg(data, courseSettings(data.id).questionLanguage, data.title).catch(() => false);
+    shareNote = ok ? t('anki.saved') : t('anki.none');
+  }
+
   async function shareLink() {
     if (!course) return;
     const data = $state.snapshot(course) as Course;
@@ -134,6 +142,7 @@
     <div class="row">
       <button type="button" class="btn" onclick={shareLink}>{t('share.link')}</button>
       <button type="button" class="btn" onclick={share}>{t('share.button')}</button>
+      <button type="button" class="btn" onclick={anki}>{t('anki.export')}</button>
     </div>
     {#if shareNote}<p class="small" role="status">{shareNote}</p>{/if}
   </fieldset>

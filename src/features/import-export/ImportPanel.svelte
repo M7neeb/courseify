@@ -7,6 +7,7 @@
   import { courseFromTerms, MIN_TERMS, parseTermList, type TermLanguage, type TermList } from '../../core/termList.ts';
   import type { Course } from '../../core/types.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import { openApkg } from '../../ui/ankiFile.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let text = $state('');
@@ -21,6 +22,9 @@
   let listTitle = $state('');
   let listLanguage = $state<TermLanguage>(app.settings.uiLanguage === 'de' ? 'de' : 'en');
   let fileName = '';
+  // What an Anki deck had that could not become terms (cloze and picture-only cards).
+  let ankiLeftOut = $state<{ cloze: number; empty: number } | null>(null);
+  let reading = $state(false);
 
   const errors = $derived(analysis?.kind === 'error' ? analysis.errors : mergeErrors);
   const warnings = $derived(analysis && analysis.kind !== 'error' ? analysis.warnings : []);
@@ -50,9 +54,36 @@
     const file = input.files?.[0];
     if (!file) return;
     fileName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-    text = await file.text();
     input.value = '';
+    ankiLeftOut = null;
+    if (/\.apkg$/i.test(file.name)) {
+      await readAnki(file);
+      return;
+    }
+    text = await file.text();
     check();
+  }
+
+  async function readAnki(file: File) {
+    done = null;
+    analysis = null;
+    termList = null;
+    mergeErrors = [];
+    reading = true;
+    try {
+      const deck = await openApkg(file);
+      if (deck.terms.length === 0) {
+        mergeErrors = [t('import.anki.none')];
+        return;
+      }
+      termList = { terms: deck.terms, separator: '\t', skipped: [], duplicates: deck.duplicates };
+      listTitle = deck.title || fileName;
+      ankiLeftOut = deck.cloze + deck.empty > 0 ? { cloze: deck.cloze, empty: deck.empty } : null;
+    } catch {
+      mergeErrors = [t('import.anki.failed')];
+    } finally {
+      reading = false;
+    }
   }
 
   async function commit() {
@@ -137,7 +168,7 @@
   <div class="row">
     <label class="btn file-button">
       {t('import.pickFile')}
-      <input type="file" accept=".json,application/json,.cpack,.txt,.csv,.tsv,text/plain,text/csv" onchange={onFile} hidden />
+      <input type="file" accept=".json,application/json,.cpack,.txt,.csv,.tsv,text/plain,text/csv,.apkg" onchange={onFile} hidden />
     </label>
   </div>
 
@@ -194,6 +225,8 @@
     </div>
   {/if}
 
+  {#if reading}<p class="muted" role="status">{t('import.anki.reading')}</p>{/if}
+
   {#if termList}
     {@const shown = termList.terms.slice(0, 5)}
     <div class="notice good term-list">
@@ -208,6 +241,9 @@
       {#if termList.terms.length > shown.length}<p class="muted small">{t('import.terms.more', { n: termList.terms.length - shown.length })}</p>{/if}
       {#if termList.skipped.length > 0}
         <p class="small">{t('import.terms.skipped', { n: termList.skipped.length, lines: termList.skipped.slice(0, 3).join(' · ') })}</p>
+      {/if}
+      {#if ankiLeftOut}
+        <p class="small" data-testid="anki-left-out">{t('import.anki.leftOut', { cloze: ankiLeftOut.cloze, empty: ankiLeftOut.empty })}</p>
       {/if}
       {#if termList.duplicates.length > 0}
         <p class="small">{t('import.terms.duplicates', { terms: termList.duplicates.slice(0, 5).join(', ') })}</p>

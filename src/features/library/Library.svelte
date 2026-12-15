@@ -1,8 +1,10 @@
 <script lang="ts">
   import { shareCourse, shareCourseLink } from '../../ui/shareCourse.ts';
+  import { saveApkg } from '../../ui/ankiFile.ts';
   import { entryModuleId, groupBySubject } from '../../core/home.ts';
   import {
     app,
+    courseSettings,
     displayTitle,
     moduleMasteryPercentFor,
     navigate,
@@ -128,6 +130,11 @@
   async function shareFromLibrary(course: Course) {
     const result = await shareCourse($state.snapshot(course) as Course, t('share.text', { title: displayTitle(course) }));
     if (result === 'downloaded') showToast(t('share.downloaded'));
+  }
+
+  async function ankiFromLibrary(course: Course) {
+    const ok = await saveApkg($state.snapshot(course) as Course, courseSettings(course.id).questionLanguage, displayTitle(course)).catch(() => false);
+    showToast(ok ? t('anki.saved') : t('anki.none'));
   }
 
   async function shareLinkFromLibrary(course: Course) {
@@ -260,6 +267,7 @@
                 <button type="button" onclick={() => navigate({ name: 'sheet', courseId: course.id })}>{t('sheet.title')}</button>
                 <button type="button" onclick={() => shareLinkFromLibrary(course)}>{t('share.link')}</button>
                 <button type="button" onclick={() => shareFromLibrary(course)}>{t('share.button')}</button>
+                <button type="button" onclick={() => ankiFromLibrary(course)}>{t('anki.export')}</button>
                 <button type="button" class="danger-text" onclick={() => remove(course)}>{t('library.delete')}</button>
               </div>
             </details>

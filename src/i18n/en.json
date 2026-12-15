@@ -70,7 +70,7 @@
   "library.partOne": "1 part",
   "library.partMany": "{n} parts",
   "import.title": "Import",
-  "import.intro": "Add a course, a single module, a full backup or a list of terms. Paste it here or choose a file.",
+  "import.intro": "Add a course, a single module, a full backup, a list of terms or an Anki deck (.apkg). Paste it here or choose a file.",
   "import.pickFile": "Choose file",
   "import.paste": "Or paste it here",
   "import.pasteHint": "Paste a course file (it starts with {), or terms like:\nRAM - Arbeitsspeicher\nCPU - Prozessor",
@@ -2782,5 +2782,13 @@
   "editq.error.options": "Every answer needs some text.",
   "editq.error.answer": "Give at least one right answer.",
   "editq.error.number": "The right answer has to be a number.",
-  "editq.error.other": "This change could not be saved. Check the answers and try again."
+  "editq.error.other": "This change could not be saved. Check the answers and try again.",
+  "import.anki.reading": "Reading the Anki deck...",
+  "import.anki.none": "This Anki deck has no cards with a front and a back that can become questions.",
+  "import.anki.failed": "This file could not be read as an Anki deck. In Anki, choose Export, then Anki Deck Package (.apkg), and try again.",
+  "import.anki.leftOut": "Left out: {cloze} cloze cards and {empty} cards without text on one side (pictures or sounds only).",
+  "anki.export": "Save as Anki deck",
+  "anki.none": "This course has no cards or short-answer questions to put in an Anki deck.",
+  "anki.saved": "The Anki deck was downloaded. Open it in Anki to add it.",
+  "anki.help": "Makes an Anki deck from the course's flashcards and its questions with a short answer."
 }
