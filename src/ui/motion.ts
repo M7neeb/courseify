@@ -41,3 +41,12 @@ export function shake(node: HTMLElement): void {
     { duration: 320, easing: 'ease-out' }
   );
 }
+
+/** The toast sinks and fades as it goes. It is centred with transform, so this moves `translate`. */
+export function sink(_node: Element, { duration = 200 }: { duration?: number } = {}) {
+  return {
+    duration,
+    easing: easeOutExpo,
+    css: (t: number) => `opacity: ${t}; translate: 0 ${(1 - t) * 14}px;`
+  };
+}

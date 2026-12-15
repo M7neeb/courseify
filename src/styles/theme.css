@@ -1479,3 +1479,34 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
 .edit-q-option input[type='radio'], .edit-q-option input[type='checkbox'] { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
 .edit-q-label { margin: 0.4rem 0 0; font-weight: 700; }
 .edit-q-error { margin: 0; color: var(--bad); }
+
+/* ---------- things that open and close ----------
+   Everything that opens over the page arrives the same way: a short rise and fade on the shared
+   ease, from the edge it is attached to. Dialogs also leave the same way. The reduce-motion rules
+   in app.css switch all of it off, and nothing here is needed for the end state. */
+.toast { transition: opacity var(--dur-medium) var(--ease-out), translate var(--dur-medium) var(--ease-out); }
+@starting-style { .toast { opacity: 0; translate: 0 14px; } }
+
+.course-more[open] .course-menu, .cf-board-settings[open] .cf-board-settings-panel {
+  transform-origin: top right; animation: cf-menu-in var(--dur-short) var(--ease-out);
+}
+
+.cf-sheet { animation: cf-sheet-in var(--dur-medium) var(--ease-out) both; }
+.cf-sheet-backdrop, .cf-join-backdrop { animation: cf-fade-in var(--dur-medium) var(--ease-out) both; }
+.cf-join { animation: cf-rise-in var(--dur-medium) var(--ease-out) both; }
+@keyframes cf-fade-in { from { opacity: 0; } }
+@keyframes cf-rise-in { from { opacity: 0; translate: 0 24px; } }
+
+dialog.cf-keys, dialog.quiz-attachment-sheet {
+  transition: opacity var(--dur-medium) var(--ease-out), translate var(--dur-medium) var(--ease-out),
+    overlay var(--dur-medium) allow-discrete, display var(--dur-medium) allow-discrete;
+}
+dialog.cf-keys:not([open]) { opacity: 0; translate: 0 10px; }
+dialog.quiz-attachment-sheet:not([open]) { opacity: 0; translate: 0 32px; }
+@starting-style {
+  dialog.cf-keys[open] { opacity: 0; translate: 0 10px; }
+  dialog.quiz-attachment-sheet[open] { opacity: 0; translate: 0 32px; }
+}
+dialog.cf-keys::backdrop { transition: opacity var(--dur-medium) var(--ease-out), overlay var(--dur-medium) allow-discrete, display var(--dur-medium) allow-discrete; }
+dialog.cf-keys:not([open])::backdrop { opacity: 0; }
+@starting-style { dialog.cf-keys[open]::backdrop { opacity: 0; } }

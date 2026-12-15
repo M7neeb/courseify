@@ -495,7 +495,7 @@ html:root[data-area='games'][data-area] {
   position: fixed; z-index: 60; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
   display: flex; align-items: center; gap: 12px; width: min(360px, calc(100vw - 24px)); padding: 10px 10px 10px 12px;
   background: #ffffff; color: #1f1e1c; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  animation: cf-toast-in 0.3s ease-out;
+  animation: cf-toast-in var(--dur-medium) var(--ease-out);
 }
 .cf-achievement-toast-text { flex: 1; display: grid; gap: 1px; color: inherit; text-decoration: none; }
 .cf-achievement-toast-label { color: #5f5c57; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }

@@ -34,7 +34,7 @@
   import AchievementToast from './features/play/AchievementToast.svelte';
   import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
   import { fade } from 'svelte/transition';
-  import { slideFrom, motionMs } from './ui/motion.ts';
+  import { slideFrom, sink, motionMs } from './ui/motion.ts';
   import Drills from './features/drills/Drills.svelte';
   import MockExam from './features/challenge/MockExam.svelte';
   import NavIcon from './ui/NavIcon.svelte';
@@ -366,7 +366,7 @@
 {/if}
 
 {#if app.toast}
-  <div class="toast" role="status">
+  <div class="toast" role="status" out:sink={{ duration: motionMs(200) }}>
     <span>{app.toast.message}</span>
     {#if app.toast.actionLabel}
       <button type="button" class="toast-action" onclick={runToastAction}>{app.toast.actionLabel}</button>
