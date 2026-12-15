@@ -4,6 +4,9 @@
   import { onDestroy, onMount, untrack } from 'svelte';
   import ArcadeHead from './ArcadeHead.svelte';
   import { typingIn } from '../../ui/keys.ts';
+  import { app } from '../../core/state.svelte.ts';
+  import { lineShare } from '../../core/dailyChallenge.ts';
+  import ShareResult from '../../ui/ShareResult.svelte';
   import { PEERS, SUDOKU_LEVELS, clearNotes, dailySudoku, makeSudoku, type SudokuLevel } from '../../core/sudoku.ts';
   import { report } from '../leaderboard/leaderboard.svelte.ts';
   import LbPanel from '../leaderboard/LbPanel.svelte';
@@ -267,6 +270,7 @@
           <div class="cf-arcade-result-actions">
             {#if isDaily}
               <a class="btn primary" href="#/games/sudoku">{t('sudoku.byLevel')}</a>
+              <ShareResult text={lineShare(t('sudoku.dailyTitle'), today, formatTime(result.ms), app.settings.uiLanguage, true)} />
             {:else}
               <button type="button" class="btn primary" onclick={() => newGame()}>{t('arcade.newGame')}</button>
             {/if}
@@ -277,6 +281,7 @@
           <p class="cf-arcade-result-title">{t('sudoku.dailyDone', { time: formatTime(solvedToday.ms) })}</p>
           <p class="muted small">{t('sudoku.dailyTomorrow')}</p>
           <div class="cf-arcade-result-actions"><a class="btn primary" href="#/games/sudoku">{t('sudoku.byLevel')}</a></div>
+          <ShareResult text={lineShare(t('sudoku.dailyTitle'), today, formatTime(solvedToday.ms), app.settings.uiLanguage, true)} />
         </div>
       {:else}
         {#if checked && wrong.size > 0}

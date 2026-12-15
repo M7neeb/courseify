@@ -8,6 +8,8 @@
   import { loadPuzzleSet } from './puzzleSet.ts';
   import { app } from '../../core/state.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
+  import { lineShare } from '../../core/dailyChallenge.ts';
+  import ShareResult from '../../ui/ShareResult.svelte';
 
   const today = dayKey();
   let puzzle = $state<Puzzle | null>(null);
@@ -85,6 +87,7 @@
       {result === 'solved' ? t('daily.solvedToday') : result === 'failed' ? t('daily.failedToday') : t('daily.open')}
     </p>
     {#if replay}<p class="muted small">{t('daily.replayNote')}</p>{/if}
+    {#if result}<ShareResult testid="daily-share" text={lineShare(t('daily.title'), today, (result === 'solved' ? t('daily.solvedToday') : t('daily.failedToday')) + (streak > 1 ? ' · ' + t('daily.streak', { n: streak }) : ''), app.settings.uiLanguage, result === 'solved')} />{/if}
     {#if finished && puzzle}
       <p class="muted small">
         {t('puzzles.puzzleRating', { n: puzzle.rating })} ·

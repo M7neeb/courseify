@@ -27,6 +27,8 @@
     type WordList
   } from '../../core/fiveLetters.ts';
   import { GUESS_TRIES, keyMarks, keyboardRows, markGuess } from '../../core/studyGames.ts';
+  import { fiveShare } from '../../core/dailyChallenge.ts';
+  import ShareResult from '../../ui/ShareResult.svelte';
   import { typingIn } from '../../ui/keys.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -228,6 +230,7 @@
         <div class="cf-arcade-result-actions">
           <button type="button" class="btn primary" onclick={nextPractice} data-testid="five-next">{round.day ? t('five.practiceNow') : t('five.nextWord')}</button>
         </div>
+        {#if round.day}{@const answer = round.answer}<ShareResult text={fiveShare(t('five.title'), round.day, round.guesses.map((g) => markGuess(answer, g)), won, GUESS_TRIES, app.settings.uiLanguage)} />{/if}
       </div>
       {#if round.day && stats.won > 0}
         <div class="cf-five-tries" data-testid="five-tries">
