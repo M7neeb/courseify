@@ -10,7 +10,7 @@ import { t } from '../i18n/i18n.ts';
 import { newProgress, pruneProgress } from './progress.ts';
 import { dayKey, emptyDay, withActivity, type ActivityDay } from './activity.ts';
 import { applyReview } from './exercise.ts';
-import { applyCard } from './srs.ts';
+import { applyCard, daysRightFromLog } from './srs.ts';
 import { makeTrashed, purgeExpired } from './trash.ts';
 import { CATALOG } from './catalog.ts';
 import { validateCourse } from './validate.ts';
@@ -439,7 +439,8 @@ export function recordMasteryAttempt(courseId: string, attempt: MasteryAttempt, 
       skillId,
       { correct: attempt.correct, usedHint: attempt.usedHint, confidence: attempt.confidence },
       now,
-      courseSettings(courseId).desiredRetention
+      courseSettings(courseId).desiredRetention,
+      current.cards?.[attempt.questionId] && current.cards[attempt.questionId].daysRight === undefined ? daysRightFromLog(current.mistakes, attempt.questionId) : undefined
     ),
     mistakes: [...current.mistakes, entry].slice(-MASTERY.mistakeLogLimit),
     updatedAt: now.toISOString()

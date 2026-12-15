@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SRS,
+  STICK_GAP_DAYS,
+  cardDaysRight,
+  daysRightFromLog,
+  hasStuck,
+  sticking,
   applyCard,
   dueCards,
   examBoost,
@@ -241,4 +246,57 @@ test('exam focus: the nearest exam comes first, and the last days offer every ca
   assert.equal(examBoost(due, focus), 1);
   assert.equal(examBoost(due, [{ courseId: 'b', daysLeft: 0 }]), 2);
   assert.equal(todayQueue(due, 0, 0, examBoost(due, focus)).cards.length, 1);
+});
+
+test('a question sticks after three separate days answered right first time', () => {
+  const day = (n: number, h = 10) => new Date(2026, 11, n, h);
+  const good = { correct: true, usedHint: false };
+  let card = scheduleCard(undefined, 'q', 's', good, day(1));
+  assert.equal(card.daysRight, 1);
+  // Later the same day does not count again.
+  card = scheduleCard(card, 'q', 's', good, day(1, 18));
+  assert.equal(card.daysRight, 1);
+  // A hint or a miss does not count.
+  card = scheduleCard(card, 'q', 's', { correct: true, usedHint: true }, day(3));
+  assert.equal(card.daysRight, 1);
+  card = scheduleCard(card, 'q', 's', { correct: false, usedHint: false }, day(4));
+  card = scheduleCard(card, 'q', 's', good, day(4, 12));
+  assert.equal(card.daysRight, 1, 'the day\'s first answer decides');
+  card = scheduleCard(card, 'q', 's', good, day(6));
+  card = scheduleCard(card, 'q', 's', good, day(9));
+  assert.equal(card.daysRight, 3);
+  assert.ok(hasStuck(card));
+});
+
+test('until a question has stuck it comes back within a week, then the scheduler decides', () => {
+  const good = { correct: true, usedHint: false };
+  let now = new Date(2026, 0, 1, 9);
+  let card = scheduleCard(undefined, 'q', 's', good, now);
+  for (let i = 0; i < 2; i++) {
+    const gap = (new Date(card.due).getTime() - now.getTime()) / 86_400_000;
+    assert.ok(gap <= STICK_GAP_DAYS, `gap ${gap}`);
+    now = new Date(card.due);
+    card = scheduleCard(card, 'q', 's', good, now);
+  }
+  assert.equal(card.daysRight, 3);
+  assert.ok((new Date(card.due).getTime() - now.getTime()) / 86_400_000 > STICK_GAP_DAYS, 'free once stuck');
+});
+
+test('older cards without a count take it from the answer log', () => {
+  const at = (d: number, h: number) => new Date(2026, 10, d, h).toISOString();
+  const log = [
+    { questionId: 'q', skillId: 's', moduleId: null, given: 0, correct: true, at: at(1, 9) },
+    { questionId: 'q', skillId: 's', moduleId: null, given: 0, correct: false, at: at(2, 9) },
+    { questionId: 'q', skillId: 's', moduleId: null, given: 0, correct: true, at: at(2, 10) },
+    { questionId: 'q', skillId: 's', moduleId: null, given: 0, correct: true, at: at(5, 9) },
+    { questionId: 'x', skillId: 's', moduleId: null, given: 0, correct: true, at: at(6, 9) }
+  ];
+  assert.equal(daysRightFromLog(log, 'q'), 2);
+  const old = scheduleCard(undefined, 'q', 's', { correct: true, usedHint: false }, new Date(2026, 10, 5, 9));
+  delete old.daysRight;
+  const next = scheduleCard(old, 'q', 's', { correct: true, usedHint: false }, new Date(2026, 10, 9, 9), undefined, daysRightFromLog(log, 'q'));
+  assert.equal(next.daysRight, 3);
+  const mastery = { courseId: 'c', skills: {}, mistakes: log, updatedAt: '', cards: { q: old } } as unknown as CourseMastery;
+  assert.deepEqual(sticking(mastery, 's'), { stuck: 0, started: 1 });
+  assert.equal(cardDaysRight(old, log), 2);
 });

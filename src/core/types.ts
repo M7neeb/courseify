@@ -297,6 +297,8 @@ export interface ReviewCard {
   lastRating?: number;
   /** True while the latest answer was wrong although the learner was sure. */
   confidentMiss?: boolean;
+  /** Separate days the day's first answer was right without a hint. Optional: older cards have none. */
+  daysRight?: number;
 }
 
 /** One graded attempt in the persistent mistake log. Entries with `correct: false` are mistakes. */

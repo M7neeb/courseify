@@ -5,7 +5,15 @@
 
 import { fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs';
 import { dayKey } from './activity.ts';
-import type { Confidence, Course, CourseMastery, ReviewCard } from './types.ts';
+import type { Confidence, Course, CourseMastery, MistakeLogEntry, ReviewCard } from './types.ts';
+
+/**
+ * Successive relearning: a question has stuck once it was answered right, first time and without a
+ * hint, on this many separate days. Until then it comes back within STICK_GAP_DAYS, however sure
+ * the scheduler is, so the learner never decides alone that an idea is done.
+ */
+export const STICK_DAYS = 3;
+export const STICK_GAP_DAYS = 7;
 
 export interface SrsConfig {
   /** Share of cards the scheduler aims to have remembered on their due day. */
@@ -101,13 +109,16 @@ export function scheduleCard(
   skillId: string,
   answer: { correct: boolean; usedHint: boolean; confidence?: Confidence },
   now: Date = new Date(),
-  retention: number = SRS.retention
+  retention: number = SRS.retention,
+  /** Days right counted from the answer log, for a card saved before the count was kept. */
+  priorDays?: number
 ): ReviewCard {
   const rating = ratingFor(answer.correct, answer.usedHint, answer.confidence);
+  const sameDay = !!previous?.lastReview && dayKey(new Date(previous.lastReview)) === dayKey(now);
   // One answer a day is what counts. A retry later the same day (the quiz lets you try again until
   // you are right) only changes the card when it is worse than the day's first answer, so a miss
   // followed by a correction still comes back tomorrow.
-  if (previous?.lastReview && dayKey(new Date(previous.lastReview)) === dayKey(now)) {
+  if (previous && sameDay) {
     const earlier = previous.lastRating ?? Rating.Good;
     if (rating >= earlier) {
       return answer.correct ? previous : { ...previous, confidentMiss: previous.confidentMiss || answer.confidence === 'sure' || undefined };
@@ -117,7 +128,41 @@ export function scheduleCard(
   // A mistake the learner was sure about is the most useful one to fix, so it is flagged until
   // the question is answered right again.
   const confidentMiss = !answer.correct && answer.confidence === 'sure' ? true : !answer.correct && previous?.confidentMiss === true;
-  return { ...fromCard(next, questionId, skillId, confidentMiss), lastRating: rating };
+  const before = previous ? (previous.daysRight ?? priorDays ?? 0) : 0;
+  const daysRight = before + (!sameDay && answer.correct && !answer.usedHint ? 1 : 0);
+  const out: ReviewCard = { ...fromCard(next, questionId, skillId, confidentMiss), lastRating: rating, daysRight };
+  if (daysRight < STICK_DAYS) {
+    const latest = new Date(now.getTime() + STICK_GAP_DAYS * 86_400_000);
+    if (new Date(out.due).getTime() > latest.getTime()) {
+      out.due = latest.toISOString();
+      out.scheduledDays = Math.min(out.scheduledDays, STICK_GAP_DAYS);
+    }
+  }
+  return out;
+}
+
+/** Separate days on which a question's first answer of the day was right, from the answer log. */
+export function daysRightFromLog(log: readonly MistakeLogEntry[] | undefined, questionId: string): number {
+  const first = new Map<string, boolean>();
+  for (const entry of log ?? []) {
+    if (entry.questionId !== questionId) continue;
+    const day = dayKey(new Date(entry.at));
+    if (!first.has(day)) first.set(day, entry.correct);
+  }
+  return [...first.values()].filter(Boolean).length;
+}
+
+/** Days a card was answered right; older cards fall back to the answer log. */
+export function cardDaysRight(card: ReviewCard, log?: readonly MistakeLogEntry[]): number {
+  return card.daysRight ?? daysRightFromLog(log, card.questionId);
+}
+
+export const hasStuck = (card: ReviewCard, log?: readonly MistakeLogEntry[]): boolean => cardDaysRight(card, log) >= STICK_DAYS;
+
+/** How many answered questions of a skill (or of the whole course, without a skill) have stuck. */
+export function sticking(mastery: CourseMastery | undefined, skillId?: string): { stuck: number; started: number } {
+  const cards = Object.values(mastery?.cards ?? {}).filter((c) => c.reps > 0 && (skillId === undefined || c.skillId === skillId));
+  return { stuck: cards.filter((c) => hasStuck(c, mastery?.mistakes)).length, started: cards.length };
 }
 
 /** Immutably records one answer in a course's card set. */
@@ -127,9 +172,10 @@ export function applyCard(
   skillId: string,
   answer: { correct: boolean; usedHint: boolean; confidence?: Confidence },
   now: Date = new Date(),
-  retention: number = SRS.retention
+  retention: number = SRS.retention,
+  priorDays?: number
 ): Record<string, ReviewCard> {
-  return { ...(cards ?? {}), [questionId]: scheduleCard(cards?.[questionId], questionId, skillId, answer, now, retention) };
+  return { ...(cards ?? {}), [questionId]: scheduleCard(cards?.[questionId], questionId, skillId, answer, now, retention, priorDays) };
 }
 
 /** Chance (0-1) that the question is still remembered right now. */
