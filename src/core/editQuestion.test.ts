@@ -76,3 +76,16 @@ test('a broken answer is caught by the course check', () => {
   const r = applyEdit(course(), 'q1', 'en', { prompt: 'x', options: ['a', 'b'], answer: 5, explanation: '' });
   assert.equal(r.ok, false);
 });
+
+test('the edit form can be filled from live app data, which cannot be structured-cloned', () => {
+  // App state wraps courses in proxies; structuredClone throws on them.
+  const live = <T extends object>(o: T): T => new Proxy(o, {});
+  const q = live({
+    id: 'm', kind: 'multi', prompt: 'Pick two', options: ['a', 'b', 'c'], answer: live([0, 2])
+  } as unknown as Question);
+  const values = editValues(q, 'en');
+  assert.deepEqual(values.answer, [0, 2]);
+  // The form gets its own copy: editing it leaves the course alone.
+  (values.answer as number[]).push(1);
+  assert.deepEqual(q.answer, [0, 2]);
+});

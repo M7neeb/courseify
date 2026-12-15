@@ -82,3 +82,22 @@ test('an empty question is not saved', async ({ page }) => {
   await page.getByTestId('edit-question').getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('alert')).toHaveText('The question cannot be empty.');
 });
+
+test('a question with a list of right answers shows and can be edited', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'editc.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(course)) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported', { exact: false })).toBeVisible();
+  await page.goto('./#/course/editc/l1');
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(page.locator('.question-prompt').first()).toHaveText('Unit of resistance?');
+  await page.getByRole('button', { name: 'Edit question' }).click();
+  const accepted = page.getByTestId('edit-question').getByLabel('Accepted answers, one per line');
+  await expect(accepted).toHaveValue('ohm');
+  await accepted.fill('ohm\nΩ');
+  await page.getByTestId('edit-question').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved. The course now has your fix.')).toBeVisible();
+  expect(errors).toEqual([]);
+});

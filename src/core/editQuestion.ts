@@ -32,7 +32,8 @@ export function editValues(q: Question, lang: string): QuestionEdit {
   return {
     prompt: String(get('prompt') ?? ''),
     ...(Array.isArray(options) ? { options: [...(options as string[])] } : {}),
-    answer: structuredClone(get('answer') as QuestionAnswer),
+    // A JSON copy, not structuredClone: in the app the question is a reactive proxy, which cannot be cloned.
+    answer: (get('answer') === undefined ? undefined : JSON.parse(JSON.stringify(get('answer')))) as QuestionAnswer,
     explanation: String(get('explanation') ?? '')
   };
 }
