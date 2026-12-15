@@ -12,6 +12,7 @@
   import Library from './features/library/Library.svelte';
   import Player from './features/player/Player.svelte';
   import ImportPanel from './features/import-export/ImportPanel.svelte';
+  import AddFromLink from './features/import-export/AddFromLink.svelte';
   import PromptBuilder from './features/prompt-builder/PromptBuilder.svelte';
   import Settings from './features/settings/Settings.svelte';
   import Stats from './features/stats/Stats.svelte';
@@ -317,6 +318,8 @@
           <Library />
         {:else if route.name === 'import'}
           <ImportPanel />
+        {:else if route.name === 'add'}
+          <AddFromLink data={route.data} />
         {:else if route.name === 'prompt'}
           <PromptBuilder />
         {:else if route.name === 'stats'}

@@ -3,6 +3,8 @@
 // Import. Only the course travels, never your progress.
 
 import { downloadJson } from '../core/download.ts';
+import { courseLink } from '../core/courseLink.ts';
+import { shareText, type ShareTextResult } from './shareText.ts';
 import type { Course } from '../core/types.ts';
 
 export type ShareResult = 'shared' | 'downloaded' | 'cancelled';
@@ -20,4 +22,14 @@ export async function shareCourse(course: Course, text: string): Promise<ShareRe
   }
   downloadJson(name, course);
   return 'downloaded';
+}
+
+/**
+ * Sends a course as a link that adds it in one tap. Phones get the share sheet, computers a copied
+ * link. A course too big for a link gets 'tooBig', and the caller offers the file instead.
+ */
+export async function shareCourseLink(course: Course, text: string): Promise<ShareTextResult | 'tooBig'> {
+  const link = await courseLink(course, location.href);
+  if (!link) return 'tooBig';
+  return shareText(`${text}\n${link}`);
 }

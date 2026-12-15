@@ -8,6 +8,8 @@ export function formatHash(route: Route): string {
       return '#/library';
     case 'import':
       return '#/import';
+    case 'add':
+      return `#/add/${route.data}`;
     case 'prompt':
       return '#/prompt';
     case 'settings':
@@ -60,6 +62,7 @@ export function parseHash(hash: string): Route {
   if (first === 'home' || first === 'dashboard') return { name: 'home' };
   if (first === 'library') return { name: 'library' };
   if (first === 'import') return { name: 'import' };
+  if (first === 'add') return second ? { name: 'add', data: second } : { name: 'import' };
   if (first === 'prompt') return { name: 'prompt' };
   if (first === 'settings') return second ? { name: 'settings', courseId: decodeURIComponent(second) } : { name: 'settings' };
   if (first === 'profile') return { name: 'profile' };

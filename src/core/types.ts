@@ -740,6 +740,8 @@ export type Route =
   | { name: 'player'; courseId: string; lessonId?: string }
   | { name: 'unit'; courseId: string; moduleId: string }
   | { name: 'import' }
+  /** A course carried in the link itself (see courseLink.ts). */
+  | { name: 'add'; data: string }
   | { name: 'prompt' }
   | { name: 'settings'; courseId?: string }
   | { name: 'games'; game?: ArcadeGame; daily?: boolean }

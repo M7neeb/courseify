@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { shareCourse } from '../../ui/shareCourse.ts';
+  import { shareCourse, shareCourseLink } from '../../ui/shareCourse.ts';
   import { entryModuleId, groupBySubject } from '../../core/home.ts';
   import {
     app,
@@ -129,6 +129,13 @@
     const result = await shareCourse($state.snapshot(course) as Course, t('share.text', { title: displayTitle(course) }));
     if (result === 'downloaded') showToast(t('share.downloaded'));
   }
+
+  async function shareLinkFromLibrary(course: Course) {
+    const result = await shareCourseLink($state.snapshot(course) as Course, t('share.linkText', { title: displayTitle(course) }));
+    if (result === 'copied') showToast(t('share.linkCopied'));
+    else if (result === 'tooBig') showToast(t('share.linkTooBig'));
+    else if (result === 'failed') showToast(t('share.failed'));
+  }
 </script>
 
 <section class="stack">
@@ -251,6 +258,7 @@
                 <button type="button" onclick={() => startTagEdit(course)}>{t('library.editTags')}</button>
                 <button type="button" onclick={() => navigate({ name: 'settings', courseId: course.id })}>{t('course.settings')}</button>
                 <button type="button" onclick={() => navigate({ name: 'sheet', courseId: course.id })}>{t('sheet.title')}</button>
+                <button type="button" onclick={() => shareLinkFromLibrary(course)}>{t('share.link')}</button>
                 <button type="button" onclick={() => shareFromLibrary(course)}>{t('share.button')}</button>
                 <button type="button" class="danger-text" onclick={() => remove(course)}>{t('library.delete')}</button>
               </div>

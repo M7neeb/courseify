@@ -3,7 +3,7 @@
   // all), the course's videos for offline use, and sharing the course as a file.
   import { app, getCourse, navigate } from '../../core/state.svelte.ts';
   import { fixQuestionsPrompt, reportedQuestions } from '../../core/reports.ts';
-  import { shareCourse } from '../../ui/shareCourse.ts';
+  import { shareCourse, shareCourseLink } from '../../ui/shareCourse.ts';
   import { copyText } from '../../ui/clipboard.ts';
   import type { Course } from '../../core/types.ts';
   import { canSaveClips, courseClips, isSaved, removeClip, saveClip } from '../../core/offlineVideo.ts';
@@ -74,6 +74,13 @@
     const result = await shareCourse(data, t('share.text', { title: data.title }));
     shareNote = result === 'downloaded' ? t('share.downloaded') : '';
   }
+
+  async function shareLink() {
+    if (!course) return;
+    const data = $state.snapshot(course) as Course;
+    const result = await shareCourseLink(data, t('share.linkText', { title: data.title }));
+    shareNote = result === 'copied' ? t('share.linkCopied') : result === 'tooBig' ? t('share.linkTooBig') : result === 'failed' ? t('share.failed') : '';
+  }
 </script>
 
 {#if course}
@@ -125,6 +132,7 @@
     <legend>{t('share.title')}</legend>
     <p class="muted small">{t('share.help')}</p>
     <div class="row">
+      <button type="button" class="btn" onclick={shareLink}>{t('share.link')}</button>
       <button type="button" class="btn" onclick={share}>{t('share.button')}</button>
     </div>
     {#if shareNote}<p class="small" role="status">{shareNote}</p>{/if}
