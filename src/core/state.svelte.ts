@@ -5,6 +5,8 @@ import { SYNCED_EVENT, asRestoredAt } from './syncMerge.ts';
 import { storage } from './storage.ts';
 import { DEVICE_SETTINGS, defaultSettings, patchOverrides, settingsFor } from './settings.ts';
 import { formatHash, parseHash } from './router.ts';
+import { navDirection } from './navMotion.ts';
+import { flushSync } from 'svelte';
 import { flattenCourse, isNewerVersion } from './course-utils.ts';
 import { t } from '../i18n/i18n.ts';
 import { newProgress, pruneProgress } from './progress.ts';
@@ -98,10 +100,65 @@ export function navigate(route: Route): void {
   else location.hash = hash;
 }
 
-export async function initApp(): Promise<void> {
-  window.addEventListener('hashchange', () => {
-    app.route = parseHash(location.hash);
+let skipNextTransition = false;
+let runningTransition: ViewTransition | null = null;
+let tapAt: { x: number; y: number; done: Promise<unknown> } | null = null;
+
+// While a view transition runs, the browser hit-tests every tap to <html>, so a quick tap on the
+// page that just arrived would be lost. Such a tap ends the transition at once and, once the
+// transition layer is gone, is handed on to whatever is under the finger.
+function passTapsThrough(): void {
+  document.addEventListener('pointerdown', (e) => {
+    const vt = runningTransition;
+    if (!vt || e.target !== document.documentElement) return;
+    tapAt = { x: e.clientX, y: e.clientY, done: vt.finished.catch(() => {}) };
+    vt.skipTransition();
+  }, true);
+  document.addEventListener('click', (e) => {
+    const at = tapAt;
+    tapAt = null;
+    if (!at || e.target !== document.documentElement) return;
+    e.stopPropagation();
+    void at.done.then(() => {
+      const under = document.elementFromPoint(at.x, at.y);
+      if (!under || under === document.documentElement || under === document.body) return;
+      under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: at.x, clientY: at.y, view: window }));
+    });
+  }, true);
+}
+
+/** The next page change happens without a transition: a finger swipe has already moved the page. */
+export function skipPageTransition(): void {
+  skipNextTransition = true;
+}
+
+/** Changes the page, inside a view transition where the browser has them and motion is welcome. */
+function showRoute(next: Route, event?: HashChangeEvent): void {
+  const skip = skipNextTransition;
+  skipNextTransition = false;
+  const calm = app.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Safari's own back swipe already animated the change (hasUAVisualTransition).
+  const uaAnimated = (event as (HashChangeEvent & { hasUAVisualTransition?: boolean }) | undefined)?.hasUAVisualTransition === true;
+  if (skip || calm || uaAnimated || typeof document.startViewTransition !== 'function' || document.visibilityState !== 'visible') {
+    app.route = next;
+    return;
+  }
+  const dir = navDirection(app.route, next);
+  const root = document.documentElement;
+  root.dataset.nav = dir;
+  const vt = document.startViewTransition(() => flushSync(() => { app.route = next; }));
+  runningTransition = vt;
+  // A quick second tap skips this transition; that is expected, not an error.
+  vt.ready.catch(() => {});
+  void vt.finished.catch(() => {}).finally(() => {
+    if (root.dataset.nav === dir) delete root.dataset.nav;
+    if (runningTransition === vt) runningTransition = null;
   });
+}
+
+export async function initApp(): Promise<void> {
+  window.addEventListener('hashchange', (event) => showRoute(parseHash(location.hash), event));
+  passTapsThrough();
   try {
     await loadAll();
     // Drop anything that has sat in the trash past the grace period.

@@ -1527,3 +1527,57 @@ dialog.cf-keys:not([open])::backdrop { opacity: 0; }
   @keyframes cf-read { to { transform: scaleX(1); } }
 }
 @media print { .cf-read-line { display: none !important; } }
+
+/* ---------- page changes ----------
+   The old page eases out as the new one comes in from the side it belongs to: going into a
+   course from the right, coming back out from the left, sideways moves just crossfade. A course
+   title carries its view-transition-name from the list into the course page. Only runs where
+   state.svelte.ts starts a view transition, which it skips when motion is reduced. */
+::view-transition-group(*) { animation-duration: var(--dur-medium); animation-timing-function: var(--ease-out); }
+::view-transition-old(root) { animation: cf-page-out var(--dur-short) var(--ease-out) both; }
+::view-transition-new(root) { animation: cf-page-in var(--dur-medium) var(--ease-out) both; }
+:root[data-nav='forward'] { --page-from: 28px; }
+:root[data-nav='back'] { --page-from: -28px; }
+:root[data-nav='same'] { --page-from: 0px; }
+@keyframes cf-page-out { to { opacity: 0; translate: calc(var(--page-from, 0px) * -0.5) 0; } }
+@keyframes cf-page-in { from { opacity: 0; translate: var(--page-from, 0px) 0; } }
+/* The header stays put while the page under it changes. */
+.cf-header { view-transition-name: cf-header; }
+::view-transition-group(cf-header) { animation: none; }
+::view-transition-old(cf-header) { display: none; }
+::view-transition-new(cf-header) { animation: none; }
+
+/* ---------- iPhone status bar ----------
+   The home-screen app runs edge to edge (black-translucent), so the clock sits over the page.
+   Behind it: the header's own colour, or a dark strip where the header is light and the white
+   clock text would vanish. Outside the home-screen app the inset is 0 and none of this shows. */
+body::before {
+  content: ''; position: fixed; z-index: 90; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px);
+  background: var(--head, var(--surface)); pointer-events: none;
+}
+:root[data-status-strip='dark'] body::before { background: #1b1b1b; }
+.cf-app.focus-mode { padding-top: env(safe-area-inset-top, 0px); }
+
+/* ---------- big moments (streak milestones, a finished course) ---------- */
+.cf-moment {
+  width: min(26rem, calc(100vw - 32px)); padding: 36px 28px 28px; overflow: hidden; text-align: center;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
+}
+.cf-moment::backdrop { background: rgb(10 12 16 / 0.55); }
+.cf-moment-figure { margin: 0; font-size: 4.5rem; line-height: 1; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cf-moment h2 { margin: 10px 0 8px; font-size: 1.5rem; }
+.cf-moment-text { margin: 0 0 22px; color: var(--muted); }
+.cf-moment form { margin: 0; }
+.cf-moment .cf-btn { width: 100%; justify-content: center; }
+.cf-moment-confetti { position: absolute; inset: 0; pointer-events: none; }
+.cf-moment-piece { position: absolute; top: -14px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cf-moment-fall 1.9s ease-in forwards; }
+@keyframes cf-moment-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--drift), 260px) rotate(var(--rotate)); }
+}
+dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spring) both; }
+@keyframes cf-moment-in { from { opacity: 0; scale: 0.9; } }
+.cf-moment[open] .cf-moment-figure { animation: cf-moment-figure var(--dur-long) var(--ease-spring) 120ms both; }
+@keyframes cf-moment-figure { from { opacity: 0; scale: 0.6; } }
+:root[data-reduce-motion='true'] .cf-moment-piece { display: none; }
+@media (prefers-reduced-motion: reduce) { .cf-moment-piece { display: none; } }

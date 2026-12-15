@@ -343,6 +343,9 @@ test('a lesson with missed puzzles unlocks the next one through practice sets', 
     await page.goto('./#/exercise/chess-to-1000/u1-hanging');
     await runSet(false);
     await page.goto('./#/course/chess-to-1000/u1-threats');
+    // Wait for the lesson page to replace the practice set before looking for the lock.
+    await expect(page.locator('.cf-exercise')).toHaveCount(0);
+    await expect(page.locator('.cf-lesson-head')).toBeVisible();
     if (!(await page.locator('.cf-gate-title').isVisible())) break;
   }
   await expect(page.locator('.cf-gate-title')).toHaveCount(0);

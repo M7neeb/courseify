@@ -23,6 +23,7 @@
   import { dueCards } from '../../core/srs.ts';
   import { indexQuestions } from '../../core/mistakes.ts';
   import CourseCatalog from '../../ui/CourseCatalog.svelte';
+  import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
 
   const layout = $derived(app.settings.layout);
@@ -215,7 +216,7 @@
             {#if label || archived}
               <p class="course-subject">{label}{#if archived}<span class="course-archived">{label ? ', ' : ''}{t('library.archived')}</span>{/if}</p>
             {/if}
-            <h2>{displayTitle(course)}</h2>
+            <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
             <p class="muted course-summary">{#if isCurrent && (resumeItem?.title || resumeItem?.moduleTitle)}{resumeItem?.title || resumeItem?.moduleTitle}{', '}{/if}{t(flattenCourse(course).length === 1 ? 'library.partOne' : 'library.partMany', { n: flattenCourse(course).length })}{#if course.level && course.subject}{', '}{course.level}{/if}</p>
             {#if extra}
               {@const x = courseExtra(course)}

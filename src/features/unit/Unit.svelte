@@ -17,6 +17,7 @@
   import { courseDeck } from '../../core/cards.ts';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
 
   import { lessonQuestionCount, readingMinutes, shows } from '../../core/layout.ts';
@@ -157,7 +158,7 @@
       <div class="cf-unit-course">
         <span class="cf-course-dot" style:background={courseAccent(course.id)} aria-hidden="true"></span>
         <div>
-          <p class="cf-unit-course-title">{displayTitle(course)}</p>
+          <p class="cf-unit-course-title" style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</p>
           <p class="cf-unit-course-count">{course.modules.length === 1 ? t('unit.countOne') : t('unit.count', { n: course.modules.length })}</p>
         </div>
       </div>
