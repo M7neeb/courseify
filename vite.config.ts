@@ -15,7 +15,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,wav}'],
         // Python (12 MB) is only downloaded by people who run Python code, then kept.
-        globIgnores: ['**/pyodide/**'],
+        // The start-up pictures are fetched by iOS once, when the app is added to the home screen.
+        globIgnores: ['**/pyodide/**', '**/splash/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.includes('/pyodide/'),
