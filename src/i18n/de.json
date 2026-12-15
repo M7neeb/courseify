@@ -2754,5 +2754,14 @@
   "link.exists": "Diesen Kurs hast du schon. Hinzufügen ersetzt den Inhalt und behält deinen Fortschritt.",
   "link.add": "Kurs hinzufügen",
   "link.replace": "Kurs ersetzen",
-  "link.cancel": "Jetzt nicht"
+  "link.cancel": "Jetzt nicht",
+  "gallery.title": "Kursgalerie",
+  "gallery.intro": "{n} kostenlose Kurse zum Hinzufügen. Einmal hinzugefügt, laufen sie offline, und Updates behalten deinen Fortschritt.",
+  "gallery.subjects": "Fächer",
+  "gallery.all": "Alle",
+  "gallery.share": "Link teilen",
+  "gallery.shareText": "„{title}“, ein kostenloser Kurs in Courseify:",
+  "gallery.submitTitle": "Einen Kurs gemacht, der anderen hilft?",
+  "gallery.submitText": "Schlag ihn auf GitHub für die Galerie vor (du brauchst ein kostenloses GitHub-Konto). Häng die Kursdatei an und schreib, für wen er ist. Gute Kurse kommen mit der nächsten Version der App.",
+  "gallery.submit": "Kurs vorschlagen"
 }

@@ -1,0 +1,45 @@
+name: Suggest a course for the gallery
+description: Send in a course so it ships with the app for everyone.
+title: "Course: "
+labels: ["course"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sending a course in. Please attach the course file (the `.json` you get from
+        Library, then the course's menu, then Share course). Only send material you wrote yourself
+        or are allowed to share. No copied exam papers or book chapters.
+  - type: input
+    id: title
+    attributes:
+      label: Course title
+    validations:
+      required: true
+  - type: input
+    id: subject
+    attributes:
+      label: Subject
+      placeholder: e.g. Elektrotechnik, Datenbanken, Chess
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for?
+      description: The exam, school year or level it was made for.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Course file
+      description: Drag the .json file into this box.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights
+      options:
+        - label: I wrote this course or may share it, and it can be published under the app's license.
+          required: true

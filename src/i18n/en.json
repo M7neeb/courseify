@@ -2754,5 +2754,14 @@
   "link.exists": "You already have this course. Adding it replaces its content and keeps your progress.",
   "link.add": "Add course",
   "link.replace": "Replace course",
-  "link.cancel": "Not now"
+  "link.cancel": "Not now",
+  "gallery.title": "Course gallery",
+  "gallery.intro": "{n} free courses, ready to add. Each one works offline once added, and updates keep your progress.",
+  "gallery.subjects": "Subjects",
+  "gallery.all": "All",
+  "gallery.share": "Share link",
+  "gallery.shareText": "\"{title}\", a free course in Courseify:",
+  "gallery.submitTitle": "Made a course others could use?",
+  "gallery.submitText": "Suggest it for the gallery on GitHub (you need a free GitHub account). Attach the course file and say who it is for. Good courses ship with the next version of the app.",
+  "gallery.submit": "Suggest a course"
 }

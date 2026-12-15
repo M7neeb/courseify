@@ -22,7 +22,7 @@
     else navigate({ name: 'player', courseId: course.id });
   }
 
-  function go(name: 'library' | 'import' | 'prompt') {
+  function go(name: 'library' | 'import' | 'prompt' | 'gallery') {
     open = false;
     navigate({ name });
   }
@@ -49,6 +49,7 @@
     {/if}
     <div class="cf-explore-foot">
       <button type="button" onclick={() => go('library')}>{t('explore.library')}</button>
+      <button type="button" onclick={() => go('gallery')}>{t('gallery.title')}</button>
       <button type="button" onclick={() => go('import')}>{t('home.nav.import')}</button>
       <button type="button" onclick={() => go('prompt')}>{t('home.nav.create')}</button>
     </div>

@@ -24,7 +24,8 @@
       key: 'home.nav.newCourses',
       links: [
         { route: 'prompt', href: '#/prompt', icon: 'create', key: 'home.nav.create' },
-        { route: 'import', href: '#/import', icon: 'import', key: 'home.nav.import' }
+        { route: 'import', href: '#/import', icon: 'import', key: 'home.nav.import' },
+        { route: 'gallery', href: '#/gallery', icon: 'globe', key: 'gallery.title' }
       ]
     },
     {

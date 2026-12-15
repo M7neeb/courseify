@@ -5,12 +5,35 @@
   import { validateCourse } from '../core/validate.ts';
   import { entryModuleId } from '../core/home.ts';
   import { app, getCourse, navigate, saveCourse, showToast } from '../core/state.svelte.ts';
+  import { shareText } from './shareText.ts';
   import { t } from '../i18n/i18n.ts';
 
-  let { onlyMissing = false, compact = false }: { onlyMissing?: boolean; compact?: boolean } = $props();
+  let {
+    onlyMissing = false,
+    compact = false,
+    subject = '',
+    highlight = '',
+    shareable = false,
+    titled = true
+  }: { onlyMissing?: boolean; compact?: boolean; subject?: string; highlight?: string; shareable?: boolean; titled?: boolean } = $props();
 
   let busy = $state<string | null>(null);
-  const entries = $derived(CATALOG.filter((entry) => !onlyMissing || !app.courses.some((c) => c.id === entry.id)));
+  const entries = $derived(
+    CATALOG.filter((entry) => (!onlyMissing || !app.courses.some((c) => c.id === entry.id)) && (!subject || entry.subject === subject))
+  );
+
+  // A gallery link to one course scrolls to it once it is on screen.
+  $effect(() => {
+    if (!highlight) return;
+    document.getElementById(`catalog-${highlight}`)?.scrollIntoView({ block: 'center' });
+  });
+
+  async function shareEntry(entry: CatalogEntry) {
+    const link = `${location.href.split('#')[0]}#/gallery/${encodeURIComponent(entry.id)}`;
+    const result = await shareText(`${t('gallery.shareText', { title: entry.title })}\n${link}`);
+    if (result === 'copied') showToast(t('share.linkCopied'));
+    else if (result === 'failed') showToast(t('share.failed'));
+  }
 
   function installedVersion(entry: CatalogEntry): string | null {
     const course = app.courses.find((c) => c.id === entry.id);
@@ -42,13 +65,15 @@
 </script>
 
 {#if entries.length > 0}
-  <section class="cf-catalog" class:compact aria-labelledby="catalog-title">
-    <h2 id="catalog-title">{t('catalog.title')}</h2>
-    {#if !compact}<p class="muted small cf-hint">{t('catalog.hint')}</p>{/if}
+  <section class="cf-catalog" class:compact aria-labelledby={titled ? 'catalog-title' : undefined} aria-label={titled ? undefined : t('catalog.title')}>
+    {#if titled}
+      <h2 id="catalog-title">{t('catalog.title')}</h2>
+      {#if !compact}<p class="muted small cf-hint">{t('catalog.hint')}</p>{/if}
+    {/if}
     <ul>
       {#each entries as entry (entry.id)}
         {@const installed = installedVersion(entry)}
-        <li class="cf-catalog-item">
+        <li class="cf-catalog-item" class:cf-catalog-picked={entry.id === highlight} id={`catalog-${entry.id}`}>
           <div class="cf-catalog-text">
             <p class="cf-catalog-subject">{entry.subject}, {t('catalog.lessons', { n: entry.lessons })}</p>
             <h3>{entry.title}</h3>
@@ -65,6 +90,7 @@
                 <span class="muted small">{t('catalog.installed')}</span>
               {/if}
             {/if}
+            {#if shareable}<button type="button" class="btn" data-testid="gallery-share" onclick={() => shareEntry(entry)}>{t('gallery.share')}</button>{/if}
           </div>
         </li>
       {/each}
