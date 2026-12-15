@@ -297,6 +297,7 @@
       </p>
     {/if}
 
+    <div class="cf-read-line" aria-hidden="true"></div>
     <article class="cf-lesson">
       <div class="lesson-content">
         {#if warmup && ctx}

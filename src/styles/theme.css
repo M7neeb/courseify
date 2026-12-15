@@ -1511,3 +1511,19 @@ dialog.cf-keys::backdrop { transition: opacity var(--dur-medium) var(--ease-out)
 dialog.cf-keys:not([open])::backdrop { opacity: 0; }
 @starting-style { dialog.cf-keys[open]::backdrop { opacity: 0; } }
 .cf-countup { font-variant-numeric: tabular-nums; }
+
+/* ---------- reading line ----------
+   A hairline under the header that fills as the lesson is scrolled. It moves only with the
+   learner's own scrolling, so it is kept when motion is reduced. Browsers without scroll-driven
+   animations simply do not show it. */
+.cf-read-line { display: none; }
+@supports (animation-timeline: scroll()) {
+  .cf-read-line {
+    display: block; position: fixed; z-index: 31; left: 0; right: 0;
+    top: calc(env(safe-area-inset-top, 0px) + var(--cf-header-h)); height: 2px;
+    background: var(--accent); transform-origin: left center; transform: scaleX(0); pointer-events: none;
+    animation: cf-read linear both; animation-timeline: scroll(root block);
+  }
+  @keyframes cf-read { to { transform: scaleX(1); } }
+}
+@media print { .cf-read-line { display: none !important; } }

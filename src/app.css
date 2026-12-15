@@ -409,7 +409,7 @@ legend { font-weight: 700; padding: 0 0.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  *:not(.cf-read-line) { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
 /* ---------- deliberate study workspace ---------- */
@@ -625,7 +625,8 @@ body { background: var(--bg); }
 .activity-week { display: grid; grid-template-rows: repeat(7, 0.72rem); gap: 0.2rem; }
 .activity-week .day-square { width: 0.72rem; height: 0.72rem; border: 0; }
 .activity-week .day-square[aria-hidden='true'] { visibility: hidden; }
-:root[data-reduce-motion='true'] *, :root[data-reduce-motion='true'] *::before, :root[data-reduce-motion='true'] *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+/* The reading line only follows the learner's own scrolling, so it stays. */
+:root[data-reduce-motion='true'] *:not(.cf-read-line), :root[data-reduce-motion='true'] *::before, :root[data-reduce-motion='true'] *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 @media (max-width: 900px) {
   .app-topbar { padding-inline: 1.2rem; }
 }
