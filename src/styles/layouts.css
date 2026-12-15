@@ -4,24 +4,58 @@
 
 /* ---------- bottom tab bar (phones; every screen in the Simple layout) ---------- */
 .cf-tabbar {
+  --tab-pad: 4px;
+  --tab-link-pad: 5px;
+  --tab-ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: var(--tab-pad) var(--tab-pad) calc(var(--tab-pad) + env(safe-area-inset-bottom, 0px));
   background: var(--surface); border-top: 1px solid var(--line);
   display: none;
 }
 .cf-tabbar a {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding: 5px 2px;
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding: var(--tab-link-pad) 2px;
   color: var(--muted); text-decoration: none; font-size: 0.7rem; font-weight: 700; -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease;
 }
 .cf-tabbar a.active { color: var(--accent); }
-.cf-tab-icon { position: relative; display: inline-grid; place-items: center; width: 56px; height: 28px; border-radius: var(--radius-ctl); }
-.cf-tabbar a.active .cf-tab-icon { background: var(--accent-soft); }
+.cf-tabbar a:active .cf-tab-icon { transform: scale(0.9); transition-duration: 80ms; }
+.cf-tab-icon {
+  position: relative; display: inline-grid; place-items: center; width: 56px; height: 28px; border-radius: var(--radius-ctl);
+  transition: transform 220ms var(--tab-ease);
+}
+/* One pill for the whole bar that glides to the tab you tap, so the eye follows the move. */
+.cf-tab-pill {
+  position: absolute; z-index: 0; top: calc(var(--tab-pad) + var(--tab-link-pad)); left: var(--tab-pad);
+  width: calc((100% - 2 * var(--tab-pad)) / 5); height: 28px;
+  transform: translateX(calc(var(--tab-index, 0) * 100%)); opacity: 0;
+  transition: transform 340ms var(--tab-ease), opacity 160ms ease;
+  pointer-events: none;
+}
+.cf-tab-pill::before {
+  content: ''; position: absolute; inset: 0; margin: 0 auto; width: 56px; border-radius: var(--radius-ctl);
+  background: var(--accent-soft);
+}
+.cf-tab-pill.shown { opacity: 1; }
+.cf-tabbar a.active .cf-tab-icon .icon { animation: cf-tab-settle 300ms var(--tab-ease); }
+@keyframes cf-tab-settle { from { transform: translateY(2px) scale(0.86); } }
 .cf-tab-badge {
   position: absolute; top: -3px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-ctl);
   background: var(--bad); color: #fff; font-size: 0.65rem; line-height: 18px; text-align: center;
 }
+/* The daily puzzle is still open. */
+.cf-tab-dot {
+  position: absolute; top: 1px; right: 13px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--surface);
+  animation: cf-dot-in 260ms var(--tab-ease);
+}
+@keyframes cf-dot-in { from { transform: scale(0); } }
 .cf-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-tab-pill { transition: opacity 160ms ease; }
+  .cf-tabbar a.active .cf-tab-icon .icon, .cf-tab-dot { animation: none; }
+}
 @media (max-width: 900px) {
   .cf-tabbar { display: grid; }
   .cf-has-tabs .cf-page { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -41,7 +75,8 @@
 
 /* ---------- layout: simple ---------- */
 :root[data-layout='simple'] .cf-header-left .cf-explore,
-:root[data-layout='simple'] .cf-search { display: none; }
+:root[data-layout='simple'] .cf-search,
+:root[data-layout='simple'] .cf-head-link { display: none; }
 :root[data-layout='simple'] .cf-menu-btn { display: inline-flex; }
 :root[data-layout='simple'] .cf-header-inner { grid-template-columns: auto 1fr auto; }
 :root[data-layout='simple'] .cf-brand { justify-self: center; }
@@ -219,7 +254,8 @@ a.cf-btn, a.btn { text-decoration: none; }
 :root[data-layout='compact'] .theme-choices { grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); }
 :root[data-layout='compact'] .cf-lesson-head h1 { font-size: 1.6rem; }
 @media (max-width: 900px) {
-  :root[data-layout='compact'] .cf-tabbar a { min-height: 40px; padding: 4px 2px; }
+  :root[data-layout='compact'] .cf-tabbar { --tab-link-pad: 4px; }
+  :root[data-layout='compact'] .cf-tabbar a { min-height: 40px; }
   :root[data-layout='compact'] .cf-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   :root[data-layout='compact'] .cf-has-tabs .cf-page { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   :root[data-layout='compact'] .cf-section-head h1,

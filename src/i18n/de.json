@@ -2003,6 +2003,7 @@
   "review.deepening": "Gründliche Prüfung: Stellung {done} von {total}",
   "review.checkDeeper": "Diese Partie noch einmal gründlich prüfen",
   "games.nav": "Spiele",
+  "games.dailyWaiting": "Das Tagesrätsel wartet",
   "games.title": "Spiele",
   "games.chess.title": "Schach",
   "games.chess.text": "Spiel gegen die Bots, schau dir deine Partien noch einmal an und übe Endspiele.",

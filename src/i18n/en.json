@@ -2003,6 +2003,7 @@
   "review.deepening": "Checking deeper: position {done} of {total}",
   "review.checkDeeper": "Check this game again, deeper",
   "games.nav": "Games",
+  "games.dailyWaiting": "Today's puzzle is waiting",
   "games.title": "Games",
   "games.chess.title": "Chess",
   "games.chess.text": "Play the bots, look back over your games and practise endgames.",

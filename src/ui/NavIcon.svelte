@@ -79,5 +79,10 @@
     <path d="M6.5 3.5h7L18.5 8v12.5h-12z" />
     <path d="M13.5 3.5V8h5" />
     <path d="M9 12.5h6M9 16h6" />
+  {:else if name === 'games'}
+    <path d="M8 7.5h8a4.5 4.5 0 0 1 4.4 5.5l-.8 3.5a1.9 1.9 0 0 1-3.3.8L14.6 15H9.4l-1.7 2.3a1.9 1.9 0 0 1-3.3-.8L3.6 13A4.5 4.5 0 0 1 8 7.5Z" />
+    <path d="M8.5 9.8v3.4M6.8 11.5h3.4" />
+    <circle cx="15.2" cy="10.6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="17.2" cy="12.6" r="1" fill="currentColor" stroke="none" />
   {/if}
 </svg>

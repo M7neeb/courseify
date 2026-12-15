@@ -10,3 +10,14 @@ export function isGamesRoute(route: Route): boolean {
 export function hidesTabBar(route: Route): boolean {
   return route.name === 'play' && (route.view === 'game' || route.view === 'review' || route.view === 'endgame' || (route.view === 'friend' && !!route.id));
 }
+
+/** The tab bar's tab for a route: every Games screen lights up Games, other pages light nothing. */
+export function currentTab(route: Route): string | undefined {
+  if (isGamesRoute(route)) return 'games';
+  return route.name;
+}
+
+/** Today's daily puzzle is still open, so the Games tab carries a dot. */
+export function dailyWaiting(daily: Record<string, 'solved' | 'failed'> | undefined, today: string): boolean {
+  return !daily?.[today];
+}

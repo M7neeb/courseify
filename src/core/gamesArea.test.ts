@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hidesTabBar, isGamesRoute } from './gamesArea.ts';
+import { currentTab, dailyWaiting, hidesTabBar, isGamesRoute } from './gamesArea.ts';
 
 test('the hub and every chess page belong to the Games area', () => {
   assert.equal(isGamesRoute({ name: 'games' }), true);
@@ -21,4 +21,22 @@ test('board screens with their own action bar hide the tab bar', () => {
   assert.equal(hidesTabBar({ name: 'play', view: 'games' }), false);
   assert.equal(hidesTabBar({ name: 'games' }), false);
   assert.equal(hidesTabBar({ name: 'home' }), false);
+});
+
+test('every Games screen lights up the Games tab', () => {
+  assert.equal(currentTab({ name: 'games' }), 'games');
+  assert.equal(currentTab({ name: 'games', game: 'sudoku' }), 'games');
+  assert.equal(currentTab({ name: 'play', view: 'puzzles' }), 'games');
+  assert.equal(currentTab({ name: 'leaderboard' }), 'games');
+  assert.equal(currentTab({ name: 'gamer', id: 'p1' }), 'games');
+  assert.equal(currentTab({ name: 'home' }), 'home');
+  assert.equal(currentTab({ name: 'review' }), 'review');
+});
+
+test('the daily dot stays until today\'s puzzle is solved or failed', () => {
+  assert.equal(dailyWaiting(undefined, '2026-12-15'), true);
+  assert.equal(dailyWaiting({}, '2026-12-15'), true);
+  assert.equal(dailyWaiting({ '2026-12-14': 'solved' }, '2026-12-15'), true);
+  assert.equal(dailyWaiting({ '2026-12-15': 'solved' }, '2026-12-15'), false);
+  assert.equal(dailyWaiting({ '2026-12-15': 'failed' }, '2026-12-15'), false);
 });

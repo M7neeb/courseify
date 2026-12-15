@@ -1,8 +1,13 @@
 <script lang="ts">
   // The bottom tab bar: on phones it replaces the learner sidebar, so the main screens are one tap
   // away instead of behind the menu. The Simple layout shows it on every screen size.
+  // Settings lives in the account menu at the top right; Games gets the middle spot so it is found.
+  import { onMount } from 'svelte';
   import { app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
+  import { currentTab, dailyWaiting } from '../core/gamesArea.ts';
+  import { dayKey } from '../core/puzzles.ts';
+  import { chess, loadChess } from '../features/play/chessStore.svelte.ts';
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
@@ -11,21 +16,34 @@
   const tabs = [
     { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.courses' },
     { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
+    { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
     { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
-    { route: 'stats', href: '#/stats', icon: 'stats', key: 'home.nav.progress' },
-    { route: 'settings', href: '#/settings', icon: 'settings', key: 'home.nav.settings' }
+    { route: 'stats', href: '#/stats', icon: 'stats', key: 'home.nav.progress' }
   ] as const;
+
+  const current = $derived(currentTab(app.route));
+  const index = $derived(tabs.findIndex((tab) => tab.route === current));
+  const puzzleWaiting = $derived(chess.loaded && dailyWaiting(chess.record.puzzles?.daily, dayKey()));
+
+  // The daily dot needs the chess record; read it once the first screen has drawn.
+  onMount(() => {
+    const id = setTimeout(() => void loadChess(), 600);
+    return () => clearTimeout(id);
+  });
 </script>
 
-<nav class="cf-tabbar" aria-label={t('shell.tabs')}>
+<nav class="cf-tabbar" aria-label={t('shell.tabs')} style:--tab-index={Math.max(index, 0)}>
+  <span class="cf-tab-pill" class:shown={index >= 0} aria-hidden="true"></span>
   {#each tabs as tab (tab.route)}
-    {@const current = app.route.name === tab.route}
-    <a href={tab.href} class:active={current} aria-current={current ? 'page' : undefined}>
+    {@const active = current === tab.route}
+    <a href={tab.href} class:active aria-current={active ? 'page' : undefined}>
       <span class="cf-tab-icon">
         <NavIcon name={tab.icon} size={22} />
         {#if tab.route === 'review' && reviewCount > 0}<span class="cf-tab-badge">{reviewCount > 99 ? '99+' : reviewCount}</span>{/if}
+        {#if tab.route === 'games' && puzzleWaiting}<span class="cf-tab-dot" data-testid="games-dot"></span>{/if}
       </span>
       <span class="cf-tab-label">{t(tab.key)}</span>
+      {#if tab.route === 'games' && puzzleWaiting}<span class="sr-only">, {t('games.dailyWaiting')}</span>{/if}
     </a>
   {/each}
 </nav>
