@@ -20,6 +20,7 @@ export function defaultSettings(): Settings {
     libraryShowLastOpened: true,
     backupReminderDismissed: false,
     reduceMotion: false,
+    haptics: false,
     gatingMode: 'locked',
     profileName: '',
     profileColor: '#356a8a',
@@ -104,6 +105,7 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.libraryShowLastOpened === 'boolean') out.libraryShowLastOpened = s.libraryShowLastOpened;
   if (typeof s.backupReminderDismissed === 'boolean') out.backupReminderDismissed = s.backupReminderDismissed;
   if (typeof s.reduceMotion === 'boolean') out.reduceMotion = s.reduceMotion;
+  if (typeof s.haptics === 'boolean') out.haptics = s.haptics;
   if (s.gatingMode === 'locked' || s.gatingMode === 'free') out.gatingMode = s.gatingMode;
   if (typeof s.profileName === 'string') out.profileName = s.profileName.slice(0, 48);
   if (typeof s.profileColor === 'string' && /^#[\da-f]{6}$/i.test(s.profileColor)) out.profileColor = s.profileColor;

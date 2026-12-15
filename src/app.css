@@ -34,6 +34,12 @@
   --serif: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --base-size: 17px;
   --radius-sm: 10px;
+  /* Motion: one ease for things arriving, one soft spring for things that land, three lengths. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: linear(0, 0.08 3%, 0.29 8%, 0.55 14%, 0.77 21%, 0.91 29%, 0.99 38%, 1.02 47%, 1.025 55%, 1.015 66%, 1.004 80%, 1);
+  --dur-short: 180ms;
+  --dur-medium: 260ms;
+  --dur-long: 420ms;
   --radius-md: 16px;
   --radius-lg: 22px;
   --shadow-card: 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent), 0 1px 3px color-mix(in srgb, var(--ink) 4%, transparent);
@@ -684,12 +690,18 @@ body { background: var(--bg); }
 .order-text { flex: 1 1 auto; }
 .order-controls { display: flex; gap: 0.3rem; flex: none; }
 
-.celebrate {
-  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; margin-right: 0.4rem;
-  border-radius: 50%; background: var(--good); color: var(--bg); font-size: 0.82rem; font-weight: 800;
-  animation: pop 380ms ease-out;
-}
-@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+/* Right and wrong marks draw themselves: the tick's ring, then its stroke; the cross in two lines. */
+.mark-tick, .mark-cross { display: inline-block; flex: none; vertical-align: -0.28em; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mark-tick { width: 1.4rem; height: 1.4rem; margin-right: 0.45rem; }
+.mark-tick circle { fill: var(--good); stroke: none; transform-origin: center; animation: mark-ring var(--dur-short) var(--ease-out) both; }
+.mark-tick path { stroke: var(--surface); stroke-width: 2.6; stroke-dasharray: 16; stroke-dashoffset: 16; animation: mark-draw 260ms var(--ease-out) 120ms forwards; }
+.mark-cross { width: 1.1rem; height: 1.1rem; margin-right: 0.15rem; stroke: currentColor; stroke-width: 2.6; }
+.mark-cross path { stroke-dasharray: 12; stroke-dashoffset: 12; animation: mark-draw 180ms var(--ease-out) forwards; }
+.mark-cross path + path { animation-delay: 110ms; }
+@keyframes mark-ring { from { transform: scale(0.6); opacity: 0; } }
+@keyframes mark-draw { to { stroke-dashoffset: 0; } }
+:root[data-reduce-motion='true'] .mark-tick path, :root[data-reduce-motion='true'] .mark-cross path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .mark-tick path, .mark-cross path { stroke-dashoffset: 0; } }
 
 .track-item.locked {
   display: grid; grid-template-columns: 13px minmax(0, 1fr); gap: 0.15rem 0.7rem;

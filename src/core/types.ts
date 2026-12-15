@@ -435,6 +435,8 @@ export interface Settings {
   libraryShowLastOpened: boolean;
   backupReminderDismissed: boolean;
   reduceMotion: boolean;
+  /** A short buzz on right and wrong answers, on phones that support it. */
+  haptics: boolean;
   /** 'locked' keeps the in-order gates; 'free' opens every lesson, test and module. */
   gatingMode: GatingMode;
   profileName: string;

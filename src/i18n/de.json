@@ -196,6 +196,7 @@
   "settings.questionLanguage": "Sprache der Fragen",
   "settings.autoplay": "Videos automatisch abspielen",
   "settings.reduceMotion": "Bewegungen in der Oberfläche reduzieren",
+  "settings.haptics": "Kurzes Vibrieren bei richtigen und falschen Antworten (nur Handy)",
   "settings.library": "Bibliothek",
   "settings.showProgress": "Fortschrittsbalken anzeigen",
   "settings.showLastOpened": "Datum der letzten Nutzung anzeigen",

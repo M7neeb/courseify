@@ -25,3 +25,19 @@ export function slideFrom(_node: Element, { duration = 300 }: { duration?: numbe
     css: (t: number) => `transform: translateX(${(t - 1) * 100}%);`
   };
 }
+
+/** A short sideways shake for a wrong answer. Small and over quickly, so it reads as "no", not as alarm. */
+export function shake(node: HTMLElement): void {
+  if (prefersLessMotion() || typeof node.animate !== 'function') return;
+  node.animate(
+    [
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-6px)' },
+      { transform: 'translateX(5px)' },
+      { transform: 'translateX(-3px)' },
+      { transform: 'translateX(2px)' },
+      { transform: 'translateX(0)' }
+    ],
+    { duration: 320, easing: 'ease-out' }
+  );
+}

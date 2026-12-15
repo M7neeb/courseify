@@ -22,6 +22,12 @@ test('profile, motion, and backup reminder preferences are safely normalized', (
   assert.equal(invalid.profileColor, '#356a8a');
 });
 
+test('haptics stay off until turned on, and only a true or false is kept', () => {
+  assert.equal(defaultSettings().haptics, false);
+  assert.equal(mergeSettings({ haptics: true }).haptics, true);
+  assert.equal(mergeSettings({ haptics: 'yes' }).haptics, false);
+});
+
 test('a saved theme that no longer exists moves to the closest new one', () => {
   assert.equal(mergeSettings({ colorTheme: 'forest' }).colorTheme, 'board');
   assert.equal(mergeSettings({ colorTheme: 'midnight' }).colorTheme, 'harbour');

@@ -6,7 +6,7 @@
 .cf-tabbar {
   --tab-pad: 4px;
   --tab-link-pad: 5px;
-  --tab-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tab-ease: var(--ease-out);
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: var(--tab-pad) var(--tab-pad) calc(var(--tab-pad) + env(safe-area-inset-bottom, 0px));

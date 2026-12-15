@@ -19,6 +19,8 @@
   import { formatLine } from '../../core/chess.ts';
   import ChessPuzzle from '../../ui/chess/ChessPuzzle.svelte';
   import { t } from '../../i18n/i18n.ts';
+  import { shake } from '../../ui/motion.ts';
+  import { buzz } from '../../ui/haptics.ts';
 
   let { block, ctx }: { block: Block; ctx: BlockContext } = $props();
 
@@ -85,6 +87,7 @@
   });
 
   let index = $state(0);
+  let card = $state<HTMLElement>();
   let drafts = $state<Record<string, unknown>>({});
   let texts = $state<Record<string, string>>({});
   let missed = $state<Record<string, boolean>>({});
@@ -403,6 +406,10 @@
       ctx.recordAnswer(q.id, record);
     }
     if (ctx.sounds) (correct ? playCorrect : playWrong)();
+    if (!exam) {
+      buzz(correct ? 'right' : 'wrong');
+      if (!correct && card) shake(card);
+    }
     inARow = firstTry ? inARow + 1 : correct ? inARow : 0;
     const freshTry = !triedInSet.has(q.id);
     triedInSet.add(q.id);
@@ -679,7 +686,7 @@
     </p>
     {/if}
 
-    <article class="question" data-state={answeredCorrect ? 'right' : showWrong ? 'wrong' : 'open'}>
+    <article class="question" bind:this={card} data-state={answeredCorrect ? 'right' : showWrong ? 'wrong' : 'open'}>
       <div class="prose question-prompt">{@html renderMarkdown(current.prompt)}</div>
       {#if current.kind === 'chess'}
         {#key current.id + ':' + drillRound}
@@ -737,6 +744,7 @@
       {#if !answeredCorrect}
         {#if showWrong}
           <p class="encourage" role="status">
+            <svg class="mark-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8" /><path d="M16 8l-8 8" /></svg>
             {#if current.kind === 'written'}
               {t('quiz.writtenShort', { have: writtenCovered(current, draftOf(current)).length, need: writtenNeeded(current) })}
             {:else}
@@ -924,7 +932,7 @@
       {:else if currentRecord}
         <div class="result" role="status">
           {#if currentRecord.correct}
-            <p class="verdict"><span class="celebrate" aria-hidden="true">✓</span>{t('quiz.correct')}</p>
+            <p class="verdict"><svg class="mark-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>{t('quiz.correct')}</p>
           {:else}
             <p class="verdict guess">{t('quiz.guessWrong')}</p>
           {/if}

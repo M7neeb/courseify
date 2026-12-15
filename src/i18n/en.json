@@ -196,6 +196,7 @@
   "settings.questionLanguage": "Question language",
   "settings.autoplay": "Autoplay videos",
   "settings.reduceMotion": "Reduce interface motion",
+  "settings.haptics": "Short buzz on right and wrong answers (phones only)",
   "settings.library": "Library",
   "settings.showProgress": "Show progress bars",
   "settings.showLastOpened": "Show last opened date",

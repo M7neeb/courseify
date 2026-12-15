@@ -175,6 +175,10 @@
         <input type="checkbox" checked={app.settings.reduceMotion} onchange={(e) => updateSettings({ reduceMotion: e.currentTarget.checked })} />
         {t('settings.reduceMotion')}
       </label>
+      <label class="check">
+        <input type="checkbox" checked={app.settings.haptics} onchange={(e) => updateSettings({ haptics: e.currentTarget.checked })} />
+        {t('settings.haptics')}
+      </label>
       <label>{t('settings.readingFont')}
         <select value={app.settings.readingFont} onchange={(e) => updateSettings({ readingFont: e.currentTarget.value as Settings['readingFont'] })}>
           <option value="default">{t('settings.readingFont.default')}</option>
