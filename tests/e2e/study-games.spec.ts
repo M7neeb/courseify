@@ -263,10 +263,14 @@ test('a unit can be picked; the choice is kept, and leaving a started round coun
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('main').getByText(/Imported/)).toBeVisible();
   await page.goto('./#/games/wordguess');
-  const courses = await page.getByTestId('study-course').locator('option').evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+  // Read the list once the screen is up (WebKit can still be on the last page here).
+  const courseOptions = page.getByTestId('study-course').locator('option');
+  await expect.poll(() => courseOptions.evaluateAll((els) => els.filter((e) => (e as HTMLOptionElement).value).length)).toBeGreaterThan(1);
+  const courses = await courseOptions.evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
   const other = courses.find((c) => c && c !== 'elektrotechnik-grundlagen')!;
   // Letters typed into the old round must not carry over into the new one.
   await currentRound(page, 'wordguess');
+  await expect(page.locator('.cf-guess-box').first()).toBeVisible();
   await page.keyboard.type('ZZ');
   await expect(page.locator('.cf-guess-box.filled')).toHaveCount(2);
   // A real tap leaves the list focused; selectOption alone does not.
