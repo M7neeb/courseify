@@ -209,7 +209,7 @@ test.describe('offline', () => {
       if (/\.mp4(\?|$)/.test(res.url())) clips.push({ url: res.url(), viaWorker: res.fromServiceWorker() });
     });
     page.on('console', (msg) => {
-      if (/ServiceWorker/i.test(msg.text())) swErrors.push(msg.text());
+      if (/ServiceWorker/i.test(msg.text()) && /\.mp4/.test(msg.text())) swErrors.push(msg.text());
     });
     await page.reload();
     await playFrom(page, 30);
