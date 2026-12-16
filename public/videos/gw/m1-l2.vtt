@@ -1,0 +1,146 @@
+WEBVTT
+
+00:00:00.255 --> 00:00:01.950
+Block two, the basics.
+
+00:00:02.640 --> 00:00:03.870
+Picture water in a pipe.
+
+00:00:04.180 --> 00:00:06.230
+The pump pushes, that's the voltage.
+
+00:00:06.520 --> 00:00:08.590
+The water flows, that's the current.
+
+00:00:08.960 --> 00:00:11.690
+A narrow spot brakes it, that's the resistance.
+
+00:00:12.360 --> 00:00:14.990
+Ohm's law: U equals R times I.
+
+00:00:15.320 --> 00:00:18.790
+To rearrange a formula with three letters, use the triangle.
+
+00:00:19.320 --> 00:00:21.870
+U goes on top, R and I at the bottom.
+
+00:00:22.240 --> 00:00:24.670
+Cover the letter you want, and what's left is the formula.
+
+00:00:24.960 --> 00:00:27.190
+Cover I, and you see U over R.
+
+00:00:27.600 --> 00:00:30.230
+Power: P equals U times I.
+
+00:00:30.740 --> 00:00:33.030
+Put Ohm's law into it and you get two more.
+
+00:00:33.520 --> 00:00:35.750
+P equals I squared times R.
+
+00:00:36.160 --> 00:00:38.430
+And P equals U squared over R.
+
+00:00:38.900 --> 00:00:41.150
+Pick the one whose letters the task gives you.
+
+00:00:41.540 --> 00:00:44.350
+And remember this: voltage counts squared.
+
+00:00:44.820 --> 00:00:49.010
+A lamp made for 24 volts and 40 watts gets only 12 volts.
+
+00:00:49.300 --> 00:00:50.790
+It doesn't get half the power.
+
+00:00:50.860 --> 00:00:52.630
+It gets a quarter, 10 watts.
+
+00:00:53.160 --> 00:00:56.290
+Half the voltage, half the current, a quarter of the power.
+
+00:00:56.880 --> 00:01:00.930
+Before you calculate, turn everything into volts, amperes and ohms.
+
+00:01:01.420 --> 00:01:02.920
+Kilo means times 1000.
+
+00:01:02.940 --> 00:01:05.550
+Milli means divided by 1000.
+
+00:01:07.550 --> 00:01:11.880
+Work is power over time: W equals P times t.
+
+00:01:12.310 --> 00:01:13.160
+Think of a car.
+
+00:01:13.710 --> 00:01:16.220
+Power is the speed, work is the distance.
+
+00:01:16.550 --> 00:01:20.640
+One kilowatt hour is what a 1000 watt heater uses in one hour.
+
+00:01:21.090 --> 00:01:24.560
+The easy way: put P in kilowatts and t in hours,
+
+00:01:24.810 --> 00:01:26.920
+and you get kilowatt hours straight away.
+
+00:01:27.310 --> 00:01:28.280
+Watch out with minutes.
+
+00:01:28.650 --> 00:01:33.500
+33 minutes is 33 divided by 60, so 0.55 hours,
+
+00:01:33.690 --> 00:01:39.440
+not 0.33. The costs are the kilowatt hours times the price per kilowatt hour.
+
+00:01:40.090 --> 00:01:45.030
+Efficiency, eta, is what comes out divided by what goes in: P ab over
+
+00:01:45.050 --> 00:01:47.600
+P zu. Think of a bucket with a hole.
+
+00:01:47.910 --> 00:01:50.920
+You pour in 100 litres, and 83 arrive.
+
+00:01:51.450 --> 00:01:53.180
+Eta is 0.83.
+
+00:01:53.610 --> 00:01:56.040
+What leaks out is the loss, mostly heat.
+
+00:01:56.510 --> 00:01:58.980
+When several machines work in a row, like a motor,
+
+00:01:59.190 --> 00:02:02.180
+a gearbox and a winch, you multiply their efficiencies.
+
+00:02:02.490 --> 00:02:03.520
+You never add them.
+
+00:02:03.930 --> 00:02:10.220
+0.83 times 0.91 times 0.72 is about 0.54.
+
+00:02:10.750 --> 00:02:13.680
+The whole chain is always worse than its worst part.
+
+00:02:14.070 --> 00:02:15.060
+Now it's your turn.
+
+00:02:15.510 --> 00:02:16.860
+Pause the video and try this.
+
+00:02:17.110 --> 00:02:20.440
+A motor takes in 18 kilowatts and gives out 15.
+
+00:02:20.770 --> 00:02:21.740
+What's its efficiency?
+
+00:02:29.470 --> 00:02:30.300
+Here's the answer.
+
+00:02:30.750 --> 00:02:37.000
+15 divided by 18 is about 0.833, so 83.3 percent.
+

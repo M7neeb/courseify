@@ -1,0 +1,212 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.620
+Now the big one: sizing a cable, in German Leitungsdimensionierung,
+
+00:00:05.400 --> 00:00:08.210
+or Kabelauslegung on the Merkschema.
+
+00:00:08.560 --> 00:00:10.070
+It's always the same six steps.
+
+00:00:10.700 --> 00:00:13.603
+Step one: the operating current, I b.
+
+00:00:13.960 --> 00:00:17.370
+For single phase, P divided by U times cos phi.
+
+00:00:17.520 --> 00:00:22.130
+For three phase, P divided by root 3 times U times cos phi.
+
+00:00:22.520 --> 00:00:25.270
+Cos phi is the power factor: 1 for heaters,
+
+00:00:25.400 --> 00:00:26.310
+smaller for motors.
+
+00:00:26.780 --> 00:00:29.230
+If the task doesn't give it, take 1.
+
+00:00:29.620 --> 00:00:33.790
+Step two: find the installation method and read the table value for the cable,
+
+00:00:33.840 --> 00:00:38.654
+I z Tab, from DIN VDE 0298 4.
+
+00:00:39.280 --> 00:00:41.710
+Step three: find the correction factors.
+
+00:00:42.140 --> 00:00:44.730
+Step four: the corrected current capacity.
+
+00:00:44.753 --> 00:00:48.750
+I z eff equals I z Tab times all the factors.
+
+00:00:49.440 --> 00:00:51.550
+Step five: the circuit breaker.
+
+00:00:51.570 --> 00:00:54.450
+I b is less than or equal to I N,
+
+00:00:54.600 --> 00:00:56.875
+which is less than or equal to I z eff.
+
+00:00:57.020 --> 00:00:59.150
+b, N, Z, in alphabetical order.
+
+00:00:59.380 --> 00:01:01.210
+Step six: the voltage drop.
+
+00:01:01.520 --> 00:01:02.760
+Usually at most 3 percent.
+
+00:01:02.780 --> 00:01:07.370
+That's 6.9 volts at 230 volts, and 12 volts at 400.
+
+00:01:07.780 --> 00:01:11.590
+If a check fails, take the next bigger cross section and check again.
+
+00:01:13.590 --> 00:01:19.990
+The correction factors exist because the table assumes ideal conditions: 30 degrees around the
+
+00:01:20.010 --> 00:01:22.280
+cable, and the cable lying alone.
+
+00:01:22.810 --> 00:01:24.853
+The temperature factor, k T.
+
+00:01:25.170 --> 00:01:26.720
+In the course it's called f1.
+
+00:01:27.290 --> 00:01:29.300
+Hotter than 30 degrees, it's below 1.
+
+00:01:29.870 --> 00:01:31.140
+Colder, it's above 1.
+
+00:01:31.490 --> 00:01:33.830
+At 40 degrees it's 0.87.
+
+00:01:34.200 --> 00:01:36.510
+At 20 degrees it's 1.12.
+
+00:01:37.200 --> 00:01:40.750
+The grouping factor, k H, in the course f2.
+
+00:01:41.280 --> 00:01:46.310
+In German Häufung: several cables next to each other heat each other up.
+
+00:01:46.780 --> 00:01:51.690
+Bundled together, 2 circuits give 0.8, 3 give 0.7,
+
+00:01:51.800 --> 00:01:53.830
+and 4 give 0.65.
+
+00:01:54.420 --> 00:01:56.290
+A cable on its own gets 1.
+
+00:01:56.680 --> 00:01:59.063
+Then the further factors, k 3.
+
+00:01:59.380 --> 00:02:05.460
+For example harmonics, in German Oberschwingungen, from the power supplies of computers and LED
+
+00:02:05.480 --> 00:02:08.530
+lights. You work out the real share first,
+
+00:02:08.860 --> 00:02:10.670
+then read the factor from its table.
+
+00:02:11.040 --> 00:02:14.150
+Just taking 0.85 for everything is not allowed.
+
+00:02:14.680 --> 00:02:16.690
+And now the rule that saves the most points.
+
+00:02:16.840 --> 00:02:19.260
+For I z eff, you multiply by the factors,
+
+00:02:19.280 --> 00:02:20.590
+so it gets smaller.
+
+00:02:20.980 --> 00:02:25.180
+To find the table value you need, you divide: I z Tab must be
+
+00:02:25.200 --> 00:02:28.050
+at least I N divided by all the factors.
+
+00:02:30.050 --> 00:02:31.820
+Let's do one completely.
+
+00:02:32.310 --> 00:02:36.623
+An electric cooker, 11 kilowatts, three phase, 400 volts,
+
+00:02:36.643 --> 00:02:37.720
+cos phi 1.
+
+00:02:38.050 --> 00:02:40.480
+The cable lies in the wall, method C,
+
+00:02:40.750 --> 00:02:42.040
+so 3 loaded cores.
+
+00:02:42.490 --> 00:02:46.180
+It's 45 metres long, at 30 degrees, on its own.
+
+00:02:46.990 --> 00:02:53.120
+Step one: I b equals 11000 divided by root 3 times 400.
+
+00:02:53.610 --> 00:02:56.220
+That's about 15.88 amperes.
+
+00:02:56.570 --> 00:03:00.360
+The breaker: the next value up is 16 amperes.
+
+00:03:00.810 --> 00:03:05.140
+All the factors are 1, so the table value must be at least 16.
+
+00:03:06.190 --> 00:03:12.500
+Column C, 3 cores: 1.5 square millimetres carries 17.5 amperes.
+
+00:03:12.910 --> 00:03:17.880
+That's enough. 15.88, 16, 17.5.
+
+00:03:18.190 --> 00:03:19.100
+The order is right.
+
+00:03:19.630 --> 00:03:20.820
+Now the voltage drop.
+
+00:03:21.240 --> 00:03:28.480
+Root 3 times 45 times 15.88, divided by 56 times 1.5.
+
+00:03:28.870 --> 00:03:33.430
+That's about 14.73 volts, or 3.68 percent.
+
+00:03:33.450 --> 00:03:36.120
+Too much. Now it's your turn.
+
+00:03:36.410 --> 00:03:37.900
+Pause the video and try this.
+
+00:03:38.310 --> 00:03:40.620
+Take 2.5 square millimetres instead.
+
+00:03:41.010 --> 00:03:42.880
+Is the voltage drop fine now?
+
+00:03:50.630 --> 00:03:51.460
+Here's the answer.
+
+00:03:51.950 --> 00:03:57.260
+Divide by 56 times 2.5 instead, and you get about 8.84 volts.
+
+00:03:57.810 --> 00:04:00.480
+That's 2.21 percent, so it's fine.
+
+00:04:01.010 --> 00:04:06.260
+The result: NYM J 5 times 2.5, with a B 16 breaker.
+
+00:04:06.750 --> 00:04:09.040
+Here the length decided, not the current.
+

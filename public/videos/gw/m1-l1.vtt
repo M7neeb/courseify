@@ -1,0 +1,281 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:03.540
+Welcome to the last video.
+
+00:00:03.990 --> 00:00:05.880
+This one doesn't bring anything new.
+
+00:00:06.210 --> 00:00:08.860
+It puts everything you've learned onto one page,
+
+00:00:08.990 --> 00:00:11.080
+so you can see how it all fits together.
+
+00:00:11.710 --> 00:00:13.200
+We'll go through five blocks.
+
+00:00:13.670 --> 00:00:16.840
+First, the letters: what every symbol stands for,
+
+00:00:16.890 --> 00:00:18.880
+so a formula reads like a sentence.
+
+00:00:19.430 --> 00:00:25.560
+Second, the basics: voltage, current, resistance, power, work and efficiency.
+
+00:00:26.510 --> 00:00:29.640
+Third, alternating voltage and the effective value.
+
+00:00:30.110 --> 00:00:34.740
+Fourth, cables: their resistance, their labels, how they're laid,
+
+00:00:34.810 --> 00:00:35.960
+and the circuit breaker.
+
+00:00:36.490 --> 00:00:39.640
+And fifth, the big one: sizing a cable,
+
+00:00:39.830 --> 00:00:42.790
+step by step, with the names from the Merkschema.
+
+00:00:43.150 --> 00:00:45.700
+For every block you get a picture to keep in your head,
+
+00:00:45.970 --> 00:00:49.420
+a trick to remember it, and the mistakes that cost the most points.
+
+00:00:49.890 --> 00:00:52.500
+Here's the most useful tip right at the start.
+
+00:00:52.930 --> 00:00:55.360
+In a formula, every letter is a word.
+
+00:00:55.770 --> 00:00:58.160
+If you can say a formula out loud as a sentence,
+
+00:00:58.370 --> 00:01:01.240
+you understand it, and then you won't mix it up anymore.
+
+00:01:03.240 --> 00:01:04.650
+Let's start with the letters.
+
+00:01:05.200 --> 00:01:09.310
+Most of them come from Latin, French, English or German words.
+
+00:01:09.940 --> 00:01:12.530
+U is the voltage, in German Spannung.
+
+00:01:12.940 --> 00:01:13.910
+The unit is volt.
+
+00:01:14.400 --> 00:01:17.950
+Think of U as the push, the pressure that drives the current.
+
+00:01:18.700 --> 00:01:21.050
+I is the current, in German Strom.
+
+00:01:21.480 --> 00:01:22.850
+The unit is ampere.
+
+00:01:23.140 --> 00:01:25.540
+The letter comes from the French word intensité,
+
+00:01:25.980 --> 00:01:27.160
+the strength of the current.
+
+00:01:27.180 --> 00:01:30.770
+Think of I as how much flows through per second.
+
+00:01:31.500 --> 00:01:34.100
+R is the resistance, in German Widerstand.
+
+00:01:34.660 --> 00:01:37.730
+The unit is ohm, written with the Greek letter omega.
+
+00:01:38.480 --> 00:01:40.650
+R is the narrow spot that brakes the flow.
+
+00:01:41.120 --> 00:01:43.570
+P is the power, in German Leistung.
+
+00:01:43.920 --> 00:01:44.970
+The unit is watt.
+
+00:01:45.500 --> 00:01:47.810
+Power tells you how fast energy is used.
+
+00:01:48.220 --> 00:01:50.570
+W is the work, in German Arbeit.
+
+00:01:50.880 --> 00:01:54.130
+It's the energy over a whole time, in kilowatt hours.
+
+00:01:54.400 --> 00:01:56.950
+That's what the meter counts, and what you pay for.
+
+00:01:57.440 --> 00:01:58.370
+t is the time.
+
+00:01:58.900 --> 00:02:02.400
+And eta, the Greek letter that looks like an n with a long leg,
+
+00:02:02.420 --> 00:02:05.240
+is the efficiency, in German Wirkungsgrad.
+
+00:02:05.840 --> 00:02:08.440
+It has no unit, and it's always smaller than 1.
+
+00:02:10.570 --> 00:02:13.740
+Now the small letters underneath, the index.
+
+00:02:14.050 --> 00:02:17.280
+They tell you which current or which power is meant.
+
+00:02:17.850 --> 00:02:20.940
+I b is the Betriebsstrom, the operating current.
+
+00:02:21.070 --> 00:02:25.180
+b like Betrieb: the current that flows when the device runs normally.
+
+00:02:25.810 --> 00:02:28.520
+I N is the rated current of the circuit breaker,
+
+00:02:28.770 --> 00:02:30.290
+in German Bemessungsstrom.
+
+00:02:31.050 --> 00:02:34.300
+N like Nennstrom: the number printed on the breaker,
+
+00:02:34.590 --> 00:02:35.970
+like 16 amperes.
+
+00:02:35.990 --> 00:02:40.220
+I Z is the current the cable may carry under real conditions,
+
+00:02:40.650 --> 00:02:42.160
+in German Strombelastbarkeit.
+
+00:02:43.030 --> 00:02:45.040
+Z like zulässig, allowed.
+
+00:02:45.650 --> 00:02:48.030
+On the Merkschema it's called I z eff,
+
+00:02:48.230 --> 00:02:49.400
+the corrected value.
+
+00:02:50.030 --> 00:02:52.090
+I r is the value straight from the table,
+
+00:02:52.110 --> 00:02:53.580
+for ideal conditions.
+
+00:02:53.930 --> 00:02:56.580
+On the Merkschema it's called I z Tab.
+
+00:02:57.050 --> 00:02:59.240
+And here's the trick for the most important rule.
+
+00:02:59.950 --> 00:03:01.440
+I b, I N, I Z.
+
+00:03:01.910 --> 00:03:05.200
+The letters b, N, Z go in alphabetical order.
+
+00:03:05.470 --> 00:03:08.720
+And the currents go in the same order: I b is the smallest,
+
+00:03:09.110 --> 00:03:11.860
+I Z is the biggest, and I N sits in the middle.
+
+00:03:12.630 --> 00:03:14.460
+P zu is the power that goes in,
+
+00:03:14.735 --> 00:03:18.040
+zugeführt. P ab is the power that comes out,
+
+00:03:18.450 --> 00:03:22.100
+abgegeben. And P V is the loss, in German Verlust.
+
+00:03:24.380 --> 00:03:28.470
+A few more letters, for alternating voltage and for cables.
+
+00:03:29.140 --> 00:03:31.370
+Small u is the voltage at one moment,
+
+00:03:31.660 --> 00:03:35.890
+the Augenblickswert. Small u with a little hat is the peak,
+
+00:03:36.240 --> 00:03:40.420
+the Scheitelwert. Picture the hat sitting on top of a mountain: it marks the
+
+00:03:40.440 --> 00:03:45.185
+highest point. Capital U, with nothing else, is the effective value,
+
+00:03:45.205 --> 00:03:47.120
+in German Effektivwert.
+
+00:03:47.880 --> 00:03:51.350
+When someone says 230 volts, this is what they mean.
+
+00:03:51.850 --> 00:03:54.150
+T is the time for one full wave,
+
+00:03:54.480 --> 00:03:59.020
+the Periodendauer. f is the frequency, the number of waves per second,
+
+00:03:59.040 --> 00:04:04.350
+in hertz. And omega is the Kreisfrequenz: 2 times pi times f.
+
+00:04:04.820 --> 00:04:08.020
+For cables: l is the length, in metres.
+
+00:04:08.420 --> 00:04:11.610
+A, or q, is the cross-section, the Querschnitt,
+
+00:04:11.880 --> 00:04:13.360
+in square millimetres.
+
+00:04:14.000 --> 00:04:17.500
+Rho, the Greek r, is the specific resistance of the material.
+
+00:04:17.520 --> 00:04:20.910
+For copper it's 0.0178.
+
+00:04:21.700 --> 00:04:24.590
+Kappa, the Greek k, is the conductivity.
+
+00:04:24.940 --> 00:04:26.290
+For copper it's 56.
+
+00:04:26.900 --> 00:04:32.590
+They're the same thing turned upside down: 1 divided by 56 is about 0.0178.
+
+00:04:33.040 --> 00:04:36.090
+A trick: kappa and Kupfer both start with K,
+
+00:04:36.180 --> 00:04:37.390
+and the number is 56.
+
+00:04:38.260 --> 00:04:41.480
+And delta U is the voltage drop, the Spannungsfall.
+
+00:04:41.920 --> 00:00:00.000
+Delta means difference: what gets lost on the way.
+
+00:00:00.000 --> 00:00:00.000
+One last thing, just for you.
+
+00:00:00.000 --> 00:00:00.000
+Get some sleep tonight.
+
+00:00:00.000 --> 00:00:00.000
+It helps more than one more hour of studying.
+
+00:00:00.000 --> 00:00:00.000
+Good luck tomorrow.
+
+00:00:00.000 --> 00:00:00.600
+You've got this.
+

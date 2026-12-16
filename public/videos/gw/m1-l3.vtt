@@ -1,0 +1,74 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.620
+Block three, alternating voltage, in German Wechselspannung.
+
+00:00:05.380 --> 00:00:07.510
+Picture a Ferris wheel turning steadily.
+
+00:00:07.940 --> 00:00:10.890
+Watch only the height of one cabin: up to the top,
+
+00:00:11.140 --> 00:00:13.090
+down below the middle, and back again.
+
+00:00:13.460 --> 00:00:14.950
+That height is the sine wave.
+
+00:00:15.260 --> 00:00:17.450
+One full turn is the period, T.
+
+00:00:17.800 --> 00:00:23.230
+In our power grid it's 20 milliseconds, because the frequency is 50 hertz,
+
+00:00:23.300 --> 00:00:25.090
+and f equals 1 over T.
+
+00:00:25.360 --> 00:00:27.350
+The top is the peak, u hat.
+
+00:00:27.680 --> 00:00:31.950
+For our 230 volts, the peak is about 325 volts.
+
+00:00:32.280 --> 00:00:34.795
+From the top to the bottom, the peak to peak value,
+
+00:00:34.815 --> 00:00:37.610
+it's twice that, about 650.
+
+00:00:38.320 --> 00:00:40.200
+So why do we say 230?
+
+00:00:40.800 --> 00:00:43.850
+Because 230 volts is the effective value.
+
+00:00:44.040 --> 00:00:47.430
+It's the direct voltage that would heat a resistor just as much.
+
+00:00:47.640 --> 00:00:51.050
+The link between them is root 2, about 1.414.
+
+00:00:51.720 --> 00:00:54.510
+The peak is root 2 times the effective value.
+
+00:00:54.880 --> 00:00:57.780
+The effective value is the peak divided by root 2.
+
+00:00:58.020 --> 00:01:00.550
+A trick: the hat always sits on top,
+
+00:01:00.740 --> 00:01:02.630
+so u hat is always the bigger one.
+
+00:01:02.900 --> 00:01:05.530
+If your effective value comes out bigger than the peak,
+
+00:01:05.680 --> 00:01:06.890
+you went the wrong way.
+
+00:01:07.160 --> 00:01:10.910
+And on the calculator, the sine of omega t needs RAD mode,
+
+00:01:11.080 --> 00:01:14.350
+not DEG. That's the most common mistake in this block.
+
