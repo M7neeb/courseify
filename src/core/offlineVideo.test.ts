@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Course } from './types.ts';
-import { clipFiles, courseClips, isSaved, removeClip, saveClip, VIDEO_CACHE } from './offlineVideo.ts';
+import { clipFiles, courseClips, isSaved, removeClip, saveClip, streamSource, VIDEO_CACHE } from './offlineVideo.ts';
 
 /** A small in-memory stand-in for the browser's CacheStorage. */
 function fakeCaches() {
@@ -84,4 +84,11 @@ test('a course lists the files of the clips it ships, not linked ones', () => {
     ]
   } as unknown as Course;
   assert.deepEqual(courseClips(course), [['videos/a.mp4', 'videos/a.jpg', 'videos/a.vtt'], ['videos/c.mp4']]);
+});
+
+test('a clip that is not saved streams from an address the service worker skips', () => {
+  assert.equal(streamSource('videos/et/m1-l0.mp4'), 'videos/et/m1-l0.mp4?stream');
+  assert.equal(streamSource('videos/a.mp4?v=2'), 'videos/a.mp4?v=2&stream');
+  // Clips from other sites are never handled by the worker anyway.
+  assert.equal(streamSource('https://example.com/a.mp4'), 'https://example.com/a.mp4');
 });

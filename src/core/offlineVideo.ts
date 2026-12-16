@@ -7,6 +7,16 @@ import { captionSource, clipSource, posterSource } from './videoCheckpoints.ts';
 
 export const VIDEO_CACHE = 'videos';
 
+/**
+ * A clip that is not saved plays from this address, which the service worker leaves alone
+ * (see vite.config.ts). Firefox and Safari stall or fail when a worker sits between a video and
+ * its range requests, so only saved clips go through it, and those are answered from the cache.
+ */
+export function streamSource(src: string): string {
+  if (/^https:/i.test(src)) return src;
+  return `${src}${src.includes('?') ? '&' : '?'}stream`;
+}
+
 /** The files that make up a clip: the video and, when there are any, its poster and subtitles. */
 export function clipFiles(...paths: (string | null | undefined)[]): string[] {
   return paths.filter((p): p is string => typeof p === 'string' && p !== '');

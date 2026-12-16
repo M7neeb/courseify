@@ -155,6 +155,19 @@ test('subtitles and the transcript follow the clip, and the choices are kept', a
   expect(errors).toEqual([]);
 });
 
+test('a short seek past a stop while playing does not stop the clip', async ({ page }) => {
+  // Dragging the seek bar moves in small steps while the clip keeps playing (Firefox does this);
+  // that is the learner seeking, not playback reaching the question.
+  await openLesson(page);
+  const block = page.locator('.block.video.clip');
+  const video = block.locator('video');
+  await playFrom(page, 47.6);
+  await video.evaluate((el: HTMLVideoElement) => (el.currentTime = 48.9));
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(49.6);
+  await expect(block.locator('.clip-question')).toHaveCount(0);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+});
+
 test('the strip under the clip shows the stops, and a question can be heard again', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -181,6 +194,31 @@ test('the strip under the clip shows the stops, and a question can be heard agai
 test.describe('offline', () => {
   // This one needs the app's service worker, which the other tests keep switched off.
   test.use({ serviceWorkers: 'allow' });
+
+  test('a clip that is not saved streams past the service worker', async ({ page }) => {
+    // Firefox and Safari stall or log "ServiceWorker intercepted the request and encountered an
+    // unexpected error" when a worker sits between a video and its range requests.
+    await openLesson(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+    const clips: { url: string; viaWorker: boolean }[] = [];
+    const swErrors: string[] = [];
+    page.on('response', (res) => {
+      if (/\.mp4(\?|$)/.test(res.url())) clips.push({ url: res.url(), viaWorker: res.fromServiceWorker() });
+    });
+    page.on('console', (msg) => {
+      if (/ServiceWorker/i.test(msg.text())) swErrors.push(msg.text());
+    });
+    await page.reload();
+    await playFrom(page, 30);
+    await expect.poll(() => page.locator('.block.video video').evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(31);
+    // Firefox does not always report media responses to the test, so the address is checked too.
+    expect(await page.locator('.block.video video').evaluate((el: HTMLVideoElement) => el.currentSrc)).toMatch(/\.mp4\?stream$/);
+    expect(clips.filter((c) => c.viaWorker)).toEqual([]);
+    expect(swErrors).toEqual([]);
+  });
 
   test('a clip saved offline plays without a connection', async ({ page, context }) => {
     const errors: string[] = [];

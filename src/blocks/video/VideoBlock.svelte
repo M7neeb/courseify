@@ -4,13 +4,13 @@
   //   (questions with `at`, in seconds). The answers count like any lesson question.
   // - a YouTube link (`url`). A link that does not lead to a real video (YouTube serves its small
   //   placeholder thumbnail for unknown ids) hides the block instead of showing a broken player.
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
   import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
   import { captionSource, checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, RATES, type Checkpoint } from '../../core/videoCheckpoints.ts';
   import { cueAt, parseVtt, type Cue } from '../../core/vtt.ts';
-import { canSaveClips, clipFiles, isSaved, removeClip, saveClip } from '../../core/offlineVideo.ts';
-import { getBlockRenderer } from '../registry.ts';
+  import { canSaveClips, clipFiles, isSaved, removeClip, saveClip, streamSource } from '../../core/offlineVideo.ts';
+  import { getBlockRenderer } from '../registry.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -117,6 +117,12 @@ import { getBlockRenderer } from '../registry.ts';
     now = pos;
     if (!el.paused && Date.now() - lastSave > SAVE_EVERY) save();
     if (el.paused || open !== null) return false;
+    // Dragging the seek bar moves in small steps (Firefox keeps playing meanwhile); that is not
+    // playback reaching a stop.
+    if (el.seeking) {
+      last = el.currentTime;
+      return false;
+    }
     const at = el.currentTime;
     const cp = passedCheckpoint(checkpoints, last, at, done);
     last = at;
@@ -145,6 +151,8 @@ import { getBlockRenderer } from '../registry.ts';
     const ios = el as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitExitFullscreen?: () => void };
     if (ios.webkitDisplayingFullscreen) ios.webkitExitFullscreen?.();
     if (typeof document !== 'undefined' && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    // Nor in a picture-in-picture window, where the question would be out of sight.
+    if (typeof document !== 'undefined' && document.pictureInPictureElement) void document.exitPictureInPicture().catch(() => {});
     open = checkpoints.indexOf(cp);
     await tick();
     card?.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -230,17 +238,34 @@ import { getBlockRenderer } from '../registry.ts';
   // Only clips that ship with the app; a clip from another site is that site's to keep.
   const files = $derived(clip && !/^https:/i.test(clip) ? clipFiles(clip, poster, captions) : []);
   let keep = $state<'unknown' | 'no' | 'saving' | 'yes' | 'failed'>('unknown');
+  // The address the video plays from: a saved clip through the service worker (it answers from
+  // the cache), any other straight from the network. Chosen once per clip, before it loads, so
+  // saving or removing it later never reloads a clip that is playing.
+  let source = $state<{ clip: string; url: string } | null>(null);
+  const playFrom = $derived(source && source.clip === clip ? source.url : undefined);
 
   $effect(() => {
     const list = files;
+    const c = clip;
     keep = 'unknown';
-    if (list.length === 0 || !canSaveClips()) return;
+    if (!c) return;
+    const choose = (url: string) => {
+      if (untrack(() => source?.clip) !== c) source = { clip: c, url };
+    };
+    if (list.length === 0 || !canSaveClips()) {
+      choose(c);
+      return;
+    }
     let live = true;
     void isSaved(list, document.baseURI)
       .then((yes) => {
-        if (live) keep = yes ? 'yes' : 'no';
+        if (!live) return;
+        keep = yes ? 'yes' : 'no';
+        choose(yes ? c : streamSource(c));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live) choose(streamSource(c));
+      });
     return () => {
       live = false;
     };
@@ -337,7 +362,7 @@ import { getBlockRenderer } from '../registry.ts';
       <!-- svelte-ignore a11y_media_has_caption -->
       <video
         bind:this={video}
-        src={clip}
+        src={playFrom}
         {poster}
         controls
         playsinline
