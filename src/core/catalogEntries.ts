@@ -57,9 +57,9 @@ export const CATALOG_INFO: CatalogInfo[] = [
     id: 'elektrotechnik-gesamtwiederholung',
     title: 'Elektrotechnik: Gesamtwiederholung mit Probetest',
     subject: 'Elektrotechnik',
-    summary: 'Alles aus Elektrotechnik auf einer Seite: ein Gesamtvideo in sechs Teilen, das anhält und nachfragt, Merkzettel mit Eselsbrücken und den Namen vom Merkschema, Aufgaben mit Lösungsweg und ein Probetest mit neuen Zahlen.',
-    version: '1.0',
-    lessons: 11
+    summary: 'Alles aus Elektrotechnik auf einer Seite: ein Gesamtvideo in sechs Teilen, das anhält und nachfragt, ein Video zum Formelnmerken mit Eselsbrücken, Merkzettel mit den Namen vom Merkschema, Aufgaben mit Lösungsweg und ein Probetest mit neuen Zahlen.',
+    version: '1.1',
+    lessons: 15
   },
   {
     id: 'hardware-datendarstellung-uebung',

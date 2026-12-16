@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.579 --> 00:00:03.495
+Now the formulas for sizing a cable They look
+
+00:00:03.495 --> 00:00:06.256
+long but they're built from the roots The operating
+
+00:00:06.256 --> 00:00:09.459
+current I b comes from Pui P equals U
+
+00:00:09.459 --> 00:00:12.792
+times I times cos phi so I b equals
+
+00:00:12.792 --> 00:00:15.891
+P divided by U times cos phi For three
+
+00:00:15.891 --> 00:00:20.383
+phase in German Drehstrom root three joins in I
+
+00:00:20.383 --> 00:00:23.118
+b equals P divided by root three times U
+
+00:00:23.118 --> 00:00:27.050
+times cos phi Say it like this three phase
+
+00:00:27.050 --> 00:00:30.631
+brings root three Now the voltage drop Don't learn
+
+00:00:30.631 --> 00:00:33.638
+it build it The voltage drop is just Uri
+
+00:00:33.638 --> 00:00:36.776
+for the cable delta U equals I times the
+
+00:00:36.776 --> 00:00:40.644
+resistance of the cable That resistance is l over
+
+00:00:40.644 --> 00:00:44.159
+kappa times A For single phase the current goes
+
+00:00:44.159 --> 00:00:47.128
+there and back so a two goes in front
+
+00:00:47.128 --> 00:00:50.566
+Delta U equals two times l times I times
+
+00:00:50.566 --> 00:00:54.420
+cos phi over kappa times A For three phase
+
+00:00:54.420 --> 00:00:58.131
+the two becomes root three Same formula different number
+
+00:00:58.131 --> 00:01:01.607
+in front two for single phase root three for
+
+00:01:01.607 --> 00:01:05.670
+three phase To get percent divide by the voltage
+
+00:01:05.670 --> 00:01:08.912
+and multiply by a hundred The limit is usually
+
+00:01:08.912 --> 00:01:14.913
+three percent The last group The corrected current capacity
+
+00:01:14.913 --> 00:01:17.960
+I z eff equals I z tab times the
+
+00:01:17.960 --> 00:01:21.958
+factors k T times k H The factors are
+
+00:01:21.958 --> 00:01:25.877
+below one so multiplying makes it smaller A cable
+
+00:01:25.877 --> 00:01:28.833
+carries less when it's hot or bundled When you
+
+00:01:28.833 --> 00:01:31.124
+look for the table value you need go the
+
+00:01:31.124 --> 00:01:35.083
+other way and divide I z tab must be
+
+00:01:35.083 --> 00:01:39.367
+at least I N divided by the factors Multiply
+
+00:01:39.367 --> 00:01:43.130
+to check divide to search Then the chain I
+
+00:01:43.130 --> 00:01:45.838
+b is less than or equal to I N
+
+00:01:45.838 --> 00:01:48.390
+which is less than or equal to I z
+
+00:01:48.390 --> 00:01:52.557
+b N z in the order of the alphabet
+
+00:01:52.557 --> 00:01:55.226
+And the breaker trips at once at a multiple
+
+00:01:55.226 --> 00:01:57.635
+of I N Type B at three to five
+
+00:01:57.635 --> 00:02:00.708
+times type C at five to ten type D
+
+00:02:00.708 --> 00:02:03.468
+at ten to twenty For the quick trip take
+
+00:02:03.468 --> 00:02:06.971
+the top value five times I N for type
+
+00:02:06.971 --> 00:02:07.683
+B

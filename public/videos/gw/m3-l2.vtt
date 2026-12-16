@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00:00.591 --> 00:00:05.331
+A short stop at alternating voltage Three small formulas
+
+00:00:05.331 --> 00:00:08.521
+First the peak U with a hat equals root
+
+00:00:08.521 --> 00:00:11.489
+two times U Root two is about one point
+
+00:00:11.489 --> 00:00:14.614
+four one so the peak is about forty-one percent
+
+00:00:14.614 --> 00:00:17.753
+higher than the effective value Two hundred thirty volts
+
+00:00:17.753 --> 00:00:21.073
+times one point four one gives about three hundred
+
+00:00:21.073 --> 00:00:25.838
+twenty-five volts Remember three two five and you can
+
+00:00:25.838 --> 00:00:30.396
+always check yourself Second f equals one over T
+
+00:00:30.396 --> 00:00:34.732
+Frequency and period are opposites More waves per second
+
+00:00:34.732 --> 00:00:38.364
+means each wave is shorter Fifty hertz gives twenty
+
+00:00:38.364 --> 00:00:43.612
+milliseconds Third omega equals two pi f Omega is
+
+00:00:43.612 --> 00:00:46.672
+the circle frequency and a full circle is two
+
+00:00:46.672 --> 00:00:52.673
+pi Fifty hertz gives about three hundred fourteen Root
+
+00:00:52.673 --> 00:00:56.840
+four The cable formula R equals rho times l
+
+00:00:56.840 --> 00:01:00.069
+over A Think of a drinking straw A long
+
+00:01:00.069 --> 00:01:02.986
+straw is harder to drink through so l goes
+
+00:01:02.986 --> 00:01:06.358
+on top A thick straw is easier so A
+
+00:01:06.358 --> 00:01:09.926
+goes on the bottom Rho is the material With
+
+00:01:09.926 --> 00:01:13.272
+kappa the conductivity it's the same formula turned upside
+
+00:01:13.272 --> 00:01:17.413
+down R equals l over kappa times A For
+
+00:01:17.413 --> 00:01:23.390
+copper kappa is fifty-six Kappa Kupfer fifty-six And the
+
+00:01:23.390 --> 00:01:26.515
+trap the current goes there and back so for
+
+00:01:26.515 --> 00:01:30.199
+single phase the wire length is two times l
+
+00:01:30.199 --> 00:01:35.447
+Now resistors together In a row in German Reihenschaltung
+
+00:01:35.447 --> 00:01:38.923
+you simply add R total equals R one plus
+
+00:01:38.923 --> 00:01:43.142
+R two Side by side Parallelschaltung the total gets
+
+00:01:43.142 --> 00:01:46.723
+smaller than the smallest one For two resistors it's
+
+00:01:46.723 --> 00:01:50.421
+product over sum R one times R two divided
+
+00:01:50.421 --> 00:01:53.884
+by R one plus R two And Kirchhoff around
+
+00:01:53.884 --> 00:01:57.166
+a loop all voltages add up to zero At
+
+00:01:57.166 --> 00:02:00.612
+a node what flows in also flows out

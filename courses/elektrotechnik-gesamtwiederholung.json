@@ -9,7 +9,7 @@
     "de",
     "en"
   ],
-  "version": "1.0",
+  "version": "1.1",
   "meta": {
     "tags": [
       "elektrotechnik",
@@ -19,7 +19,7 @@
       "leitungsdimensionierung",
       "effektivwert"
     ],
-    "description": "Alles aus Elektrotechnik auf einer Seite: ein Gesamtvideo in sechs Teilen, das anhält und nachfragt, Merkzettel mit Eselsbrücken und den Namen vom Merkschema, Aufgaben mit Lösungsweg und ein Probetest mit neuen Zahlen."
+    "description": "Alles aus Elektrotechnik auf einer Seite: ein Gesamtvideo in sechs Teilen, das anhält und nachfragt, ein Video zum Formelnmerken mit Eselsbrücken, Merkzettel mit den Namen vom Merkschema, Aufgaben mit Lösungsweg und ein Probetest mit neuen Zahlen."
   },
   "modules": [
     {
@@ -2920,6 +2920,1459 @@
             },
             "id": "m1-t6",
             "skillId": "m1-l6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Formeln merken (Video)",
+      "summary": "Ein Video über die Formeln: vier Wurzeln mit Eselsbrücken, alles andere daraus gebaut, dazu Merktipps und ein Schnelltest.",
+      "i18n": {
+        "de": {
+          "title": "Formeln merken (Video)",
+          "summary": "Ein Video über die Formeln: vier Wurzeln mit Eselsbrücken, alles andere daraus gebaut, dazu Merktipps und ein Schnelltest."
+        },
+        "en": {
+          "title": "Remembering the formulas (video)",
+          "summary": "A video about the formulas: four roots with memory hooks, everything else built from them, plus memory tips and a quick test."
+        }
+      },
+      "lessons": [
+        {
+          "id": "m3-l1",
+          "title": "Die vier Wurzeln: Uri, Pui, ab über zu",
+          "goal": "Du kannst das ohmsche Gesetz, die Leistung, die Arbeit und den Wirkungsgrad aus dem Kopf aufschreiben und umstellen.",
+          "i18n": {
+            "de": {
+              "title": "Die vier Wurzeln: Uri, Pui, ab über zu",
+              "goal": "Du kannst das ohmsche Gesetz, die Leistung, die Arbeit und den Wirkungsgrad aus dem Kopf aufschreiben und umstellen."
+            },
+            "en": {
+              "title": "The four roots: Uri, Pui, ab over zu",
+              "goal": "You can write down and rearrange Ohm's law, power, energy and efficiency from memory."
+            }
+          },
+          "blocks": [
+            {
+              "id": "m3-l1-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Der Trick:** Du lernst nicht zwanzig Formeln, sondern **vier Wurzeln**. Alles andere baust du daraus in ein, zwei Zeilen. In diesem Teil: **U = R · I** („Uri“), **P = U · I** („Pui“), **W = P · t** und **η = P_ab / P_zu** („ab über zu“)."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Der Trick:** Du lernst nicht zwanzig Formeln, sondern **vier Wurzeln**. Alles andere baust du daraus in ein, zwei Zeilen. In diesem Teil: **U = R · I** („Uri“), **P = U · I** („Pui“), **W = P · t** und **η = P_ab / P_zu** („ab über zu“)."
+                },
+                "en": {
+                  "normal": "**The trick:** you don't learn twenty formulas, you learn **four roots**. Everything else you build from them in a line or two. In this part: **U = R · I** (\"Uri\"), **P = U · I** (\"Pui\"), **W = P · t** and **η = P_ab / P_zu** (\"ab over zu\")."
+                }
+              }
+            },
+            {
+              "id": "m3-l1-video",
+              "type": "video",
+              "src": "videos/gw/m3-l1.mp4",
+              "poster": "videos/gw/m3-l1.jpg",
+              "captions": "videos/gw/m3-l1.vtt",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Im Dreieck deckst du R ab. Was bleibt stehen?",
+                  "options": [
+                    "R = U / I",
+                    "R = U · I",
+                    "R = I / U",
+                    "R = U − I"
+                  ],
+                  "answer": 0,
+                  "explanation": "U steht oben, I unten: übereinander heißt geteilt, also R = U / I.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Im Dreieck deckst du R ab. Was bleibt stehen?",
+                      "options": [
+                        "R = U / I",
+                        "R = U · I",
+                        "R = I / U",
+                        "R = U − I"
+                      ],
+                      "explanation": "U steht oben, I unten: übereinander heißt geteilt, also R = U / I."
+                    },
+                    "en": {
+                      "prompt": "In the triangle you cover R. What is left?",
+                      "options": [
+                        "R = U / I",
+                        "R = U · I",
+                        "R = I / U",
+                        "R = U − I"
+                      ],
+                      "explanation": "U is on top, I below: one above the other means divide, so R = U / I."
+                    }
+                  },
+                  "id": "m3-l1-v1",
+                  "at": 70.5
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Du kennst U und R, aber nicht I. Welche Formel für P?",
+                  "options": [
+                    "P = U² / R",
+                    "P = I² · R",
+                    "P = U · R",
+                    "P = R / U²"
+                  ],
+                  "answer": 0,
+                  "explanation": "Pui mit I = U / R: P = U · U / R = U² / R.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Du kennst U und R, aber nicht I. Welche Formel für P?",
+                      "options": [
+                        "P = U² / R",
+                        "P = I² · R",
+                        "P = U · R",
+                        "P = R / U²"
+                      ],
+                      "explanation": "Pui mit I = U / R: P = U · U / R = U² / R."
+                    },
+                    "en": {
+                      "prompt": "You know U and R but not I. Which formula for P?",
+                      "options": [
+                        "P = U² / R",
+                        "P = I² · R",
+                        "P = U · R",
+                        "P = R / U²"
+                      ],
+                      "explanation": "Pui with I = U / R: P = U · U / R = U² / R."
+                    }
+                  },
+                  "id": "m3-l1-v2",
+                  "at": 114.8
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Ein Gerät mit 2 kW läuft 90 min. Arbeit in kWh?",
+                  "answer": 3,
+                  "explanation": "W = P · t = 2 kW · 1,5 h = 3 kWh. Minuten erst in Stunden umrechnen.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Gerät mit 2 kW läuft 90 min. Arbeit in kWh?",
+                      "explanation": "W = P · t = 2 kW · 1,5 h = 3 kWh. Minuten erst in Stunden umrechnen."
+                    },
+                    "en": {
+                      "prompt": "A 2 kW device runs 90 min. Energy in kWh?",
+                      "explanation": "W = P · t = 2 kW · 1.5 h = 3 kWh. Convert minutes to hours first."
+                    }
+                  },
+                  "tolerance": 0.01,
+                  "id": "m3-l1-v3",
+                  "at": 135.3
+                },
+                {
+                  "kind": "true-false",
+                  "prompt": "Ein Wirkungsgrad von 1,2 ist möglich, wenn die Maschine gut ist.",
+                  "answer": false,
+                  "explanation": "Es geht immer etwas als Wärme verloren. η ist immer kleiner als 1.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Wirkungsgrad von 1,2 ist möglich, wenn die Maschine gut ist.",
+                      "explanation": "Es geht immer etwas als Wärme verloren. η ist immer kleiner als 1."
+                    },
+                    "en": {
+                      "prompt": "An efficiency of 1.2 is possible if the machine is good.",
+                      "explanation": "Some energy is always lost as heat. η is always below 1."
+                    }
+                  },
+                  "id": "m3-l1-v4",
+                  "at": 161.1
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Motor η = 0,9 und Getriebe η = 0,8 hintereinander. Gesamtwirkungsgrad in %?",
+                  "answer": 72,
+                  "explanation": "η_ges = 0,9 · 0,8 = 0,72 = 72 %. Malnehmen, nie addieren.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Motor η = 0,9 und Getriebe η = 0,8 hintereinander. Gesamtwirkungsgrad in %?",
+                      "explanation": "η_ges = 0,9 · 0,8 = 0,72 = 72 %. Malnehmen, nie addieren."
+                    },
+                    "en": {
+                      "prompt": "Motor η = 0.9 and gearbox η = 0.8 in a chain. Total efficiency in %?",
+                      "explanation": "η_total = 0.9 · 0.8 = 0.72 = 72 %. Multiply, never add."
+                    }
+                  },
+                  "tolerance": 0.1,
+                  "id": "m3-l1-v5",
+                  "at": 170.8
+                }
+              ]
+            },
+            {
+              "id": "m3-l1-sheet",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "**Merkzettel: die ersten Wurzeln**\n\n| Formel | Eselsbrücke |\n|---|---|\n| U = R · I | „Uri“, Kanton Uri |\n| R = U / I, I = U / R | Dreieck: U oben, abdecken |\n| P = U · I | „Pui“, Leistung ist Spannung mal Strom |\n| P = I² · R | Uri in Pui, wenn I bekannt |\n| P = U² / R | Uri in Pui, wenn U bekannt |\n| W = P · t | kW mit h, W mit s |\n| η = P_ab / P_zu | ab oben, zu unten wie im Alphabet; immer < 1 |\n| η_ges = η₁ · η₂ | malnehmen, nie addieren |",
+              "i18n": {
+                "de": {
+                  "markdown": "**Merkzettel: die ersten Wurzeln**\n\n| Formel | Eselsbrücke |\n|---|---|\n| U = R · I | „Uri“, Kanton Uri |\n| R = U / I, I = U / R | Dreieck: U oben, abdecken |\n| P = U · I | „Pui“, Leistung ist Spannung mal Strom |\n| P = I² · R | Uri in Pui, wenn I bekannt |\n| P = U² / R | Uri in Pui, wenn U bekannt |\n| W = P · t | kW mit h, W mit s |\n| η = P_ab / P_zu | ab oben, zu unten wie im Alphabet; immer < 1 |\n| η_ges = η₁ · η₂ | malnehmen, nie addieren |"
+                },
+                "en": {
+                  "markdown": "**Cheat sheet: the first roots**\n\n| Formula | Memory hook |\n|---|---|\n| U = R · I | \"Uri\", the Swiss canton |\n| R = U / I, I = U / R | triangle: U on top, cover the letter |\n| P = U · I | \"Pui\", power is voltage times current |\n| P = I² · R | Uri into Pui, when I is known |\n| P = U² / R | Uri into Pui, when U is known |\n| W = P · t | kW with h, W with s |\n| η = P_out / P_in | ab on top, zu below, like the alphabet; always < 1 |\n| η_total = η₁ · η₂ | multiply, never add |"
+                }
+              }
+            },
+            {
+              "id": "m3-l1-cards",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "Ohmsches Gesetz",
+                  "back": "U = R · I („Uri“)"
+                },
+                {
+                  "front": "Leistung",
+                  "back": "P = U · I („Pui“)"
+                },
+                {
+                  "front": "Leistung mit I und R",
+                  "back": "P = I² · R"
+                },
+                {
+                  "front": "Leistung mit U und R",
+                  "back": "P = U² / R"
+                },
+                {
+                  "front": "Arbeit",
+                  "back": "W = P · t (kWh)"
+                },
+                {
+                  "front": "Wirkungsgrad",
+                  "back": "η = P_ab / P_zu, immer < 1"
+                },
+                {
+                  "front": "Gesamtwirkungsgrad",
+                  "back": "η_ges = η₁ · η₂ · …"
+                }
+              ],
+              "i18n": {
+                "de": {
+                  "cards": [
+                    {
+                      "front": "Ohmsches Gesetz",
+                      "back": "U = R · I („Uri“)"
+                    },
+                    {
+                      "front": "Leistung",
+                      "back": "P = U · I („Pui“)"
+                    },
+                    {
+                      "front": "Leistung mit I und R",
+                      "back": "P = I² · R"
+                    },
+                    {
+                      "front": "Leistung mit U und R",
+                      "back": "P = U² / R"
+                    },
+                    {
+                      "front": "Arbeit",
+                      "back": "W = P · t (kWh)"
+                    },
+                    {
+                      "front": "Wirkungsgrad",
+                      "back": "η = P_ab / P_zu, immer < 1"
+                    },
+                    {
+                      "front": "Gesamtwirkungsgrad",
+                      "back": "η_ges = η₁ · η₂ · …"
+                    }
+                  ]
+                },
+                "en": {
+                  "cards": [
+                    {
+                      "front": "Ohm's law",
+                      "back": "U = R · I (\"Uri\")"
+                    },
+                    {
+                      "front": "Power",
+                      "back": "P = U · I (\"Pui\")"
+                    },
+                    {
+                      "front": "Power with I and R",
+                      "back": "P = I² · R"
+                    },
+                    {
+                      "front": "Power with U and R",
+                      "back": "P = U² / R"
+                    },
+                    {
+                      "front": "Energy",
+                      "back": "W = P · t (kWh)"
+                    },
+                    {
+                      "front": "Efficiency",
+                      "back": "η = P_out / P_in, always < 1"
+                    },
+                    {
+                      "front": "Total efficiency",
+                      "back": "η_total = η₁ · η₂ · …"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "m3-l1-quiz",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "230 V, 10 A. Leistung in W?",
+                  "answer": 2300,
+                  "explanation": "P = U · I = 230 · 10 = 2300 W.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "230 V, 10 A. Leistung in W?",
+                      "explanation": "P = U · I = 230 · 10 = 2300 W."
+                    },
+                    "en": {
+                      "prompt": "230 V, 10 A. Power in W?",
+                      "explanation": "P = U · I = 230 · 10 = 2300 W."
+                    }
+                  },
+                  "id": "m3-l1-quiz-q1"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Ein Widerstand von 5 Ω, Strom 4 A. Leistung in W?",
+                  "answer": 80,
+                  "explanation": "P = I² · R = 16 · 5 = 80 W.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Widerstand von 5 Ω, Strom 4 A. Leistung in W?",
+                      "explanation": "P = I² · R = 16 · 5 = 80 W."
+                    },
+                    "en": {
+                      "prompt": "A 5 Ω resistor, current 4 A. Power in W?",
+                      "explanation": "P = I² · R = 16 · 5 = 80 W."
+                    }
+                  },
+                  "id": "m3-l1-quiz-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "P_ab = 1,7 kW, P_zu = 2 kW. η?",
+                  "answer": 0.85,
+                  "explanation": "η = 1,7 / 2 = 0,85.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "P_ab = 1,7 kW, P_zu = 2 kW. η?",
+                      "explanation": "η = 1,7 / 2 = 0,85."
+                    },
+                    "en": {
+                      "prompt": "P_out = 1.7 kW, P_in = 2 kW. η?",
+                      "explanation": "η = 1.7 / 2 = 0.85."
+                    }
+                  },
+                  "tolerance": 0.001,
+                  "id": "m3-l1-quiz-q3"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Formel ist falsch?",
+                  "options": [
+                    "I = R / U",
+                    "R = U / I",
+                    "U = R · I",
+                    "P = U · I"
+                  ],
+                  "answer": 0,
+                  "explanation": "Im Dreieck steht U oben: I = U / R, nicht R / U.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Formel ist falsch?",
+                      "options": [
+                        "I = R / U",
+                        "R = U / I",
+                        "U = R · I",
+                        "P = U · I"
+                      ],
+                      "explanation": "Im Dreieck steht U oben: I = U / R, nicht R / U."
+                    },
+                    "en": {
+                      "prompt": "Which formula is wrong?",
+                      "options": [
+                        "I = R / U",
+                        "R = U / I",
+                        "U = R · I",
+                        "P = U · I"
+                      ],
+                      "explanation": "In the triangle U is on top: I = U / R, not R / U."
+                    }
+                  },
+                  "id": "m3-l1-quiz-q4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l2",
+          "title": "Wechselstrom, Leitung, Schaltungen",
+          "goal": "Du kennst û = √2 · U, f = 1 / T, ω = 2πf, R = l / (κ · A), Reihe, Parallel und Kirchhoff.",
+          "i18n": {
+            "de": {
+              "title": "Wechselstrom, Leitung, Schaltungen",
+              "goal": "Du kennst û = √2 · U, f = 1 / T, ω = 2πf, R = l / (κ · A), Reihe, Parallel und Kirchhoff."
+            },
+            "en": {
+              "title": "AC, cable, circuits",
+              "goal": "You know û = √2 · U, f = 1 / T, ω = 2πf, R = l / (κ · A), series, parallel and Kirchhoff."
+            }
+          },
+          "blocks": [
+            {
+              "id": "m3-l2-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Drei kleine Formeln für Wechselspannung**, dann die vierte Wurzel: der **Strohhalm** R = ρ · l / A = l / (κ · A). Lang ist schwer, dick ist leicht."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Drei kleine Formeln für Wechselspannung**, dann die vierte Wurzel: der **Strohhalm** R = ρ · l / A = l / (κ · A). Lang ist schwer, dick ist leicht."
+                },
+                "en": {
+                  "normal": "**Three small AC formulas**, then the fourth root: the **straw** R = ρ · l / A = l / (κ · A). Long is hard, thick is easy."
+                }
+              }
+            },
+            {
+              "id": "m3-l2-video",
+              "type": "video",
+              "src": "videos/gw/m3-l2.mp4",
+              "poster": "videos/gw/m3-l2.jpg",
+              "captions": "videos/gw/m3-l2.vtt",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "Effektivwert 230 V. Scheitelwert in V?",
+                  "answer": 325.3,
+                  "explanation": "û = √2 · 230 V ≈ 325,3 V. Merke: 3, 2, 5.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Effektivwert 230 V. Scheitelwert in V?",
+                      "explanation": "û = √2 · 230 V ≈ 325,3 V. Merke: 3, 2, 5."
+                    },
+                    "en": {
+                      "prompt": "Effective value 230 V. Peak value in V?",
+                      "explanation": "û = √2 · 230 V ≈ 325.3 V. Remember: 3, 2, 5."
+                    }
+                  },
+                  "tolerance": 0.5,
+                  "id": "m3-l2-v1",
+                  "at": 27.3
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "f = 50 Hz. Periodendauer T in ms?",
+                  "answer": 20,
+                  "explanation": "T = 1 / f = 1 / 50 s = 0,02 s = 20 ms.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "f = 50 Hz. Periodendauer T in ms?",
+                      "explanation": "T = 1 / f = 1 / 50 s = 0,02 s = 20 ms."
+                    },
+                    "en": {
+                      "prompt": "f = 50 Hz. Period T in ms?",
+                      "explanation": "T = 1 / f = 1 / 50 s = 0.02 s = 20 ms."
+                    }
+                  },
+                  "id": "m3-l2-v2",
+                  "at": 39.5
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Formel für den Leitungswiderstand stimmt?",
+                  "options": [
+                    "R = l / (κ · A)",
+                    "R = κ · l / A",
+                    "R = A / (κ · l)",
+                    "R = κ · A / l"
+                  ],
+                  "answer": 0,
+                  "explanation": "Langer Strohhalm schwer: l oben. Dicker Strohhalm leicht: A unten. κ steht bei A, weil es ρ umgedreht ist.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Formel für den Leitungswiderstand stimmt?",
+                      "options": [
+                        "R = l / (κ · A)",
+                        "R = κ · l / A",
+                        "R = A / (κ · l)",
+                        "R = κ · A / l"
+                      ],
+                      "explanation": "Langer Strohhalm schwer: l oben. Dicker Strohhalm leicht: A unten. κ steht bei A, weil es ρ umgedreht ist."
+                    },
+                    "en": {
+                      "prompt": "Which cable resistance formula is right?",
+                      "options": [
+                        "R = l / (κ · A)",
+                        "R = κ · l / A",
+                        "R = A / (κ · l)",
+                        "R = κ · A / l"
+                      ],
+                      "explanation": "Long straw hard: l on top. Thick straw easy: A below. κ sits next to A because it is ρ turned upside down."
+                    }
+                  },
+                  "id": "m3-l2-v3",
+                  "at": 83.0
+                },
+                {
+                  "kind": "true-false",
+                  "prompt": "Einphasig fließt der Strom hin und zurück, also zählt die doppelte Leitungslänge.",
+                  "answer": true,
+                  "explanation": "Hin- und Rückleiter: 2 · l.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Einphasig fließt der Strom hin und zurück, also zählt die doppelte Leitungslänge.",
+                      "explanation": "Hin- und Rückleiter: 2 · l."
+                    },
+                    "en": {
+                      "prompt": "In single phase the current goes there and back, so twice the length counts.",
+                      "explanation": "Outgoing and return conductor: 2 · l."
+                    }
+                  },
+                  "id": "m3-l2-v4",
+                  "at": 90.1
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "R₁ = 6 Ω und R₂ = 3 Ω parallel. R_ges in Ω?",
+                  "answer": 2,
+                  "explanation": "Produkt durch Summe: 18 / 9 = 2 Ω. Kleiner als der kleinste.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "R₁ = 6 Ω und R₂ = 3 Ω parallel. R_ges in Ω?",
+                      "explanation": "Produkt durch Summe: 18 / 9 = 2 Ω. Kleiner als der kleinste."
+                    },
+                    "en": {
+                      "prompt": "R₁ = 6 Ω and R₂ = 3 Ω in parallel. R_total in Ω?",
+                      "explanation": "Product over sum: 18 / 9 = 2 Ω. Smaller than the smallest."
+                    }
+                  },
+                  "id": "m3-l2-v5",
+                  "at": 112.5
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Was sagt die Maschenregel?",
+                  "options": [
+                    "Alle Spannungen in einer Masche ergeben zusammen 0",
+                    "Alle Ströme an einem Knoten sind gleich",
+                    "Der Strom ist überall verschieden",
+                    "Die Widerstände ergeben zusammen 0"
+                  ],
+                  "answer": 0,
+                  "explanation": "Einmal herum: ΣU = 0. Am Knoten: was reinfließt, fließt raus.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was sagt die Maschenregel?",
+                      "options": [
+                        "Alle Spannungen in einer Masche ergeben zusammen 0",
+                        "Alle Ströme an einem Knoten sind gleich",
+                        "Der Strom ist überall verschieden",
+                        "Die Widerstände ergeben zusammen 0"
+                      ],
+                      "explanation": "Einmal herum: ΣU = 0. Am Knoten: was reinfließt, fließt raus."
+                    },
+                    "en": {
+                      "prompt": "What does the mesh rule say?",
+                      "options": [
+                        "All voltages around a loop add up to 0",
+                        "All currents at a node are equal",
+                        "The current differs everywhere",
+                        "The resistances add up to 0"
+                      ],
+                      "explanation": "Once around: ΣU = 0. At a node: what flows in flows out."
+                    }
+                  },
+                  "id": "m3-l2-v6",
+                  "at": 120.5
+                }
+              ]
+            },
+            {
+              "id": "m3-l2-sheet",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "**Merkzettel: Wechselstrom und Leitung**\n\n| Formel | Eselsbrücke |\n|---|---|\n| û = √2 · U | Hut auf dem Berg; 230 V → 325 V |\n| f = 1 / T | Gegenteile: 50 Hz → 20 ms |\n| ω = 2 · π · f | voller Kreis = 2π; 50 Hz → 314 1/s |\n| R = ρ · l / A = l / (κ · A) | Strohhalm: lang schwer, dick leicht |\n| κ_Cu = 56 | Kappa, Kupfer, 56 |\n| Leitungslänge 2 · l | hin und zurück (einphasig) |\n| R_ges = R₁ + R₂ | Reihe: addieren |\n| R_ges = R₁ · R₂ / (R₁ + R₂) | parallel: Produkt durch Summe |\n| ΣU = 0, ΣI_rein = ΣI_raus | Masche, Knoten |",
+              "i18n": {
+                "de": {
+                  "markdown": "**Merkzettel: Wechselstrom und Leitung**\n\n| Formel | Eselsbrücke |\n|---|---|\n| û = √2 · U | Hut auf dem Berg; 230 V → 325 V |\n| f = 1 / T | Gegenteile: 50 Hz → 20 ms |\n| ω = 2 · π · f | voller Kreis = 2π; 50 Hz → 314 1/s |\n| R = ρ · l / A = l / (κ · A) | Strohhalm: lang schwer, dick leicht |\n| κ_Cu = 56 | Kappa, Kupfer, 56 |\n| Leitungslänge 2 · l | hin und zurück (einphasig) |\n| R_ges = R₁ + R₂ | Reihe: addieren |\n| R_ges = R₁ · R₂ / (R₁ + R₂) | parallel: Produkt durch Summe |\n| ΣU = 0, ΣI_rein = ΣI_raus | Masche, Knoten |"
+                },
+                "en": {
+                  "markdown": "**Cheat sheet: AC and cable**\n\n| Formula | Memory hook |\n|---|---|\n| û = √2 · U | hat on the mountain; 230 V → 325 V |\n| f = 1 / T | opposites: 50 Hz → 20 ms |\n| ω = 2 · π · f | full circle = 2π; 50 Hz → 314 1/s |\n| R = ρ · l / A = l / (κ · A) | straw: long is hard, thick is easy |\n| κ_Cu = 56 | Kappa, Kupfer, 56 |\n| cable length 2 · l | there and back (single phase) |\n| R_total = R₁ + R₂ | series: add |\n| R_total = R₁ · R₂ / (R₁ + R₂) | parallel: product over sum |\n| ΣU = 0, ΣI_in = ΣI_out | loop, node |"
+                }
+              }
+            },
+            {
+              "id": "m3-l2-cards",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "Scheitelwert",
+                  "back": "û = √2 · U ≈ 1,41 · U"
+                },
+                {
+                  "front": "Frequenz",
+                  "back": "f = 1 / T"
+                },
+                {
+                  "front": "Kreisfrequenz",
+                  "back": "ω = 2 · π · f"
+                },
+                {
+                  "front": "Leitungswiderstand",
+                  "back": "R = l / (κ · A)"
+                },
+                {
+                  "front": "κ für Kupfer",
+                  "back": "56 m/(Ω·mm²)"
+                },
+                {
+                  "front": "Parallel, zwei Widerstände",
+                  "back": "R₁ · R₂ / (R₁ + R₂)"
+                }
+              ],
+              "i18n": {
+                "de": {
+                  "cards": [
+                    {
+                      "front": "Scheitelwert",
+                      "back": "û = √2 · U ≈ 1,41 · U"
+                    },
+                    {
+                      "front": "Frequenz",
+                      "back": "f = 1 / T"
+                    },
+                    {
+                      "front": "Kreisfrequenz",
+                      "back": "ω = 2 · π · f"
+                    },
+                    {
+                      "front": "Leitungswiderstand",
+                      "back": "R = l / (κ · A)"
+                    },
+                    {
+                      "front": "κ für Kupfer",
+                      "back": "56 m/(Ω·mm²)"
+                    },
+                    {
+                      "front": "Parallel, zwei Widerstände",
+                      "back": "R₁ · R₂ / (R₁ + R₂)"
+                    }
+                  ]
+                },
+                "en": {
+                  "cards": [
+                    {
+                      "front": "Peak value",
+                      "back": "û = √2 · U ≈ 1.41 · U"
+                    },
+                    {
+                      "front": "Frequency",
+                      "back": "f = 1 / T"
+                    },
+                    {
+                      "front": "Angular frequency",
+                      "back": "ω = 2 · π · f"
+                    },
+                    {
+                      "front": "Cable resistance",
+                      "back": "R = l / (κ · A)"
+                    },
+                    {
+                      "front": "κ for copper",
+                      "back": "56 m/(Ω·mm²)"
+                    },
+                    {
+                      "front": "Parallel, two resistors",
+                      "back": "R₁ · R₂ / (R₁ + R₂)"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "m3-l2-quiz",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "û = 325 V. Effektivwert in V?",
+                  "answer": 229.8,
+                  "explanation": "U = û / √2 ≈ 229,8 V.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "û = 325 V. Effektivwert in V?",
+                      "explanation": "U = û / √2 ≈ 229,8 V."
+                    },
+                    "en": {
+                      "prompt": "û = 325 V. Effective value in V?",
+                      "explanation": "U = û / √2 ≈ 229.8 V."
+                    }
+                  },
+                  "tolerance": 0.5,
+                  "id": "m3-l2-quiz-q1"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Kupfer, 20 m, 1,5 mm², ein Leiter. R in Ω?",
+                  "answer": 0.238,
+                  "explanation": "R = 20 / (56 · 1,5) ≈ 0,238 Ω.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kupfer, 20 m, 1,5 mm², ein Leiter. R in Ω?",
+                      "explanation": "R = 20 / (56 · 1,5) ≈ 0,238 Ω."
+                    },
+                    "en": {
+                      "prompt": "Copper, 20 m, 1.5 mm², one conductor. R in Ω?",
+                      "explanation": "R = 20 / (56 · 1.5) ≈ 0.238 Ω."
+                    }
+                  },
+                  "tolerance": 0.002,
+                  "id": "m3-l2-quiz-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "R₁ = 10 Ω und R₂ = 15 Ω in Reihe. R_ges in Ω?",
+                  "answer": 25,
+                  "explanation": "Reihe: 10 + 15 = 25 Ω.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "R₁ = 10 Ω und R₂ = 15 Ω in Reihe. R_ges in Ω?",
+                      "explanation": "Reihe: 10 + 15 = 25 Ω."
+                    },
+                    "en": {
+                      "prompt": "R₁ = 10 Ω and R₂ = 15 Ω in series. R_total in Ω?",
+                      "explanation": "Series: 10 + 15 = 25 Ω."
+                    }
+                  },
+                  "id": "m3-l2-quiz-q3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l3",
+          "title": "Kabelauslegung: Formeln bauen statt lernen",
+          "goal": "Du baust I_b und ΔU aus den Wurzeln und weißt, wann du mit den Faktoren malnimmst und wann du teilst.",
+          "i18n": {
+            "de": {
+              "title": "Kabelauslegung: Formeln bauen statt lernen",
+              "goal": "Du baust I_b und ΔU aus den Wurzeln und weißt, wann du mit den Faktoren malnimmst und wann du teilst."
+            },
+            "en": {
+              "title": "Cable sizing: build the formulas",
+              "goal": "You build I_b and ΔU from the roots and know when to multiply by the factors and when to divide."
+            }
+          },
+          "blocks": [
+            {
+              "id": "m3-l3-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Die langen Formeln der Kabelauslegung sind aus den Wurzeln gebaut.** I_b kommt aus Pui, ΔU ist Uri für das Kabel. Vorne steht 2 (einphasig) oder √3 (Drehstrom)."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Die langen Formeln der Kabelauslegung sind aus den Wurzeln gebaut.** I_b kommt aus Pui, ΔU ist Uri für das Kabel. Vorne steht 2 (einphasig) oder √3 (Drehstrom)."
+                },
+                "en": {
+                  "normal": "**The long cable sizing formulas are built from the roots.** I_b comes from Pui, ΔU is Uri for the cable. In front there is 2 (single phase) or √3 (three phase)."
+                }
+              }
+            },
+            {
+              "id": "m3-l3-video",
+              "type": "video",
+              "src": "videos/gw/m3-l3.mp4",
+              "poster": "videos/gw/m3-l3.jpg",
+              "captions": "videos/gw/m3-l3.vtt",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Betriebsstrom bei Drehstrom?",
+                  "options": [
+                    "I_b = P / (√3 · U · cos φ)",
+                    "I_b = P / (U · cos φ)",
+                    "I_b = √3 · P / (U · cos φ)",
+                    "I_b = P · √3 · U"
+                  ],
+                  "answer": 0,
+                  "explanation": "Drehstrom bringt √3 mit, und zwar unten bei U.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Betriebsstrom bei Drehstrom?",
+                      "options": [
+                        "I_b = P / (√3 · U · cos φ)",
+                        "I_b = P / (U · cos φ)",
+                        "I_b = √3 · P / (U · cos φ)",
+                        "I_b = P · √3 · U"
+                      ],
+                      "explanation": "Drehstrom bringt √3 mit, und zwar unten bei U."
+                    },
+                    "en": {
+                      "prompt": "Operating current, three phase?",
+                      "options": [
+                        "I_b = P / (√3 · U · cos φ)",
+                        "I_b = P / (U · cos φ)",
+                        "I_b = √3 · P / (U · cos φ)",
+                        "I_b = P · √3 · U"
+                      ],
+                      "explanation": "Three phase brings √3, below next to U."
+                    }
+                  },
+                  "id": "m3-l3-v1",
+                  "at": 28.4
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Zahl steht beim Spannungsfall im Drehstrom vorne?",
+                  "options": [
+                    "√3",
+                    "2",
+                    "3",
+                    "1"
+                  ],
+                  "answer": 0,
+                  "explanation": "Einphasig 2 (hin und zurück), Drehstrom √3.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Zahl steht beim Spannungsfall im Drehstrom vorne?",
+                      "options": [
+                        "√3",
+                        "2",
+                        "3",
+                        "1"
+                      ],
+                      "explanation": "Einphasig 2 (hin und zurück), Drehstrom √3."
+                    },
+                    "en": {
+                      "prompt": "Which number is in front of the voltage drop formula for three phase?",
+                      "options": [
+                        "√3",
+                        "2",
+                        "3",
+                        "1"
+                      ],
+                      "explanation": "Single phase 2 (there and back), three phase √3."
+                    }
+                  },
+                  "id": "m3-l3-v2",
+                  "at": 62.9
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "ΔU = 6,9 V bei 230 V. Δu in %?",
+                  "answer": 3,
+                  "explanation": "Δu = 6,9 / 230 · 100 % = 3 %. Genau an der Grenze.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "ΔU = 6,9 V bei 230 V. Δu in %?",
+                      "explanation": "Δu = 6,9 / 230 · 100 % = 3 %. Genau an der Grenze."
+                    },
+                    "en": {
+                      "prompt": "ΔU = 6.9 V at 230 V. Δu in %?",
+                      "explanation": "Δu = 6.9 / 230 · 100 % = 3 %. Right at the limit."
+                    }
+                  },
+                  "tolerance": 0.01,
+                  "id": "m3-l3-v3",
+                  "at": 70.1
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "I_N = 16 A, k_T · k_H = 0,8. Welchen Tabellenwert brauchst du mindestens (in A)?",
+                  "answer": 20,
+                  "explanation": "Gesucht ist der Tabellenwert, also teilen: 16 / 0,8 = 20 A.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_N = 16 A, k_T · k_H = 0,8. Welchen Tabellenwert brauchst du mindestens (in A)?",
+                      "explanation": "Gesucht ist der Tabellenwert, also teilen: 16 / 0,8 = 20 A."
+                    },
+                    "en": {
+                      "prompt": "I_N = 16 A, k_T · k_H = 0.8. What table value do you need at least (in A)?",
+                      "explanation": "You are looking for the table value, so divide: 16 / 0.8 = 20 A."
+                    }
+                  },
+                  "id": "m3-l3-v4",
+                  "at": 101.5
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "LS-Schalter B16. Ab welchem Strom löst er sicher sofort aus (in A)?",
+                  "answer": 80,
+                  "explanation": "Typ B: oberer Wert 5 · I_N = 5 · 16 = 80 A.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "LS-Schalter B16. Ab welchem Strom löst er sicher sofort aus (in A)?",
+                      "explanation": "Typ B: oberer Wert 5 · I_N = 5 · 16 = 80 A."
+                    },
+                    "en": {
+                      "prompt": "Breaker B16. From what current does it surely trip at once (in A)?",
+                      "explanation": "Type B: top value 5 · I_N = 5 · 16 = 80 A."
+                    }
+                  },
+                  "id": "m3-l3-v5",
+                  "at": 127.6
+                }
+              ]
+            },
+            {
+              "id": "m3-l3-sheet",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "**Merkzettel: Kabelauslegung**\n\n| Formel | Eselsbrücke |\n|---|---|\n| I_b = P / (U · cos φ) | aus Pui (einphasig) |\n| I_b = P / (√3 · U · cos φ) | Drehstrom bringt √3 mit |\n| ΔU = 2 · l · I · cos φ / (κ · A) | Uri für das Kabel, 2 = hin und zurück |\n| ΔU = √3 · l · I · cos φ / (κ · A) | Drehstrom: √3 statt 2 |\n| Δu = ΔU / U · 100 % | meist ≤ 3 % |\n| I_z,eff = I_z,Tab · k_T · k_H | mal = prüfen |\n| I_z,Tab ≥ I_N / (k_T · k_H) | geteilt = suchen |\n| I_b ≤ I_N ≤ I_z | b, N, z wie im Alphabet |\n| B: 3–5 · I_N, C: 5–10, D: 10–20 | sofortiges Auslösen: oberer Wert |",
+              "i18n": {
+                "de": {
+                  "markdown": "**Merkzettel: Kabelauslegung**\n\n| Formel | Eselsbrücke |\n|---|---|\n| I_b = P / (U · cos φ) | aus Pui (einphasig) |\n| I_b = P / (√3 · U · cos φ) | Drehstrom bringt √3 mit |\n| ΔU = 2 · l · I · cos φ / (κ · A) | Uri für das Kabel, 2 = hin und zurück |\n| ΔU = √3 · l · I · cos φ / (κ · A) | Drehstrom: √3 statt 2 |\n| Δu = ΔU / U · 100 % | meist ≤ 3 % |\n| I_z,eff = I_z,Tab · k_T · k_H | mal = prüfen |\n| I_z,Tab ≥ I_N / (k_T · k_H) | geteilt = suchen |\n| I_b ≤ I_N ≤ I_z | b, N, z wie im Alphabet |\n| B: 3–5 · I_N, C: 5–10, D: 10–20 | sofortiges Auslösen: oberer Wert |"
+                },
+                "en": {
+                  "markdown": "**Cheat sheet: cable sizing**\n\n| Formula | Memory hook |\n|---|---|\n| I_b = P / (U · cos φ) | from Pui (single phase) |\n| I_b = P / (√3 · U · cos φ) | three phase brings √3 |\n| ΔU = 2 · l · I · cos φ / (κ · A) | Uri for the cable, 2 = there and back |\n| ΔU = √3 · l · I · cos φ / (κ · A) | three phase: √3 instead of 2 |\n| Δu = ΔU / U · 100 % | usually ≤ 3 % |\n| I_z,eff = I_z,Tab · k_T · k_H | multiply = check |\n| I_z,Tab ≥ I_N / (k_T · k_H) | divide = search |\n| I_b ≤ I_N ≤ I_z | b, N, z like the alphabet |\n| B: 3–5 · I_N, C: 5–10, D: 10–20 | instant trip: top value |"
+                }
+              }
+            },
+            {
+              "id": "m3-l3-cards",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "I_b einphasig",
+                  "back": "P / (U · cos φ)"
+                },
+                {
+                  "front": "I_b Drehstrom",
+                  "back": "P / (√3 · U · cos φ)"
+                },
+                {
+                  "front": "ΔU einphasig",
+                  "back": "2 · l · I · cos φ / (κ · A)"
+                },
+                {
+                  "front": "ΔU Drehstrom",
+                  "back": "√3 · l · I · cos φ / (κ · A)"
+                },
+                {
+                  "front": "Δu in %",
+                  "back": "ΔU / U · 100 %"
+                },
+                {
+                  "front": "Tabellenwert gesucht",
+                  "back": "I_z,Tab ≥ I_N / (k_T · k_H)"
+                },
+                {
+                  "front": "Kette",
+                  "back": "I_b ≤ I_N ≤ I_z"
+                }
+              ],
+              "i18n": {
+                "de": {
+                  "cards": [
+                    {
+                      "front": "I_b einphasig",
+                      "back": "P / (U · cos φ)"
+                    },
+                    {
+                      "front": "I_b Drehstrom",
+                      "back": "P / (√3 · U · cos φ)"
+                    },
+                    {
+                      "front": "ΔU einphasig",
+                      "back": "2 · l · I · cos φ / (κ · A)"
+                    },
+                    {
+                      "front": "ΔU Drehstrom",
+                      "back": "√3 · l · I · cos φ / (κ · A)"
+                    },
+                    {
+                      "front": "Δu in %",
+                      "back": "ΔU / U · 100 %"
+                    },
+                    {
+                      "front": "Tabellenwert gesucht",
+                      "back": "I_z,Tab ≥ I_N / (k_T · k_H)"
+                    },
+                    {
+                      "front": "Kette",
+                      "back": "I_b ≤ I_N ≤ I_z"
+                    }
+                  ]
+                },
+                "en": {
+                  "cards": [
+                    {
+                      "front": "I_b single phase",
+                      "back": "P / (U · cos φ)"
+                    },
+                    {
+                      "front": "I_b three phase",
+                      "back": "P / (√3 · U · cos φ)"
+                    },
+                    {
+                      "front": "ΔU single phase",
+                      "back": "2 · l · I · cos φ / (κ · A)"
+                    },
+                    {
+                      "front": "ΔU three phase",
+                      "back": "√3 · l · I · cos φ / (κ · A)"
+                    },
+                    {
+                      "front": "Δu in %",
+                      "back": "ΔU / U · 100 %"
+                    },
+                    {
+                      "front": "Looking for the table value",
+                      "back": "I_z,Tab ≥ I_N / (k_T · k_H)"
+                    },
+                    {
+                      "front": "Chain",
+                      "back": "I_b ≤ I_N ≤ I_z"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "m3-l3-quiz",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "numeric",
+                  "prompt": "Heizung 3,45 kW, 230 V, cos φ = 1. I_b in A?",
+                  "answer": 15,
+                  "explanation": "I_b = 3450 / 230 = 15 A.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Heizung 3,45 kW, 230 V, cos φ = 1. I_b in A?",
+                      "explanation": "I_b = 3450 / 230 = 15 A."
+                    },
+                    "en": {
+                      "prompt": "Heater 3.45 kW, 230 V, cos φ = 1. I_b in A?",
+                      "explanation": "I_b = 3450 / 230 = 15 A."
+                    }
+                  },
+                  "tolerance": 0.01,
+                  "id": "m3-l3-quiz-q1"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "Einphasig: l = 20 m, I = 16 A, cos φ = 1, Cu, 1,5 mm². ΔU in V?",
+                  "answer": 7.62,
+                  "explanation": "ΔU = 2 · 20 · 16 / (56 · 1,5) ≈ 7,62 V.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Einphasig: l = 20 m, I = 16 A, cos φ = 1, Cu, 1,5 mm². ΔU in V?",
+                      "explanation": "ΔU = 2 · 20 · 16 / (56 · 1,5) ≈ 7,62 V."
+                    },
+                    "en": {
+                      "prompt": "Single phase: l = 20 m, I = 16 A, cos φ = 1, Cu, 1.5 mm². ΔU in V?",
+                      "explanation": "ΔU = 2 · 20 · 16 / (56 · 1.5) ≈ 7.62 V."
+                    }
+                  },
+                  "tolerance": 0.02,
+                  "id": "m3-l3-quiz-q2"
+                },
+                {
+                  "kind": "numeric",
+                  "prompt": "I_z,Tab = 24 A, k_T = 0,87, k_H = 0,8. I_z,eff in A?",
+                  "answer": 16.7,
+                  "explanation": "Prüfen heißt malnehmen: 24 · 0,87 · 0,8 ≈ 16,70 A.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "I_z,Tab = 24 A, k_T = 0,87, k_H = 0,8. I_z,eff in A?",
+                      "explanation": "Prüfen heißt malnehmen: 24 · 0,87 · 0,8 ≈ 16,70 A."
+                    },
+                    "en": {
+                      "prompt": "I_z,Tab = 24 A, k_T = 0.87, k_H = 0.8. I_z,eff in A?",
+                      "explanation": "Checking means multiplying: 24 · 0.87 · 0.8 ≈ 16.70 A."
+                    }
+                  },
+                  "tolerance": 0.02,
+                  "id": "m3-l3-quiz-q3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l4",
+          "title": "Merktechnik und Schnelltest",
+          "goal": "Du weißt, wie du die Formeln bis zur Klausur behältst, und sagst alle acht Schnelltest-Antworten aus dem Kopf.",
+          "i18n": {
+            "de": {
+              "title": "Merktechnik und Schnelltest",
+              "goal": "Du weißt, wie du die Formeln bis zur Klausur behältst, und sagst alle acht Schnelltest-Antworten aus dem Kopf."
+            },
+            "en": {
+              "title": "Memory technique and quick test",
+              "goal": "You know how to keep the formulas until the exam and can say all eight quick test answers from memory."
+            }
+          },
+          "blocks": [
+            {
+              "id": "m3-l4-intro",
+              "type": "text",
+              "levels": {
+                "normal": "**Vier Tipps, dann acht schnelle Fragen.** Halte das Video an, wenn du mehr Zeit brauchst, und sag die Antwort laut, bevor sie erscheint."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Vier Tipps, dann acht schnelle Fragen.** Halte das Video an, wenn du mehr Zeit brauchst, und sag die Antwort laut, bevor sie erscheint."
+                },
+                "en": {
+                  "normal": "**Four tips, then eight quick questions.** Pause the video if you need more time, and say the answer out loud before it appears."
+                }
+              }
+            },
+            {
+              "id": "m3-l4-video",
+              "type": "video",
+              "src": "videos/gw/m3-l4.mp4",
+              "poster": "videos/gw/m3-l4.jpg",
+              "captions": "videos/gw/m3-l4.vtt",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Was machst du in der Klausur als Erstes?",
+                  "options": [
+                    "Die vier Wurzelformeln in eine Ecke vom Schmierpapier schreiben",
+                    "Mit der schwersten Aufgabe anfangen",
+                    "Alle Formeln umgestellt auswendig aufsagen",
+                    "Die Einheiten weglassen, um Zeit zu sparen"
+                  ],
+                  "answer": 0,
+                  "explanation": "Dann musst du unter Stress nichts erinnern, du liest nur ab.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was machst du in der Klausur als Erstes?",
+                      "options": [
+                        "Die vier Wurzelformeln in eine Ecke vom Schmierpapier schreiben",
+                        "Mit der schwersten Aufgabe anfangen",
+                        "Alle Formeln umgestellt auswendig aufsagen",
+                        "Die Einheiten weglassen, um Zeit zu sparen"
+                      ],
+                      "explanation": "Dann musst du unter Stress nichts erinnern, du liest nur ab."
+                    },
+                    "en": {
+                      "prompt": "What do you do first in the exam?",
+                      "options": [
+                        "Write the four root formulas in a corner of the scratch paper",
+                        "Start with the hardest task",
+                        "Recite every rearranged formula",
+                        "Skip the units to save time"
+                      ],
+                      "explanation": "Then you don't have to remember anything under stress, you just read."
+                    }
+                  },
+                  "id": "m3-l4-v1",
+                  "at": 43.3
+                },
+                {
+                  "kind": "matching",
+                  "prompt": "Ordne jeder Eselsbrücke ihre Formel zu.",
+                  "pairs": [
+                    {
+                      "left": "Uri",
+                      "right": "U = R · I"
+                    },
+                    {
+                      "left": "Pui",
+                      "right": "P = U · I"
+                    },
+                    {
+                      "left": "ab über zu",
+                      "right": "η = P_ab / P_zu"
+                    },
+                    {
+                      "left": "Strohhalm",
+                      "right": "R = l / (κ · A)"
+                    }
+                  ],
+                  "explanation": "Vier Wurzeln, der Rest wird gebaut.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ordne jeder Eselsbrücke ihre Formel zu.",
+                      "pairs": [
+                        {
+                          "left": "Uri",
+                          "right": "U = R · I"
+                        },
+                        {
+                          "left": "Pui",
+                          "right": "P = U · I"
+                        },
+                        {
+                          "left": "ab über zu",
+                          "right": "η = P_ab / P_zu"
+                        },
+                        {
+                          "left": "Strohhalm",
+                          "right": "R = l / (κ · A)"
+                        }
+                      ],
+                      "explanation": "Vier Wurzeln, der Rest wird gebaut."
+                    },
+                    "en": {
+                      "prompt": "Match each memory hook with its formula.",
+                      "pairs": [
+                        {
+                          "left": "Uri",
+                          "right": "U = R · I"
+                        },
+                        {
+                          "left": "Pui",
+                          "right": "P = U · I"
+                        },
+                        {
+                          "left": "ab over zu",
+                          "right": "η = P_out / P_in"
+                        },
+                        {
+                          "left": "straw",
+                          "right": "R = l / (κ · A)"
+                        }
+                      ],
+                      "explanation": "Four roots, the rest is built."
+                    }
+                  },
+                  "id": "m3-l4-v2",
+                  "at": 179.6
+                }
+              ]
+            },
+            {
+              "id": "m3-l4-sheet",
+              "type": "callout",
+              "style": "tip",
+              "markdown": "**So bleibt es hängen**\n\n1. **Laut sagen:** jede Formel als Satz, z. B. „Leistung ist Spannung mal Strom“.\n2. **Aus dem Kopf schreiben:** leeres Blatt, alle Wurzeln und was du daraus baust, dann vergleichen. Fehler dreimal neu schreiben.\n3. **Einheiten prüfen:** V · A = W. Passt die Einheit nicht, stimmt die Formel nicht.\n4. **Zuerst aufschreiben:** in der Klausur vor Aufgabe 1 die vier Wurzeln in eine Ecke schreiben.",
+              "i18n": {
+                "de": {
+                  "markdown": "**So bleibt es hängen**\n\n1. **Laut sagen:** jede Formel als Satz, z. B. „Leistung ist Spannung mal Strom“.\n2. **Aus dem Kopf schreiben:** leeres Blatt, alle Wurzeln und was du daraus baust, dann vergleichen. Fehler dreimal neu schreiben.\n3. **Einheiten prüfen:** V · A = W. Passt die Einheit nicht, stimmt die Formel nicht.\n4. **Zuerst aufschreiben:** in der Klausur vor Aufgabe 1 die vier Wurzeln in eine Ecke schreiben."
+                },
+                "en": {
+                  "markdown": "**How it sticks**\n\n1. **Say it out loud:** every formula as a sentence, e.g. \"Leistung ist Spannung mal Strom\".\n2. **Write from memory:** empty sheet, all roots and what you build from them, then compare. Write mistakes three times.\n3. **Check the units:** V · A = W. If the unit is wrong, the formula is wrong.\n4. **Write first:** in the exam, before task 1, write the four roots in a corner."
+                }
+              }
+            },
+            {
+              "id": "m3-l4-quiz",
+              "type": "quiz",
+              "questions": [
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "V · A ergibt …",
+                  "options": [
+                    "W",
+                    "Ω",
+                    "kWh",
+                    "Hz"
+                  ],
+                  "answer": 0,
+                  "explanation": "Spannung mal Strom ist Leistung: Watt.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "V · A ergibt …",
+                      "options": [
+                        "W",
+                        "Ω",
+                        "kWh",
+                        "Hz"
+                      ],
+                      "explanation": "Spannung mal Strom ist Leistung: Watt."
+                    },
+                    "en": {
+                      "prompt": "V · A gives …",
+                      "options": [
+                        "W",
+                        "Ω",
+                        "kWh",
+                        "Hz"
+                      ],
+                      "explanation": "Voltage times current is power: watts."
+                    }
+                  },
+                  "id": "m3-l4-quiz-q1"
+                },
+                {
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Einheit hat U / I?",
+                  "options": [
+                    "Ω",
+                    "W",
+                    "A",
+                    "V"
+                  ],
+                  "answer": 0,
+                  "explanation": "U / I = R, also Ohm.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Einheit hat U / I?",
+                      "options": [
+                        "Ω",
+                        "W",
+                        "A",
+                        "V"
+                      ],
+                      "explanation": "U / I = R, also Ohm."
+                    },
+                    "en": {
+                      "prompt": "What is the unit of U / I?",
+                      "options": [
+                        "Ω",
+                        "W",
+                        "A",
+                        "V"
+                      ],
+                      "explanation": "U / I = R, so ohms."
+                    }
+                  },
+                  "id": "m3-l4-quiz-q2"
+                },
+                {
+                  "kind": "true-false",
+                  "prompt": "Die Formel P = U² / R muss man getrennt auswendig lernen.",
+                  "answer": false,
+                  "explanation": "Du baust sie in fünf Sekunden: Uri in Pui einsetzen.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Die Formel P = U² / R muss man getrennt auswendig lernen.",
+                      "explanation": "Du baust sie in fünf Sekunden: Uri in Pui einsetzen."
+                    },
+                    "en": {
+                      "prompt": "You have to memorise P = U² / R separately.",
+                      "explanation": "You build it in five seconds: put Uri into Pui."
+                    }
+                  },
+                  "id": "m3-l4-quiz-q3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m3-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "kind": "numeric",
+            "prompt": "U = 230 V, R = 46 Ω. I in A?",
+            "answer": 5,
+            "explanation": "I = U / R = 230 / 46 = 5 A.",
+            "i18n": {
+              "de": {
+                "prompt": "U = 230 V, R = 46 Ω. I in A?",
+                "explanation": "I = U / R = 230 / 46 = 5 A."
+              },
+              "en": {
+                "prompt": "U = 230 V, R = 46 Ω. I in A?",
+                "explanation": "I = U / R = 230 / 46 = 5 A."
+              }
+            },
+            "id": "m3-t1",
+            "skillId": "m3-l1"
+          },
+          {
+            "kind": "numeric",
+            "prompt": "Eine Lampe 60 W leuchtet 50 h. Arbeit in kWh?",
+            "answer": 3,
+            "explanation": "W = 0,06 kW · 50 h = 3 kWh.",
+            "i18n": {
+              "de": {
+                "prompt": "Eine Lampe 60 W leuchtet 50 h. Arbeit in kWh?",
+                "explanation": "W = 0,06 kW · 50 h = 3 kWh."
+              },
+              "en": {
+                "prompt": "A 60 W lamp is on for 50 h. Energy in kWh?",
+                "explanation": "W = 0.06 kW · 50 h = 3 kWh."
+              }
+            },
+            "id": "m3-t2",
+            "skillId": "m3-l1"
+          },
+          {
+            "kind": "numeric",
+            "prompt": "f = 60 Hz. T in ms (auf 2 Stellen)?",
+            "answer": 16.67,
+            "explanation": "T = 1 / 60 s ≈ 16,67 ms.",
+            "i18n": {
+              "de": {
+                "prompt": "f = 60 Hz. T in ms (auf 2 Stellen)?",
+                "explanation": "T = 1 / 60 s ≈ 16,67 ms."
+              },
+              "en": {
+                "prompt": "f = 60 Hz. T in ms (2 decimals)?",
+                "explanation": "T = 1 / 60 s ≈ 16.67 ms."
+              }
+            },
+            "tolerance": 0.02,
+            "id": "m3-t3",
+            "skillId": "m3-l2"
+          },
+          {
+            "kind": "numeric",
+            "prompt": "Drehstrom 400 V, P = 9 kW, cos φ = 0,9. I_b in A?",
+            "answer": 14.43,
+            "explanation": "I_b = 9000 / (√3 · 400 · 0,9) ≈ 14,43 A.",
+            "i18n": {
+              "de": {
+                "prompt": "Drehstrom 400 V, P = 9 kW, cos φ = 0,9. I_b in A?",
+                "explanation": "I_b = 9000 / (√3 · 400 · 0,9) ≈ 14,43 A."
+              },
+              "en": {
+                "prompt": "Three phase 400 V, P = 9 kW, cos φ = 0.9. I_b in A?",
+                "explanation": "I_b = 9000 / (√3 · 400 · 0.9) ≈ 14.43 A."
+              }
+            },
+            "tolerance": 0.03,
+            "id": "m3-t4",
+            "skillId": "m3-l3"
+          },
+          {
+            "kind": "multiple-choice",
+            "prompt": "Was ist die Eselsbrücke für η = P_ab / P_zu?",
+            "options": [
+              "ab über zu, wie im Alphabet",
+              "Uri",
+              "Pui",
+              "Strohhalm"
+            ],
+            "answer": 0,
+            "explanation": "A kommt vor Z: ab steht oben, zu unten.",
+            "i18n": {
+              "de": {
+                "prompt": "Was ist die Eselsbrücke für η = P_ab / P_zu?",
+                "options": [
+                  "ab über zu, wie im Alphabet",
+                  "Uri",
+                  "Pui",
+                  "Strohhalm"
+                ],
+                "explanation": "A kommt vor Z: ab steht oben, zu unten."
+              },
+              "en": {
+                "prompt": "What is the memory hook for η = P_out / P_in?",
+                "options": [
+                  "ab over zu, like the alphabet",
+                  "Uri",
+                  "Pui",
+                  "straw"
+                ],
+                "explanation": "A comes before Z: ab on top, zu below."
+              }
+            },
+            "id": "m3-t5",
+            "skillId": "m3-l4"
           }
         ]
       }

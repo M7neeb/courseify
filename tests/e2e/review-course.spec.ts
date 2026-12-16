@@ -22,7 +22,9 @@ test('every clip of the review course plays its own file with all its stops', as
   page.on('pageerror', (err) => errors.push(err.message));
   await importCourse(page);
 
-  for (const lesson of data.modules[0].lessons) {
+  const withClip = data.modules.flatMap((m: { lessons: { blocks: { type: string }[] }[] }) => m.lessons).filter((l: { blocks: { type: string }[] }) => l.blocks.some((b) => b.type === 'video'));
+  expect(withClip.length).toBe(10);
+  for (const lesson of withClip) {
     const clip = lesson.blocks.find((b: { type: string }) => b.type === 'video');
     await page.goto(`./#/course/elektrotechnik-gesamtwiederholung/${lesson.id}`);
     const block = page.locator('.block.video.clip');
@@ -53,10 +55,12 @@ test('a stop in the Merkschema clip asks its question and takes the answer', asy
   await expect(card.getByText('Correct', { exact: false }).first()).toBeVisible();
 });
 
-test('the subtitles of a clip load', async ({ page }) => {
-  await importCourse(page);
-  await page.goto('./#/course/elektrotechnik-gesamtwiederholung/m1-l3');
-  const block = page.locator('.block.video.clip');
-  await block.getByRole('button', { name: 'Subtitles' }).click();
-  await expect.poll(() => block.locator('video').evaluate((el: HTMLVideoElement) => el.textTracks[0]?.cues?.length ?? 0)).toBeGreaterThan(10);
-});
+for (const id of ['m1-l3', 'm3-l2']) {
+  test(`the subtitles of clip ${id} load`, async ({ page }) => {
+    await importCourse(page);
+    await page.goto(`./#/course/elektrotechnik-gesamtwiederholung/${id}`);
+    const block = page.locator('.block.video.clip');
+    await block.getByRole('button', { name: 'Subtitles' }).click();
+    await expect.poll(() => block.locator('video').evaluate((el: HTMLVideoElement) => el.textTracks[0]?.cues?.length ?? 0)).toBeGreaterThan(10);
+  });
+}
