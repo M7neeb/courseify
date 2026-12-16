@@ -87,6 +87,31 @@
     void saveNote(targetCourseId, id, value);
   }
 
+  // The reading line is a scroll-driven animation in CSS. Firefox (and Safari before 26) cannot
+  // run those, so there the page's scroll sets how far it is filled.
+  const readByScript = typeof CSS !== 'undefined' && !CSS.supports('animation-timeline: scroll()');
+  let read = $state(0);
+  $effect(() => {
+    if (!readByScript) return;
+    let queued = 0;
+    const measure = () => {
+      queued = 0;
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      read = room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0;
+    };
+    const onScroll = () => {
+      if (!queued) queued = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(queued);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  });
+
   $effect(() => {
     const id = current?.kind === 'lesson' ? current.id : undefined;
     if (!id) {
@@ -297,7 +322,7 @@
       </p>
     {/if}
 
-    <div class="cf-read-line" aria-hidden="true"></div>
+    <div class="cf-read-line" class:by-script={readByScript} style:--read={readByScript ? read : undefined} aria-hidden="true"></div>
     <article class="cf-lesson">
       <div class="lesson-content">
         {#if warmup && ctx}

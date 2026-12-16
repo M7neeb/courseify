@@ -1363,7 +1363,8 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .page-head > div:first-child { min-width: 0; }
 
 /* ---------- form fields ---------- */
-input[type='text'], input[type='url'], input[type='number'], input[type='search'], input[type='email'], select, textarea {
+input[type='text'], input[type='url'], input[type='number'], input[type='search'], input[type='email'],
+input[type='date'], input[type='time'], select, textarea {
   min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: var(--radius-ctl); background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
@@ -1373,7 +1374,7 @@ input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus),
   border-color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 input[type='text']:focus, input[type='url']:focus, input[type='number']:focus, input[type='search']:focus,
-input[type='email']:focus, select:focus, textarea:focus {
+input[type='email']:focus, input[type='date']:focus, input[type='time']:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 ::placeholder { color: var(--muted); opacity: 0.85; }
@@ -1515,15 +1516,15 @@ dialog.cf-keys:not([open])::backdrop { opacity: 0; }
 /* ---------- reading line ----------
    A hairline under the header that fills as the lesson is scrolled. It moves only with the
    learner's own scrolling, so it is kept when motion is reduced. Browsers without scroll-driven
-   animations simply do not show it. */
-.cf-read-line { display: none; }
+   animations get the fill from the player's scroll listener (.by-script, --read). */
+.cf-read-line {
+  display: none; position: fixed; z-index: 31; left: 0; right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + var(--cf-header-h)); height: 2px;
+  background: var(--accent); transform-origin: left center; transform: scaleX(0); pointer-events: none;
+}
+.cf-read-line.by-script { display: block; transform: scaleX(var(--read, 0)); }
 @supports (animation-timeline: scroll()) {
-  .cf-read-line {
-    display: block; position: fixed; z-index: 31; left: 0; right: 0;
-    top: calc(env(safe-area-inset-top, 0px) + var(--cf-header-h)); height: 2px;
-    background: var(--accent); transform-origin: left center; transform: scaleX(0); pointer-events: none;
-    animation: cf-read linear both; animation-timeline: scroll(root block);
-  }
+  .cf-read-line { display: block; animation: cf-read linear both; animation-timeline: scroll(root block); }
   @keyframes cf-read { to { transform: scaleX(1); } }
 }
 @media print { .cf-read-line { display: none !important; } }

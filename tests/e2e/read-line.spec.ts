@@ -33,14 +33,18 @@ for (const reduced of [false, true]) {
     const line = page.locator('.cf-read-line');
     await expect(line).toBeAttached();
 
+    // The line catches up with the scroll a frame or two later (WebKit can take longer).
     await scrollTo(page, 0);
-    expect(await filled(page)).toBeLessThan(0.02);
+    await expect.poll(() => filled(page)).toBeLessThan(0.02);
     await scrollTo(page, 0.5);
-    const half = await filled(page);
-    expect(half).toBeGreaterThan(0.4);
-    expect(half).toBeLessThan(0.6);
+    // Pictures can still be loading and make the page longer, so the line is checked against
+    // where the page really is.
+    const scrolled = () => page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+    await expect.poll(async () => Math.abs((await filled(page)) - (await scrolled()))).toBeLessThan(0.03);
+    expect(await filled(page)).toBeGreaterThan(0.2);
+    expect(await filled(page)).toBeLessThan(0.8);
     await scrollTo(page, 1);
-    expect(await filled(page)).toBeGreaterThan(0.98);
+    await expect.poll(() => filled(page)).toBeGreaterThan(0.98);
 
     // It sits right under the header.
     const header = (await page.locator('.cf-header').boundingBox())!;
