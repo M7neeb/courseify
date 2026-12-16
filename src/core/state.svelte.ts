@@ -169,7 +169,9 @@ export async function initApp(): Promise<void> {
     showToast(t('storage.unavailable'));
   }
   app.ready = true;
-  app.persisted = await storage.requestPersistence();
+  // Not awaited: Firefox only answers once the learner clicks its "keep data" prompt, which may
+  // be never, and sync and the leaderboard start when this function returns.
+  void storage.requestPersistence().then((kept) => (app.persisted = kept));
 }
 
 // Catalog courses already put in the library once. A course the learner removes is not put back.

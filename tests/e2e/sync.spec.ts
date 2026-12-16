@@ -224,3 +224,19 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
   await phoneContext.close();
   expect(errors).toEqual([]);
 });
+
+test('sync starts while the browser is still asking whether to keep the data', async ({ context, page }) => {
+  // Firefox answers "keep this site's data?" only once the learner clicks its prompt, so the
+  // promise can stay open the whole visit. Nothing else may wait for it.
+  await context.addInitScript(() => {
+    if (navigator.storage) {
+      navigator.storage.persisted = () => Promise.resolve(false);
+      navigator.storage.persist = () => new Promise<boolean>(() => {});
+    }
+  });
+  const drive = newDrive();
+  await fakeGoogle(context, drive);
+  await importFile(page, sampleCourse, 'Networking basics');
+  await connect(page);
+  expect(driveCourses(drive)).toEqual(['networking-basics']);
+});
