@@ -268,6 +268,11 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-timeline li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding-bottom: 20px; }
 .cf-timeline li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; border-radius: var(--radius-ctl); background: var(--line); }
 .cf-unit-dot { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: 0.85rem; font-weight: 700; }
+/* Course colours are picked for light pages; on dark ones they sink, so a light ring sets them off. */
+:root[data-theme='dark'] .cf-unit-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--ink) 45%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] .cf-unit-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--ink) 45%, transparent); }
+}
 .cf-unit-text { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; min-width: 0; }
 .cf-unit-link { font-size: 1.02rem; color: var(--ink); }
 .cf-unit-link:hover { color: var(--accent); }
@@ -791,7 +796,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
 .cf-choice-block { display: flex; padding: 4px 0; }
 .cf-style-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.cf-style-choice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); cursor: pointer; font-weight: 400; }
+.cf-style-choice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); cursor: pointer; font-weight: 400; }
 .cf-style-choice input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .cf-style-choice > span { display: grid; gap: 2px; }
 .cf-style-choice:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
@@ -1799,6 +1804,6 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-image-choice-title { font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cf-image-choice-licence { font-size: 0.75rem; color: var(--muted); }
 
-.cf-video-search { display: grid; gap: 10px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+.cf-video-search { display: grid; gap: 10px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 .cf-video-search .video-title { margin: 0; }
 .cf-video-search-note { margin: 0; color: var(--muted); }
