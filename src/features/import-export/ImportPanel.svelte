@@ -6,7 +6,9 @@
   import { validateCourse } from '../../core/validate.ts';
   import { courseFromTerms, MIN_TERMS, parseTermList, type TermLanguage, type TermList } from '../../core/termList.ts';
   import type { Course } from '../../core/types.ts';
+  import { unitStatus } from '../../core/promptBuilder.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import NavIcon from '../../ui/NavIcon.svelte';
   import { openApkg } from '../../ui/ankiFile.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -27,6 +29,20 @@
   let reading = $state(false);
 
   const errors = $derived(analysis?.kind === 'error' ? analysis.errors : mergeErrors);
+  // The course that was just imported, with which units still need their lessons.
+  const doneCourse = $derived(done?.courseId ? app.courses.find((c) => c.id === done!.courseId) : undefined);
+  const doneUnits = $derived(doneCourse ? unitStatus(doneCourse) : []);
+  const nextUnit = $derived(doneUnits.findIndex((u) => !u.written));
+
+  /** Opens the course builder on "Continue a course" for this course. */
+  function writeNext(courseId: string) {
+    try {
+      sessionStorage.setItem('course-app:create:continue', courseId);
+    } catch {
+      /* storage blocked: the builder opens on its first tab */
+    }
+    navigate({ name: 'prompt' });
+  }
   const warnings = $derived(analysis && analysis.kind !== 'error' ? analysis.warnings : []);
 
   function check() {
@@ -260,12 +276,29 @@
   {/if}
 
   {#if done}
-    <div class="notice good" role="status">
+    <div class="notice good cf-import-done" role="status">
       <p>{done.message}</p>
-      {#if done.courseId}
-        <button type="button" class="btn primary" onclick={() => navigate({ name: 'player', courseId: done!.courseId! })}>{t('library.open')}</button>
+      {#if doneCourse && doneUnits.length > 0}
+        <ol class="cf-import-units" aria-label={t('import.unitsLabel')}>
+          {#each doneUnits as unit, i (unit.moduleId)}
+            <li class:written={unit.written}>
+              <span class="cf-import-unit-mark" aria-hidden="true">{#if unit.written}<NavIcon name="check" size={14} />{:else}{i + 1}{/if}</span>
+              <span>{unit.title}</span>
+              <span class="cf-small cf-muted">{unit.written ? t('create.unitWritten') : t('create.unitEmpty')}</span>
+            </li>
+          {/each}
+        </ol>
+        {#if nextUnit >= 0}<p class="cf-small">{t('import.nextUnitHelp')}</p>{/if}
       {/if}
-      <button type="button" class="btn" onclick={() => navigate({ name: 'library' })}>{t('nav.library')}</button>
+      <div class="row">
+        {#if doneCourse && nextUnit >= 0}
+          <button type="button" class="btn primary" onclick={() => writeNext(doneCourse.id)}>{t('import.writeUnit', { n: nextUnit + 1 })}</button>
+        {/if}
+        {#if done.courseId}
+          <button type="button" class="btn" class:primary={!doneCourse || nextUnit < 0} onclick={() => navigate({ name: 'player', courseId: done!.courseId! })}>{t('library.open')}</button>
+        {/if}
+        <button type="button" class="btn" onclick={() => navigate({ name: 'library' })}>{t('nav.library')}</button>
+      </div>
     </div>
   {/if}
 </section>

@@ -134,3 +134,28 @@ test('continue a course lists a prompt for every unit and the final exam', async
   await expect(units.first()).toContainText('Written');
   await expect(page.locator('.cf-unit-prompts')).toContainText('Final exam');
 });
+
+test('importing an outline shows its empty units and leads to the prompt for the first one', async ({ page }) => {
+  const outline = {
+    schemaVersion: 2,
+    id: 'tides',
+    title: 'Tides',
+    modules: [
+      { id: 'm1', title: 'Why the sea rises', lessons: [{ id: 'm1-l1', title: 'The moon', blocks: [] }] },
+      { id: 'm2', title: 'Reading a tide table', lessons: [{ id: 'm2-l1', title: 'High and low water', blocks: [] }] }
+    ]
+  };
+  await page.goto('./#/import');
+  await page.locator('textarea').first().fill(JSON.stringify(outline));
+  await page.getByRole('button', { name: 'Check' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+
+  const units = page.getByRole('list', { name: 'Units of the course' }).getByRole('listitem');
+  await expect(units).toHaveCount(2);
+  await expect(units.first()).toContainText('Why the sea rises');
+  await expect(units.first()).toContainText('Not written yet');
+
+  await page.getByRole('button', { name: 'Get the prompt for unit 1' }).click();
+  await expect(page.getByRole('button', { name: 'Continue a course' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.cf-unit-prompts li').first()).toContainText('Unit 1: Why the sea rises');
+});

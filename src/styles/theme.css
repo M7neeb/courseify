@@ -771,6 +771,14 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   font-size: 0.75rem; line-height: 1.45; background: var(--cf-band); border: 1px solid var(--line); border-radius: var(--radius-ctl);
 }
 
+.cf-import-units { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: var(--space-1); }
+.cf-import-units li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.cf-import-unit-mark {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--muted); color: var(--muted); font-size: 0.8rem; font-weight: 700;
+}
+.cf-import-units li.written .cf-import-unit-mark { border-color: var(--good); background: var(--good); color: var(--surface); }
+
 .cf-unit-prompts { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .cf-unit-prompts li { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
 .cf-unit-prompt-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }

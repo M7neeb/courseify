@@ -93,6 +93,17 @@
 
   // ---- continue a course ----
   let courseId = $state('');
+  // Import sends the learner here for the next unit of the course it just added.
+  try {
+    const handoff = sessionStorage.getItem('course-app:create:continue');
+    if (handoff) {
+      sessionStorage.removeItem('course-app:create:continue');
+      mode = 'continue';
+      courseId = handoff;
+    }
+  } catch {
+    /* storage blocked */
+  }
   const course = $derived(app.courses.find((c) => c.id === courseId) ?? app.courses[0]);
   const savedForCourse = $derived(course ? load(courseKey(course.id)) : undefined);
   const unitSettings = $derived(savedForCourse ?? s);
