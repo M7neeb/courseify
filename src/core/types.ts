@@ -721,7 +721,8 @@ export interface BlockContext {
   /** Records one graded attempt against its skill and the persistent mistake log. */
   recordMasteryAttempt(attempt: MasteryAttempt): void;
   /** 0-100 mastery points over a whole module. */
-  getModuleMasteryPercent(moduleId: string): number;
+  /** The unit's mastery for display, or null when it has nothing to practise. */
+  getModuleMasteryPercent(moduleId: string): number | null;
   /** Host action for "Continue" at the end of a quiz set. */
   onSetContinue?(): void;
   /** A practice set: every question starts unanswered, whatever was answered before. */

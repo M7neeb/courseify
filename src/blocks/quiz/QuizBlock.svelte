@@ -158,7 +158,7 @@
       after: pointsOf(id)
     }))
   );
-  const modulePercent = $derived(ctx.moduleId ? ctx.getModuleMasteryPercent(ctx.moduleId) : 0);
+  const modulePercent = $derived(ctx.moduleId ? ctx.getModuleMasteryPercent(ctx.moduleId) : null);
   // Skills that reached a new level of Familiar or higher in this set: worth celebrating.
   const levelUps = $derived(
     deltas.filter((d) => {
@@ -592,7 +592,7 @@
       <p class="results-score">{t('results.firstTry', { correct: solvedFirstTry, total: active.length })}</p>
       <p class="results-accuracy muted">{t('results.accuracy', { percent: accuracy })}</p>
 
-      {#if ctx.moduleId}
+      {#if modulePercent !== null}
         <div
           class="mastery-bar"
           role="progressbar"

@@ -732,6 +732,7 @@
   "stats.calibration.underconfident": "You know more than you think: your unsure answers are mostly right. Trust yourself a bit more.",
   "stats.calibration.calibrated": "Your feeling of knowing is reliable: when you are sure, you are usually right.",
   "stats.calibration.not-enough": "Rate how sure you are on at least 10 answers to see how well your feeling matches your results.",
+  "stats.noPractice": "No practice",
   "settings.learningHint": "Pick a study style, or set each option yourself.",
   "settings.studyStyle": "Study style",
   "settings.style.balanced": "Balanced",

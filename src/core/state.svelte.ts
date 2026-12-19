@@ -24,8 +24,9 @@ import {
   emptyCourseMastery,
   emptySkillMastery,
   itemForSkill,
-  moduleMasteryPercent,
-  skillIndex
+  courseMasteryShown,
+  skillIndex,
+  unitMasteryShown
 } from './mastery.ts';
 import type {
   Backup,
@@ -473,11 +474,16 @@ export function getSkillMastery(courseId: string, skillId: string): SkillMastery
   return app.mastery[courseId]?.skills[skillId];
 }
 
-/** 0-100 mastery points over a whole module. */
-export function moduleMasteryPercentFor(courseId: string, moduleId: string): number {
+/** A unit's mastery for display, 0-100, or null when the unit has nothing to practise. */
+export function unitMasteryFor(courseId: string, moduleId: string): number | null {
   const course = getCourse(courseId);
-  if (!course) return 0;
-  return moduleMasteryPercent(course, app.mastery[courseId], moduleId);
+  return course ? unitMasteryShown(course, app.mastery[courseId], moduleId) : null;
+}
+
+/** A course's mastery for display, 0-100, the same number on every screen. */
+export function courseMasteryFor(courseId: string): number {
+  const course = getCourse(courseId);
+  return course ? courseMasteryShown(course, app.mastery[courseId]) : 0;
 }
 
 /**

@@ -4,7 +4,7 @@
   // units on a timeline with the unit's mastery line, and the unit the learner is in gets Resume.
   // The data model calls units `modules`; the UI says units.
   import { today as clock } from '../../core/today.svelte.ts';
-  import { app, displayTitle, moduleMasteryPercentFor, navigate } from '../../core/state.svelte.ts';
+  import { app, courseMasteryFor, displayTitle, navigate, unitMasteryFor } from '../../core/state.svelte.ts';
   import { computeStats, dayKey } from '../../core/activity.ts';
   import { tierForPoints } from '../../core/mastery.ts';
   import {
@@ -17,8 +17,6 @@
     streakWeeks,
     splitHomeCourses,
     hasBeenOpened,
-    courseMasteryPercent,
-    unitHasMastery,
     type ModuleStatus
   } from '../../core/home.ts';
   import { indexQuestions } from '../../core/mistakes.ts';
@@ -203,7 +201,7 @@
   }
 
   function coursePercent(course: Course): number {
-    return courseMasteryPercent(course, (moduleId) => moduleMasteryPercentFor(course.id, moduleId));
+    return courseMasteryFor(course.id);
   }
 
   const units = (n: number) => t(n === 1 ? 'home.unitsOne' : 'home.unitsMany', { n });
@@ -434,14 +432,15 @@
             {:else}
               <ol class="cf-timeline">
                 {#each modulesOf(course) as module, index (module.id)}
-                  {@const percent = moduleMasteryPercentFor(course.id, module.id)}
+                  {@const shown = unitMasteryFor(course.id, module.id)}
+                  {@const percent = shown ?? 0}
                   {@const status = moduleStatus(percent, tierForPoints(percent), module.test !== undefined)}
                   <li class:current={module.id === entryId}>
                     <span class="cf-unit-dot" style:background={accent} aria-hidden="true">{index + 1}</span>
                     <div class="cf-unit-text">
                       <button type="button" class="cf-link cf-unit-link" onclick={() => openModule(course, module)}>{module.title}</button>
-                      {#if unitHasMastery(course, module.id) && statusText(status)}<span class="cf-unit-status">{statusText(status)}</span>{/if}
-                      {#if shows(layout, 'extraStats')}
+                      {#if shown !== null && statusText(status)}<span class="cf-unit-status">{statusText(status)}</span>{/if}
+                      {#if shown !== null && shows(layout, 'extraStats')}
                         <span class="cf-unit-extra">
                           <span class="cf-progress" aria-hidden="true"><span style:width={percent + '%'}></span></span>
                           <span class="cf-small cf-muted">{t('home.unitExtra', { percent, n: module.lessons.length })}</span>

@@ -6,7 +6,7 @@
     app,
     courseSettings,
     displayTitle,
-    moduleMasteryPercentFor,
+    courseMasteryFor,
     navigate,
     removeCourse,
     renameCourse,
@@ -36,7 +36,7 @@
     const questions = course.modules.reduce((n, m) => n + m.lessons.reduce((q, l) => q + lessonQuestionCount(l), 0), 0);
     const ids = indexQuestions(course);
     const due = dueCards([course], app.mastery, (_, qid) => ids.has(qid)).length;
-    const mastery = course.modules.length === 0 ? 0 : Math.round(course.modules.reduce((n, m) => n + moduleMasteryPercentFor(course.id, m.id), 0) / course.modules.length);
+    const mastery = courseMasteryFor(course.id);
     return { lessons, questions, due, mastery };
   }
 

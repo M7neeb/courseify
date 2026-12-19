@@ -3,7 +3,7 @@
 // line. No storage and no DOM, so every one of these is unit tested.
 
 import type { Course, CourseMastery, CourseProgress, MasteryTier } from './types.ts';
-import { TIER_ORDER, courseSkills, isMasterable, moduleMasteryPool, skillPoints, tierForPoints } from './mastery.ts';
+import { TIER_ORDER, courseSkills, isMasterable, skillPoints, tierForPoints } from './mastery.ts';
 import { testItemId } from './course-utils.ts';
 
 /** Rotating greetings, shown when the streak has not yet reached a full week. */
@@ -258,20 +258,4 @@ export const FULL_HOME_LIMIT = 4;
 export function splitHomeCourses<T extends { id: string }>(courses: readonly T[], started: (id: string) => boolean, limit = FULL_HOME_LIMIT): { full: T[]; compact: T[] } {
   if (courses.length <= limit) return { full: [...courses], compact: [] };
   return { full: courses.filter((c) => started(c.id)), compact: courses.filter((c) => !started(c.id)) };
-}
-
-/**
- * A course's mastery as Home shows it: the average over units that have something to master. A unit
- * with no practice counts as complete for unlocking the next one, but it is not progress the learner
- * made, so it must not lift the course or mark an untouched course as started.
- */
-export function courseMasteryPercent(course: Course, unitPercent: (moduleId: string) => number): number {
-  const units = course.modules.filter((m) => moduleMasteryPool(course, m.id) > 0);
-  if (units.length === 0) return 0;
-  return Math.round(units.reduce((sum, m) => sum + unitPercent(m.id), 0) / units.length);
-}
-
-/** Whether a unit has anything to master (lessons with questions); others show no mastery label. */
-export function unitHasMastery(course: Course, moduleId: string): boolean {
-  return moduleMasteryPool(course, moduleId) > 0;
 }

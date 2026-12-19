@@ -334,6 +334,30 @@ export function moduleMasteryPool(course: Course, moduleId: string): number {
 }
 
 /**
+ * A unit's mastery as every screen shows it, 0-100, or null when the unit has nothing to practise.
+ * Gates treat such a unit as complete (moduleMasteryRatio is 1), but it is not progress the learner
+ * made, so no screen may show it as a percentage.
+ */
+export function unitMasteryShown(course: Course, mastery: CourseMastery | undefined, moduleId: string, now: Date = new Date()): number | null {
+  const skills = moduleMasterySkills(course, moduleId);
+  if (skills.length === 0) return null;
+  const earned = skills.reduce((sum, skill) => sum + skillPoints(mastery, skill.id, now), 0);
+  return Math.round((earned / (skills.length * MASTERY.points.mastered)) * 100);
+}
+
+/**
+ * A course's mastery as every screen shows it, 0-100: points earned over every lesson that has
+ * questions, so a unit with more lessons weighs more, and units with nothing to practise count for
+ * nothing. 0 for a course with no practice at all.
+ */
+export function courseMasteryShown(course: Course, mastery: CourseMastery | undefined, now: Date = new Date()): number {
+  const skills = courseSkills(course).filter((skill) => isMasterable(skill) && skill.moduleId !== null);
+  if (skills.length === 0) return 0;
+  const earned = skills.reduce((sum, skill) => sum + skillPoints(mastery, skill.id, now), 0);
+  return Math.round((earned / (skills.length * MASTERY.points.mastered)) * 100);
+}
+
+/**
  * How many of a skill's questions must be answered first try to reach Familiar, using the shared
  * Familiar accuracy rule. A skill with questions always needs at least one correct answer, so the
  * "Get N of M questions to level up" never reads "Get 0 of M".

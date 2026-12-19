@@ -4,11 +4,11 @@
   // (plus the star for the unit test), an "About this unit" card and one card per lesson with its
   // Learn and Practice rows. Gating is decided by the shared `gateForItem`, so 'free' mode never
   // locks anything while still showing the recommendation.
-  import { app, courseSettings, displayTitle, getCourse, moduleMasteryPercentFor, navigate, saveReflection } from '../../core/state.svelte.ts';
+  import { app, courseSettings, displayTitle, getCourse, navigate, saveReflection, unitMasteryFor } from '../../core/state.svelte.ts';
   import { clipsWatched, flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
   import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
-  import { courseAccent, unitHasMastery } from '../../core/home.ts';
+  import { courseAccent } from '../../core/home.ts';
   import { STICK_DAYS, isFading, sticking } from '../../core/srs.ts';
   import { lessonDigest, unitKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
@@ -35,7 +35,7 @@
   const unitNumber = $derived(course && mod ? course.modules.indexOf(mod) + 1 : 0);
   const items = $derived(course ? flattenCourse(course) : []);
   const mastery = $derived(app.mastery[courseId]);
-  const percent = $derived(moduleMasteryPercentFor(courseId, moduleId));
+  const percent = $derived(unitMasteryFor(courseId, moduleId));
   const weakSkillId = $derived(course ? weakSkillToPractise(course, mastery, moduleId) : undefined);
   const pool = $derived(course ? moduleMasteryPool(course, moduleId) : 0);
   const skills = $derived(course ? courseSkills(course) : []);
@@ -148,12 +148,12 @@
   {#snippet unitList()}
     <ol class="cf-unit-list">
       {#each course.modules as unit, index (unit.id)}
-        {@const unitPct = unitHasMastery(course, unit.id) ? moduleMasteryPercentFor(courseId, unit.id) : undefined}
+        {@const unitPct = unitMasteryFor(courseId, unit.id)}
         <li>
           <button type="button" class:active={unit.id === mod.id} aria-current={unit.id === mod.id ? 'page' : undefined} onclick={() => openUnit(unit.id)}>
-            <span class="cf-unit-number">{t('unit.label', { n: index + 1 })}{#if unitPct !== undefined && unitPct > 0}<span class="cf-unit-pct">{unitPct}%</span>{/if}</span>
+            <span class="cf-unit-number">{t('unit.label', { n: index + 1 })}{#if unitPct !== null && unitPct > 0}<span class="cf-unit-pct">{unitPct}%</span>{/if}</span>
             <span class="cf-unit-name">{unit.title}</span>
-            {#if unitPct !== undefined && unitPct > 0}
+            {#if unitPct !== null && unitPct > 0}
               <span class="cf-progress cf-unit-side-bar" aria-hidden="true"><span style:width={unitPct + '%'}></span></span>
             {/if}
           </button>
@@ -183,7 +183,7 @@
 
       <h1 class="cf-unit-title">{t('unit.heading', { n: unitNumber, title: mod.title })}</h1>
       <div class="cf-unit-meta">
-        {#if pool > 0}
+        {#if percent !== null}
           <div class="cf-unit-meter">
             <span class="cf-progress cf-unit-bar" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-labelledby="cf-unit-mastery"><span style:width={percent + '%'}></span></span>
             <p class="cf-unit-mastery" id="cf-unit-mastery">{t('unit.masteryLine', { percent })}</p>

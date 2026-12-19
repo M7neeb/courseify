@@ -210,7 +210,7 @@
                             <MasteryIcon tier={square.tier} size={18} label={`${square.title}: ${t('mastery.tier.' + square.tier)}`} />
                           {/each}
                         </span>
-                        <span class="cf-percent cf-percent-small">{unit.summary.percent}%</span>
+                        <span class="cf-percent cf-percent-small">{unit.summary.total === 0 ? t('stats.noPractice') : unit.summary.percent + '%'}</span>
                       </div>
                     {/each}
                   {/if}

@@ -17,6 +17,8 @@ import {
   skillPoints,
   tierBelow,
   tierForPoints,
+  courseMasteryShown,
+  unitMasteryShown,
   type MasteryOutcome
 } from './mastery.ts';
 import type { Course, CourseMastery, SkillMastery } from './types.ts';
@@ -328,4 +330,37 @@ test('an answer counts as a test answer where it is given, not by the lesson its
   // Practice sets and reviews never count as tests, a course challenge always does.
   assert.equal(answerInTest('test', false), false);
   assert.equal(answerInTest('lesson', true), true);
+});
+
+test('units without quizzes never show progress, and every screen agrees on the course number', async () => {
+  const { courseProgress } = await import('./progressView.ts');
+  const c = course();
+  // Unit 3 is reading only, and unit 4 has nothing but a warm-up quiz: both have nothing to master.
+  c.modules.push(
+    { id: 'm3', title: 'Reading', lessons: [{ id: 'm3l1', title: 'Read', blocks: [{ id: 'b4', type: 'text', levels: { normal: 'x' } } as never] }] },
+    { id: 'm4', title: 'Warm-up only', lessons: [{ id: 'm4l1', title: 'Guess', blocks: [{ id: 'b5', type: 'quiz', pretest: true, questions: [{ id: 'w1', kind: 'true-false', prompt: 'f?', answer: true }] } as never] }] }
+  );
+  const at = new Date(AT);
+  const record = (skills: Record<string, number>): CourseMastery => ({
+    courseId: 'c1',
+    mistakes: [],
+    updatedAt: AT,
+    skills: Object.fromEntries(Object.entries(skills).map(([id, points]) => [id, state(points, {}, id)]))
+  });
+  for (const m of [undefined, record({}), record({ l1: 50 }), record({ l1: 100, l2: 80, m2l1: 10 }), record({ l1: 100, l2: 100, m2l1: 100 })]) {
+    assert.equal(unitMasteryShown(c, m, 'm3', at), null);
+    assert.equal(unitMasteryShown(c, m, 'm4', at), null);
+    // Gates still let the learner past them.
+    assert.equal(moduleMasteryRatio(c, m, 'm3', false), 1);
+    // The course number is the one the Progress page shows, whatever the record.
+    assert.equal(courseMasteryShown(c, m, at), courseProgress(c, m).summary.percent);
+  }
+  assert.equal(courseMasteryShown(c, undefined, at), 0);
+  assert.equal(courseMasteryShown(c, record({ l1: 100, l2: 100, m2l1: 100 }), at), 100);
+  // Lesson-weighted: unit 1 (2 lessons) at 50% and unit 2 (1 lesson) at 100% is 67%, not the unit average 75%.
+  assert.equal(courseMasteryShown(c, record({ l1: 50, l2: 50, m2l1: 100 }), at), 67);
+  assert.equal(unitMasteryShown(c, record({ l1: 50, l2: 50 }), 'm1', at), 50);
+  // A course of reading only reads 0, never 100.
+  const reading = { ...c, modules: [c.modules[2]!, c.modules[3]!] };
+  assert.equal(courseMasteryShown(reading, record({}), at), 0);
 });

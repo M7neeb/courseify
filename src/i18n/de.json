@@ -732,6 +732,7 @@
   "stats.calibration.underconfident": "Du weißt mehr, als du denkst: Deine unsicheren Antworten sind meist richtig. Vertrau dir etwas mehr.",
   "stats.calibration.calibrated": "Dein Gefühl ist zuverlässig: Wenn du dir sicher bist, liegst du meistens richtig.",
   "stats.calibration.not-enough": "Gib bei mindestens 10 Antworten an, wie sicher du bist, um zu sehen, wie gut dein Gefühl zu deinen Ergebnissen passt.",
+  "stats.noPractice": "Keine Übungen",
   "settings.learningHint": "Wähle einen Lernstil oder stelle jede Option selbst ein.",
   "settings.studyStyle": "Lernstil",
   "settings.style.balanced": "Ausgewogen",

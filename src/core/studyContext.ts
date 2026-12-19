@@ -7,7 +7,7 @@ import {
   courseSettings,
   displayTitle,
   getCourse,
-  moduleMasteryPercentFor,
+  unitMasteryFor,
   recordActivity,
   recordMasteryAttempt,
   saveQuestionEdit,
@@ -118,7 +118,7 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
     getSkillMastery: (sid) => app.mastery[courseId]?.skills[sid],
     getSkillPoints: (sid) => skillPoints(app.mastery[courseId], sid),
     recordMasteryAttempt: (attempt) => recordMasteryAttempt(courseId, { ...attempt, inTest: answerInTest(item.itemKind, options.inTest) }),
-    getModuleMasteryPercent: (mid) => moduleMasteryPercentFor(courseId, mid),
+    getModuleMasteryPercent: (mid) => unitMasteryFor(courseId, mid),
     onSetContinue: options.onSetContinue,
     freshRun: options.freshRun === true,
     ...(options.examDeadline ? { examDeadline: options.examDeadline } : {})

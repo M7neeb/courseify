@@ -5,8 +5,6 @@ import {
   GREETING_KEYS,
   courseAccent,
   splitHomeCourses,
-  courseMasteryPercent,
-  unitHasMastery,
   FULL_HOME_LIMIT,
   courseAction,
   courseIconRow,
@@ -306,19 +304,4 @@ test('Home shows started courses in full and puts the others into compact cards 
   // Nothing started in a big library: all compact, nothing lost.
   assert.deepEqual(ids(splitHomeCourses(courses, () => false).compact), ids(courses));
   assert.deepEqual(splitHomeCourses([], () => true), { full: [], compact: [] });
-});
-
-test('a unit with nothing to practise does not count as progress on Home', () => {
-  // Unit 2 is reading only: it unlocks the next unit as if complete, but nobody mastered it.
-  const course = lessonCourse('c', ['l1']);
-  course.modules.push({ id: 'c-m2', title: 'Review', lessons: [{ id: 'l2', title: 'Read', blocks: [{ id: 'l2-b', type: 'text', body: 'x' } as never] }] });
-  const percents: Record<string, number> = { 'c-m1': 0, 'c-m2': 100 };
-  assert.equal(courseMasteryPercent(course, (id) => percents[id]!), 0);
-  assert.equal(unitHasMastery(course, 'c-m1'), true);
-  assert.equal(unitHasMastery(course, 'c-m2'), false);
-  percents['c-m1'] = 60;
-  assert.equal(courseMasteryPercent(course, (id) => percents[id]!), 60);
-  // A course without any practice reads 0, never 100.
-  const reading = { ...course, modules: [course.modules[1]!] };
-  assert.equal(courseMasteryPercent(reading, () => 100), 0);
 });
