@@ -312,13 +312,9 @@ legend { font-weight: 700; padding: 0 0.4rem; }
 
 .image-figure { margin: 0; }
 .image-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-ctl); border: 1px solid var(--line); background: var(--accent-soft); }
+.image-paste summary { cursor: pointer; font-weight: 600; }
 .image-figure figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .image-links { display: flex; gap: 1rem; margin: 0.5rem 0 0; }
-.image-placeholder { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1.1rem 1.2rem; border: 1px dashed var(--line); border-radius: var(--radius-ctl); background: var(--accent-soft); }
-.image-search-provider { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
-.image-term { margin: 0; font-family: var(--serif); font-size: 1.05rem; font-weight: 650; }
-.image-alt { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.image-placeholder .btn { margin-top: 0.4rem; text-decoration: none; }
 .image-paste { margin-top: 0.7rem; max-width: 36rem; }
 .image-paste .row input { flex: 1; min-width: 12rem; width: auto; }
 

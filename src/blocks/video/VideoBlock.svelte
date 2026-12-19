@@ -6,7 +6,7 @@
   //   placeholder thumbnail for unknown ids) hides the block instead of showing a broken player.
   import { tick, untrack } from 'svelte';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
-  import { videoIdOf, youtubeEmbedUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
+  import { videoIdOf, youtubeEmbedUrl, youtubeSearchUrl, youtubeThumbnailUrl } from '../../core/youtube.ts';
   import { captionSource, checkpointsOf, clipSource, clock, posterSource, endCheckpoint, passedCheckpoint, resumeTime, RATES, type Checkpoint } from '../../core/videoCheckpoints.ts';
   import { cueAt, parseVtt, type Cue } from '../../core/vtt.ts';
   import { canSaveClips, clipFiles, isSaved, removeClip, saveClip, streamSource } from '../../core/offlineVideo.ts';
@@ -350,6 +350,11 @@
     };
     probe.src = youtubeThumbnailUrl(id);
   });
+
+  // With no working link, point the learner at a YouTube search instead of showing nothing.
+  const searchQuery = $derived(
+    typeof block.searchTerm === 'string' && block.searchTerm.trim() !== '' ? block.searchTerm.trim() : title,
+  );
 </script>
 
 <svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
@@ -518,5 +523,13 @@
         <p class="video-offline">{t('video.offline')}</p>
       {/if}
     </div>
+  </section>
+{:else if searchQuery}
+  <section class="block video cf-video-search" aria-label={title || t('video.title')}>
+    {#if title}<h2 class="video-title">{title}</h2>{/if}
+    <p class="cf-video-search-note">{missing ? t('video.gone') : t('video.searchNote')}</p>
+    <a class="cf-btn cf-btn-secondary cf-btn-small" href={youtubeSearchUrl(searchQuery)} target="_blank" rel="noopener noreferrer">
+      {t('video.search')}
+    </a>
   </section>
 {/if}

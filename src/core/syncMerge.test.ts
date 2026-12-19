@@ -411,3 +411,18 @@ test('the newer leaderboard choice wins in a sync, so the PC and the phone are t
   const merged = mergeSyncData(data({ chess: { endgames: {}, leaderboard: declined } }), data({ chess: { endgames: {}, leaderboard: joined } }), NOW);
   assert.deepEqual(merged.chess.leaderboard, joined);
 });
+
+test('a picture credit travels with its picture and reads back unchanged', () => {
+  const credit = { source: 'https://commons.wikimedia.org/wiki/File:Ohm.svg', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0', author: 'Ada' };
+  // The PC picked a Commons picture for b1; the phone, used later, pasted its own link for b1 and picked one for b2.
+  const pc = data({ courses: [course('a')], progress: [progress('a', '2026-10-20T10:00:00.000Z', { imageOverrides: { b1: 'https://upload.wikimedia.org/a.png' }, imageCredits: { b1: credit } })] });
+  const phone = data({ courses: [course('a')], progress: [progress('a', '2026-10-21T10:00:00.000Z', { imageOverrides: { b1: 'https://example.org/own.png', b2: 'https://upload.wikimedia.org/b.png' }, imageCredits: { b2: credit } })] });
+  const merged = mergeSyncData(pc, phone, NOW);
+  const p = merged.progress.find((x) => x.courseId === 'a')!;
+  assert.equal(p.imageOverrides?.b1, 'https://example.org/own.png');
+  // The pasted link won, so the other picture's credit must not be shown under it.
+  assert.equal(p.imageCredits?.b1, undefined);
+  assert.deepEqual(p.imageCredits?.b2, credit);
+  const parsed = parseSyncFile(JSON.stringify({ kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: 3, data: merged }));
+  assert.ok(parsed.ok && sameData(parsed.file.data, merged));
+});

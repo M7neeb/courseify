@@ -1,4 +1,5 @@
 import type { Course, CourseProgress } from './types.ts';
+import { normalizeCredit } from './commons.ts';
 
 export function newProgress(courseId: string, courseVersion = 1): CourseProgress {
   return {
@@ -25,6 +26,13 @@ export function normalizeProgress(raw: unknown): CourseProgress | null {
   }
   if (typeof r.imageOverrides === 'object' && r.imageOverrides !== null) {
     p.imageOverrides = r.imageOverrides as CourseProgress['imageOverrides'];
+  }
+  if (typeof r.imageCredits === 'object' && r.imageCredits !== null && !Array.isArray(r.imageCredits)) {
+    const credits = Object.entries(r.imageCredits).flatMap(([id, raw]) => {
+      const credit = normalizeCredit(raw);
+      return credit ? [[id, credit] as const] : [];
+    });
+    if (credits.length > 0) p.imageCredits = Object.fromEntries(credits);
   }
   if (typeof r.notes === 'object' && r.notes !== null && !Array.isArray(r.notes)) {
     p.notes = Object.fromEntries(

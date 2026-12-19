@@ -31,12 +31,17 @@ Example: { "id": "m1-l1-b3", "type": "example", "markdown": "Worked example with
 Image: { "id": "m1-l1-b4", "type": "image", "url": null, "searchTerm": "precise image search words", "alt": "…", "caption": "…" }
   "url" is ALWAYS null: you cannot know a real image URL.
 
-Video: { "id": "m1-l1-b5", "type": "video", "url": "https://www.youtube.com/watch?v=VIDEO_ID", "title": "Exact video title" }
-  Only a real, existing English YouTube video. If you are not sure it exists, leave the block out.
+Diagram: { "id": "m1-l1-b5", "type": "diagram", "svg": "<svg viewBox=\"0 0 480 260\" xmlns=\"http://www.w3.org/2000/svg\">…</svg>", "alt": "what the drawing shows, in one sentence", "caption": "…" }
+  A drawing you write yourself as SVG. Use it only where a picture carries structure: a process, the parts of a thing, a cycle, a comparison, a graph. Never for decoration.
+  Colours: write only these words as fill or stroke values: ink, muted, accent, soft, good, bad, paper, line. The app turns them into the learner's theme colours.
+  Put the labels inside the drawing as <text>, next to the part they name. No <image>, <a>, <foreignObject> or scripts. At most 60000 characters.
 
-Flashcards: { "id": "m1-l1-b6", "type": "flashcards", "cards": [ { "front": "cue", "back": "answer" } ] }
+Video: { "id": "m1-l1-b6", "type": "video", "searchTerm": "precise YouTube search words", "title": "What to look for" }
+  You cannot check that a YouTube link exists, so give "searchTerm" and the app shows a YouTube search. Add "url" only for a video you are certain exists.
 
-Quiz (last block of every lesson): { "id": "m1-l1-b7", "type": "quiz", "questions": [ Question ] }
+Flashcards: { "id": "m1-l1-b7", "type": "flashcards", "cards": [ { "front": "cue", "back": "answer" } ] }
+
+Quiz (last block of every lesson): { "id": "m1-l1-b8", "type": "quiz", "questions": [ Question ] }
 Warm-up (optional, first block of a lesson): { "id": "m1-l1-b0", "type": "quiz", "pretest": true, "questions": [ Question ] }
   Guess-first questions before the lesson; they give feedback but do not count for mastery.
 Attachments (optional, any quiz, unit test or final exam; for exam-style tasks): "attachments": [ { "title": "Customer letter", "body": "markdown, tables welcome", "i18n": { "de": { "title": "Kundenanschreiben", "body": "..." } } } ]. Shown next to the questions; questions refer to them as "attachment 1", "attachment 2".

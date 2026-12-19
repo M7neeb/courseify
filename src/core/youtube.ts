@@ -24,7 +24,7 @@ export function extractYouTubeId(input: string): string | null {
   return null;
 }
 
-/** Kept for old links in saved data; the app no longer shows search terms. */
+/** A YouTube search, shown when a video block has no working link. */
 export function youtubeSearchUrl(term: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(term)}`;
 }

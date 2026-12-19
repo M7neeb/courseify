@@ -8,6 +8,11 @@ export const LANGS: Lang[] = ['en', 'de'];
 
 const LEVELS: ExplanationLevel[] = ['normal', 'simple', 'detailed'];
 
+/** The `i18n[lang]` entry of a block or question, when it has one. */
+export function pickLang(value: unknown, lang: string): Record<string, unknown> | undefined {
+  return langEntry(value, lang);
+}
+
 function langEntry(value: unknown, lang: string): Record<string, unknown> | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const entry = (value as Record<string, unknown>)[lang];

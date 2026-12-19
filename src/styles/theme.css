@@ -1744,3 +1744,48 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
   .cf-settings-nav ul { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
 }
 .cf-version-link { color: var(--muted); font-weight: 400; }
+
+/* ---------- media: diagrams, pictures, videos ---------- */
+.cf-diagram { margin: var(--space-4) 0; display: grid; gap: var(--space-2); }
+.cf-diagram-pic {
+  display: block; width: 100%; max-width: 720px; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl);
+  background: var(--surface); cursor: zoom-in; font: inherit; color: var(--ink); text-align: left;
+}
+.cf-diagram.paper .cf-diagram-pic, .cf-diagram-dialog-body.paper { background: #fff; color: #1f2933; }
+.cf-diagram-pic:hover { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); }
+.cf-diagram-svg, .cf-diagram-svg svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+/* Unpainted shapes and text follow the theme's ink instead of turning black on a dark page. */
+.cf-diagram.themed .cf-diagram-svg svg, .cf-diagram-dialog-body.themed svg { color: var(--ink); }
+.cf-diagram.themed :where(text, tspan):not([fill]), .cf-diagram-dialog-body.themed :where(text, tspan):not([fill]) { fill: currentColor; }
+.cf-diagram figcaption { font-size: 0.9rem; color: var(--muted); max-width: 720px; }
+.cf-diagram-dialog { width: min(96vw, 1100px); max-width: none; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; }
+.cf-diagram-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.cf-diagram-dialog-body { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.cf-diagram-dialog-body .cf-diagram-svg svg { max-height: 80vh; }
+.cf-media-fallback { display: grid; gap: var(--space-1); max-width: 720px; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.cf-media-fallback p { margin: 0; }
+.cf-media-fallback-title { font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+/* A picture keeps its place while it loads, so the lesson does not jump when it arrives. */
+.cf-image-frame { max-width: 720px; border-radius: var(--radius-ctl); }
+.cf-image-frame.loading { min-height: 10rem; background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--line) 40%, var(--surface)), var(--line)); background-size: 200% 100%; animation: cf-shimmer 1.4s linear infinite; }
+.cf-image-frame.loading img { opacity: 0; }
+.cf-image-frame img { transition: opacity var(--dur-short) var(--ease-out); }
+@keyframes cf-shimmer { to { background-position: -200% 0; } }
+.cf-image-credit { margin: var(--space-1) 0 0; font-size: 0.8rem; color: var(--muted); }
+.cf-image-credit a { color: inherit; }
+.cf-image-placeholder .row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.cf-image-picker { display: grid; gap: var(--space-2); margin-top: var(--space-3); max-width: 720px; }
+.cf-image-picker > p { margin: 0; }
+.cf-image-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.cf-image-choice {
+  display: grid; gap: 4px; width: 100%; height: 100%; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-ctl);
+  background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.cf-image-choice:hover { border-color: var(--accent); }
+.cf-image-choice img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-radius: calc(var(--radius-ctl) - 2px); }
+.cf-image-choice-title { font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cf-image-choice-licence { font-size: 0.75rem; color: var(--muted); }
+
+.cf-video-search { display: grid; gap: 10px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+.cf-video-search .video-title { margin: 0; }
+.cf-video-search-note { margin: 0; color: var(--muted); }

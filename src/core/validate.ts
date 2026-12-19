@@ -1,3 +1,4 @@
+import { DIAGRAM_MAX_CHARS } from './diagram.ts';
 import type { Course, Question, QuestionKind } from './types.ts';
 import { chessBlockErrors, chessQuestionErrors } from './chess.ts';
 import { drillById } from './drills.ts';
@@ -31,7 +32,7 @@ const QUESTION_KINDS: QuestionKind[] = [
 const CODE_LANGUAGES = ['python', 'javascript'];
 const QUIZ_TYPES = ['quiz', 'module-test', 'final-exam'];
 /** Block types the player can render today. */
-export const RENDERED_BLOCK_TYPES = ['text', 'callout', 'video', 'image', 'example', 'flashcards', 'code', 'drill', 'graph', 'occlusion', ...QUIZ_TYPES];
+export const RENDERED_BLOCK_TYPES = ['text', 'callout', 'video', 'image', 'diagram', 'example', 'flashcards', 'code', 'drill', 'graph', 'occlusion', ...QUIZ_TYPES];
 /** Block types the schema reserves for later features; they validate but show a placeholder. */
 export const PLANNED_BLOCK_TYPES = ['exercise'];
 
@@ -379,10 +380,20 @@ export function validateCourse(input: unknown): ValidationResult {
             if (at !== undefined && !(typeof at === 'number' && Number.isFinite(at) && at >= 0)) errors.push(`${path}.questions[${i}].at: seconds into the video, 0 or more.`);
           });
       }
+    } else if (type === 'diagram') {
+      const svgs = [b.svg, ...(isObject(b.i18n) ? Object.values(b.i18n).map((e) => (isObject(e) ? e.svg : undefined)) : [])].filter((v) => v !== undefined);
+      if (!isNonEmptyString(b.svg) && !svgs.some(isNonEmptyString)) errors.push(`${path}.svg: a diagram needs its drawing ("svg": "<svg ...>...</svg>").`);
+      for (const svg of svgs) {
+        if (typeof svg !== 'string') errors.push(`${path}.svg: must be text.`);
+        else if (!/<svg[\s>]/i.test(svg)) warnings.push(`${path}.svg: has no <svg> element; its description is shown instead.`);
+        else if (svg.length > DIAGRAM_MAX_CHARS) warnings.push(`${path}.svg: is longer than ${DIAGRAM_MAX_CHARS} characters; its description is shown instead.`);
+      }
+      if (!isNonEmptyString(b.alt) && !isNonEmptyString(b.caption)) warnings.push(`${path}: a diagram needs "alt", a description for people who cannot see it.`);
     } else if (type === 'image') {
       const hasTerm = isNonEmptyString(b.searchTerm);
       const hasUrl = isNonEmptyString(b.url);
       if (!hasTerm && !hasUrl) errors.push(`${path}: an image block needs "url" or "searchTerm".`);
+      if (!isNonEmptyString(b.alt) && !isNonEmptyString(b.caption)) warnings.push(`${path}: an image needs "alt", a description for people who cannot see it.`);
       for (const k of ['alt', 'caption']) {
         if (b[k] !== undefined && typeof b[k] !== 'string') errors.push(`${path}.${k}: must be text.`);
       }

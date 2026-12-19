@@ -91,13 +91,17 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
       });
     },
     getImageOverride: (bid) => (media ? app.progress[courseId]?.imageOverrides?.[bid] : undefined),
-    setImageOverride: (bid, url) => {
+    setImageOverride: (bid, url, credit) => {
       if (!media) return;
       void updateProgress(courseId, (p) => {
         p.imageOverrides ??= {};
         p.imageOverrides[bid] = url;
+        // A pasted link has no credit; any credit of the picture it replaces goes with it.
+        if (credit) (p.imageCredits ??= {})[bid] = credit;
+        else if (p.imageCredits) delete p.imageCredits[bid];
       });
     },
+    getImageCredit: (bid) => (media ? app.progress[courseId]?.imageCredits?.[bid] : undefined),
     reportQuestion: (qid, report) => {
       void updateProgress(courseId, (p) => {
         p.reports ??= {};

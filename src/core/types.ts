@@ -36,6 +36,15 @@ export type QuestionKind =
  */
 export type CodeTest = { call: string; expect: unknown } | { output: string; stdin?: string };
 
+/** What a freely licensed picture's licence asks to show with it. */
+export interface ImageCredit {
+  /** The file's page, where the licence and full credit are. */
+  source: string;
+  licence: string;
+  licenceUrl?: string;
+  author?: string;
+}
+
 /** A tappable area on a hotspot question's picture, in percent of its width and height. */
 export interface HotspotArea {
   x: number;
@@ -352,6 +361,8 @@ export interface CourseProgress {
   videoOverrides: Record<string, string>;
   /** Pasted image URLs keyed by block id. Optional: progress saved before image blocks have none. */
   imageOverrides?: Record<string, string>;
+  /** Credit for a picture picked from Wikimedia Commons, by image block id (licence, author, source). */
+  imageCredits?: Record<string, ImageCredit>;
   /** Personal notes keyed by stable lesson id. */
   notes?: Record<string, string>;
   /** Private notes keyed by stable question id. */
@@ -702,7 +713,9 @@ export interface BlockContext {
   saveVideoSpot?(blockId: string, time: number, watched: boolean): void;
   /** A pasted image URL for a block, or undefined to use the course's own. */
   getImageOverride(blockId: string): string | undefined;
-  setImageOverride(blockId: string, url: string): void;
+  /** Saves a picture for an image block; a picture from Commons carries its credit. */
+  setImageOverride(blockId: string, url: string, credit?: ImageCredit): void;
+  getImageCredit(blockId: string): ImageCredit | undefined;
   /** Mastery: which skill a question counts toward (the lesson id unless it names one). */
   skillIdFor(questionId: string): string;
   /** Flags a question as faulty (or clears the flag with null). */

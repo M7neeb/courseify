@@ -11,6 +11,7 @@ import CodeBlock from './code/CodeBlock.svelte';
 import DrillBlock from './drill/DrillBlock.svelte';
 import GraphBlock from './graph/GraphBlock.svelte';
 import OcclusionBlock from './occlusion/OcclusionBlock.svelte';
+import DiagramBlock from './diagram/DiagramBlock.svelte';
 
 registerBlock('text', TextBlock);
 registerBlock('callout', CalloutBlock);
@@ -24,5 +25,6 @@ registerBlock('code', CodeBlock);
 registerBlock('drill', DrillBlock);
 registerBlock('graph', GraphBlock);
 registerBlock('occlusion', OcclusionBlock);
+registerBlock('diagram', DiagramBlock);
 registerBlock('module-test', QuizBlock);
 registerBlock('final-exam', QuizBlock);

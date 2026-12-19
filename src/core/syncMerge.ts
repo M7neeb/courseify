@@ -340,6 +340,15 @@ export function mergeProgress(l: CourseProgress | undefined, r: CourseProgress |
   for (const key of maps) {
     if (primary[key] || other[key]) out[key] = { ...other[key], ...primary[key] };
   }
+  // A picture's credit belongs to the copy whose picture won, never to the other copy's picture.
+  if (primary.imageCredits || other.imageCredits) {
+    const credits: NonNullable<CourseProgress['imageCredits']> = {};
+    for (const id of Object.keys(out.imageOverrides ?? {})) {
+      const credit = primary.imageOverrides?.[id] !== undefined ? primary.imageCredits?.[id] : other.imageCredits?.[id];
+      if (credit) credits[id] = credit;
+    }
+    if (Object.keys(credits).length > 0) out.imageCredits = credits;
+  }
   if (primary.bookmarks || other.bookmarks) out.bookmarks = union(primary.bookmarks ?? [], other.bookmarks ?? []);
   if (primary.reflections || other.reflections) {
     out.reflections = mergeKeyed(primary.reflections ?? {}, other.reflections ?? {}, mergeReflection);

@@ -41,6 +41,17 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.endsWith('.wasm') || url.pathname.endsWith('/sql/sql-worker.js'),
             handler: 'CacheFirst',
             options: { cacheName: 'chess-engine', expiration: { maxEntries: 4 } }
+          },
+          {
+            // Pictures a learner picked from Wikimedia Commons, so a lesson still shows them offline.
+            // Opaque responses (status 0) are kept too, since <img> loads them without CORS.
+            urlPattern: ({ url }) => url.hostname === 'upload.wikimedia.org',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pictures',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 60, maxAgeSeconds: 90 * 24 * 60 * 60, purgeOnQuotaError: true }
+            }
           }
         ]
       },
