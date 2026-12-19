@@ -67,7 +67,7 @@ const commonsAnswer = {
         imageinfo: [
           {
             mime: 'image/png',
-            thumburl: 'https://upload.wikimedia.org/thumb/leaf-960.png',
+            thumburl: 'https://thumb.wikimedia.org/thumb/960px-leaf.png',
             descriptionurl: 'https://commons.wikimedia.org/wiki/File:Leaf_cross_section.png',
             extmetadata: {
               LicenseShortName: { value: 'CC BY-SA 4.0' },
@@ -142,7 +142,11 @@ test.describe('diagrams', () => {
 test.describe('pictures', () => {
   test('a free picture from Wikimedia Commons can be picked, shows its credit and stays after a reload', async ({ page }) => {
     await page.route('https://commons.wikimedia.org/w/api.php**', (route) => route.fulfill({ json: commonsAnswer, headers: { 'access-control-allow-origin': '*' } }));
-    await page.route('https://upload.wikimedia.org/**', (route) => route.fulfill({ body: png(32, 20), contentType: 'image/png' }));
+    const thumbs: string[] = [];
+    await page.route('https://thumb.wikimedia.org/**', (route) => {
+      thumbs.push(route.request().url());
+      return route.fulfill({ body: png(32, 20), contentType: 'image/png' });
+    });
     await open(page, [pictureBlock]);
 
     const block = page.locator('.block.image');
@@ -153,16 +157,18 @@ test.describe('pictures', () => {
     // The "fair use" file is left out; only the freely licensed one is offered.
     const choices = block.locator('.cf-image-choices li');
     await expect(choices).toHaveCount(1);
+    // The picker asks for a width Wikimedia serves (330), not one it refuses.
+    await expect.poll(() => thumbs.some((u) => u.endsWith('/330px-leaf.png'))).toBe(true);
     await block.getByRole('button', { name: 'Use this picture: Leaf cross section' }).click();
 
     const img = block.getByRole('img', { name: 'A leaf cut open to show its layers' });
-    await expect(img).toHaveAttribute('src', 'https://upload.wikimedia.org/thumb/leaf-960.png');
+    await expect(img).toHaveAttribute('src', 'https://thumb.wikimedia.org/thumb/960px-leaf.png');
     const credit = block.locator('.cf-image-credit');
     await expect(credit).toContainText('Picture: Jane Doe');
     await expect(credit.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0');
 
     await page.reload();
-    await expect(page.locator('.block.image img')).toHaveAttribute('src', 'https://upload.wikimedia.org/thumb/leaf-960.png');
+    await expect(page.locator('.block.image img')).toHaveAttribute('src', 'https://thumb.wikimedia.org/thumb/960px-leaf.png');
     await expect(page.locator('.cf-image-credit')).toContainText('Jane Doe');
   });
 

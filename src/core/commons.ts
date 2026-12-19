@@ -33,6 +33,10 @@ export function commonsSearchUrl(term: string, width = 960, limit = 12): string 
 }
 
 const PICTURE_TYPES = /^image\/(png|jpeg|gif|webp|svg\+xml)$/;
+// Commons serves files from upload.wikimedia.org and scaled copies from thumb.wikimedia.org.
+export const PICTURE_HOST = /^https:\/\/(upload|thumb)\.wikimedia\.org\//;
+// Thumbnails come only in fixed widths (250, 330, 500, 960, ...); any other width is refused.
+const PICKER_WIDTH = 330;
 // Free licences only: Creative Commons (any version), CC0 and the public domain. "Fair use" and
 // unclear files are left out.
 const FREE_LICENCE = /^(cc0|cc[ -]by(?:[ -]sa)?(?:[ -]\d(?:\.\d)?)?|public domain|pd\b|pdm)/i;
@@ -69,7 +73,7 @@ export function parseCommons(data: unknown): CommonsPicture[] {
     const mime = typeof info.mime === 'string' ? info.mime : '';
     const url = typeof info.thumburl === 'string' ? info.thumburl : '';
     const source = typeof info.descriptionurl === 'string' ? info.descriptionurl : '';
-    if (!PICTURE_TYPES.test(mime) || !/^https:\/\/upload\.wikimedia\.org\//.test(url) || !/^https:\/\//.test(source)) continue;
+    if (!PICTURE_TYPES.test(mime) || !PICTURE_HOST.test(url) || !/^https:\/\//.test(source)) continue;
     const ext = info.extmetadata as Record<string, { value?: unknown }> | undefined;
     const licence = meta(ext, 'LicenseShortName');
     if (!FREE_LICENCE.test(licence)) continue;
@@ -78,7 +82,7 @@ export function parseCommons(data: unknown): CommonsPicture[] {
     const title = (page.title ?? '').replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '');
     out.push({
       url,
-      thumb: url.replace(/\/(\d+)px-/, '/320px-'),
+      thumb: url.replace(/\/(\d+)px-/, `/${PICKER_WIDTH}px-`),
       title,
       credit: {
         source,

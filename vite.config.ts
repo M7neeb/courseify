@@ -45,7 +45,7 @@ export default defineConfig({
           {
             // Pictures a learner picked from Wikimedia Commons, so a lesson still shows them offline.
             // Opaque responses (status 0) are kept too, since <img> loads them without CORS.
-            urlPattern: ({ url }) => url.hostname === 'upload.wikimedia.org',
+            urlPattern: ({ url }) => url.hostname === 'upload.wikimedia.org' || url.hostname === 'thumb.wikimedia.org',
             handler: 'CacheFirst',
             options: {
               cacheName: 'pictures',
