@@ -4,7 +4,8 @@
   // wrong). Each practice run is frozen when it starts, so answering never reshuffles it.
   import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { groupMistakes, indexQuestions, listMistakes, mistakesToBlock, type MistakeEntry } from '../../core/mistakes.ts';
-  import { STICK_DAYS, dueCards, examBoost, reviewedToday, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
+  import { STICK_DAYS, dueCards, examBoost, reviewedToday, slippingSkills, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
+  import { skillTitle } from '../../core/mastery.ts';
   import { examFocus } from '../../core/goals.ts';
   import { dayKey } from '../../core/activity.ts';
   import { studyContext } from '../../core/studyContext.ts';
@@ -26,9 +27,16 @@
   const queue = $derived.by(() => {
     const now = new Date();
     const focus = examFocus(app.courses, app.meta, dayKey(now));
-    const due = dueCards(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus);
+    const due = dueCards(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
+
+  const slipping = $derived(slippingSkills(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true));
+
+  function lessonName(courseId: string, skillId: string): string {
+    const course = getCourse(courseId);
+    return course ? skillTitle(course, skillId) : skillId;
+  }
 
   // Questions answered right on enough separate days, over every course.
   const locked = $derived(
@@ -149,6 +157,7 @@
         <p class="cf-muted cf-small">
           {t('review.doneToday', { done: queue.done, limit: queue.limit })}
           {#if queue.waiting > 0}<span> {t('review.waiting', { n: queue.waiting })}</span>{/if}
+          {#if queue.buried > 0}<span> {t(queue.buried === 1 ? 'review.buriedOne' : 'review.buried', { n: queue.buried })}</span>{/if}
         </p>
         {#if locked.started > 0}
           <div class="cf-locked" data-testid="review-locked">
@@ -164,6 +173,24 @@
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'import' })}>{t('home.import')}</button>
       {/if}
     </section>
+
+    {#if slipping.length > 0}
+      <section class="cf-slipping" aria-labelledby="slipping-title">
+        <h2 id="slipping-title">{t('review.slipping')}</h2>
+        <p class="cf-muted">{t('review.slippingHint')}</p>
+        <ul class="cf-slipping-list">
+          {#each slipping.slice(0, 5) as item (item.courseId + '|' + item.skillId)}
+            <li>
+              <span class="cf-slipping-name">
+                <strong>{lessonName(item.courseId, item.skillId)}</strong>
+                <span class="cf-muted cf-small">{courseName(item.courseId)} · {item.questionIds.length === 1 ? t('review.slippingOne') : t('review.slippingMany', { n: item.questionIds.length })}</span>
+              </span>
+              <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => navigate({ name: 'player', courseId: item.courseId, lessonId: item.skillId })}>{t('review.reread')}</button>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     <div class="cf-section-head">
       <div>

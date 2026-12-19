@@ -17,7 +17,11 @@ import {
   reviewedToday,
   scheduleCard,
   skillRetention,
-  todayQueue
+  todayQueue,
+  interleaveSkills,
+  slippingSkills,
+  SLIP_LAPSES,
+  type DueCard
 } from './srs.ts';
 import { MASTERY, courseSkills, skillPoints, storedPoints } from './mastery.ts';
 import { indexQuestions } from './mistakes.ts';
@@ -299,4 +303,84 @@ test('older cards without a count take it from the answer log', () => {
   const mastery = { courseId: 'c', skills: {}, mistakes: log, updatedAt: '', cards: { q: old } } as unknown as CourseMastery;
   assert.deepEqual(sticking(mastery, 's'), { stuck: 0, started: 1 });
   assert.equal(cardDaysRight(old, log), 2);
+});
+
+const dueCard = (questionId: string, skillId: string, patch: Partial<DueCard> = {}): DueCard => ({
+  courseId: 'c',
+  questionId,
+  skillId,
+  overdueDays: 0,
+  retrievability: 0.5,
+  confidentMiss: false,
+  ...patch
+});
+
+test('only one question of a variant group comes up a day; the rest wait without using the limit', () => {
+  const due = [dueCard('a1', 's1', { group: 'g' }), dueCard('a2', 's1', { group: 'g' }), dueCard('b1', 's2'), dueCard('a3', 's1', { group: 'g' })];
+  const queue = todayQueue(due, 0, 2);
+  assert.deepEqual(queue.cards.map((c) => c.questionId).sort(), ['a1', 'b1']);
+  assert.equal(queue.buried, 2);
+  assert.equal(queue.waiting, 0, 'look-alikes are not counted as held back by the limit');
+  // The same group name in another course is a different group.
+  const other = todayQueue([dueCard('a1', 's1', { group: 'g' }), dueCard('x1', 's1', { group: 'g', courseId: 'c2' })], 0, 20);
+  assert.equal(other.cards.length, 2);
+});
+
+test('a question whose sibling was answered today waits for another day', () => {
+  const c = course('c1', 1, 3);
+  const groups: Record<string, string> = { l1q1: 'idea', l1q2: 'idea' };
+  // Both learned long ago and due now; l1q1 was also answered again today.
+  let cards = applyCard(undefined, 'l1q1', 'l1', right, later(-40));
+  cards = applyCard(cards, 'l1q2', 'l1', right, later(-40));
+  cards = applyCard(cards, 'l1q3', 'l1', right, later(-40));
+  cards = applyCard(cards, 'l1q1', 'l1', right, NOW);
+  const mastery = { c1: { courseId: 'c1', skills: {}, mistakes: [], updatedAt: NOW.toISOString(), cards } };
+  const due = dueCards([c], mastery, () => true, later(0.1), [], (_, qid) => groups[qid]);
+  const sibling = due.find((d) => d.questionId === 'l1q2');
+  assert.ok(sibling, 'still due');
+  assert.equal(sibling.siblingToday, true);
+  assert.equal(sibling.group, 'idea');
+  const queue = todayQueue(due, 0, 20);
+  assert.ok(!queue.cards.some((d) => d.questionId === 'l1q2'));
+  assert.ok(queue.cards.some((d) => d.questionId === 'l1q3'));
+  assert.equal(queue.buried, 1);
+  // The next day it is offered again.
+  const tomorrow = dueCards([c], mastery, () => true, later(1.2), [], (_, qid) => groups[qid]);
+  assert.equal(tomorrow.find((d) => d.questionId === 'l1q2')?.siblingToday, undefined);
+});
+
+test('today\'s cards are mixed so one lesson does not come twice in a row, keeping urgency where it can', () => {
+  const cards = [dueCard('a1', 's1'), dueCard('a2', 's1'), dueCard('a3', 's1'), dueCard('b1', 's2'), dueCard('c1', 's3')];
+  const mixed = interleaveSkills(cards).map((c) => c.questionId);
+  assert.deepEqual(mixed, ['a1', 'b1', 'a2', 'c1', 'a3']);
+  // Nothing lost or added, and a single skill keeps its order.
+  assert.deepEqual(interleaveSkills([dueCard('a1', 's1'), dueCard('a2', 's1')]).map((c) => c.questionId), ['a1', 'a2']);
+  assert.deepEqual(interleaveSkills([]), []);
+  // The most urgent card still opens the session.
+  assert.equal(todayQueue(cards, 0, 20).cards[0]?.questionId, 'a1');
+});
+
+test('questions forgotten again and again are listed by lesson as slipping', () => {
+  const c = course('c1', 2, 2);
+  const base = scheduleCard(undefined, 'x', 'l1', right, NOW);
+  const card = (questionId: string, skillId: string, lapses: number): ReviewCard => ({ ...base, questionId, skillId, lapses });
+  const mastery = {
+    c1: {
+      courseId: 'c1',
+      skills: {},
+      mistakes: [],
+      updatedAt: NOW.toISOString(),
+      cards: {
+        l1q1: card('l1q1', 'l1', SLIP_LAPSES),
+        l1q2: card('l1q2', 'l1', SLIP_LAPSES + 2),
+        l2q1: card('l2q1', 'l2', SLIP_LAPSES - 1),
+        gone: card('gone', 'l2', 9)
+      }
+    }
+  };
+  const list = slippingSkills([c], mastery, (_, qid) => qid !== 'gone');
+  assert.equal(list.length, 1);
+  assert.equal(list[0]!.skillId, 'l1');
+  assert.deepEqual(list[0]!.questionIds, ['l1q2', 'l1q1']);
+  assert.equal(slippingSkills([c], {}, () => true).length, 0);
 });

@@ -90,7 +90,7 @@
   const today_ = $derived.by(() => {
     const now = new Date(clock.now);
     const indexes = new Map(activeCourses.map((course) => [course.id, indexQuestions(course)]));
-    const due = dueCards(activeCourses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus);
+    const due = dueCards(activeCourses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
   // The course with the nearest exam comes first: its reviews and its next lesson.

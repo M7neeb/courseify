@@ -218,6 +218,10 @@ export interface DueCard {
   /** Current memory estimate, lowest first in the queue. */
   retrievability: number;
   confidentMiss: boolean;
+  /** The question's variantGroup: siblings ask the same thing in other words. */
+  group?: string;
+  /** A sibling of this question was already answered today, so it waits for another day. */
+  siblingToday?: boolean;
 }
 
 /**
@@ -230,7 +234,8 @@ export function dueCards(
   mastery: Record<string, CourseMastery>,
   questionExists: (courseId: string, questionId: string) => boolean,
   now: Date = new Date(),
-  focus: ExamFocus[] = []
+  focus: ExamFocus[] = [],
+  groupOf: (courseId: string, questionId: string) => string | undefined = () => undefined
 ): DueCard[] {
   const out: DueCard[] = [];
   const today = dayKey(now);
@@ -238,7 +243,13 @@ export function dueCards(
     const exam = focus.find((f) => f.courseId === course.id);
     // In the last days before an exam, every card of that course is offered once more.
     const final = exam !== undefined && exam.daysLeft <= FINAL_DAYS;
-    for (const card of Object.values(mastery[course.id]?.cards ?? {})) {
+    const cards = Object.values(mastery[course.id]?.cards ?? {});
+    const answeredToday = new Set<string>();
+    for (const card of cards) {
+      const group = groupOf(course.id, card.questionId);
+      if (group && card.lastReview && dayKey(new Date(card.lastReview)) === today) answeredToday.add(group);
+    }
+    for (const card of cards) {
       const extra = final && !!card.lastReview && dayKey(new Date(card.lastReview)) !== today;
       if ((!isCardDue(card, now) && !extra) || !questionExists(course.id, card.questionId)) continue;
       const overdue = Math.max(0, Math.floor((now.getTime() - new Date(card.due).getTime()) / 86_400_000));
@@ -248,7 +259,8 @@ export function dueCards(
         skillId: card.skillId,
         overdueDays: overdue,
         retrievability: retrievability(card, now),
-        confidentMiss: card.confidentMiss === true
+        confidentMiss: card.confidentMiss === true,
+        ...groupFields(groupOf(course.id, card.questionId), answeredToday)
       });
     }
   }
@@ -265,6 +277,11 @@ export function dueCards(
       a.courseId.localeCompare(b.courseId) ||
       a.questionId.localeCompare(b.questionId)
   );
+}
+
+function groupFields(group: string | undefined, answeredToday: Set<string>): Pick<DueCard, 'group' | 'siblingToday'> {
+  if (!group) return {};
+  return answeredToday.has(group) ? { group, siblingToday: true } : { group };
 }
 
 /** A course with an exam date: its cards go first, and near the end every card gets one more look. */
@@ -304,15 +321,89 @@ export interface TodayQueue {
   cards: DueCard[];
   /** Due cards held back for the coming days by the daily limit. */
   waiting: number;
+  /**
+   * Due cards held back because a sibling (same variantGroup) is in today's session or was answered
+   * today: asking the same idea twice in a row tests short-term memory, not long-term.
+   */
+  buried: number;
   /** Reviews already done today. */
   done: number;
   limit: number;
 }
 
-/** Today's review session: the most urgent due cards, capped so a long break never overwhelms. */
+/**
+ * Today's review session: the most urgent due cards, capped so a long break never overwhelms. Only
+ * one question per variant group comes up a day, and the chosen cards are mixed so the same lesson
+ * does not come twice in a row: picking the right idea for each question is part of remembering it.
+ */
 export function todayQueue(due: DueCard[], done: number, limit: number = SRS.dailyLimit, boost = 0): TodayQueue {
   const cap = Math.max(0, Math.floor(Math.max(limit, boost)));
   const room = Math.max(0, cap - Math.max(0, done));
-  const cards = due.slice(0, room);
-  return { cards, waiting: due.length - cards.length, done, limit: cap };
+  const taken = new Set<string>();
+  const open: DueCard[] = [];
+  let buried = 0;
+  for (const card of due) {
+    const key = card.group ? `${card.courseId}|${card.group}` : '';
+    if (card.siblingToday || (key && taken.has(key))) {
+      buried += 1;
+      continue;
+    }
+    if (key) taken.add(key);
+    open.push(card);
+  }
+  const cards = interleaveSkills(open.slice(0, room));
+  return { cards, waiting: open.length - cards.length, buried, done, limit: cap };
+}
+
+/**
+ * The same cards, reordered so two cards of one skill rarely follow each other. Each step takes the
+ * most urgent card whose skill differs from the one before, so the order of urgency mostly stays.
+ */
+export function interleaveSkills(cards: DueCard[]): DueCard[] {
+  const rest = [...cards];
+  const out: DueCard[] = [];
+  while (rest.length > 0) {
+    const last = out[out.length - 1];
+    let index = last ? rest.findIndex((c) => c.courseId !== last.courseId || c.skillId !== last.skillId) : 0;
+    if (index < 0) index = 0;
+    out.push(rest.splice(index, 1)[0]!);
+  }
+  return out;
+}
+
+/** Forgotten this often after being learned, a question is flagged as slipping. */
+export const SLIP_LAPSES = 4;
+
+export interface SlippingSkill {
+  courseId: string;
+  skillId: string;
+  /** The slipping questions of this skill, most forgotten first. */
+  questionIds: string[];
+  lapses: number;
+}
+
+/**
+ * Lessons whose questions keep being forgotten after they were learned. More of the same reviews
+ * rarely fixes these; reading the lesson again (or rewording the question) does.
+ */
+export function slippingSkills(
+  courses: Course[],
+  mastery: Record<string, CourseMastery>,
+  questionExists: (courseId: string, questionId: string) => boolean
+): SlippingSkill[] {
+  const out: SlippingSkill[] = [];
+  for (const course of courses) {
+    const bySkill = new Map<string, ReviewCard[]>();
+    for (const card of Object.values(mastery[course.id]?.cards ?? {})) {
+      if (card.lapses < SLIP_LAPSES || !questionExists(course.id, card.questionId)) continue;
+      const list = bySkill.get(card.skillId) ?? [];
+      list.push(card);
+      bySkill.set(card.skillId, list);
+    }
+    for (const [skillId, cards] of bySkill) {
+      cards.sort((a, b) => b.lapses - a.lapses || a.questionId.localeCompare(b.questionId));
+      out.push({ courseId: course.id, skillId, questionIds: cards.map((c) => c.questionId), lapses: cards.reduce((sum, c) => sum + c.lapses, 0) });
+    }
+  }
+  return out.sort((a, b) => b.lapses - a.lapses || a.courseId.localeCompare(b.courseId) || a.skillId.localeCompare(b.skillId));
 }
