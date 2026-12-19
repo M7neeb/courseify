@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.38.0';
+export const VERSION = '1.39.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.39.0',
+    date: '2026-12-19',
+    changes: [
+      'Lessons can have drawings. The course writer draws them, and they take your theme\'s colours, also in dark mode. Tap one to see it larger. If a drawing is broken, its description shows in its place.',
+      'A suggested picture now has a "Find a free picture" button. It searches Wikimedia Commons and offers only freely licensed pictures. The one you pick stays in the lesson with its author and licence, and works offline once you have seen it. If a picture cannot load, the lesson says what it would have shown.',
+      'A video suggestion opens a YouTube search, so a made-up link can no longer leave an empty space. A link to a video that does not exist turns into a search too.',
+      'New courses are written better: each lesson opens with a question it answers, worked examples ask you to explain a step, and every quiz brings back one question from an earlier lesson. Under Structure you can choose how lessons explain: step by step, examples first, drawings first or through questions.',
+      'Daily review asks only one of the questions that test the same idea each day, and it mixes lessons instead of asking one lesson at a time. Questions you keep forgetting are listed under "Keeps slipping", with a button that takes you back to the lesson.',
+      'Units without quizzes no longer show "100% mastered", and every screen now shows the same course percentage.'
+    ]
+  },
   {
     version: '1.38.0',
     date: '2026-12-19',
