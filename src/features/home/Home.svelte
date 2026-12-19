@@ -37,6 +37,7 @@
   import { previousDay } from '../../core/activity.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
+  import StorageProblem from '../../ui/StorageProblem.svelte';
   import CountUp from '../../ui/CountUp.svelte';
   import BigMoment from '../../ui/BigMoment.svelte';
   import { nextMoment, parseSeen, type Moment } from '../../core/bigMoments.ts';
@@ -377,7 +378,9 @@
       {/if}
     {/if}
 
-    {#if courses.length === 0}
+    {#if courses.length === 0 && app.storageFailed}
+      <StorageProblem />
+    {:else if courses.length === 0}
       <div class="cf-empty">
         <h2>{t('home.empty')}</h2>
         <p>{t('home.emptyHint')}</p>

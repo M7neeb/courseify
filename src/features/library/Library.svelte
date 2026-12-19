@@ -25,6 +25,7 @@
   import CourseCatalog from '../../ui/CourseCatalog.svelte';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
+  import StorageProblem from '../../ui/StorageProblem.svelte';
 
   const layout = $derived(app.settings.layout);
   const extra = $derived(shows(layout, 'extraStats'));
@@ -183,7 +184,9 @@
     </div>
   {/if}
 
-  {#if visible.length === 0}
+  {#if app.courses.length === 0 && app.storageFailed}
+    <StorageProblem />
+  {:else if visible.length === 0}
     <div class="empty-state">
       {#if searchText.trim()}
         <p class="lead">{t('library.noSearchResults')}</p>

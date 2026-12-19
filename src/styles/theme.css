@@ -1700,3 +1700,7 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 }
 /* The title is what the eye follows, so it travels a little longer than the page and lands last. */
 ::view-transition-group(*.course-title), ::view-transition-old(*.course-title), ::view-transition-new(*.course-title) { animation-duration: var(--dur-long); }
+
+.cf-storage-problem { display: grid; justify-items: start; gap: var(--space-3); margin: var(--space-5) 0; padding: var(--space-5); border: 1px solid var(--bad); border-left-width: 4px; border-radius: var(--radius-sm); background: var(--surface); max-width: 40rem; }
+.cf-storage-problem h2 { margin: 0; font-size: 1.15rem; }
+.cf-storage-problem p { margin: 0; color: var(--ink); }

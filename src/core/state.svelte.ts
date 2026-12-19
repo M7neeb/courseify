@@ -65,7 +65,9 @@ export const app = $state({
   activity: {} as Record<string, ActivityDay>,
   trash: {} as Record<string, TrashedCourse>,
   toast: null as Toast | null,
-  persisted: false
+  persisted: false,
+  /** Local storage could not be opened at start: nothing loads and nothing will be saved. */
+  storageFailed: false
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -166,6 +168,7 @@ export async function initApp(): Promise<void> {
     await installCatalog();
   } catch {
     // Storage can be blocked (for example in some private browsing modes). The app still opens, empty.
+    app.storageFailed = true;
     showToast(t('storage.unavailable'));
   }
   app.ready = true;
