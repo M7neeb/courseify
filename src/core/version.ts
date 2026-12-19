@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.37.0';
+export const VERSION = '1.38.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,20 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.38.0',
+    date: '2026-12-19',
+    changes: [
+      'Create a course ends with a Review step. It lists anything still missing, with a button that takes you there, shows your answers and copies the prompt. If the browser refuses to copy, the prompt appears in a box you can copy from by hand.',
+      'The topic now comes first, and Next waits until a step is filled in, saying what is missing.',
+      'After you import an outline, you see which units are written and get a button for the next unit\'s prompt.',
+      'Home shows the courses you have started with their units, and the rest as cards you can start from. A unit with nothing to practise no longer counts as progress.',
+      'The unit page has a mastery bar, and the unit list shows how far you are in each unit.',
+      'Settings has a menu for jumping between sections and says "Saved" after each change. Older release notes are folded away.',
+      'Three new themes: Blueprint, Chalk and Citrus. Buttons in the dark Board theme are easier to read, and every theme now passes a contrast check.',
+      'If your browser blocks storage, Home and the Library say so instead of looking empty.'
+    ]
+  },
   {
     version: '1.37.0',
     date: '2026-12-16',
