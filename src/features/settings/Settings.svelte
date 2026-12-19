@@ -24,6 +24,7 @@
   import { CHANGELOG, VERSION } from '../../core/version.ts';
   import type { CourseSettingKey, ExplanationLevel, LayoutMode, Settings } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
+  import { prefersLessMotion } from '../../ui/motion.ts';
   import CourseTools from './CourseTools.svelte';
   import ThemePicker from './ThemePicker.svelte';
   import SyncCard from '../../ui/sync/SyncCard.svelte';
@@ -42,6 +43,67 @@
   const STYLE_NAMES = Object.keys(STUDY_STYLES) as StudyStyle[];
   const style = $derived(currentStudyStyle(s, scope !== null));
   const LAYOUTS: LayoutMode[] = ['standard', 'simple', 'detailed', 'compact'];
+
+  // The sections of this page, in order, for the menu at its side (on phones, at its top).
+  const sections = $derived(
+    (scope
+      ? [['exam', 'plan.examDate'], ['learning', 'settings.learning'], ['how', 'settings.howYouLearn'], ['motivation', 'settings.motivation']]
+      : [
+          ['appearance', 'settings.appearance'],
+          ['layout', 'settings.layout'],
+          ['learning', 'settings.learning'],
+          ['how', 'settings.howYouLearn'],
+          ['motivation', 'settings.motivation'],
+          ['courses', 'settings.courseSection'],
+          ['library', 'settings.library'],
+          ['data', 'settings.data'],
+          ['whats-new', 'settings.whatsNew']
+        ]) as [string, string][]
+  );
+  let activeSection = $state('');
+
+  function jumpTo(id: string) {
+    const el = document.getElementById('settings-' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: prefersLessMotion() ? 'auto' : 'smooth', block: 'start' });
+    activeSection = id;
+    // Keyboard and screen reader users land in the section, not back at the menu.
+    el.querySelector<HTMLElement>('legend')?.focus({ preventScroll: true });
+  }
+
+  $effect(() => {
+    void sections;
+    const els = [...document.querySelectorAll<HTMLElement>('.cf-settings-section')];
+    if (els.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target.id.replace('settings-', ''), e.isIntersecting);
+        const first = sections.find(([id]) => seen.get(id));
+        if (first && first[0] !== activeSection) {
+          activeSection = first[0];
+          // Keep the highlighted entry in view in the sideways-scrolling phone menu.
+          requestAnimationFrame(() => document.querySelector('.cf-settings-nav button.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+        }
+      },
+      { rootMargin: '-80px 0px -55% 0px' }
+    );
+    for (const el of els) io.observe(el);
+    return () => io.disconnect();
+  });
+
+  // "Saved" shows for a moment after each change; a failed save stays until the next change.
+  let savedVisible = $state(false);
+  $effect(() => {
+    const { status } = app.settingsSave;
+    if (status !== 'saved') {
+      savedVisible = false;
+      return;
+    }
+    savedVisible = true;
+    const timer = setTimeout(() => (savedVisible = false), 2200);
+    return () => clearTimeout(timer);
+  });
 
   const customCourses = $derived(
     app.courses
@@ -114,8 +176,21 @@
 <section class="stack cf-settings" class:cf-settings-course={scope}>
   <div class="page-head">
     <h1>{course ? t('settings.courseTitle', { course: displayTitle(course) }) : t('settings.title')}</h1>
+    <span class="cf-save-state" class:failed={app.settingsSave.status === 'failed'} role="status" aria-live="polite">
+      {#if app.settingsSave.status === 'failed'}{t('settings.saveFailed')}{:else if savedVisible}{t('settings.saved')}{/if}
+    </span>
     <span class="muted small">{t('settings.version', { version: VERSION })}</span>
   </div>
+
+  <nav class="cf-settings-nav" aria-label={t('settings.sections')}>
+    <ul>
+      {#each sections as [id, key] (id)}
+        {#if id !== 'exam' || scope}
+          <li><button type="button" class:active={activeSection === id} aria-current={activeSection === id ? 'true' : undefined} onclick={() => jumpTo(id)}>{t(key)}</button></li>
+        {/if}
+      {/each}
+    </ul>
+  </nav>
 
   {#if app.courses.length > 0}
     <div class="cf-scope">
@@ -140,8 +215,8 @@
   {/if}
 
   {#if scope}
-    <fieldset>
-      <legend>{t('plan.examDate')}</legend>
+    <fieldset id="settings-exam" class="cf-settings-section">
+      <legend tabindex="-1">{t('plan.examDate')}</legend>
       <label for="exam-date">{t('plan.examDateLabel')}</label>
       <div class="row">
         <input id="exam-date" type="date" value={app.meta[scope]?.examDate ?? ''} onchange={(e) => scope && setExamDate(scope, e.currentTarget.value)} />
@@ -155,8 +230,8 @@
   {/if}
 
   {#if !scope}
-    <fieldset>
-      <legend>{t('settings.appearance')}</legend>
+    <fieldset id="settings-appearance" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.appearance')}</legend>
       <div class="theme-picker">
         <span class="theme-picker-label">{t('settings.colorTheme')}</span>
         <ThemePicker />
@@ -205,8 +280,8 @@
       </label>
     </fieldset>
 
-    <fieldset>
-      <legend>{t('settings.layout')}</legend>
+    <fieldset id="settings-layout" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.layout')}</legend>
       <p class="muted small cf-hint">{t('settings.layoutHint')}</p>
       <div class="cf-layouts" role="group" aria-label={t('settings.layout')}>
         {#each LAYOUTS as name (name)}
@@ -229,8 +304,8 @@
     </fieldset>
   {/if}
 
-  <fieldset>
-    <legend>{t('settings.learning')}</legend>
+  <fieldset id="settings-learning" class="cf-settings-section">
+    <legend tabindex="-1">{t('settings.learning')}</legend>
     <label>{t('settings.explanation')}
       <select value={s.explanationLevel} onchange={(e) => set({ explanationLevel: e.currentTarget.value as ExplanationLevel })}>
         <option value="normal">{t('level.normal')}</option>
@@ -268,8 +343,8 @@
     <p class="muted small cf-hint">{t('settings.gatingHint')}</p>
   </fieldset>
 
-  <fieldset>
-    <legend>{t('settings.howYouLearn')}</legend>
+  <fieldset id="settings-how" class="cf-settings-section">
+    <legend tabindex="-1">{t('settings.howYouLearn')}</legend>
     <p class="muted small cf-hint">{t('settings.learningHint')}</p>
     <div class="cf-study-styles" role="group" aria-label={t('settings.studyStyle')}>
       {#each STYLE_NAMES as name (name)}
@@ -347,8 +422,8 @@
     <p class="muted small cf-hint">{t('settings.showReflectHint')}</p>
   </fieldset>
 
-  <fieldset>
-    <legend>{t('settings.motivation')}</legend>
+  <fieldset id="settings-motivation" class="cf-settings-section">
+    <legend tabindex="-1">{t('settings.motivation')}</legend>
     {#if !scope}
       <label>{t('settings.dailyGoal')}
         <select value={String(app.settings.dailyGoal)} onchange={(e) => updateSettings({ dailyGoal: Number(e.currentTarget.value) })}>
@@ -368,7 +443,7 @@
         />
       </label>
       <fieldset class="habit-days">
-        <legend>{t('settings.restDays')}</legend>
+        <legend tabindex="-1">{t('settings.restDays')}</legend>
         {#each [1, 2, 3, 4, 5, 6, 0] as d (d)}
           <label class="check">
             <input
@@ -415,8 +490,8 @@
   </fieldset>
 
   {#if !scope}
-    <fieldset>
-      <legend>{t('settings.courseSection')}</legend>
+    <fieldset id="settings-courses" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.courseSection')}</legend>
       <p class="muted small cf-hint">{t('settings.courseSectionHint')}</p>
       {#if customCourses.length === 0}
         <p class="muted small">{t('settings.courseNone')}</p>
@@ -432,8 +507,8 @@
       {/if}
     </fieldset>
 
-    <fieldset>
-      <legend>{t('settings.library')}</legend>
+    <fieldset id="settings-library" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.library')}</legend>
       <label class="check">
         <input type="checkbox" checked={app.settings.libraryShowProgress} onchange={(e) => updateSettings({ libraryShowProgress: e.currentTarget.checked })} />
         {t('settings.showProgress')}
@@ -446,8 +521,8 @@
 
     <SyncCard />
 
-    <fieldset>
-      <legend>{t('settings.data')}</legend>
+    <fieldset id="settings-data" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.data')}</legend>
       <p class="muted">{t('settings.backupHint')}</p>
       <p class="backup-note" class:warn={backup.stale}>{backupText}</p>
       {#if backup.stale}<p class="muted small">{t('backup.warn')}</p>{/if}
@@ -464,21 +539,30 @@
       <p class="muted small">{app.persisted ? t('settings.persisted.yes') : t('settings.persisted.no')}</p>
     </fieldset>
 
-    <fieldset>
-      <legend>{t('settings.whatsNew')}</legend>
+    <fieldset id="settings-whats-new" class="cf-settings-section">
+      <legend tabindex="-1">{t('settings.whatsNew')}</legend>
+      {#snippet release(entry: (typeof CHANGELOG)[number])}
+        <li>
+          <p class="changelog-head">
+            <span class="badge">{entry.version}</span>
+            <span class="muted small">{entry.date}</span>
+          </p>
+          <ul>
+            {#each entry.changes as change (change)}<li>{change}</li>{/each}
+          </ul>
+        </li>
+      {/snippet}
       <ul class="changelog">
-        {#each CHANGELOG as entry (entry.version)}
-          <li>
-            <p class="changelog-head">
-              <span class="badge">{entry.version}</span>
-              <span class="muted small">{entry.date}</span>
-            </p>
-            <ul>
-              {#each entry.changes as change (change)}<li>{change}</li>{/each}
-            </ul>
-          </li>
-        {/each}
+        {#each CHANGELOG.slice(0, 1) as entry (entry.version)}{@render release(entry)}{/each}
       </ul>
+      {#if CHANGELOG.length > 1}
+        <details class="cf-changelog-older">
+          <summary>{t('settings.olderReleases', { n: CHANGELOG.length - 1 })}</summary>
+          <ul class="changelog">
+            {#each CHANGELOG.slice(1) as entry (entry.version)}{@render release(entry)}{/each}
+          </ul>
+        </details>
+      {/if}
     </fieldset>
   {/if}
 </section>

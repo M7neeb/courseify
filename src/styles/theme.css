@@ -1714,3 +1714,32 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-storage-problem { display: grid; justify-items: start; gap: var(--space-3); margin: var(--space-5) 0; padding: var(--space-5); border: 1px solid var(--bad); border-left-width: 4px; border-radius: var(--radius-sm); background: var(--surface); max-width: 40rem; }
 .cf-storage-problem h2 { margin: 0; font-size: 1.15rem; }
 .cf-storage-problem p { margin: 0; color: var(--ink); }
+
+/* ---------- settings: section menu and save note ---------- */
+.cf-settings-nav {
+  position: sticky; top: calc(var(--header-h, 60px) + env(safe-area-inset-top, 0px)); z-index: 5;
+  margin-inline: calc(var(--space-2) * -1); padding: var(--space-2);
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.cf-settings-nav ul { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.cf-settings-nav ul::-webkit-scrollbar { display: none; }
+.cf-settings-nav button {
+  flex: none; padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-ctl);
+  background: none; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.cf-settings-nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cf-settings-nav button.active { color: var(--ink); border-color: var(--line); background: var(--surface); }
+.cf-settings-section { scroll-margin-top: calc(var(--header-h, 60px) + 72px); }
+.cf-settings-section > legend:focus { outline: none; }
+.cf-settings-section > legend:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cf-settings .page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+.cf-settings .page-head h1 { margin-right: auto; }
+.cf-save-state { min-height: 1.2em; font-size: 0.88rem; font-weight: 700; color: var(--good); }
+.cf-save-state.failed { color: var(--bad); }
+.cf-changelog-older > summary { cursor: pointer; font-weight: 600; padding: var(--space-2) 0; }
+@media (min-width: 700px) { .cf-settings-nav ul { flex-wrap: wrap; overflow: visible; } }
+/* On a phone the menu scrolls sideways; the fade shows there is more. */
+@media (max-width: 699px) {
+  .cf-settings-nav ul { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+}

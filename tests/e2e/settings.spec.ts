@@ -1,0 +1,91 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// The Settings page: its section menu, the "Saved" note, and changes that last.
+
+async function storedSettings(page: Page): Promise<Record<string, unknown>> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const req = indexedDB.open('course-app');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const get = req.result.transaction('kv').objectStore('kv').get('settings');
+          get.onsuccess = () => {
+            resolve(get.result);
+            req.result.close();
+          };
+        };
+      })
+  );
+}
+
+test('the section menu leads to each section', async ({ page }) => {
+  await page.goto('./#/settings');
+  const menu = page.getByRole('navigation', { name: 'Settings sections' });
+  await expect(menu.getByRole('button')).toHaveCount(9);
+  await menu.getByRole('button', { name: 'Your data' }).click();
+  await expect(page.locator('#settings-data')).toBeInViewport();
+  await expect(page.locator('#settings-data legend')).toBeFocused();
+  await expect(menu.getByRole('button', { name: 'Your data' })).toHaveAttribute('aria-current', 'true');
+  // No sideways scrolling, even with the menu wider than a phone.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a change says "Saved", is stored and is still there after a reload', async ({ page }) => {
+  await page.goto('./#/settings');
+  const note = page.locator('.cf-save-state');
+  await expect(note).toHaveText('');
+  await page.getByLabel('Reduce interface motion').check();
+  await expect(note).toHaveText('Saved');
+  expect((await storedSettings(page)).reduceMotion).toBe(true);
+  // The note goes away again by itself.
+  await expect(note).toHaveText('', { timeout: 5000 });
+
+  await page.reload();
+  await expect(page.getByLabel('Reduce interface motion')).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', 'true');
+
+  // Twice in a row: the second change is saved too, and the first one is kept.
+  await page.getByLabel('Light or dark').selectOption('light');
+  await expect(note).toHaveText('Saved');
+  await page.locator('[data-theme-tile="chalk"]').click();
+  await expect(note).toHaveText('Saved');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'chalk');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByLabel('Reduce interface motion')).toBeChecked();
+});
+
+test('settings saved under an old theme name still open, in the theme that replaced it', async ({ page }) => {
+  await page.goto('./#/settings');
+  await expect(page.locator('[data-theme-tile]').first()).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('course-app');
+        req.onsuccess = () => {
+          const store = req.result.transaction('kv', 'readwrite').objectStore('kv');
+          const get = store.get('settings');
+          get.onsuccess = () => {
+            store.put({ ...get.result, colorTheme: 'ocean' }, 'settings').onsuccess = () => {
+              req.result.close();
+              resolve();
+            };
+          };
+        };
+      })
+  );
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'harbour');
+  await expect(page.locator('[data-theme-tile="harbour"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('older releases are folded away in What\'s new', async ({ page }) => {
+  await page.goto('./#/settings');
+  const section = page.locator('#settings-whats-new');
+  await expect(section.locator(':scope > .changelog > li')).toHaveCount(1);
+  const older = section.locator('details.cf-changelog-older');
+  await expect(older).not.toHaveAttribute('open', '');
+  await older.locator('summary').click();
+  await expect(older.locator('.changelog > li').first()).toBeVisible();
+});

@@ -67,7 +67,9 @@ export const app = $state({
   toast: null as Toast | null,
   persisted: false,
   /** Local storage could not be opened at start: nothing loads and nothing will be saved. */
-  storageFailed: false
+  storageFailed: false,
+  /** How the last settings change went, for the "Saved" note in Settings. */
+  settingsSave: { status: 'idle' as 'idle' | 'saving' | 'saved' | 'failed', count: 0 }
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -272,7 +274,16 @@ export function displayTitle(course: Course): string {
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   const synced = Object.keys(patch).some((key) => !DEVICE_SETTINGS.includes(key as keyof Settings));
   app.settings = { ...app.settings, ...patch, ...(synced ? { changedAt: new Date().toISOString() } : {}) };
-  await storage.saveSettings($state.snapshot(app.settings) as Settings);
+  const count = app.settingsSave.count + 1;
+  app.settingsSave = { status: 'saving', count };
+  try {
+    await storage.saveSettings($state.snapshot(app.settings) as Settings);
+  } catch (err) {
+    if (app.settingsSave.count === count) app.settingsSave = { status: 'failed', count };
+    throw err;
+  }
+  // A later change may still be writing; only the newest one reports.
+  if (app.settingsSave.count === count) app.settingsSave = { status: 'saved', count };
 }
 
 /** The settings that apply inside a course: app settings plus the course's own choices. */
