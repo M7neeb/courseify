@@ -23,6 +23,8 @@ test('the daily goal confetti plays once a day; the note stays', async ({ page }
   await page.reload();
   await expect(page.getByText(/Daily goal reached/)).toBeVisible();
   await expect(page.locator('.confetti-piece').first()).toBeAttached();
+  // Once fallen, the pieces leave the page even while Home stays open.
+  await expect(page.locator('.confetti-piece')).toHaveCount(0, { timeout: 4000 });
   await page.goto('./#/library');
   await page.goto('./#/');
   await expect(page.getByText(/Daily goal reached/)).toBeVisible();

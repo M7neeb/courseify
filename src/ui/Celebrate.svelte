@@ -4,6 +4,16 @@
   // `burst` off shows only the note, for a moment that was already celebrated.
   let { message, burst = true }: { message: string; burst?: boolean } = $props();
 
+  // The pieces leave the page once they have fallen (1.6 s plus the longest delay), so nothing
+  // invisible stays behind for the rest of the visit.
+  let falling = $state(false);
+  $effect(() => {
+    if (!burst) return;
+    falling = true;
+    const timer = setTimeout(() => (falling = false), 2200);
+    return () => clearTimeout(timer);
+  });
+
   const COLORS = ['#2346b5', '#7d98e0', '#ffe36e', '#1f7a4d', '#b8322f'];
   const pieces = Array.from({ length: 28 }, (_, i) => ({
     left: (i * 37) % 100,
@@ -15,7 +25,7 @@
 </script>
 
 <div class="celebrate-banner" role="status">
-  {#if burst}
+  {#if falling}
   <span class="celebrate-confetti" aria-hidden="true">
     {#each pieces as piece, i (i)}
       <span

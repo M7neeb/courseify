@@ -46,8 +46,17 @@ test('points count up on Home after a lesson, and stay still when nothing change
   await watchPoints(page);
   await page.goto('./#/home');
   await expect(points).not.toHaveText('0');
-  const final = Number((await points.textContent())!.replace(/\D/g, ''));
-  await expect.poll(async () => Number((await points.textContent())!.replace(/\D/g, ''))).toBe(final);
+  // Wait until the number stops moving: two reads in a row agree. (Comparing with the first read
+  // failed under load, when that read was taken halfway through the count.)
+  let previous = -1;
+  await expect
+    .poll(async () => {
+      const now = Number((await points.textContent())!.replace(/\D/g, ''));
+      const still = now === previous;
+      previous = now;
+      return still;
+    }, { intervals: [300] })
+    .toBe(true);
   await page.waitForTimeout(1300);
   const end = Number((await points.textContent())!.replace(/\D/g, ''));
   const seen = (await seenPoints(page)).map((s) => Number(s.replace(/\D/g, '')));
