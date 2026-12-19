@@ -272,6 +272,28 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-unit-link { font-size: 1.02rem; color: var(--ink); }
 .cf-unit-link:hover { color: var(--accent); }
 .cf-unit-status { font-size: 0.8rem; color: var(--ink); }
+.cf-course-head-text { display: grid; gap: var(--space-2); min-width: 0; flex: 1 1 auto; }
+.cf-course-meter { display: flex; align-items: center; gap: var(--space-3); }
+.cf-progress-thin { flex: 0 1 7rem; height: 6px; }
+/* The unit to carry on with stands out a little from the rest of its course. */
+.cf-timeline li.current .cf-unit-link { font-weight: 700; }
+
+/* Courses not started yet: one card each, so the ones being studied stay on top. */
+.cf-waiting { margin-top: var(--space-7); }
+.cf-waiting-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); margin-bottom: var(--space-4); }
+.cf-waiting-head h2 { margin: 0; font-size: 1.25rem; }
+.cf-waiting-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: var(--space-4); }
+.cf-waiting-card {
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--space-2); padding: var(--space-4);
+  background: var(--surface); border: var(--panel-border); border-radius: var(--radius-md); box-shadow: var(--panel-shadow);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-short) var(--ease-out);
+}
+.cf-waiting-card:hover { border-color: color-mix(in srgb, var(--course-accent) 55%, var(--line)); box-shadow: var(--shadow-raised); }
+.cf-waiting-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cf-waiting-card p { margin: 0; }
+.cf-waiting-card .cf-btn { justify-self: start; margin-top: var(--space-1); }
+.cf-waiting-subject { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.cf-waiting-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--course-accent); flex: none; }
 
 .cf-empty { padding: 32px 0; }
 .cf-empty h1, .cf-empty h2 { margin: 0 0 8px; }

@@ -4,6 +4,10 @@ import {
   COURSE_ACCENTS,
   GREETING_KEYS,
   courseAccent,
+  splitHomeCourses,
+  courseMasteryPercent,
+  unitHasMastery,
+  FULL_HOME_LIMIT,
   courseAction,
   courseIconRow,
   coursesCompleted,
@@ -285,4 +289,36 @@ test('Home, Progress and the badges count the same skills: lessons with question
   // Every lesson skill is mastered, so the course is complete.
   assert.equal(coursesCompleted([course], lessonMastered as never), 1);
   assert.equal(skillsMastered([course], lessonMastered as never), 1);
+});
+
+test('Home shows started courses in full and puts the others into compact cards once the library is big', () => {
+  const ids = (list: { id: string }[]) => list.map((c) => c.id);
+  const courses = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id }));
+  const started = (id: string) => id === 'b' || id === 'e';
+  const split = splitHomeCourses(courses, started);
+  assert.deepEqual(ids(split.full), ['b', 'e']);
+  assert.deepEqual(ids(split.compact), ['a', 'c', 'd', 'f']);
+  // Order is kept, and every course appears exactly once.
+  assert.equal(split.full.length + split.compact.length, courses.length);
+  // A small library is always in full, started or not.
+  assert.deepEqual(ids(splitHomeCourses(courses.slice(0, FULL_HOME_LIMIT), () => false).full), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(splitHomeCourses(courses.slice(0, FULL_HOME_LIMIT), () => false).compact, []);
+  // Nothing started in a big library: all compact, nothing lost.
+  assert.deepEqual(ids(splitHomeCourses(courses, () => false).compact), ids(courses));
+  assert.deepEqual(splitHomeCourses([], () => true), { full: [], compact: [] });
+});
+
+test('a unit with nothing to practise does not count as progress on Home', () => {
+  // Unit 2 is reading only: it unlocks the next unit as if complete, but nobody mastered it.
+  const course = lessonCourse('c', ['l1']);
+  course.modules.push({ id: 'c-m2', title: 'Review', lessons: [{ id: 'l2', title: 'Read', blocks: [{ id: 'l2-b', type: 'text', body: 'x' } as never] }] });
+  const percents: Record<string, number> = { 'c-m1': 0, 'c-m2': 100 };
+  assert.equal(courseMasteryPercent(course, (id) => percents[id]!), 0);
+  assert.equal(unitHasMastery(course, 'c-m1'), true);
+  assert.equal(unitHasMastery(course, 'c-m2'), false);
+  percents['c-m1'] = 60;
+  assert.equal(courseMasteryPercent(course, (id) => percents[id]!), 60);
+  // A course without any practice reads 0, never 100.
+  const reading = { ...course, modules: [course.modules[1]!] };
+  assert.equal(courseMasteryPercent(reading, () => 100), 0);
 });
