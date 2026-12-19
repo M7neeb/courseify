@@ -21,6 +21,13 @@
 :root[data-color-theme='board'] .btn.primary:hover:not(:disabled),
 :root[data-color-theme='board'] .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #fff); }
 :root[data-color-theme='board'] .btn.danger { color: var(--bad); }
+/* At night the green is light enough to need dark text, which takes no shadow. */
+:root[data-color-theme='board'][data-theme='dark'] .btn.primary,
+:root[data-color-theme='board'][data-theme='dark'] .cf-btn-primary { text-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-color-theme='board'][data-theme='system'] .btn.primary,
+  :root[data-color-theme='board'][data-theme='system'] .cf-btn-primary { text-shadow: none; }
+}
 
 /* Ink: links are the same black as the text, so they are underlined. */
 /* Inside running text, where nothing else marks a link; lists of links underline on hover. */
@@ -41,55 +48,25 @@
 :root:not([data-area='games']) .cf-header { background: var(--head); color: var(--head-ink); }
 :root:not([data-area='games']) .cf-header .cf-brand { color: var(--head-ink); }
 
-/* Themes whose top bar is a dark band: everything on it turns light, the menus that drop from it
-   keep the page colours. */
-:root[data-color-theme='board']:not([data-area='games']) .cf-header,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header { border-bottom-color: transparent; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore > summary,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore > summary,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore > summary,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user > summary,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user > summary,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user > summary,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-head-link,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-head-link,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-head-link { color: var(--head-ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-icon-btn:hover,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore > summary:hover,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore > summary:hover,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore > summary:hover,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user > summary:hover,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user > summary:hover,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user > summary:hover { background: color-mix(in srgb, var(--head-ink) 14%, transparent); color: var(--head-ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'],
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'],
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'] {
+/* Themes whose top bar is a dark band (isHeadBand in core/themes.ts, set by App as data-head-band):
+   everything on it turns light, the menus that drop from it keep the page colours. */
+:root[data-head-band='true']:not([data-area='games']) .cf-header { border-bottom-color: transparent; }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-explore > summary,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-user > summary,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-icon-btn,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-head-link { color: var(--head-ink); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-icon-btn:hover,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-explore > summary:hover,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-user > summary:hover { background: color-mix(in srgb, var(--head-ink) 14%, transparent); color: var(--head-ink); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search'] {
   background: color-mix(in srgb, var(--head-ink) 12%, var(--head)); border-color: transparent; color: var(--head-ink);
 }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-icon,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-icon,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-icon { color: color-mix(in srgb, var(--head-ink) 72%, var(--head)); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus { background: var(--surface); color: var(--ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-explore-panel,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-explore-panel,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-explore-panel,
-:root[data-color-theme='board']:not([data-area='games']) .cf-header .cf-user-menu,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header .cf-user-menu,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header .cf-user-menu { color: var(--ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-header :focus-visible,
-:root[data-color-theme='ink']:not([data-area='games']) .cf-header :focus-visible,
-:root[data-color-theme='harbour']:not([data-theme='dark']):not([data-area='games']) .cf-header :focus-visible { outline-color: var(--head-ink); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-search .kh-search-form input::placeholder,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-search .kh-search-icon { color: color-mix(in srgb, var(--head-ink) 72%, var(--head)); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-search .kh-search-form input[type='search']:focus { background: var(--surface); color: var(--ink); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-explore-panel,
+:root[data-head-band='true']:not([data-area='games']) .cf-header .cf-user-menu { color: var(--ink); }
+:root[data-head-band='true']:not([data-area='games']) .cf-header :focus-visible { outline-color: var(--head-ink); }
 
 /* ================= Board: the game room ================= */
 /* Charcoal top bar with a little board for a logo, raised tiles instead of outlined boxes, square
@@ -237,6 +214,84 @@
 
 :root[data-color-theme='paper']:not([data-area='games']) .cf-course-dot { width: 28px; height: 38px; border-radius: 1px 4px 4px 1px; box-shadow: inset 4px 0 0 rgb(0 0 0 / 0.22); }
 :root[data-color-theme='board']:not([data-area='games']) .cf-course-dot { border-radius: 8px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); }
+
+/* ================= Blueprint: a technical drawing ================= */
+/* Squared paper behind everything, hairline rules, near-square corners, small tracked capitals for
+   labels and a navy band on top. */
+:root[data-color-theme='blueprint']:not([data-area='games']) body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+:root[data-color-theme='blueprint'][data-theme='dark']:not([data-area='games']) body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+}
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-brand-mark {
+  width: 20px; height: 20px; border: 1.5px solid var(--head-ink); border-radius: 2px;
+  background: linear-gradient(var(--head-ink) 0 0) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--head-ink) 0 0) 0 50% / 100% 1px no-repeat;
+}
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-learner-group,
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-unit-number,
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-stat-label {
+  text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; font-weight: 700;
+}
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-unit-dot { border-radius: 2px; }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-course-group header { border-bottom: 1px solid var(--ink); }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-progress { height: 6px; border-radius: 1px; }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-progress > span { border-radius: 1px; }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-streakbar,
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-profile-band { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-learner-nav a.active { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+:root[data-color-theme='blueprint']:not([data-area='games']) .mastery-icon { border-radius: 1px; }
+
+/* ================= Chalk: board and whiteboard ================= */
+/* Serif headings like a teacher's hand, a slate band at night, chalk-yellow highlights, dashed
+   rules between units. */
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-brand-mark {
+  width: 24px; height: 18px; border: 2px solid color-mix(in srgb, var(--accent) 70%, var(--ink)); border-radius: 3px;
+  background: linear-gradient(var(--accent) 0 0) 4px 5px / 9px 2px no-repeat, linear-gradient(var(--accent) 0 0) 4px 9px / 6px 2px no-repeat, var(--head);
+}
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-brand { font-family: var(--display); font-weight: 600; }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-card h2,
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-today h2,
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-course-group h2 { font-family: var(--display); font-weight: 600; }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-course-group header { border-bottom: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { width: 0; border-left: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent); background: none; }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-learner-group { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; }
+
+/* ================= Citrus: warm and round ================= */
+/* White islands with a warm shadow instead of outlines, rounded everything, heavy headings, thick
+   bars. */
+:root[data-color-theme='citrus']:not([data-area='games']) {
+  --panel-border: 1px solid transparent;
+  --panel-shadow: 0 1px 2px color-mix(in srgb, #8a3d00 8%, transparent), 0 12px 30px -12px color-mix(in srgb, #8a3d00 22%, transparent);
+}
+:root[data-color-theme='citrus'][data-theme='dark']:not([data-area='games']) { --panel-border: 1px solid var(--line); --panel-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root[data-color-theme='citrus'][data-theme='system']:not([data-area='games']) { --panel-border: 1px solid var(--line); --panel-shadow: none; }
+}
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-today { background: var(--surface); border-color: transparent; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-brand-mark {
+  width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, var(--accent) 0 60deg, transparent 0 120deg, var(--accent) 0 180deg, transparent 0 240deg, var(--accent) 0 300deg, transparent 0) , color-mix(in srgb, var(--accent) 25%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+:root[data-color-theme='citrus']:not([data-area='games']) .btn, :root[data-color-theme='citrus']:not([data-area='games']) .cf-btn { font-weight: 800; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-learner-nav a { margin: 2px 12px 2px 0; border-radius: 12px; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-course-group header { border-bottom: 0; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-course-group h2 { font-weight: 800; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-unit-dot { border-radius: 10px; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-progress { height: 10px; border-radius: 5px; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-progress > span { border-radius: 5px; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-main { border-left: 0; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='citrus']:not([data-area='games']) .cf-course-side { border-right: 0; background: transparent; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='citrus']:not([data-area='games']) .cf-profile-band { background: transparent; border-bottom: 0; }
+:root[data-color-theme='citrus']:not([data-area='games']) .mastery-icon { border-radius: 6px; }
+:root[data-color-theme='citrus']:not([data-area='games']) .page-head h1, :root[data-color-theme='citrus']:not([data-area='games']) .cf-section-head h1 { letter-spacing: -0.02em; }
 
 /* The reading font setting beats a theme's own reading font. */
 [data-reading-font='hyperlegible'] .lesson-content .prose,

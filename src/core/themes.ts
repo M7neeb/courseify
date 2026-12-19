@@ -6,7 +6,7 @@
 // The palettes live here as data and are turned into CSS by `themeCss()`, which App.svelte injects
 // once. Keeping them in TypeScript means a unit test can prove every theme is complete.
 
-export const COLOR_THEMES = ['default', 'board', 'paper', 'ink', 'harbour'] as const;
+export const COLOR_THEMES = ['default', 'board', 'paper', 'ink', 'harbour', 'blueprint', 'chalk', 'citrus'] as const;
 
 export type ColorTheme = (typeof COLOR_THEMES)[number];
 
@@ -88,7 +88,7 @@ export const PALETTES: Record<ColorTheme, { light: Palette; dark: Palette }> = {
     },
     dark: {
       bg: '#302e2b', surface: '#262522', ink: '#ffffff', muted: '#bab9b8', line: '#45423e',
-      head: '#1f1e1b', headInk: '#ffffff', accent: '#81b64c', accentInk: '#ffffff', accentSoft: '#3a4a2c', marker: '#4b5f2f',
+      head: '#1f1e1b', headInk: '#ffffff', accent: '#81b64c', accentInk: '#152209', accentSoft: '#33402a', marker: '#4b5f2f',
       good: '#81b64c', bad: '#f07a72', mark: '#5c4b14', markInk: '#ffeaa8'
     }
   },
@@ -124,6 +124,40 @@ export const PALETTES: Record<ColorTheme, { light: Palette; dark: Palette }> = {
       bg: '#0c1a20', surface: '#13252d', ink: '#e4eef0', muted: '#97adb4', line: '#23404a',
       head: '#13252d', headInk: '#e4eef0', accent: '#e5b55c', accentInk: '#221804', accentSoft: '#3a321f', marker: '#6e5420', ...SEMANTIC_DARK
     }
+  },
+  // Blueprint: a technical drawing. Navy band, squared-paper page, a red drafting pencil for actions.
+  // At night the page itself turns blueprint blue.
+  blueprint: {
+    light: {
+      bg: '#edf2f7', surface: '#ffffff', ink: '#0f2240', muted: '#4a5a72', line: '#d3dce8',
+      head: '#133a69', headInk: '#ffffff', accent: '#b8361b', accentInk: '#ffffff', accentSoft: '#f8e4de', marker: '#ffd27a', ...SEMANTIC_LIGHT
+    },
+    dark: {
+      bg: '#0b2340', surface: '#102d52', ink: '#eaf2fb', muted: '#a3b8d2', line: '#24466f',
+      head: '#081a31', headInk: '#eaf2fb', accent: '#ffb08a', accentInk: '#2b0f04', accentSoft: '#21426b', marker: '#7a4a2a', ...SEMANTIC_DARK
+    }
+  },
+  // Chalk: a green chalkboard at night with yellow chalk, a whiteboard and green marker by day.
+  chalk: {
+    light: {
+      bg: '#f3f5f1', surface: '#ffffff', ink: '#1b2420', muted: '#55605a', line: '#d9ddd6',
+      head: '#ffffff', headInk: '#1b2420', accent: '#17674a', accentInk: '#ffffff', accentSoft: '#e1efe8', marker: '#ffe36e', ...SEMANTIC_LIGHT
+    },
+    dark: {
+      bg: '#1e2a26', surface: '#25332e', ink: '#f0efe6', muted: '#aab6af', line: '#3a4a44',
+      head: '#18221f', headInk: '#f0efe6', accent: '#f3d36b', accentInk: '#241d02', accentSoft: '#3b3d2a', marker: '#6a5c1d', ...SEMANTIC_DARK
+    }
+  },
+  // Citrus: warm and friendly. Cream page, orange for actions, round corners and heavy headings.
+  citrus: {
+    light: {
+      bg: '#fff8ef', surface: '#ffffff', ink: '#2b1d12', muted: '#6b5848', line: '#f0dfcb',
+      head: '#ffffff', headInk: '#2b1d12', accent: '#b04306', accentInk: '#ffffff', accentSoft: '#fdebd8', marker: '#ffd166', ...SEMANTIC_LIGHT
+    },
+    dark: {
+      bg: '#1c1510', surface: '#261d16', ink: '#f6ece2', muted: '#bca896', line: '#3d3026',
+      head: '#261d16', headInk: '#f6ece2', accent: '#ff9f5a', accentInk: '#2a1203', accentSoft: '#43291a', marker: '#6b4a12', ...SEMANTIC_DARK
+    }
   }
 };
 
@@ -132,7 +166,10 @@ export const FEELS: Record<ColorTheme, Feel> = {
   board: { sans: SANS, display: SANS, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '10px', headWeight: 800 },
   paper: { sans: SANS, display: SERIF, serif: SERIF, radiusXs: '3px', radiusCtl: '4px', radiusSm: '4px', radiusMd: '6px', radiusLg: '8px', headWeight: 600 },
   ink: { sans: SANS, display: SANS, serif: SANS, radiusXs: '0px', radiusCtl: '0px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 800 },
-  harbour: { sans: ATKINSON, display: ATKINSON, serif: ATKINSON, radiusXs: '8px', radiusCtl: '12px', radiusSm: '10px', radiusMd: '16px', radiusLg: '22px', headWeight: 700 }
+  harbour: { sans: ATKINSON, display: ATKINSON, serif: ATKINSON, radiusXs: '8px', radiusCtl: '12px', radiusSm: '10px', radiusMd: '16px', radiusLg: '22px', headWeight: 700 },
+  blueprint: { sans: SANS, display: SANS, serif: SANS, radiusXs: '2px', radiusCtl: '3px', radiusSm: '2px', radiusMd: '4px', radiusLg: '6px', headWeight: 700 },
+  chalk: { sans: SANS, display: SERIF, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '12px', headWeight: 600 },
+  citrus: { sans: SANS, display: SANS, serif: SANS, radiusXs: '8px', radiusCtl: '12px', radiusSm: '12px', radiusMd: '18px', radiusLg: '24px', headWeight: 800 }
 };
 
 /** Themes that were renamed or folded into another one. */
@@ -157,6 +194,27 @@ export function isColorTheme(value: unknown): value is ColorTheme {
 export function normalizeColorTheme(value: unknown): ColorTheme | undefined {
   if (typeof value === 'string' && value in OLD_THEMES) return OLD_THEMES[value];
   return isColorTheme(value) ? value : undefined;
+}
+
+function hexLuminance(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+}
+
+/** WCAG contrast ratio of two #rrggbb colours (1 to 21). */
+export function contrastRatio(a: string, b: string): number {
+  const [x, y] = [hexLuminance(a), hexLuminance(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+}
+
+/**
+ * Whether the top bar is a dark band of its own (Board, Ink, Harbour by day) rather than part of
+ * the page. Everything on a band turns light, so a new theme gets a readable header without a
+ * stylesheet rule naming it.
+ */
+export function isHeadBand(p: Palette): boolean {
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  return hexLuminance(p.head) < 0.2 && hexLuminance(p.headInk) > 0.5 && !same(p.head, p.bg) && !same(p.head, p.surface);
 }
 
 function declarations(p: Palette): string {
@@ -274,6 +332,18 @@ export const MASTERY_RAMPS: Record<ColorTheme, { light: MasteryRamp; dark: Maste
   harbour: {
     light: ramp('#a8761a', '#0d5c6b', '#6ea4af', '#8aa0a7', '#c4d3d6', '#e2ecee', '#4b626b', '#ffffff'),
     dark: ramp('#e5b55c', '#4fb3c4', '#2f6a76', '#7b939a', '#2c4650', '#1a3039', '#97adb4', '#0c1a20')
+  },
+  blueprint: {
+    light: ramp('#7a1d0c', '#c2411f', '#eba08a', '#93a1b5', '#c7d1de', '#e6edf5', '#4a5a72', '#ffffff'),
+    dark: ramp('#ffd2bd', '#ff9a72', '#9c4a33', '#7d8fa8', '#2c4a70', '#163660', '#a3b8d2', '#0b2340')
+  },
+  chalk: {
+    light: ramp('#0b3d2b', '#1f7a56', '#8cc4ab', '#959e98', '#cdd3cd', '#e9ece6', '#55605a', '#ffffff'),
+    dark: ramp('#fff1b8', '#f3d36b', '#8c7a35', '#87938c', '#3d4c46', '#2c3b35', '#aab6af', '#1e2a26')
+  },
+  citrus: {
+    light: ramp('#7a2e02', '#d4600f', '#f4b47e', '#a8968a', '#e5d6c6', '#fbefe2', '#6b5848', '#ffffff'),
+    dark: ramp('#ffd9b8', '#ff9f5a', '#94532a', '#8f7d6e', '#4a3a2e', '#33271e', '#bca896', '#1c1510')
   }
 };
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOR_THEMES, FEELS, MASTERY_RAMPS, PALETTES, normalizeColorTheme, themeCss, type Palette } from './themes.ts';
+import { COLOR_THEMES, FEELS, MASTERY_RAMPS, PALETTES, contrastRatio, isHeadBand, normalizeColorTheme, themeCss, type Palette } from './themes.ts';
 
 const TOKENS: (keyof Palette)[] = [
   'bg',
@@ -20,9 +20,9 @@ const TOKENS: (keyof Palette)[] = [
   'headInk'
 ];
 
-test('the five themes are present', () => {
-  assert.equal(COLOR_THEMES.length, 5);
-  for (const name of ['default', 'board', 'paper', 'ink', 'harbour']) {
+test('the eight themes are present', () => {
+  assert.equal(COLOR_THEMES.length, 8);
+  for (const name of ['default', 'board', 'paper', 'ink', 'harbour', 'blueprint', 'chalk', 'citrus']) {
     assert.ok((COLOR_THEMES as readonly string[]).includes(name), `missing theme ${name}`);
   }
 });
@@ -72,19 +72,62 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-test('text and links are readable in every theme', () => {
+// WCAG AA: 4.5:1 for text, 3:1 for large text and the edges of controls. A new theme that misses
+// any of these fails here before it can ship.
+const TEXT_PAIRS: [keyof Palette, keyof Palette, number, string][] = [
+  ['ink', 'bg', 7, 'text on the page'],
+  ['ink', 'surface', 7, 'text on cards'],
+  ['muted', 'surface', 4.5, 'muted text on cards'],
+  ['muted', 'bg', 4.5, 'muted text on the page'],
+  ['accent', 'surface', 4.5, 'links on cards'],
+  ['accent', 'bg', 4.5, 'links on the page'],
+  ['accentInk', 'accent', 4.5, 'button text'],
+  ['ink', 'accentSoft', 4.5, 'text on a selected row'],
+  ['accent', 'accentSoft', 4.5, 'a selected link'],
+  ['good', 'surface', 4.5, 'right answers'],
+  ['bad', 'surface', 4.5, 'wrong answers'],
+  ['good', 'bg', 4.5, 'right answers on the page'],
+  ['bad', 'bg', 4.5, 'wrong answers on the page'],
+  ['markInk', 'mark', 4.5, 'highlighted key points'],
+  ['ink', 'marker', 4.5, 'selected text'],
+  ['headInk', 'head', 7, 'top bar text']
+];
+
+test('text, links and feedback are readable in every theme (WCAG AA)', () => {
+  const failures: string[] = [];
   for (const name of COLOR_THEMES) {
     for (const mode of ['light', 'dark'] as const) {
       const p = PALETTES[name][mode];
-      const where = `${name} ${mode}`;
-      assert.ok(contrast(p.ink, p.bg) >= 7, `${where}: text`);
-      assert.ok(contrast(p.muted, p.surface) >= 4.5, `${where}: muted text`);
-      assert.ok(contrast(p.accent, p.surface) >= 4.5, `${where}: links on cards`);
-      assert.ok(contrast(p.accent, p.bg) >= 4.5, `${where}: links on the page`);
-      // Board at night copies the Games area's white-on-green buttons (bold and large there).
-      if (!(name === 'board' && mode === 'dark')) assert.ok(contrast(p.accentInk, p.accent) >= 4.5, `${where}: button text`);
+      for (const [fg, bg, min, what] of TEXT_PAIRS) {
+        const ratio = contrast(p[fg], p[bg]);
+        if (ratio < min) failures.push(`${name} ${mode}: ${what} (${fg} on ${bg}) is ${ratio.toFixed(2)}, needs ${min}`);
+      }
     }
   }
+  assert.deepEqual(failures, []);
+});
+
+test('the contrast helper agrees with the WCAG formula', () => {
+  assert.equal(Math.round(contrastRatio('#000000', '#ffffff') * 10) / 10, 21);
+  assert.equal(contrastRatio('#777777', '#777777'), 1);
+  for (const name of COLOR_THEMES) {
+    const p = PALETTES[name].light;
+    assert.ok(Math.abs(contrastRatio(p.ink, p.bg) - contrast(p.ink, p.bg)) < 1e-9, name);
+  }
+});
+
+test('a dark top bar is recognised as a band, a page-coloured one is not', () => {
+  const band = (name: (typeof COLOR_THEMES)[number], mode: 'light' | 'dark') => isHeadBand(PALETTES[name][mode]);
+  assert.equal(band('board', 'light'), true);
+  assert.equal(band('board', 'dark'), true);
+  assert.equal(band('ink', 'light'), true);
+  assert.equal(band('harbour', 'light'), true);
+  assert.equal(band('harbour', 'dark'), false);
+  assert.equal(band('blueprint', 'light'), true);
+  assert.equal(band('default', 'light'), false);
+  assert.equal(band('default', 'dark'), false);
+  assert.equal(band('paper', 'dark'), false);
+  assert.equal(band('citrus', 'light'), false);
 });
 
 test('the generated CSS covers every theme in light, dark and system', () => {

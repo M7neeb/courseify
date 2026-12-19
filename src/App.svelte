@@ -7,7 +7,7 @@
   import { trapTab } from './ui/focusTrap.ts';
   import { onMount } from 'svelte';
   import { app, dismissToast, initApp, runToastAction, showToast } from './core/state.svelte.ts';
-  import { themeCss } from './core/themes.ts';
+  import { PALETTES, isHeadBand, themeCss } from './core/themes.ts';
   import { startSync } from './ui/sync/sync.svelte.ts';
   import Library from './features/library/Library.svelte';
   import Player from './features/player/Player.svelte';
@@ -135,6 +135,10 @@
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       const header = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
       if (meta && header) meta.content = header;
+      const dark = app.settings.theme === 'dark' || (app.settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const palette = PALETTES[app.settings.colorTheme]?.[dark ? 'dark' : 'light'];
+      if (palette && isHeadBand(palette)) document.documentElement.dataset.headBand = 'true';
+      else delete document.documentElement.dataset.headBand;
       if (needsDarkStrip(header)) document.documentElement.dataset.statusStrip = 'dark';
       else delete document.documentElement.dataset.statusStrip;
     };

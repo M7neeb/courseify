@@ -8,7 +8,7 @@ const css = (prop: string) => getComputedStyle(document.documentElement).getProp
 test('picking a theme recolours the app, changes its type and is kept after a reload', async ({ page }) => {
   await page.goto('./#/settings');
   const tiles = page.locator('[data-theme-tile]');
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(8);
   // A first start is dark, in the Board theme.
   await expect(page.locator('[data-theme-tile="board"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
