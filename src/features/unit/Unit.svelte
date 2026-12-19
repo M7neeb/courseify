@@ -8,7 +8,7 @@
   import { clipsWatched, flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
   import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
-  import { courseAccent } from '../../core/home.ts';
+  import { courseAccent, unitHasMastery } from '../../core/home.ts';
   import { STICK_DAYS, isFading, sticking } from '../../core/srs.ts';
   import { lessonDigest, unitKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
@@ -39,6 +39,11 @@
   const weakSkillId = $derived(course ? weakSkillToPractise(course, mastery, moduleId) : undefined);
   const pool = $derived(course ? moduleMasteryPool(course, moduleId) : 0);
   const skills = $derived(course ? courseSkills(course) : []);
+  // Before any practice there is nothing "weak" yet, so the button says where it starts instead.
+  const unitPractised = $derived(mod ? mod.lessons.some((lesson) => {
+    const id = practiceSkillOf(lesson);
+    return id !== undefined && skillPoints(mastery, id) > 0;
+  }) : false);
 
   const testItem = $derived(mod ? items.find((i) => i.id === testItemId(mod.id)) : undefined);
   const testGate = $derived(gateOf(testItem));
@@ -143,10 +148,14 @@
   {#snippet unitList()}
     <ol class="cf-unit-list">
       {#each course.modules as unit, index (unit.id)}
+        {@const unitPct = unitHasMastery(course, unit.id) ? moduleMasteryPercentFor(courseId, unit.id) : undefined}
         <li>
           <button type="button" class:active={unit.id === mod.id} aria-current={unit.id === mod.id ? 'page' : undefined} onclick={() => openUnit(unit.id)}>
-            <span class="cf-unit-number">{t('unit.label', { n: index + 1 })}</span>
+            <span class="cf-unit-number">{t('unit.label', { n: index + 1 })}{#if unitPct !== undefined && unitPct > 0}<span class="cf-unit-pct">{unitPct}%</span>{/if}</span>
             <span class="cf-unit-name">{unit.title}</span>
+            {#if unitPct !== undefined && unitPct > 0}
+              <span class="cf-progress cf-unit-side-bar" aria-hidden="true"><span style:width={unitPct + '%'}></span></span>
+            {/if}
           </button>
         </li>
       {/each}
@@ -168,17 +177,23 @@
     <main class="cf-unit-main">
       <nav class="cf-breadcrumb" aria-label={t('unit.breadcrumb')}>
         <a href="#/home" aria-label={t('unit.home')}><NavIcon name="home" size={16} /></a>
-        {#if course.subject}<span aria-hidden="true">•</span><span class="cf-crumb">{course.subject}</span>{/if}
-        <span aria-hidden="true">•</span>
-        <button type="button" class="cf-link" onclick={() => openUnit(course.modules[0]?.id ?? mod.id)}>{displayTitle(course)}</button>
+        {#if course.subject}<span class="cf-crumb cf-crumb-subject"><span class="cf-crumb-sep" aria-hidden="true">•</span>{course.subject}</span>{/if}
+        <span class="cf-crumb"><span class="cf-crumb-sep" aria-hidden="true">•</span><button type="button" class="cf-link" onclick={() => openUnit(course.modules[0]?.id ?? mod.id)}>{displayTitle(course)}</button></span>
       </nav>
 
       <h1 class="cf-unit-title">{t('unit.heading', { n: unitNumber, title: mod.title })}</h1>
-      <p class="cf-unit-mastery">{t('unit.masteryLine', { percent })}</p>
+      <div class="cf-unit-meta">
+        {#if pool > 0}
+          <div class="cf-unit-meter">
+            <span class="cf-progress cf-unit-bar" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-labelledby="cf-unit-mastery"><span style:width={percent + '%'}></span></span>
+            <p class="cf-unit-mastery" id="cf-unit-mastery">{t('unit.masteryLine', { percent })}</p>
+          </div>
+        {/if}
+        <a class="cf-course-settings-link" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={15} /> {t('course.settings')}</a>
+      </div>
       {#if extra}
         <p class="cf-muted cf-small cf-unit-totals">{t('unit.totals', { lessons: unitTotals.lessons, questions: unitTotals.questions, minutes: unitTotals.minutes })}</p>
       {/if}
-      <p class="cf-course-settings-link"><a href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={15} /> {t('course.settings')}</a></p>
 
       {#if shows(layout, 'skillRow')}
       <div class="cf-skill-row">
@@ -203,7 +218,7 @@
       {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
 
       {#if weakSkillId}
-        <button type="button" class="cf-btn cf-btn-secondary cf-weak" onclick={practiseWeak}>{t('gate.practiseWeak')}</button>
+        <button type="button" class="cf-btn cf-btn-secondary cf-weak" onclick={practiseWeak}>{t(unitPractised ? 'gate.practiseWeak' : 'gate.practiseFirst')}</button>
       {/if}
 
       <details class="cf-unit-mobile-list">

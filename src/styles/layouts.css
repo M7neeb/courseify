@@ -185,9 +185,8 @@
 .cf-own { display: inline-block; padding: 1px 8px; border-radius: var(--radius-ctl); background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 700; }
 .cf-course-settings { list-style: none; margin: 0; padding: 0; display: grid; }
 .cf-course-settings li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.cf-course-settings-link { margin: 8px 0 0; font-size: 0.9rem; }
-.cf-course-settings-link a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-weight: 700; }
-.cf-course-settings-link a:hover { text-decoration: underline; }
+.cf-course-settings-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--accent); text-decoration: none; font-weight: 700; }
+.cf-course-settings-link:hover { text-decoration: underline; }
 
 .cf-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .cf-layout-choice {

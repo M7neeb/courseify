@@ -306,6 +306,7 @@
   "settings.gating.free": "Free - everything open",
   "settings.gatingHint": "Locked keeps lessons, module tests and modules in order, and always shows what to reach next. Free opens every lesson, test and module straight away, while the recommended mastery and the jump to your weakest skill stay visible.",
   "gate.recommended": "Recommended: {requirement}",
+  "gate.practiseFirst": "Start practising this unit",
   "exercise.title": "Practise",
   "exercise.practise": "Practise this skill",
   "exercise.intro": "A short set drawn from this skill. Questions you missed come first, then ones you have not tried yet.",

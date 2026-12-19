@@ -306,6 +306,7 @@
   "settings.gating.free": "Frei - alles offen",
   "settings.gatingHint": "Gesperrt hält Lektionen, Modultests und Module in der richtigen Reihenfolge und zeigt immer, was als Nächstes zu erreichen ist. Frei öffnet jede Lektion, jeden Test und jedes Modul sofort; der empfohlene Lernstand und der Sprung zur schwächsten Fertigkeit bleiben sichtbar.",
   "gate.recommended": "Empfohlen: {requirement}",
+  "gate.practiseFirst": "Diese Einheit üben",
   "exercise.title": "Üben",
   "exercise.practise": "Diese Fertigkeit üben",
   "exercise.intro": "Ein kurzer Satz aus dieser Fertigkeit. Zuerst kommen Fragen, die du verpasst hast, dann solche, die du noch nicht versucht hast.",

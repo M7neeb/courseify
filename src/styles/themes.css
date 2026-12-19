@@ -168,6 +168,8 @@
 }
 :root[data-color-theme='ink']:not([data-area='games']) .cf-learner-nav a.active, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active, :root[data-color-theme='ink']:not([data-area='games']) .cf-outline-items button.active { background: var(--ink); color: var(--bg); }
 :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active .cf-unit-number { color: var(--bg); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active .cf-unit-side-bar { background: color-mix(in srgb, var(--bg) 35%, transparent); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button.active .cf-unit-side-bar > span { background: var(--bg); }
 :root[data-color-theme='ink']:not([data-area='games']) .cf-learner-nav a:hover, :root[data-color-theme='ink']:not([data-area='games']) .cf-unit-list button:hover { background: var(--accent-soft); color: var(--ink); }
 @media (min-width: 901px) {
   :root[data-color-theme='ink']:not([data-area='games']):not([data-layout='simple']) .cf-main { border-left: 2px solid var(--ink); }

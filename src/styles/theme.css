@@ -340,7 +340,17 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-unit-main { min-width: 0; max-width: 1080px; padding: 28px 48px 96px; }
 .cf-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
 .cf-breadcrumb a { display: inline-flex; color: var(--ink); }
-.cf-crumb { color: var(--ink); }
+.cf-crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); min-width: 0; }
+.cf-crumb-sep { color: var(--muted); }
+/* On a phone the subject pushes the course title onto a second line that starts with a dot. */
+@media (max-width: 600px) { .cf-crumb-subject { display: none; } }
+/* Unit header: the mastery bar and the course settings link share one line, and wrap on phones. */
+.cf-unit-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-3); }
+.cf-unit-meter { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 18rem; min-width: 0; }
+.cf-unit-meter .cf-unit-mastery { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cf-progress.cf-unit-bar { flex: 0 1 14rem; width: auto; height: 8px; }
+.cf-unit-pct { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
+.cf-progress.cf-unit-side-bar { width: 100%; height: 4px; margin-top: 6px; }
 .cf-unit-title { margin: 16px 0 4px; font-size: 2.4rem; line-height: 1.1; }
 .cf-unit-mastery { margin: 0; font-weight: 700; }
 .cf-skill-row { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
@@ -1556,7 +1566,7 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
 .mastery-key[open] > summary::before { transform: rotate(45deg); }
 .mastery-key > summary:hover { color: var(--accent); }
 .mastery-key .mastery-legend { margin: 12px 0 4px; }
-.cf-unit-mastery { margin-top: 10px; font-size: 1.02rem; }
+.cf-unit-mastery { font-size: 1.02rem; }
 .cf-skill-row { padding-top: 14px; padding-bottom: 0; border-bottom: 0; }
 .cf-unit-main .mastery-key { padding-bottom: 20px; border-bottom: 1px solid var(--line); width: 100%; }
 

@@ -60,6 +60,9 @@ test('study session: lesson, practice, mastery, review', async ({ page }) => {
   // Open the unit and the first lesson.
   await page.goto('./#/unit/networking-basics/m1');
   await expect(page.getByText('Unit mastery: 0%')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Unit mastery: 0%' })).toHaveAttribute('aria-valuenow', '0');
+  // Nothing practised yet: there is no "weak" skill, so the button says where to start.
+  await expect(page.getByRole('button', { name: 'Start practising this unit' })).toBeVisible();
   await page.getByRole('button', { name: 'What is a network?', exact: true }).click();
   await expect(page).toHaveURL(/#\/course\/networking-basics\/m1-l1/);
   await expect(page.getByRole('heading', { name: 'What is a network?', level: 1 })).toBeVisible();
@@ -73,6 +76,14 @@ test('study session: lesson, practice, mastery, review', async ({ page }) => {
   // Mastery moved: the skill square is no longer "Not started".
   await page.goto('./#/unit/networking-basics/m1');
   await expect(page.getByRole('img', { name: /^What is a network\?: (?!Not started)/ })).toBeVisible();
+  // The bar, the side list and the button all follow the same progress.
+  const bar = page.getByRole('progressbar', { name: /^Unit mastery: \d+%$/ });
+  await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
+  const pct = await bar.getAttribute('aria-valuenow');
+  if (await page.locator('.cf-unit-side').isVisible()) {
+    await expect(page.locator('.cf-unit-side .cf-unit-list button.active .cf-unit-pct')).toHaveText(`${pct}%`);
+  }
+  await expect(page.getByRole('button', { name: 'Start practising this unit' })).toHaveCount(0);
 
   // The missed question waits in Review; answering it correctly clears it.
   await page.goto('./#/review');
