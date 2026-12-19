@@ -25,9 +25,14 @@
     type Preset,
     type PromptSettings
   } from '../../core/promptBuilder.ts';
+  import { CREATE_STEPS, blockingOn, canCopy, createIssues, stepsWithErrors, type CreateIssue, type CreateStep } from '../../core/createCheck.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import { motionMs } from '../../ui/motion.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
+  import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
+  import { tick } from 'svelte';
 
   const STORE_KEY = 'course-app:create';
   const courseKey = (id: string) => `course-app:create:${id}`;
@@ -50,8 +55,8 @@
   }
 
   type Mode = 'new' | 'continue' | 'fix';
-  const STEPS = ['goal', 'material', 'languages', 'structure', 'practice', 'extras'] as const;
-  type Step = (typeof STEPS)[number];
+  const STEPS = CREATE_STEPS;
+  type Step = CreateStep;
   const PRESET_LIST: Preset[] = ['exam', 'programming', 'it', 'maths', 'understand', 'chess', 'refresher', 'deep-dive', 'custom'];
   const EXTRA_KEYS: (keyof Extras)[] = ['examples', 'analogies', 'mistakes', 'examTips', 'summaries', 'flashcards', 'images', 'videos', 'code', 'warmup', 'reading', 'checkins', 'chess', 'practice'];
 
@@ -59,6 +64,12 @@
   let step = $state<Step>('goal');
   let s = $state<PromptSettings>(load(STORE_KEY) ?? defaultSettings());
   let copiedKey = $state('');
+  // Copying can be refused by the browser; then the prompt is shown selected for copying by hand.
+  let copyFailed = $state(false);
+  // Errors of a step show once the learner tried to leave it, or reached the review.
+  let tried = $state<Partial<Record<Step, boolean>>>({});
+  // +1 when moving forward, -1 back: the new step slides in from that side.
+  let direction = $state(1);
   let fixErrors = $state('');
   let fixJson = $state('');
 
@@ -70,7 +81,15 @@
   const stepIndex = $derived(STEPS.indexOf(step));
   const subjects = $derived([...new Set(app.courses.map((c) => (c.subject ?? '').trim()).filter((x) => x !== ''))].sort());
   const mainPrompt = $derived(s.generation === 'single' ? singlePrompt(s, schema) : outlinePrompt(s));
-  const ready = $derived(s.topic.trim() !== '');
+  const issues = $derived(createIssues(s, app.courses.map((c) => c.id)));
+  const ready = $derived(canCopy(issues));
+  const errorSteps = $derived(stepsWithErrors(issues));
+  const firstError = $derived(issues.find((i) => i.severity === 'error'));
+
+  /** The message for a field, once its step has been tried. */
+  function fieldIssue(field: string): CreateIssue | undefined {
+    return issues.find((i) => i.field === field && (tried[i.step] || tried.review));
+  }
 
   // ---- continue a course ----
   let courseId = $state('');
@@ -124,26 +143,106 @@
     s.kinds = has ? s.kinds.filter((k) => k !== kind) : ALL_KINDS.filter((k) => k === kind || s.kinds.includes(k));
   }
 
-  async function copy(key: string, text: string) {
+  async function copy(key: string, text: string): Promise<boolean> {
     if (await copyText(text)) {
       copiedKey = key;
       setTimeout(() => {
         if (copiedKey === key) copiedKey = '';
       }, 2000);
+      return true;
     }
+    return false;
   }
 
-  function copyMain() {
+  /** Selects the whole prompt, so it can be copied by hand when the browser refused. */
+  function selectAll(node: HTMLTextAreaElement) {
+    node.focus();
+    node.select();
+  }
+
+  async function copyMain() {
+    if (!ready) {
+      tried.review = true;
+      return;
+    }
     // The unit prompts later must match how the course was planned.
     save(courseKey(courseIdFor(s.topic)), $state.snapshot(s) as PromptSettings);
-    void copy('main', mainPrompt);
+    copyFailed = !(await copy('main', mainPrompt));
   }
 
-  function go(delta: number) {
-    const next = STEPS[stepIndex + delta];
-    if (next) step = next;
+  function goTo(next: Step) {
+    direction = STEPS.indexOf(next) >= stepIndex ? 1 : -1;
+    step = next;
+    if (next === 'review') tried.review = true;
     window.scrollTo({ top: 0 });
   }
+
+  async function go(delta: number) {
+    if (delta > 0 && blockingOn(step, issues).length > 0) {
+      tried[step] = true;
+      await focusField(blockingOn(step, issues)[0]!.field);
+      return;
+    }
+    const next = STEPS[stepIndex + delta];
+    if (next) goTo(next);
+  }
+
+  async function focusField(field: string | undefined) {
+    if (!field) return;
+    await tick();
+    const el = document.getElementById(field);
+    el?.focus();
+    el?.scrollIntoView({ block: 'center', behavior: motionMs(1) ? 'smooth' : 'auto' });
+  }
+
+  async function fix(issue: CreateIssue) {
+    goTo(issue.step);
+    await focusField(issue.field);
+  }
+
+  function startOver() {
+    if (!confirm(t('create.startOverConfirm'))) return;
+    s = defaultSettings();
+    tried = {};
+    copyFailed = false;
+    goTo('goal');
+  }
+
+  const LANG_NAMES = LANGUAGES as Record<string, string>;
+  function languageSummary(): string {
+    return s.languageMode === 'bilingual'
+      ? `${LANG_NAMES[s.primaryLanguage] ?? s.primaryLanguage} + ${LANG_NAMES[s.secondLanguage] ?? s.secondLanguage}`
+      : (LANG_NAMES[s.primaryLanguage] ?? s.primaryLanguage);
+  }
+
+  /** The answers of each step in a line or two, for the review. */
+  const summary = $derived.by((): { step: Step; rows: [string, string][] }[] => {
+    const extras = EXTRA_KEYS.filter((k) => s.extras[k]).length;
+    return [
+      { step: 'goal', rows: [
+        [t('create.topic'), s.topic.trim() || '-'],
+        [t('create.subject'), s.subject.trim() || '-'],
+        [t('create.purpose'), t('create.purpose.' + s.purpose)],
+        [t('create.level'), t('create.level.' + s.level)]
+      ] },
+      { step: 'material', rows: [[t('create.source'), t('create.source.' + s.sourceMode) + (s.sourceMode === 'pasted' && s.material.trim() ? ` (${t('create.review.chars', { n: s.material.length.toLocaleString(app.settings.uiLanguage) })})` : '')]] },
+      { step: 'languages', rows: [[t('create.langMode'), languageSummary()]] },
+      { step: 'structure', rows: [
+        [t('create.generation'), t('create.gen.' + s.generation).split(':')[0]!],
+        [t('create.size'), s.autoSize ? t('create.review.sizeAuto') : t('create.review.size', { modules: s.modules, lessons: s.lessonsPerModule })],
+        [t('create.depth'), t('create.depth.' + s.depth)]
+      ] },
+      { step: 'practice', rows: [
+        [t('create.questions'), t('create.review.perLesson', { n: s.questionsPerLesson, test: s.testQuestions })],
+        [t('create.difficulty'), t('create.diff.' + s.difficulty)],
+        [t('create.kinds'), t('create.review.kinds', { n: s.kinds.length })]
+      ] },
+      { step: 'extras', rows: [
+        [t('create.extras'), extras === 0 ? t('create.review.none') : t('create.review.extras', { n: extras })],
+        [t('create.tool'), t('create.tool.' + s.tool)]
+      ] }
+    ];
+  });
 
   function clampNumber(value: number, min: number, max: number): number {
     return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : min;
@@ -166,20 +265,40 @@
   </div>
 
   {#if mode === 'new'}
-    <ol class="cf-stepper" aria-label={t('create.steps')}>
-      {#each STEPS as name, i (name)}
-        <li>
-          <button type="button" class:active={step === name} class:done={i < stepIndex} aria-current={step === name ? 'step' : undefined} onclick={() => (step = name)}>
-            <span class="cf-step-num">{#if i < stepIndex}<NavIcon name="check" size={14} />{:else}{i + 1}{/if}</span>
-            <span>{t('create.step.' + name)}</span>
-          </button>
-        </li>
-      {/each}
-    </ol>
+    <div class="cf-stepper-row">
+      <ol class="cf-stepper" aria-label={t('create.steps')} style:--step-progress={stepIndex / (STEPS.length - 1)}>
+        {#each STEPS as name, i (name)}
+          {@const flagged = errorSteps.has(name) && (tried[name] || tried.review)}
+          <li>
+            <button type="button" class:active={step === name} class:done={i < stepIndex && !flagged} class:flagged aria-current={step === name ? 'step' : undefined} onclick={() => goTo(name)}>
+              <span class="cf-step-num" aria-hidden="true">{#if flagged}!{:else if i < stepIndex}<NavIcon name="check" size={14} />{:else}{i + 1}{/if}</span>
+              <span class="cf-step-name">{t('create.step.' + name)}{#if flagged}<span class="sr-only"> ({t('create.stepNeedsWork')})</span>{/if}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+      <p class="cf-step-now" aria-hidden="true">{t('create.stepOf', { n: stepIndex + 1, total: STEPS.length, name: t('create.step.' + step) })}</p>
+    </div>
 
-    <div class="cf-create-layout">
-      <div class="cf-create-form">
+    <div class="cf-create-layout" class:cf-create-review={step === 'review'}>
+      {#key step}
+      <div class="cf-create-form" in:fly={{ x: 28 * direction, duration: motionMs(260), easing: cubicOut }}>
         {#if step === 'goal'}
+          {@const topicIssue = fieldIssue('create-topic')}
+          <div class="cf-field cf-topic-field">
+            <label for="create-topic">{t('create.topic')}</label>
+            <input
+              id="create-topic"
+              type="text"
+              bind:value={s.topic}
+              placeholder={t('create.topicHint')}
+              aria-invalid={topicIssue?.severity === 'error' ? 'true' : undefined}
+              aria-describedby={topicIssue ? 'create-topic-issue' : undefined}
+              autocomplete="off"
+            />
+            {#if topicIssue}<p id="create-topic-issue" class="cf-field-issue" class:warn={topicIssue.severity === 'warning'} role={topicIssue.severity === 'error' ? 'alert' : undefined}>{t(topicIssue.key, topicIssue.vars)}</p>{/if}
+          </div>
+
           <fieldset class="cf-fieldset">
             <legend>{t('create.preset.label')}</legend>
             <div class="cf-preset-grid">
@@ -193,9 +312,6 @@
           </fieldset>
 
           <div class="cf-field-grid">
-            <label class="cf-field cf-wide">{t('create.topic')}
-              <input id="create-topic" type="text" bind:value={s.topic} placeholder={t('create.topicHint')} />
-            </label>
             <label class="cf-field">{t('create.subject')}
               <input id="create-subject" type="text" bind:value={s.subject} placeholder={t('create.subjectHint')} list="known-subjects" />
               <span class="cf-help">{t('create.subjectHelp')}</span>
@@ -225,8 +341,10 @@
               <input type="text" bind:value={s.context} placeholder={t('create.contextHint')} />
             </label>
             {#if s.purpose === 'exam'}
+              {@const examIssue = fieldIssue('create-exam')}
               <label class="cf-field cf-wide">{t('create.exam')}
-                <input type="text" bind:value={s.examDetails} placeholder={t('create.examHint')} />
+                <input id="create-exam" type="text" bind:value={s.examDetails} placeholder={t('create.examHint')} aria-describedby={examIssue ? 'create-exam-issue' : undefined} />
+                {#if examIssue}<span id="create-exam-issue" class="cf-field-issue warn">{t(examIssue.key)}</span>{/if}
               </label>
             {/if}
           </div>
@@ -239,8 +357,16 @@
           </fieldset>
 
           {#if s.sourceMode === 'pasted'}
+            {@const materialIssue = fieldIssue('create-material')}
             <label class="cf-field">{t('create.material')}
-              <textarea rows="12" bind:value={s.material}></textarea>
+              <textarea
+                id="create-material"
+                rows="12"
+                bind:value={s.material}
+                aria-invalid={materialIssue?.severity === 'error' ? 'true' : undefined}
+                aria-describedby={materialIssue?.severity === 'error' ? 'create-material-issue' : undefined}
+              ></textarea>
+              {#if materialIssue?.severity === 'error'}<span id="create-material-issue" class="cf-field-issue" role="alert">{t(materialIssue.key)}</span>{/if}
               <span class="cf-help">{t('create.materialCount', { n: s.material.length.toLocaleString(app.settings.uiLanguage) })}</span>
             </label>
             <div class="row">
@@ -358,7 +484,7 @@
               </label>
             {/if}
           </fieldset>
-        {:else}
+        {:else if step === 'extras'}
           <fieldset class="cf-fieldset">
             <legend>{t('create.extras')}</legend>
             <div class="cf-check-grid">
@@ -380,15 +506,84 @@
               <textarea rows="4" bind:value={s.extraInstructions} placeholder={t('create.extraHint')}></textarea>
             </label>
           </div>
+        {:else}
+          <section class="cf-ready" class:blocked={!ready} aria-labelledby="create-ready-title">
+            <h2 id="create-ready-title">{ready ? t('create.review.ready') : t('create.review.blocked')}</h2>
+            {#if ready}
+              <p class="cf-muted">{s.generation === 'single' ? t('create.prompt.single') : t('create.prompt.outline')} · {t('create.chars', { n: mainPrompt.length.toLocaleString(app.settings.uiLanguage) })}</p>
+              <button type="button" class="cf-btn cf-btn-primary cf-btn-big cf-copy-main" class:copied={copiedKey === 'main'} onclick={copyMain}>
+                {#if copiedKey === 'main'}<NavIcon name="check" size={18} />{/if}
+                {copiedKey === 'main' ? t('create.copied') : t('create.copy')}
+              </button>
+              {#if copyFailed}
+                <p class="cf-field-issue" role="alert">{t('create.copyFailed')}</p>
+                <textarea class="cf-copy-fallback" readonly rows="8" use:selectAll aria-label={t('create.prompt')}>{mainPrompt}</textarea>
+              {/if}
+              <ol class="cf-ready-steps">
+                <li>{t('create.how.1')}</li>
+                <li>{t(s.sourceMode === 'attached' ? 'create.how.2attached' : 'create.how.2', { tool: t('create.tool.' + s.tool) })}</li>
+                <li>{t('create.how.3')}</li>
+                <li>{t('create.how.4')} <button type="button" class="cf-link" onclick={() => navigate({ name: 'import' })}>{t('create.toImport')}</button></li>
+                {#if s.generation === 'stepwise'}<li>{t('create.how.5')}</li>{/if}
+              </ol>
+            {:else}
+              <p class="cf-muted">{t('create.review.blockedHelp')}</p>
+            {/if}
+          </section>
+
+          {#if issues.length > 0}
+            <section class="cf-issues" aria-labelledby="create-issues-title">
+              <h3 id="create-issues-title">{t('create.review.issues')}</h3>
+              <ul>
+                {#each issues as issue (issue.key)}
+                  <li class:error={issue.severity === 'error'}>
+                    <span class="cf-issue-mark" aria-hidden="true">{issue.severity === 'error' ? '!' : 'i'}</span>
+                    <span class="cf-issue-text">{t(issue.key, issue.vars)}</span>
+                    <button type="button" class="cf-btn cf-btn-small cf-btn-secondary" onclick={() => fix(issue)}>{t('create.review.fix')}</button>
+                  </li>
+                {/each}
+              </ul>
+            </section>
+          {/if}
+
+          <section class="cf-answers" aria-labelledby="create-answers-title">
+            <h3 id="create-answers-title">{t('create.review.answers')}</h3>
+            {#each summary as part (part.step)}
+              <div class="cf-answer-group">
+                <div class="cf-answer-head">
+                  <h4>{t('create.step.' + part.step)}</h4>
+                  <button type="button" class="cf-link" onclick={() => goTo(part.step)}>{t('create.review.change')}<span class="sr-only">: {t('create.step.' + part.step)}</span></button>
+                </div>
+                <dl>
+                  {#each part.rows as [label, value] (label)}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
+                </dl>
+              </div>
+            {/each}
+          </section>
+
+          {#if ready}
+            <details class="cf-prompt-preview">
+              <summary>{t('create.show')}</summary>
+              <pre>{mainPrompt}</pre>
+            </details>
+          {/if}
         {/if}
 
         <div class="cf-step-nav">
           {#if stepIndex > 0}<button type="button" class="cf-btn cf-btn-secondary" onclick={() => go(-1)}>{t('create.back')}</button>{/if}
           <span class="cf-lesson-nav-spacer"></span>
-          {#if stepIndex < STEPS.length - 1}<button type="button" class="cf-btn cf-btn-primary" onclick={() => go(1)}>{t('create.next')}</button>{/if}
+          {#if step === 'review'}
+            <button type="button" class="cf-link cf-start-over" onclick={startOver}>{t('create.startOver')}</button>
+          {:else if step === 'extras'}
+            <button type="button" class="cf-btn cf-btn-primary" onclick={() => go(1)}>{t('create.toReview')}</button>
+          {:else}
+            <button type="button" class="cf-btn cf-btn-primary" onclick={() => go(1)}>{t('create.next')}</button>
+          {/if}
         </div>
       </div>
+      {/key}
 
+      {#if step !== 'review'}
       <aside class="cf-prompt-panel" aria-label={t('create.prompt')}>
         <p class="cf-stat-label">{t('create.prompt')}</p>
         <h2>{s.generation === 'single' ? t('create.prompt.single') : t('create.prompt.outline')}</h2>
@@ -397,9 +592,11 @@
             {copiedKey === 'main' ? t('create.copied') : t('create.copy')}
           </button>
           <p class="cf-muted cf-small">{t('create.chars', { n: mainPrompt.length.toLocaleString(app.settings.uiLanguage) })}</p>
-        {:else}
-          <p class="cf-recommend">{t('create.needTopic')}</p>
+          {#if copyFailed}<p class="cf-field-issue" role="alert">{t('create.copyFailed')}</p>{/if}
+        {:else if firstError}
+          <p class="cf-recommend">{firstError.step === 'goal' ? t('create.needTopic') : t(firstError.key)}</p>
         {/if}
+        <button type="button" class="cf-btn cf-btn-secondary cf-btn-full" onclick={() => goTo('review')}>{t('create.toReview')}</button>
 
         <h3>{t('create.how')}</h3>
         <ol class="cf-how">
@@ -422,6 +619,7 @@
           </details>
         {/if}
       </aside>
+      {/if}
     </div>
   {:else if mode === 'continue'}
     {#if app.courses.length === 0}

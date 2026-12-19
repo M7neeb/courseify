@@ -654,7 +654,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 
 .cf-stepper { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0 0 24px; padding: 0; border-bottom: 1px solid var(--line); }
 .cf-stepper button {
-  display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px 12px; margin-bottom: -1px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 11px 12px; margin-bottom: -1px;
   font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
 }
 .cf-stepper button:hover { color: var(--accent); }
@@ -664,10 +664,65 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   border: 1.5px solid currentColor; font-size: 0.78rem;
 }
 .cf-stepper button.active .cf-step-num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.cf-stepper button.done .cf-step-num { background: var(--good); border-color: var(--good); color: #fff; }
+.cf-stepper button.done .cf-step-num { background: var(--good); border-color: var(--good); color: var(--surface); }
+.cf-stepper button.flagged { color: var(--bad); }
+.cf-stepper button.flagged .cf-step-num { border-color: var(--bad); font-weight: 800; }
+.cf-stepper button.active.flagged { border-bottom-color: var(--bad); }
+.cf-stepper button.active.flagged .cf-step-num { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.cf-stepper button { transition: color var(--dur-fast) ease, border-color var(--dur-short) var(--ease-out); }
+.cf-step-num { transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease, color var(--dur-short) ease; }
+.cf-stepper-row { margin: 0 0 var(--space-5); }
+.cf-stepper-row .cf-stepper { margin: 0; }
+.cf-step-now { display: none; margin: var(--space-2) 0 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
 
-.cf-create-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
-.cf-create-form { min-width: 0; display: grid; gap: 20px; }
+.cf-create-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.cf-create-layout.cf-create-review { grid-template-columns: minmax(0, 46rem); }
+.cf-create-form { min-width: 0; display: grid; gap: var(--space-5); }
+
+/* The topic is the one required answer, so it comes first and gets the most room. */
+.cf-topic-field label { font-size: 1.05rem; }
+.cf-topic-field input { font-size: 1.15rem; min-height: 48px; }
+.cf-field [aria-invalid='true'] { border-color: var(--bad); }
+.cf-field [aria-invalid='true']:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); border-color: var(--bad); }
+.cf-field-issue { margin: 0; color: var(--bad); font-weight: 600; font-size: 0.9rem; }
+.cf-field-issue.warn { color: var(--muted); font-weight: 400; }
+
+/* Review: the finished prompt first, then what is worth a look, then every answer with a way back. */
+.cf-ready {
+  display: grid; gap: var(--space-3); padding: var(--space-5); border: var(--panel-border); box-shadow: var(--panel-shadow);
+  border-radius: var(--radius-md); background: var(--surface);
+}
+.cf-ready h2 { margin: 0; font-size: 1.5rem; }
+.cf-ready p { margin: 0; }
+.cf-ready.blocked h2 { color: var(--bad); }
+.cf-copy-main { justify-self: start; min-width: 14rem; }
+.cf-copy-main.copied { background: var(--good); border-color: var(--good); color: var(--surface); }
+.cf-copy-main svg { animation: cf-pop var(--dur-medium) var(--ease-spring); }
+@keyframes cf-pop { from { transform: scale(0.4); opacity: 0; } }
+.cf-copy-fallback { width: 100%; font: 0.8rem/1.45 var(--mono); }
+.cf-ready-steps { margin: 0; padding-left: 1.3rem; display: grid; gap: var(--space-1); }
+.cf-issues h3, .cf-answers h3 { margin: 0 0 var(--space-3); font-size: 1.1rem; }
+.cf-issues ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.cf-issues li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface);
+}
+.cf-issues li.error { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.cf-issue-mark {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--muted); color: var(--muted); font-size: 0.8rem; font-weight: 800;
+}
+.cf-issues li.error .cf-issue-mark { border-color: var(--bad); background: var(--bad); color: var(--surface); }
+.cf-answers { display: grid; gap: 0; }
+.cf-answer-group { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.cf-answer-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.cf-answer-head h4 { margin: 0; font-size: 0.95rem; }
+.cf-answers dl { margin: var(--space-2) 0 0; display: grid; gap: var(--space-1); }
+.cf-answers dl > div { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); gap: var(--space-3); }
+.cf-answers dt { color: var(--muted); }
+.cf-answers dd { margin: 0; overflow-wrap: anywhere; }
+.cf-start-over { color: var(--muted); }
+.cf-start-over:hover { color: var(--bad); }
 
 .cf-fieldset { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: grid; gap: 8px; }
 .cf-fieldset > legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
@@ -676,9 +731,10 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-preset {
   display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; text-align: left;
   font: inherit; color: var(--ink); background: var(--surface);
-  border: 1px solid rgb(33 36 44 / 0.3); border-radius: var(--radius-ctl); cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: var(--radius-ctl); cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-short) var(--ease-out);
 }
-.cf-preset:hover { border-color: var(--accent); }
+.cf-preset:hover { border-color: var(--accent); box-shadow: var(--shadow-raised); }
 .cf-preset[aria-pressed='true'] { border: 2px solid var(--accent); padding: 13px 15px; background: var(--accent-soft); }
 .cf-preset-title { font-weight: 700; }
 .cf-preset-desc { font-size: 0.85rem; color: var(--muted); }
@@ -697,7 +753,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
 .cf-choice-block { display: flex; padding: 4px 0; }
 
-.cf-step-nav { display: flex; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cf-step-nav { display: flex; align-items: center; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 
 .cf-prompt-panel {
   position: sticky; top: calc(var(--cf-header-h) + 16px);
@@ -722,13 +778,18 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 @media (max-width: 1000px) {
   .cf-create-layout { grid-template-columns: minmax(0, 1fr); }
   .cf-prompt-panel { position: static; }
+  /* Below the form the panel only needs its buttons; the Review step carries the instructions. */
+  .cf-prompt-panel h3, .cf-prompt-panel .cf-how, .cf-prompt-panel .cf-tips, .cf-prompt-panel .cf-prompt-preview { display: none; }
 }
 @media (max-width: 600px) {
   /* The header avatar already leads to the profile; on a phone the band only pushes today's work down. */
   .cf-profile-band { display: none; }
-  .cf-stepper button { padding: 8px 8px 10px; font-size: 0.85rem; }
-  .cf-stepper button span:last-child { display: none; }
-  .cf-stepper button.active span:last-child { display: inline; }
+  .cf-stepper { flex-wrap: nowrap; justify-content: space-between; }
+  .cf-stepper button { padding: 8px 6px 10px; font-size: 0.85rem; }
+  .cf-stepper .cf-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cf-step-now { display: block; }
+  .cf-answers dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cf-copy-main { justify-self: stretch; }
 }
 
 /* ---------- video: ready to play ---------- */
@@ -1395,7 +1456,8 @@ input[type='text']:focus, input[type='url']:focus, input[type='number']:focus, i
 input[type='email']:focus, input[type='date']:focus, input[type='time']:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-::placeholder { color: var(--muted); opacity: 0.85; }
+/* Placeholders are examples, not answers: regular weight, and still readable (muted passes AA). */
+::placeholder { color: var(--muted); opacity: 1; font-weight: 400; font-style: italic; }
 /* Drawn chevron in the theme's own colour instead of each browser's arrow. */
 select {
   appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
