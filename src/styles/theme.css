@@ -1758,22 +1758,23 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-version-link { color: var(--muted); font-weight: 400; }
 
 /* ---------- media: diagrams, pictures, videos ---------- */
-.cf-diagram { margin: var(--space-4) 0; display: grid; gap: var(--space-2); }
-.cf-diagram-pic {
+.cf-drawing { margin: var(--space-4) 0; display: grid; gap: var(--space-2); }
+.cf-drawing-pic {
   display: block; width: 100%; max-width: 720px; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl);
   background: var(--surface); cursor: zoom-in; font: inherit; color: var(--ink); text-align: left;
 }
-.cf-diagram.paper .cf-diagram-pic, .cf-diagram-dialog-body.paper { background: #fff; color: #1f2933; }
-.cf-diagram-pic:hover { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); }
-.cf-diagram-svg, .cf-diagram-svg svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+.cf-drawing.paper .cf-drawing-pic, .cf-drawing-dialog-body.paper { background: #fff; color: #1f2933; }
+.cf-drawing-pic:hover { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); }
+.cf-drawing-svg, .cf-drawing-svg svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+.cf-drawing-svg svg { font-family: var(--sans); }
 /* Unpainted shapes and text follow the theme's ink instead of turning black on a dark page. */
-.cf-diagram.themed .cf-diagram-svg svg, .cf-diagram-dialog-body.themed svg { color: var(--ink); }
-.cf-diagram.themed :where(text, tspan):not([fill]), .cf-diagram-dialog-body.themed :where(text, tspan):not([fill]) { fill: currentColor; }
-.cf-diagram figcaption { font-size: 0.9rem; color: var(--muted); max-width: 720px; }
-.cf-diagram-dialog { width: min(96vw, 1100px); max-width: none; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; }
-.cf-diagram-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
-.cf-diagram-dialog-body { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
-.cf-diagram-dialog-body .cf-diagram-svg svg { max-height: 80vh; }
+.cf-drawing.themed .cf-drawing-svg svg, .cf-drawing-dialog-body.themed svg { color: var(--ink); }
+.cf-drawing.themed :where(text, tspan):not([fill]), .cf-drawing-dialog-body.themed :where(text, tspan):not([fill]) { fill: currentColor; }
+.cf-drawing figcaption { font-size: 0.9rem; color: var(--muted); max-width: 720px; }
+.cf-drawing-dialog { width: min(96vw, 1100px); max-width: none; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; }
+.cf-drawing-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.cf-drawing-dialog-body { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.cf-drawing-dialog-body .cf-drawing-svg svg { max-height: 80vh; }
 .cf-media-fallback { display: grid; gap: var(--space-1); max-width: 720px; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
 .cf-media-fallback p { margin: 0; }
 .cf-media-fallback-title { font-weight: 700; font-size: 0.9rem; color: var(--muted); }

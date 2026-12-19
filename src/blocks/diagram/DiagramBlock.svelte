@@ -31,16 +31,16 @@
   }
 </script>
 
-<figure class="block cf-diagram" class:themed class:paper={!themed}>
+<figure class="block cf-drawing" class:themed class:paper={!themed}>
   {#if drawing}
-    <button type="button" class="cf-diagram-pic" onclick={enlarge} aria-label={t('diagram.enlarge', { what: label })}>
-      <span class="cf-diagram-svg" role="img" aria-label={label}>{@html drawing}</span>
+    <button type="button" class="cf-drawing-pic" onclick={enlarge} aria-label={t('diagram.enlarge', { what: label })}>
+      <span class="cf-drawing-svg" role="img" aria-label={label}>{@html drawing}</span>
     </button>
     {#if diagram.caption}<figcaption>{diagram.caption}</figcaption>{/if}
-    <dialog class="cf-diagram-dialog" bind:this={dialog} aria-label={label} onclose={() => (enlarged = false)} onclick={(e) => { if (e.target === dialog) dialog?.close(); }}>
+    <dialog class="cf-drawing-dialog" bind:this={dialog} aria-label={label} onclose={() => (enlarged = false)} onclick={(e) => { if (e.target === dialog) dialog?.close(); }}>
       {#if enlarged}
-        <div class="cf-diagram-dialog-body" class:themed class:paper={!themed}>
-          <span class="cf-diagram-svg" role="img" aria-label={label}>{@html drawing}</span>
+        <div class="cf-drawing-dialog-body" class:themed class:paper={!themed}>
+          <span class="cf-drawing-svg" role="img" aria-label={label}>{@html drawing}</span>
           {#if diagram.caption}<p class="cf-small">{diagram.caption}</p>{/if}
           <button type="button" class="cf-btn cf-btn-secondary" onclick={() => dialog?.close()}>{t('diagram.close')}</button>
         </div>

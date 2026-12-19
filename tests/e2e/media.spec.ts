@@ -98,14 +98,17 @@ const pictureBlock = { id: 'img', type: 'image', url: null, searchTerm: 'leaf cr
 test.describe('diagrams', () => {
   test('a drawing takes the theme colours, has a name and can be enlarged', async ({ page }) => {
     await open(page, [{ id: 'd1', type: 'diagram', svg: DRAWING, alt: 'A box labelled Input', caption: 'The input step' }]);
-    const figure = page.locator('.cf-diagram');
+    const figure = page.locator('.cf-drawing');
     await expect(figure).toHaveClass(/themed/);
     await expect(figure.getByRole('img', { name: 'A box labelled Input' })).toBeVisible();
     await expect(figure.locator('figcaption')).toHaveText('The input step');
+    // Its own frame only: it must not pick up the Mermaid chart box (they once shared a class name).
+    await expect(page.locator('.cf-diagram')).toHaveCount(0);
+    expect(await figure.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
 
     // "accent" became the theme's accent colour, not the literal word.
     const colours = await page.evaluate(() => {
-      const rect = document.querySelector('.cf-diagram rect.box') as SVGRectElement;
+      const rect = document.querySelector('.cf-drawing rect.box') as SVGRectElement;
       const probe = document.createElement('span');
       probe.style.color = 'var(--accent)';
       document.body.append(probe);
@@ -116,7 +119,7 @@ test.describe('diagrams', () => {
     expect(colours.fill).toBe(colours.accent);
 
     await figure.getByRole('button', { name: /A box labelled Input/ }).click();
-    const dialog = page.locator('dialog.cf-diagram-dialog');
+    const dialog = page.locator('dialog.cf-drawing-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
@@ -124,17 +127,17 @@ test.describe('diagrams', () => {
 
   test('a broken drawing shows its description instead', async ({ page }) => {
     await open(page, [{ id: 'd2', type: 'diagram', svg: 'not a drawing at all', alt: 'Three steps in a row', caption: 'The cycle' }]);
-    const fallback = page.locator('.cf-diagram .cf-media-fallback');
+    const fallback = page.locator('.cf-drawing .cf-media-fallback');
     await expect(fallback).toBeVisible();
     await expect(fallback).toContainText('Three steps in a row');
-    await expect(page.locator('.cf-diagram svg')).toHaveCount(0);
+    await expect(page.locator('.cf-drawing svg')).toHaveCount(0);
   });
 
   test('a drawing cannot run scripts or load outside pictures', async ({ page }) => {
     const svg = '<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" onload="window.hacked=1"><script>window.hacked=1</script><image href="https://example.com/x.png"/><circle cx="5" cy="5" r="4" fill="good"/></svg>';
     await open(page, [{ id: 'd3', type: 'diagram', svg, alt: 'A circle' }]);
-    await expect(page.locator('.cf-diagram circle')).toHaveCount(1);
-    await expect(page.locator('.cf-diagram script, .cf-diagram image')).toHaveCount(0);
+    await expect(page.locator('.cf-drawing circle')).toHaveCount(1);
+    await expect(page.locator('.cf-drawing script, .cf-drawing image')).toHaveCount(0);
     expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined();
   });
 });

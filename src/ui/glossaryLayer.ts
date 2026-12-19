@@ -7,7 +7,7 @@ import { renderMarkdown } from '../core/markdown.ts';
 import type { Lang } from '../core/localize.ts';
 import { t } from '../i18n/i18n.ts';
 
-const SKIP = 'code, pre, a, button, h1, h2, h3, h4, h5, h6, .katex, .cf-term, .cf-diagram, input, textarea, select, label';
+const SKIP = 'code, pre, a, button, h1, h2, h3, h4, h5, h6, .katex, .cf-term, .cf-diagram, .cf-drawing, input, textarea, select, label';
 const BLOCKS = '.block.text .prose, .block.example .prose, .block.callout';
 
 const cache = new Map<string, { terms: GlossaryTerm[]; pattern: RegExp | null }>();
