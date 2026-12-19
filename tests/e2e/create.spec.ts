@@ -159,3 +159,20 @@ test('importing an outline shows its empty units and leads to the prompt for the
   await expect(page.getByRole('button', { name: 'Continue a course' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.cf-unit-prompts li').first()).toContainText('Unit 1: Why the sea rises');
 });
+
+test('the explanation style is chosen on Structure, listed on the review and kept after a reload', async ({ page }) => {
+  await page.goto('./#/prompt');
+  await page.locator('#create-topic').fill('Photosynthesis');
+  await page.getByRole('button', { name: /Structure/ }).first().click();
+  const styles = page.getByRole('group', { name: 'How lessons explain' });
+  await expect(styles.getByRole('radio')).toHaveCount(4);
+  await expect(styles.getByRole('radio', { name: /Step by step/ })).toBeChecked();
+  await styles.getByText('Drawings first').click();
+  await expect(styles.getByRole('radio', { name: /Drawings first/ })).toBeChecked();
+
+  await page.getByRole('button', { name: /Review/ }).first().click();
+  await expect(page.locator('.cf-answers')).toContainText('Drawings first');
+  await page.reload();
+  await page.getByRole('button', { name: /Structure/ }).first().click();
+  await expect(page.getByRole('group', { name: 'How lessons explain' }).getByRole('radio', { name: /Drawings first/ })).toBeChecked();
+});

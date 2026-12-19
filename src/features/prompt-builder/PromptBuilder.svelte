@@ -58,7 +58,7 @@
   const STEPS = CREATE_STEPS;
   type Step = CreateStep;
   const PRESET_LIST: Preset[] = ['exam', 'programming', 'it', 'maths', 'understand', 'chess', 'refresher', 'deep-dive', 'custom'];
-  const EXTRA_KEYS: (keyof Extras)[] = ['examples', 'analogies', 'mistakes', 'examTips', 'summaries', 'flashcards', 'images', 'videos', 'code', 'warmup', 'reading', 'checkins', 'chess', 'practice'];
+  const EXTRA_KEYS: (keyof Extras)[] = ['examples', 'analogies', 'mistakes', 'examTips', 'summaries', 'flashcards', 'diagrams', 'images', 'videos', 'code', 'warmup', 'reading', 'checkins', 'chess', 'practice'];
 
   let mode = $state<Mode>('new');
   let step = $state<Step>('goal');
@@ -241,7 +241,8 @@
       { step: 'structure', rows: [
         [t('create.generation'), t('create.gen.' + s.generation).split(':')[0]!],
         [t('create.size'), s.autoSize ? t('create.review.sizeAuto') : t('create.review.size', { modules: s.modules, lessons: s.lessonsPerModule })],
-        [t('create.depth'), t('create.depth.' + s.depth)]
+        [t('create.depth'), t('create.depth.' + s.depth)],
+        [t('create.style'), t('create.style.' + s.style)]
       ] },
       { step: 'practice', rows: [
         [t('create.questions'), t('create.review.perLesson', { n: s.questionsPerLesson, test: s.testQuestions })],
@@ -458,6 +459,17 @@
               {/each}
             </div>
             <label class="cf-choice cf-choice-block"><input type="checkbox" bind:checked={s.threeLevels} />{t('create.threeLevels')}</label>
+          </fieldset>
+          <fieldset class="cf-fieldset">
+            <legend>{t('create.style')}</legend>
+            <div class="cf-style-choices">
+              {#each ['steps', 'examples', 'visual', 'questions'] as const as style (style)}
+                <label class="cf-style-choice">
+                  <input type="radio" name="style" value={style} bind:group={s.style} />
+                  <span><strong>{t('create.style.' + style)}</strong><span class="cf-small cf-muted">{t('create.style.' + style + '.hint')}</span></span>
+                </label>
+              {/each}
+            </div>
           </fieldset>
         {:else if step === 'practice'}
           <div class="cf-field-grid">

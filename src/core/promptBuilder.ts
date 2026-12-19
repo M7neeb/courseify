@@ -20,6 +20,8 @@ export type Strictness = 'only' | 'mainly';
 export type LanguageMode = 'single' | 'bilingual';
 export type TermsLanguage = 'primary' | 'both' | 'english';
 export type Depth = 'short' | 'standard' | 'thorough';
+/** How lessons explain: step by step, from examples, from a drawing, or by questions. */
+export type ExplainStyle = 'steps' | 'examples' | 'visual' | 'questions';
 export type Generation = 'stepwise' | 'single';
 export type Difficulty = 'gentle' | 'moderate' | 'challenging' | 'mixed' | 'exam';
 export type ChatTool = 'chatgpt' | 'claude' | 'gemini' | 'deepseek' | 'other';
@@ -31,6 +33,8 @@ export interface Extras {
   examTips: boolean;
   summaries: boolean;
   flashcards: boolean;
+  /** Drawings the writer makes as SVG, in the theme's colours, where structure matters. */
+  diagrams: boolean;
   images: boolean;
   videos: boolean;
   code: boolean;
@@ -67,6 +71,7 @@ export interface PromptSettings {
   modules: number;
   lessonsPerModule: number;
   depth: Depth;
+  style: ExplainStyle;
   threeLevels: boolean;
   generation: Generation;
   questionsPerLesson: number;
@@ -150,6 +155,7 @@ export function defaultSettings(): PromptSettings {
     modules: 4,
     lessonsPerModule: 4,
     depth: 'standard',
+    style: 'steps',
     threeLevels: true,
     generation: 'stepwise',
     questionsPerLesson: 5,
@@ -168,6 +174,7 @@ export function defaultSettings(): PromptSettings {
       examTips: true,
       summaries: true,
       flashcards: true,
+      diagrams: true,
       images: true,
       videos: false,
       code: false,
@@ -222,7 +229,8 @@ export const PRESETS: Record<Exclude<Preset, 'custom'>, PresetPatch> = {
     examOperators: false,
     threeLevels: true,
     kinds: ['numeric', 'multiple-choice', 'written', 'fill-blank', 'ordering', 'true-false'],
-    extras: { practice: true, examples: true, mistakes: true, analogies: true, code: false, chess: false, flashcards: false }
+    style: 'examples',
+    extras: { practice: true, examples: true, mistakes: true, analogies: true, code: false, chess: false, flashcards: false, diagrams: true }
   },
   chess: {
     purpose: 'skill',
@@ -231,7 +239,7 @@ export const PRESETS: Record<Exclude<Preset, 'custom'>, PresetPatch> = {
     examOperators: false,
     threeLevels: false,
     kinds: ['multiple-choice', 'true-false'],
-    extras: { chess: true, code: false, images: false, videos: false, flashcards: false, examTips: false, examples: false, analogies: false }
+    extras: { chess: true, code: false, diagrams: false, images: false, videos: false, flashcards: false, examTips: false, examples: false, analogies: false }
   },
   understand: {
     purpose: 'understand',
@@ -239,7 +247,8 @@ export const PRESETS: Record<Exclude<Preset, 'custom'>, PresetPatch> = {
     difficulty: 'moderate',
     examOperators: false,
     threeLevels: true,
-    extras: { analogies: true, examples: true, mistakes: true, examTips: false, images: true }
+    style: 'questions',
+    extras: { analogies: true, examples: true, mistakes: true, examTips: false, diagrams: true, images: true }
   },
   refresher: {
     purpose: 'understand',
@@ -253,7 +262,8 @@ export const PRESETS: Record<Exclude<Preset, 'custom'>, PresetPatch> = {
     testQuestions: 6,
     finalExam: false,
     difficulty: 'mixed',
-    extras: { flashcards: true, summaries: true, images: false, videos: false, examTips: false }
+    style: 'steps',
+    extras: { flashcards: true, summaries: true, diagrams: false, images: false, videos: false, examTips: false }
   },
   'deep-dive': {
     purpose: 'understand',
@@ -289,6 +299,7 @@ const CHOICES: Partial<Record<keyof PromptSettings, readonly string[]>> = {
   languageMode: ['single', 'bilingual'],
   termsLanguage: ['primary', 'both', 'english'],
   depth: ['short', 'standard', 'thorough'],
+  style: ['steps', 'examples', 'visual', 'questions'],
   generation: ['stepwise', 'single'],
   difficulty: ['gentle', 'moderate', 'challenging', 'mixed', 'exam'],
   tool: ['chatgpt', 'claude', 'gemini', 'deepseek', 'other']
@@ -380,6 +391,13 @@ const DEPTH_TEXT: Record<Depth, string> = {
   short: 'short: about 150-250 words of explanation per lesson',
   standard: 'standard: about 300-500 words of explanation per lesson',
   thorough: 'thorough: about 600-900 words of explanation per lesson, with edge cases'
+};
+
+const STYLE_TEXT: Record<ExplainStyle, string> = {
+  steps: 'Explain step by step: the idea in one plain sentence, then how it works, one step at a time.',
+  examples: 'Examples first: open each idea with a concrete case the learner can picture, work through it, and only then state the general rule in one clear sentence.',
+  visual: 'Drawing first: wherever the idea has a shape (parts, a process, a cycle, a comparison), start from a "diagram" block and explain it part by part, naming the labels the learner can see. Keep the text beside it short.',
+  questions: 'Question-led: move through the idea with questions the learner thinks about before reading on ("What would happen if ...?", "Why can\'t ...?"), each answered in the next sentence or two. Never leave a question unanswered.'
 };
 
 const KIND_TEXT: Record<QuestionKind, string> = {
@@ -583,7 +601,8 @@ function lessonRecipe(s: PromptSettings): string {
     e.warmup
       ? 'Begin with a "quiz" block with "pretest": true holding 2 quick questions about what the lesson is going to teach. The learner guesses BEFORE reading (guessing first, even wrongly, makes the lesson stick better); these do not count for mastery. Ask about the core idea, make them answerable by a smart guess, and give each a short explanation.'
       : '',
-    `${e.warmup ? 'Then' : 'Start with'} ${levels}. Length: ${DEPTH_TEXT[s.depth]}. Begin with one sentence on why this matters, then explain step by step, and use small tables or numbered lists where they make things clearer.`,
+    `${e.warmup ? 'Then' : 'Start with'} ${levels}. Length: ${DEPTH_TEXT[s.depth]}. Open with a concrete problem, puzzle or everyday question that this lesson lets the learner answer (one or two sentences, no "In this lesson we will"), then say in one sentence why it matters. Use small tables or numbered lists where they make things clearer.`,
+    STYLE_TEXT[s.style],
     e.analogies ? 'Use a concrete everyday comparison or example for every abstract idea.' : '',
     e.chess
       ? 'This is a chess course: teach on the board. For every idea add a "chess" block with "mode": "show" (a worked example you step through: "fen" plus "steps", each with a "move" in SAN, a one-sentence "note", and optional "arrows" such as "e2e4" and "highlights" such as "f7"). In endgame lessons add a "chess" block with "mode": "play" so the learner plays the position out against the computer. Most quiz questions are "chess" puzzles (see the CHESS part of the schema). Use small, clear positions with few pieces, and check every position and every move yourself: an illegal FEN or move is rejected by the app.'
@@ -595,25 +614,33 @@ function lessonRecipe(s: PromptSettings): string {
       ? 'Where a lesson teaches a skill one of the app\'s drills covers (number systems, units, subnetting, equations, percent, fractions, Ohm\'s law, ...), add a "drill" block right after the worked example (see PRACTICE BLOCKS): "level" 1 in the first lesson on it, 2-3 later, "count" 4-6. Where a function or a relationship between two quantities is taught, add a "graph" block with sliders for its parameters and a caption that says what to try ("make a negative and watch ..."). Use them where they fit, not in every lesson.'
       : '',
     e.examples
-      ? 'Add one "example" block: a fully worked example with numbered steps and the reasoning for each step, not just the result. Then hand the work over step by step: the first quiz questions of the lesson give a similar problem with the first steps already done, so the learner only finishes it, and later questions ask for the whole solution.'
+      ? 'Add one "example" block: a fully worked example with numbered steps and the reasoning for each step, not just the result. At the step where beginners usually go wrong, stop with a line starting "**Your turn to explain:**" that asks why this step is done this way, and give the reason in the next line, so the learner explains it to themselves before reading on. Then hand the work over step by step: the first quiz questions of the lesson give a similar problem with the first steps already done, so the learner only finishes it, and later questions ask for the whole solution.'
       : '',
-    'Write every formula in LaTeX between dollar signs ($R = \\frac{U}{I}$ inline; in the JSON every backslash is written twice, $$...$$ for a display formula on its own line); the app draws them. Where a diagram makes an idea clearer (a process, a data model, a sequence of messages), draw it as a ```mermaid code block inside the text (flowchart, erDiagram, sequenceDiagram or timeline) instead of describing it in words or ASCII art.',
+    'Write every formula in LaTeX between dollar signs ($R = \\frac{U}{I}$ inline; in the JSON every backslash is written twice, $$...$$ for a display formula on its own line); the app draws them.',
+    e.diagrams || s.style === 'visual'
+      ? 'Where a picture carries structure the words cannot (the parts of a thing, a process or cycle, a comparison, a graph, a layout), add a "diagram" block you draw yourself as SVG (see the schema): labels inside the drawing next to what they name, the palette words for colours, "accent" only for the one part the text is about, and an "alt" that says what the drawing shows. Place it right next to the text that explains it. At most 2 per lesson, and none where it would only decorate. For flowcharts, data models and message sequences, a ```mermaid code block inside the text (flowchart, erDiagram, sequenceDiagram or timeline) is fine too. Never use ASCII art.'
+      : 'Where a diagram makes an idea clearer (a process, a data model, a sequence of messages), draw it as a ```mermaid code block inside the text (flowchart, erDiagram, sequenceDiagram or timeline) instead of describing it in words or ASCII art.',
     '"callout" block with style "keypoint": the 2-4 things to remember from this lesson, each as its own "- " bullet in one short sentence. The app turns these bullets into the checklist for the learner\'s brain dump, so each bullet must be a complete, checkable idea.',
     e.checkins
       ? 'In lessons longer than a few paragraphs, split the explanation into two "text" blocks and put a "quiz" block with ONE quick check-in question between them, so the learner recalls the first half before reading on.'
       : '',
     e.mistakes ? '"callout" block with style "warning": the most common mistake or misconception, why people make it, and how to avoid it.' : '',
     e.examTips ? '"callout" block with style "tip": how this shows up in exams and what examiners look for.' : '',
-    e.images ? '"image" block where a diagram genuinely helps, with "url": null and a precise "searchTerm" (never invent an image URL).' : '',
+    e.images
+      ? '"image" block only where seeing the real thing helps (a photo of an organism, a device, a place, a historic document, a microscope view), not for ideas a drawing explains better: "url": null, a precise "searchTerm" in English that would find it on Wikimedia Commons, and an "alt" that says what the learner should notice. Never invent an image URL. At most one per lesson.'
+      : '',
     e.videos
-      ? '"video" block where a short ENGLISH YouTube video genuinely helps (at most one per lesson): "url" is the full link of a real video you are certain exists, "title" is its exact title. Prefer well-known educational channels (CrashCourse, freeCodeCamp, 3Blue1Brown, Computerphile, Professor Messer, PowerCert). If you are not completely sure a video exists, leave the video block out - never invent or guess a link.'
+      ? '"video" block where a short video genuinely helps (at most one per lesson, not in every lesson): a precise "searchTerm" for YouTube and a "title" saying what to look for, e.g. "An animation of the light reactions". The app opens a YouTube search, so never write a "url" unless you are completely certain the video exists.'
       : 'No "video" blocks.',
     e.flashcards ? '"flashcards" block with 3-6 cards for the key terms and facts (not copies of quiz questions).' : '',
     e.summaries ? '"callout" block with style "note": a 2-4 line summary of the lesson.' : '',
     e.reading
       ? '"callout" block with style "note" whose markdown starts with "**Read more**": 1-2 real references for this lesson (a textbook chapter, official documentation or a Wikipedia article) so the learner can double-check. Only list sources you are certain exist; give the exact title and, for websites, the full link.'
       : '',
-    `Finish with one "quiz" block of ${s.questionsPerLesson} questions.`
+    `Finish with one "quiz" block of ${s.questionsPerLesson} questions.`,
+    s.questionsPerLesson >= 3
+      ? 'From the second lesson on, one question of every lesson quiz looks back: it asks again about an earlier lesson (of this unit or an earlier one) in a new way, and has "skillId" set to that earlier lesson\'s id. Pick what is most likely to be forgotten or mixed up with today\'s idea. Spaced questions like this are what make knowledge last.'
+      : ''
   ];
   return section('Every lesson, in this order', list(steps));
 }
@@ -669,6 +696,15 @@ function outputRules(wrapper: string): string {
       `Shape: ${wrapper}`
     ])
   );
+}
+
+/** Checks every prompt that writes lessons shares. */
+function lessonChecks(s: PromptSettings): string[] {
+  return [
+    s.questionsPerLesson >= 3 ? 'From the second lesson on, every lesson quiz has one look-back question whose "skillId" names an earlier lesson.' : '',
+    'Every "diagram" and "image" has an "alt", and every label in a diagram is correct and matches the text.',
+    'No "video" block has a "url" you are not certain of.'
+  ].filter((line) => line !== '');
 }
 
 function selfCheck(extra: string[] = []): string {
@@ -779,7 +815,7 @@ export function unitPrompt(s: PromptSettings, course: Course, moduleId: string, 
     outputRules(
       `{"courseId": "${course.id}", "module": {"id": "${unit.id}", "title": "${unit.title}", "summary": "...", "lessons": [ ...every lesson with all its blocks... ], "test": { ... }}}`
     ),
-    selfCheck([`All ${unit.lessons.length || 'planned'} lessons of this unit are complete, each ending with a quiz of ${s.questionsPerLesson} questions.`, 'The unit test exists and has the right number of questions.'])
+    selfCheck([`All ${unit.lessons.length || 'planned'} lessons of this unit are complete, each ending with a quiz of ${s.questionsPerLesson} questions.`, 'The unit test exists and has the right number of questions.', ...lessonChecks(s)])
   ]);
 }
 
@@ -847,7 +883,7 @@ export function singlePrompt(s: PromptSettings, schema: string): string {
     outputRules(
       `{"schemaVersion": 2, "id": "${courseId}", "title": "...", "subject": "${s.subject.trim() || '...'}", "level": "...", "language": "${s.primaryLanguage}", "languages": ${languages}, "modules": [ ... ]${s.finalExam ? ', "finalExam": { ... }' : ''}}`
     ),
-    selfCheck(['Every unit has its lessons and its test.'])
+    selfCheck(['Every unit has its lessons and its test.', ...lessonChecks(s)])
   ]);
 }
 
@@ -890,7 +926,8 @@ export function checkPrompt(course: Course, target: string): string {
       'Check the lessons',
       list([
         'Is every fact, definition, formula and number correct? Fix anything that is wrong or misleading.',
-        'Is any YouTube link or reference likely to be invented? Remove links and references you are not certain exist.'
+        'Is any YouTube link or reference likely to be invented? Remove links and references you are not certain exist; a video block may keep its "searchTerm" instead of a "url".',
+        'Does every "diagram" show what the text says, with correct labels in the right places? Fix wrong labels and arrows. Does every diagram and image have an "alt" that says what it shows? Add one where it is missing.'
       ])
     ),
     section(

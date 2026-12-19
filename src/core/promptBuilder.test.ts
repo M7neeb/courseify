@@ -301,3 +301,92 @@ test('exam courses are told how to add attachments; other courses are not', () =
   assert.ok(unitPrompt(settings({ purpose: 'exam' }), sample, 'm1', schema).includes('never copy real exam papers'));
   assert.ok(!unitPrompt(settings({ purpose: 'understand' }), sample, 'm1', schema).includes('never copy real exam papers'));
 });
+
+test('lessons open with a problem, ask for self-explanation and look back at earlier lessons', () => {
+  const prompt = unitPrompt(settings(), sample, sample.modules[0]!.id, schema);
+  assert.match(prompt, /Open with a concrete problem, puzzle or everyday question/);
+  assert.match(prompt, /\*\*Your turn to explain:\*\*/);
+  assert.match(prompt, /one question of every lesson quiz looks back/);
+  assert.match(prompt, /"skillId" set to that earlier lesson's id/);
+  assert.match(prompt, /every lesson quiz has one look-back question/);
+  // Too few questions to spare one for looking back: no rule, no check.
+  const tiny = unitPrompt(settings({ questionsPerLesson: 2 }), sample, sample.modules[0]!.id, schema);
+  assert.doesNotMatch(tiny, /looks back/);
+  assert.doesNotMatch(tiny, /look-back question/);
+});
+
+test('each explanation style changes how the lessons are written', () => {
+  const texts = (['steps', 'examples', 'visual', 'questions'] as const).map((style) => unitPrompt(settings({ style }), sample, sample.modules[0]!.id, schema));
+  assert.match(texts[0]!, /Explain step by step/);
+  assert.match(texts[1]!, /Examples first/);
+  assert.match(texts[2]!, /Drawing first/);
+  assert.match(texts[3]!, /Question-led/);
+  assert.equal(new Set(texts).size, 4);
+  // A drawing-led course gets the diagram rule even with the diagram extra off.
+  const visual = unitPrompt(settings({ style: 'visual', extras: { ...defaultSettings().extras, diagrams: false } }), sample, sample.modules[0]!.id, schema);
+  assert.match(visual, /add a "diagram" block you draw yourself as SVG/);
+});
+
+test('diagrams, pictures and videos are asked for in a way the app can check', () => {
+  const on = unitPrompt(settings({ extras: { ...defaultSettings().extras, diagrams: true, images: true, videos: true } }), sample, sample.modules[0]!.id, schema);
+  assert.match(on, /"diagram" block you draw yourself as SVG/);
+  assert.match(on, /the palette words for colours/);
+  assert.match(on, /Wikimedia Commons/);
+  assert.match(on, /"searchTerm" for YouTube/);
+  assert.doesNotMatch(on, /CrashCourse/, 'no more channel names that invite made-up links');
+  assert.match(on, /Every "diagram" and "image" has an "alt"/);
+  // The schema the prompt carries documents the diagram block and the video search.
+  assert.match(on, /"type": "diagram", "svg"/);
+  assert.match(on, /"type": "video", "searchTerm"/);
+
+  const off = unitPrompt(settings({ extras: { ...defaultSettings().extras, diagrams: false, images: false, videos: false } }), sample, sample.modules[0]!.id, schema);
+  assert.doesNotMatch(off, /add a "diagram" block/);
+  assert.match(off, /```mermaid/);
+  assert.match(off, /No "video" blocks/);
+});
+
+test('the review prompt checks diagrams, alt text and video links', () => {
+  const prompt = checkPrompt(sample, sample.modules[0]!.id);
+  assert.match(prompt, /Does every "diagram" show what the text says/);
+  assert.match(prompt, /may keep its "searchTerm" instead of a "url"/);
+});
+
+test('the explanation style survives saving and presets set a sensible one', () => {
+  assert.equal(defaultSettings().style, 'steps');
+  assert.equal(normalizeSettings({ style: 'visual' }).style, 'visual');
+  assert.equal(normalizeSettings({ style: 'shouting' }).style, 'steps');
+  // Settings saved before the style existed still load.
+  assert.equal(normalizeSettings({ topic: 'x', extras: { images: true } }).style, 'steps');
+  assert.equal(normalizeSettings({ extras: {} }).extras.diagrams, true);
+  assert.equal(applyPreset(defaultSettings(), 'maths').style, 'examples');
+  assert.equal(applyPreset(defaultSettings(), 'understand').style, 'questions');
+  assert.equal(applyPreset(defaultSettings(), 'chess').extras.diagrams, false);
+});
+
+test('a lesson written to the new prompt imports, look-back question and diagram included', () => {
+  const course = {
+    schemaVersion: 2,
+    id: 'photo',
+    title: 'Photosynthesis',
+    modules: [
+      {
+        id: 'm1',
+        title: 'Plants',
+        lessons: [
+          { id: 'm1-l1', title: 'Inputs', blocks: [{ id: 'm1-l1-b1', type: 'quiz', questions: [{ id: 'q-m1-l1-1', kind: 'true-false', prompt: 'Plants need light.', answer: true, explanation: 'x', hint: 'y' }] }] },
+          {
+            id: 'm1-l2',
+            title: 'Chloroplast',
+            blocks: [
+              { id: 'm1-l2-b1', type: 'diagram', svg: '<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="soft" stroke="ink"/></svg>', alt: 'A chloroplast' },
+              { id: 'm1-l2-b2', type: 'video', searchTerm: 'light reactions animation', title: 'An animation of the light reactions' },
+              { id: 'm1-l2-b3', type: 'quiz', questions: [{ id: 'q-m1-l2-1', kind: 'true-false', prompt: 'Plants give off oxygen.', answer: true, skillId: 'm1-l1', explanation: 'x', hint: 'y' }] }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+  const result = analyzeImport(JSON.stringify(course));
+  assert.equal(result.kind, 'course', JSON.stringify(result));
+});
