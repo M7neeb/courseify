@@ -22,7 +22,7 @@ async function storedSettings(page: Page): Promise<Record<string, unknown>> {
 test('the section menu leads to each section', async ({ page }) => {
   await page.goto('./#/settings');
   const menu = page.getByRole('navigation', { name: 'Settings sections' });
-  await expect(menu.getByRole('button')).toHaveCount(9);
+  await expect(menu.getByRole('button')).toHaveCount(8);
   await menu.getByRole('button', { name: 'Your data' }).click();
   await expect(page.locator('#settings-data')).toBeInViewport();
   await expect(page.locator('#settings-data legend')).toBeFocused();
@@ -82,7 +82,10 @@ test('settings saved under an old theme name still open, in the theme that repla
 
 test('older releases are folded away in What\'s new', async ({ page }) => {
   await page.goto('./#/settings');
+  // The version number leads to the release notes.
+  await page.getByRole('button', { name: /^Version / }).click();
   const section = page.locator('#settings-whats-new');
+  await expect(section).toBeInViewport();
   await expect(section.locator(':scope > .changelog > li')).toHaveCount(1);
   const older = section.locator('details.cf-changelog-older');
   await expect(older).not.toHaveAttribute('open', '');

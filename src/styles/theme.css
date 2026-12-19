@@ -1721,11 +1721,11 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
   margin-inline: calc(var(--space-2) * -1); padding: var(--space-2);
   background: var(--bg); border-bottom: 1px solid var(--line);
 }
-.cf-settings-nav ul { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.cf-settings-nav ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .cf-settings-nav ul::-webkit-scrollbar { display: none; }
 .cf-settings-nav button {
-  flex: none; padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-ctl);
-  background: none; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  flex: none; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-ctl);
+  background: none; color: var(--muted); font: inherit; font-size: 0.87rem; font-weight: 600; white-space: nowrap; cursor: pointer;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .cf-settings-nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -1743,3 +1743,4 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 @media (max-width: 699px) {
   .cf-settings-nav ul { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
 }
+.cf-version-link { color: var(--muted); font-weight: 400; }

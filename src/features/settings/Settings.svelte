@@ -56,8 +56,7 @@
           ['motivation', 'settings.motivation'],
           ['courses', 'settings.courseSection'],
           ['library', 'settings.library'],
-          ['data', 'settings.data'],
-          ['whats-new', 'settings.whatsNew']
+          ['data', 'settings.data']
         ]) as [string, string][]
   );
   let activeSection = $state('');
@@ -179,7 +178,11 @@
     <span class="cf-save-state" class:failed={app.settingsSave.status === 'failed'} role="status" aria-live="polite">
       {#if app.settingsSave.status === 'failed'}{t('settings.saveFailed')}{:else if savedVisible}{t('settings.saved')}{/if}
     </span>
-    <span class="muted small">{t('settings.version', { version: VERSION })}</span>
+    {#if scope}
+      <span class="muted small">{t('settings.version', { version: VERSION })}</span>
+    {:else}
+      <button type="button" class="link small cf-version-link" onclick={() => jumpTo('whats-new')}>{t('settings.version', { version: VERSION })}</button>
+    {/if}
   </div>
 
   <nav class="cf-settings-nav" aria-label={t('settings.sections')}>
