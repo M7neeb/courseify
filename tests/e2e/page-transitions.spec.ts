@@ -70,7 +70,11 @@ test('a tap while the new page is still sliding in is not lost', async ({ page }
   await page.getByRole('button', { name: 'Circuits', exact: true }).first().click();
   const link = page.locator('.cf-breadcrumb a[href="#/home"]');
   await expect(link).toBeAttached();
-  expect(await page.evaluate(() => document.getAnimations().some((a) => String((a.effect as KeyframeEffect | null)?.pseudoElement ?? '').startsWith('::view-transition')))).toBe(true);
+  // The new page is in the document a frame or two before the browser starts the slide, so wait
+  // for the slide itself; a single look straight after the link appeared could land in that gap.
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().some((a) => String((a.effect as KeyframeEffect | null)?.pseudoElement ?? '').startsWith('::view-transition'))))
+    .toBe(true);
   const box = (await link.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(/#\/home$/);
