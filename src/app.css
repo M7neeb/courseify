@@ -116,6 +116,9 @@ h1 { font-size: 1.85rem; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.05rem; }
 p { margin: 0 0 0.85em; }
+/* Titles, goals and answer options in a right-to-left language (an Urdu course) start on the right.
+   Lesson text sets its own direction per block (core/markdown.ts). */
+:where(h1, h2, h3, h4, p, li, label, legend, figcaption, summary, .option-text):not(.prose *) { unicode-bidi: plaintext; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-ctl); }

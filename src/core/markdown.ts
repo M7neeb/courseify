@@ -1,6 +1,7 @@
 import { marked, type TokenizerAndRendererExtension } from 'marked';
 import DOMPurify from 'dompurify';
 import katex from 'katex';
+import { mostlyRightToLeft } from './direction.ts';
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -50,11 +51,19 @@ const mathInline: TokenizerAndRendererExtension = {
 
 marked.use({ extensions: [mathBlock, mathInline] });
 
+// A block written mostly in a right-to-left script (an Urdu course) is set right to left, so its
+// bullets, quote bar and table columns move too; a German example line inside it keeps left to right.
+// Rows of a list, quote or table follow their parent.
+const OWN_DIRECTION = new Set(['P', 'UL', 'OL', 'DL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE']);
+const SETS_DIRECTION = new Set(['LI', 'BLOCKQUOTE', 'DD', 'DT', 'TD', 'TH']);
 // Course text is untrusted input (a generated file, or one someone shared), so it is never trusted as HTML.
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (node.tagName === 'A') {
     node.setAttribute('target', '_blank');
     node.setAttribute('rel', 'noopener noreferrer');
+  }
+  if (OWN_DIRECTION.has(node.tagName) && !SETS_DIRECTION.has(node.parentElement?.tagName ?? '') && !node.hasAttribute('dir') && mostlyRightToLeft(node.textContent ?? '')) {
+    node.setAttribute('dir', 'rtl');
   }
 });
 
