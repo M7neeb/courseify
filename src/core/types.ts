@@ -309,6 +309,8 @@ export interface ReviewCard {
   confidentMiss?: boolean;
   /** Separate days the day's first answer was right without a hint. Optional: older cards have none. */
   daysRight?: number;
+  /** Separate days in a row the day's first answer was right; a miss starts it again. Optional: older cards have none. */
+  streak?: number;
 }
 
 /** One graded attempt in the persistent mistake log. Entries with `correct: false` are mistakes. */

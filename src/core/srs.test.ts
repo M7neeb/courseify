@@ -20,7 +20,6 @@ import {
   todayQueue,
   interleaveSkills,
   slippingSkills,
-  SLIP_RECOVERED_DAYS,
   SLIP_LAPSES,
   type DueCard
 } from './srs.ts';
@@ -361,18 +360,27 @@ test('today\'s cards are mixed so one lesson does not come twice in a row, keepi
   assert.equal(todayQueue(cards, 0, 20).cards[0]?.questionId, 'a1');
 });
 
-test('a slipping question drops off the list once it is held firmly again', () => {
+test('a slipping question drops off the list after three right days in a row, not after one', () => {
   const c = course('c1', 2, 2);
-  const base = scheduleCard(undefined, 'x', 'l1', right, NOW);
-  const cards = {
-    shaky: { ...base, questionId: 'shaky', skillId: 'l1', lapses: SLIP_LAPSES, state: 3, stability: 2 },
-    firm: { ...base, questionId: 'firm', skillId: 'l2', lapses: SLIP_LAPSES + 1, state: 2, stability: SLIP_RECOVERED_DAYS },
-    almost: { ...base, questionId: 'almost', skillId: 'l2', lapses: SLIP_LAPSES, state: 2, stability: SLIP_RECOVERED_DAYS - 1 }
-  };
-  const mastery = { c1: { courseId: 'c1', skills: {}, mistakes: [], updatedAt: NOW.toISOString(), cards } };
-  const list = slippingSkills([c], mastery, () => true);
-
-  assert.deepEqual(list.flatMap((s) => s.questionIds).sort(), ['almost', 'shaky']);
+  const at = (days: number) => new Date(NOW.getTime() + days * 86_400_000);
+  let card: ReviewCard = { ...scheduleCard(undefined, 'q', 'l1', right, NOW), lapses: SLIP_LAPSES };
+  const listed = () =>
+    slippingSkills([c], { c1: { courseId: 'c1', skills: {}, mistakes: [], updatedAt: NOW.toISOString(), cards: { q: card } } }, () => true).length === 1;
+  const answer = (days: number, correct: boolean) => (card = scheduleCard(card, 'q', 'l1', { correct, usedHint: false }, at(days)));
+  // A card saved before the run was counted has none, so it stays listed.
+  delete card.streak;
+  assert.ok(listed());
+  answer(30, true);
+  assert.ok(listed(), 'one right answer, even after a long gap, is not enough');
+  answer(31, true);
+  answer(32, false);
+  assert.equal(card.streak, 0, 'a miss starts the run again');
+  answer(33, true);
+  answer(34, true);
+  answer(34, true);
+  assert.ok(listed(), 'a second answer on the same day does not count');
+  answer(35, true);
+  assert.ok(!listed());
 });
 
 test('questions forgotten again and again are listed by lesson as slipping', () => {
