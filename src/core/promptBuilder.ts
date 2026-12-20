@@ -949,6 +949,72 @@ export function checkPrompt(course: Course, target: string): string {
   ]);
 }
 
+/**
+ * Brings a unit written to an older prompt up to the current lesson standard. Progress, notes and
+ * review history hang on the lesson, block and question ids, so the reply must keep every one of
+ * them; new blocks and questions get new ids. The reply is the unit in its import shape.
+ */
+export function upgradePrompt(s: PromptSettings, course: Course, moduleId: string, schema: string): string {
+  const index = course.modules.findIndex((m) => m.id === moduleId);
+  const unit = course.modules[index];
+  if (!unit || unit.lessons.every((l) => l.blocks.length === 0)) return '';
+  const e = s.extras;
+  const languages = (course.languages && course.languages.length > 0 ? course.languages : [course.language ?? 'en']).map(languageName);
+  const earlier = course.modules.slice(0, index).flatMap((m) => m.lessons.map((l) => `${l.id} (${l.title})`));
+  const firstLesson = unit.lessons[0]?.id ?? `${unit.id}-l1`;
+  return join([
+    `You are an experienced teacher and course designer. The unit below, "${unit.title}" of the course "${course.title}", was written some time ago. Bring it up to the standard described here so it teaches better. A student is already studying this course.`,
+    section(
+      'Keep (important)',
+      list([
+        'Keep EVERY existing id exactly as it is: the unit id, every lesson id, every block id and every question id. The student\'s progress, notes and review history are tied to them. Never reuse an old id for something new.',
+        'Keep correct content. Improve it, add to it, fix what is wrong, but do not drop explanations, questions or examples that work.',
+        `New blocks and questions get new ids in the same style that are not used anywhere in the unit (for example "${firstLesson}-diagram-1" or "${firstLesson}-q9").`,
+        `Keep the language of the content (${languages.join(' and ')}). Where the unit has "i18n" translations, give everything you add the same translations.`
+      ])
+    ),
+    section(
+      'Bring every lesson up to this standard',
+      list([
+        'The explanation opens with a concrete problem, puzzle or everyday question that the lesson lets the learner answer, then says in one sentence why it matters. Rewrite an opening like "In this lesson we will ..." into that.',
+        STYLE_TEXT[s.style],
+        e.diagrams || s.style === 'visual'
+          ? 'Where a picture carries structure the words cannot (the parts of a thing, a process or cycle, a comparison, a layout), add a "diagram" block you draw yourself as SVG (see the schema), right next to the text it explains: labels inside the drawing, the palette words for colours, "accent" only for the one part the text is about, and an "alt" that says what it shows. At most 2 per lesson, none just for decoration. Replace any ASCII art with a diagram or a ```mermaid block.'
+          : 'Replace any ASCII art with a ```mermaid code block (flowchart, erDiagram, sequenceDiagram or timeline).',
+        e.examples
+          ? 'In each "example" block, at the step where beginners usually go wrong, add a line starting "**Your turn to explain:**" that asks why this step is done this way, with the reason in the next line. A lesson that teaches a method and has no worked example gets one.'
+          : '',
+        'The "keypoint" callout has 2-4 "- " bullets, each one complete, checkable idea in one short sentence. Add the callout where it is missing.',
+        e.mistakes ? 'Each lesson has a "warning" callout with the most common mistake, why people make it and how to avoid it. Add it where it is missing.' : '',
+        e.warmup
+          ? 'A lesson without a warm-up gets a "quiz" block with "pretest": true at the very start: 2 quick questions about the core idea that a smart guess can answer, each with a short explanation.'
+          : '',
+        'Every "image" and "diagram" has an "alt" that says what the learner should notice. An "image" whose "url" you are not certain is real gets "url": null and a precise English "searchTerm" for Wikimedia Commons instead.',
+        e.videos
+          ? 'Every "video" block with a YouTube "url" you are not completely certain exists loses the "url" and gets a precise "searchTerm" and a "title" saying what to look for. The app opens a YouTube search for it.'
+          : 'Remove "video" blocks whose "url" you are not completely certain exists.',
+        s.questionsPerLesson >= 3
+          ? `From the second lesson on, each lesson quiz gets one look-back question (a new question added to it) that asks again, in a new way, about an earlier lesson${earlier.length > 0 ? ' of this unit or an earlier unit' : ' of this unit'}, with "skillId" set to that lesson's id. Pick what is most likely forgotten or mixed up with today's idea.${earlier.length > 0 ? ` Earlier lessons: ${earlier.slice(-12).join(', ')}.` : ''}`
+          : '',
+        'Option-based questions (multiple-choice, multi-select) have "rationales": one short line for every option. Every question has an "explanation" that says why the answer is right and why the tempting wrong answer is wrong, and a "hint" that does not give it away.',
+        'While you are at it, check every fact and every marked answer, and fix anything wrong.'
+      ])
+    ),
+    unit.glossary && unit.glossary.length > 0
+      ? ''
+      : section('Glossary', list(['The unit has no "glossary" yet: add one with its 4-10 key terms, each with "term", a one-sentence "definition" and, where people use them, "aliases". Use each term exactly as it appears in the lesson text.'])),
+    section(
+      'Reply',
+      list([
+        'First a short list of what you changed (at most 10 lines).',
+        'Then the complete improved unit as JSON in ONE ```json code block, in exactly the same shape as below ({"courseId": ..., "module": ...}), so it can be imported again.'
+      ])
+    ),
+    section('Schema (follow exactly)', schemaFor(s, schema)),
+    '```json\n' + JSON.stringify({ courseId: course.id, module: unit }, null, 2) + '\n```'
+  ]);
+}
+
 /** Tips shown next to the prompt for the chosen chat tool. Keys into the i18n file. */
 export function toolTipKeys(tool: ChatTool): string[] {
   const common = ['create.tip.newChat', 'create.tip.cutOff'];

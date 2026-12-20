@@ -921,6 +921,11 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-challenge-points { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
 .cf-challenge-points li { margin-bottom: 0.3rem; }
 .cf-unit-prompt-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+@media (max-width: 560px) {
+  .cf-unit-prompts li { flex-wrap: wrap; }
+  .cf-unit-prompt-text { flex-basis: calc(100% - 40px); }
+  .cf-unit-prompt-actions { flex-basis: 100%; justify-content: flex-start; padding-left: 36px; }
+}
 
 /* Reading options (Settings > Reading). */
 [data-reading-font='hyperlegible'] .lesson-content,

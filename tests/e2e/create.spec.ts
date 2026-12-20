@@ -135,6 +135,27 @@ test('continue a course lists a prompt for every unit and the final exam', async
   await expect(page.locator('.cf-unit-prompts')).toContainText('Final exam');
 });
 
+test('Improve copies a prompt that carries the written unit and asks to keep its ids', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard reading needs Chromium');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles(sampleCourse);
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported “Networking basics”.')).toBeVisible();
+
+  await page.goto('./#/prompt');
+  await page.getByRole('button', { name: 'Continue a course' }).click();
+  // Located by place, since its name changes to "Copied".
+  const improve = page.locator('.cf-unit-prompts li').first().locator('.cf-unit-prompt-actions button').nth(1);
+  await expect(improve).toHaveText('Improve');
+  await improve.click();
+  await expect(improve).toHaveText('Copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Keep EVERY existing id exactly as it is');
+  expect(copied).toContain('"courseId": "networking-basics"');
+  expect(copied).toContain('"module": {');
+});
+
 test('importing an outline shows its empty units and leads to the prompt for the first one', async ({ page }) => {
   const outline = {
     schemaVersion: 2,

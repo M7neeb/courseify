@@ -20,6 +20,7 @@
     singlePrompt,
     toolTipKeys,
     unitPrompt,
+    upgradePrompt,
     unitStatus,
     type Extras,
     type Preset,
@@ -657,6 +658,7 @@
       </div>
       <p class="cf-muted cf-small">{savedForCourse ? t('create.savedSettings') : t('create.currentSettings')} {t('create.continue.help')}</p>
       <p class="cf-muted cf-small">{t('create.checkHelp')}</p>
+      <p class="cf-muted cf-small">{t('create.improveHelp')}</p>
 
       {#if course}
         <ul class="cf-unit-prompts">
@@ -676,6 +678,14 @@
                     onclick={() => course && copy('check-' + unit.moduleId, checkPrompt(course, unit.moduleId))}
                   >
                     {copiedKey === 'check-' + unit.moduleId ? t('create.copied') : t('create.check')}
+                  </button>
+                  <button
+                    type="button"
+                    class="cf-btn cf-btn-small cf-btn-secondary"
+                    title={t('create.improveHint')}
+                    onclick={() => course && copy('improve-' + unit.moduleId, upgradePrompt(unitSettings, course, unit.moduleId, schema))}
+                  >
+                    {copiedKey === 'improve-' + unit.moduleId ? t('create.copied') : t('create.improve')}
                   </button>
                 {/if}
                 <button

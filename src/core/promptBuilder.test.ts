@@ -17,9 +17,10 @@ import {
   toolTipKeys,
   unitPrompt,
   unitStatus,
+  upgradePrompt,
   type PromptSettings
 } from './promptBuilder.ts';
-import { analyzeImport } from './import.ts';
+import { analyzeImport, applyModule } from './import.ts';
 import en from '../i18n/en.json' with { type: 'json' };
 import type { Course } from './types.ts';
 
@@ -389,4 +390,43 @@ test('a lesson written to the new prompt imports, look-back question and diagram
   };
   const result = analyzeImport(JSON.stringify(course));
   assert.equal(result.kind, 'course', JSON.stringify(result));
+});
+
+test('the improve prompt hands over the unit, keeps every id and round-trips through the importer', () => {
+  const s = defaultSettings();
+  const unit = sample.modules[0]!;
+  const prompt = upgradePrompt(s, sample, unit.id, schema);
+  assert.ok(prompt.includes('Keep EVERY existing id exactly as it is'));
+  assert.ok(prompt.includes('"diagram" block'));
+  assert.ok(prompt.includes('**Your turn to explain:**'));
+  assert.ok(prompt.includes('"searchTerm"'));
+  assert.ok(prompt.includes('look-back question'));
+  assert.ok(prompt.includes(schema.trim().slice(0, 80)), 'the schema goes with it');
+  const json = prompt.slice(prompt.lastIndexOf('```json') + 7, prompt.lastIndexOf('```'));
+  const payload = JSON.parse(json);
+  assert.equal(payload.courseId, sample.id);
+  assert.deepEqual(payload.module, unit);
+  const analysis = analyzeImport('```json\n' + json + '\n```');
+  assert.equal(analysis.kind, 'module');
+  // Importing the reply replaces the unit in place: same lessons, same place in the course.
+  const merged = applyModule(sample, (analysis as { module: typeof unit }).module);
+  assert.ok(merged.ok);
+  assert.deepEqual(merged.course!.modules.map((m) => m.id), sample.modules.map((m) => m.id));
+  assert.deepEqual(merged.course!.modules[0]!.lessons.map((l) => l.id), unit.lessons.map((l) => l.id));
+});
+
+test('the improve prompt follows the builder settings and skips units with nothing written', () => {
+  const s = defaultSettings();
+  const off = { ...s, style: 'steps' as const, questionsPerLesson: 2, extras: { ...s.extras, diagrams: false, videos: false, examples: false, warmup: false } };
+  const prompt = upgradePrompt(off, sample, sample.modules[0]!.id, schema);
+  assert.ok(!prompt.includes('draw yourself as SVG'));
+  assert.ok(!prompt.includes('Your turn to explain'));
+  assert.ok(!prompt.includes('look-back question'));
+  assert.ok(!prompt.includes('"pretest": true at the very start'));
+  assert.ok(prompt.includes('Remove "video" blocks'));
+  const empty: Course = { ...sample, modules: [{ id: 'm9', title: 'Empty', lessons: [{ id: 'm9-l1', title: 'x', blocks: [] }] }] };
+  assert.equal(upgradePrompt(s, empty, 'm9', schema), '');
+  assert.equal(upgradePrompt(s, sample, 'nope', schema), '');
+  const withGlossary: Course = { ...sample, modules: sample.modules.map((m, i) => (i === 0 ? { ...m, glossary: [{ term: 'x', definition: 'y' }] } : m)) };
+  assert.ok(!upgradePrompt(s, withGlossary, sample.modules[0]!.id, schema).includes('has no "glossary" yet'));
 });
