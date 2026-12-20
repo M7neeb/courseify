@@ -466,6 +466,8 @@ export interface Settings {
   recallFirst: boolean;
   /** Show the guess-first warm-up questions at the start of lessons. */
   showWarmups: boolean;
+  /** Start a lesson with a couple of due questions from earlier lessons. */
+  lessonRecall: boolean;
   /** After a right answer to a concept question, ask "Why?" in the learner's own words first. */
   askWhy: boolean;
   /** Show the brain dump and "explain it simply" card at the end of lessons and units. */
@@ -515,6 +517,7 @@ export type CourseSettingKey =
   | 'askConfidence'
   | 'recallFirst'
   | 'showWarmups'
+  | 'lessonRecall'
   | 'askWhy'
   | 'showReflect'
   | 'allowHints'

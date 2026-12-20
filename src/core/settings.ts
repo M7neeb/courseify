@@ -31,6 +31,7 @@ export function defaultSettings(): Settings {
     desiredRetention: 0.9,
     recallFirst: false,
     showWarmups: true,
+    lessonRecall: true,
     askWhy: true,
     showReflect: true,
     allowHints: true,
@@ -56,13 +57,13 @@ export type StudyStyle = 'balanced' | 'exam' | 'deep' | 'relaxed';
 
 export const STUDY_STYLES: Record<StudyStyle, Partial<Settings>> = {
   // What the research supports for most learners.
-  balanced: { desiredRetention: 0.9, dailyReviewLimit: 20, askConfidence: true, recallFirst: false, showWarmups: true, showReflect: true, allowHints: true, interleavePractice: true },
+  balanced: { desiredRetention: 0.9, dailyReviewLimit: 20, askConfidence: true, recallFirst: false, showWarmups: true, lessonRecall: true, showReflect: true, allowHints: true, interleavePractice: true },
   // Remember as much as possible before an exam: more reviews, harder recall, no hints.
-  exam: { desiredRetention: 0.95, dailyReviewLimit: 50, askConfidence: true, recallFirst: true, showWarmups: true, showReflect: true, allowHints: false, interleavePractice: true },
+  exam: { desiredRetention: 0.95, dailyReviewLimit: 50, askConfidence: true, recallFirst: true, showWarmups: true, lessonRecall: true, showReflect: true, allowHints: false, interleavePractice: true },
   // Understanding first: explain and brain-dump everything, mix topics.
-  deep: { desiredRetention: 0.9, dailyReviewLimit: 30, askConfidence: true, recallFirst: true, showWarmups: true, showReflect: true, allowHints: true, interleavePractice: true },
+  deep: { desiredRetention: 0.9, dailyReviewLimit: 30, askConfidence: true, recallFirst: true, showWarmups: true, lessonRecall: true, showReflect: true, allowHints: true, interleavePractice: true },
   // Light and low-pressure: fewer reviews, fewer extra steps.
-  relaxed: { desiredRetention: 0.85, dailyReviewLimit: 10, askConfidence: false, recallFirst: false, showWarmups: false, showReflect: false, allowHints: true, interleavePractice: false }
+  relaxed: { desiredRetention: 0.85, dailyReviewLimit: 10, askConfidence: false, recallFirst: false, showWarmups: false, lessonRecall: false, showReflect: false, allowHints: true, interleavePractice: false }
 };
 
 /**
@@ -118,7 +119,7 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.desiredRetention === 'number' && Number.isFinite(s.desiredRetention)) {
     out.desiredRetention = Math.min(0.95, Math.max(0.8, Math.round(s.desiredRetention * 100) / 100));
   }
-  for (const key of ['recallFirst', 'showWarmups', 'askWhy', 'showReflect', 'allowHints', 'acceptTypos', 'interleavePractice', 'celebrations', 'sounds', 'glossaryTerms'] as const) {
+  for (const key of ['recallFirst', 'showWarmups', 'lessonRecall', 'askWhy', 'showReflect', 'allowHints', 'acceptTypos', 'interleavePractice', 'celebrations', 'sounds', 'glossaryTerms'] as const) {
     if (typeof s[key] === 'boolean') out[key] = s[key] as boolean;
   }
   if (typeof s.habitCue === 'string') out.habitCue = s.habitCue.slice(0, 80);
@@ -144,6 +145,7 @@ export const COURSE_SETTING_KEYS: readonly CourseSettingKey[] = [
   'askConfidence',
   'recallFirst',
   'showWarmups',
+  'lessonRecall',
   'askWhy',
   'showReflect',
   'allowHints',

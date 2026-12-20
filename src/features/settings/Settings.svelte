@@ -412,6 +412,12 @@
     {@render mark('showWarmups')}
     <p class="muted small cf-hint">{t('settings.showWarmupsHint')}</p>
     <label class="check">
+      <input type="checkbox" checked={s.lessonRecall} onchange={(e) => set({ lessonRecall: e.currentTarget.checked })} />
+      {t('settings.lessonRecall')}
+    </label>
+    {@render mark('lessonRecall')}
+    <p class="muted small cf-hint">{t('settings.lessonRecallHint')}</p>
+    <label class="check">
       <input type="checkbox" checked={s.askWhy} onchange={(e) => set({ askWhy: e.currentTarget.checked })} />
       {t('settings.askWhy')}
     </label>

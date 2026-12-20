@@ -20,8 +20,9 @@
   import { lessonDigest, lessonKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
   import { autoPretest } from '../../core/pretest.ts';
+  import { lessonRecall } from '../../core/recall.ts';
   import { lessonQuestionCount, readingMinutes, shows } from '../../core/layout.ts';
-  import type { BlockContext, MasteryTier } from '../../core/types.ts';
+  import type { Block, BlockContext, MasteryTier, Question } from '../../core/types.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import UnknownBlock from '../../blocks/unknown/UnknownBlock.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
@@ -58,6 +59,26 @@
   const cs = $derived(courseSettings(courseId));
   // Guess-first warm-up made from the lesson's own questions when the lesson has none of its own.
   const warmup = $derived(current && current.kind === 'lesson' && cs.showWarmups ? autoPretest(current.id, current.blocks) : null);
+
+  // Due questions from earlier lessons, picked once when the lesson opens: answering one makes it
+  // no longer due, and the set must not shrink while the learner is in it.
+  let recall = $state.raw<{ lessonId: string; questions: Question[] } | null>(null);
+  $effect(() => {
+    const id = current?.kind === 'lesson' ? current.id : undefined;
+    const on = cs.lessonRecall;
+    untrack(() => {
+      const c = course;
+      const questions = id && on && c ? lessonRecall(c, app.mastery[courseId], id) : [];
+      recall = id && questions.length > 0 ? { lessonId: id, questions } : null;
+    });
+  });
+  const recallBlock = $derived<Block | null>(recall ? { id: 'recall-' + recall.lessonId, type: 'quiz', questions: recall.questions } : null);
+  // Answers here are reviews: they count for the question's own lesson, never complete this one.
+  const recallCtx = $derived(
+    recall
+      ? studyContext(courseId, { lessonId: 'review', itemKind: 'lesson', moduleId: null }, { freshRun: true, inTest: false, onSetContinue: () => (recall = null) })
+      : undefined
+  );
 
   function setLanguage(lang: Lang) {
     // A course that has its own language keeps the switch to itself.
@@ -325,6 +346,17 @@
     <div class="cf-read-line" class:by-script={readByScript} style:--read={readByScript ? read : undefined} aria-hidden="true"></div>
     <article class="cf-lesson">
       <div class="lesson-content">
+        {#if recallBlock && recallCtx}
+          {@const RecallRenderer = getBlockRenderer('quiz')}
+          <section class="cf-recall" aria-labelledby="recall-title">
+            <div class="cf-recall-head">
+              <h2 id="recall-title">{t('player.recallTitle')}</h2>
+              <button type="button" class="cf-link" onclick={() => (recall = null)}>{t('player.recallHide')}</button>
+            </div>
+            <p class="cf-muted cf-small">{t('player.recallHint')}</p>
+            {#key recallBlock.id}{#if RecallRenderer}<RecallRenderer block={recallBlock} ctx={recallCtx} />{/if}{/key}
+          </section>
+        {/if}
         {#if warmup && ctx}
           {@const WarmupRenderer = getBlockRenderer(warmup.type)}
           {#if WarmupRenderer}<WarmupRenderer block={warmup} {ctx} />{/if}

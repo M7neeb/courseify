@@ -1807,3 +1807,10 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-video-search { display: grid; gap: 10px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 .cf-video-search .video-title { margin: 0; }
 .cf-video-search-note { margin: 0; color: var(--muted); }
+
+/* ---------- spaced recall at the start of a lesson ---------- */
+.cf-recall { margin: 0 0 var(--space-5); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.cf-recall-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.cf-recall-head h2 { margin: 0; font-size: 1.1rem; }
+.cf-recall > p { margin: var(--space-1) 0 var(--space-3); }
+.cf-recall .block { margin-bottom: 0; }
