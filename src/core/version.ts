@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.39.0';
+export const VERSION = '1.40.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.40.0',
+    date: '2026-12-20',
+    changes: [
+      'A lesson now starts with up to two questions from earlier lessons that are due again. Answering them counts as part of today\'s review. "Skip to the lesson" hides them, and Settings can turn them off.',
+      'Continue a course has an "Improve" button for each written unit. It copies a prompt that brings an older unit up to the new lesson standard: drawings, a look-back question in every quiz, picture descriptions and video searches. Your progress stays, because every lesson and question keeps its id.',
+      '"Keeps slipping" on Review can copy a prompt that rewrites those questions. It tells the chat what you answered instead, so the new explanation goes straight at the mix-up. Import the reply and the questions keep their review history.',
+      'A question now leaves "Keeps slipping" once you have answered it right on three days in a row. Before, it stayed on the list for good.'
+    ]
+  },
   {
     version: '1.39.0',
     date: '2026-12-19',
