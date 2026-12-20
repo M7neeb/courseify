@@ -73,18 +73,22 @@ async function winMinesweeper(page: Page) {
   const again = page.getByTestId('mines-result').getByRole('button', { name: 'New game' });
   if (await again.isVisible()) await again.click();
   await page.locator('[data-i="40"]').click();
-  const mines = new Set<number>(
-    await page.evaluate(
+  const savedBoard = () =>
+    page.evaluate(
       () =>
-        new Promise<number[]>((done) => {
+        new Promise<{ mines: number[]; open: boolean[] } | null>((done) => {
           const req = indexedDB.open('course-app');
           req.onsuccess = () => {
             const get = req.result.transaction('kv').objectStore('kv').get('chess');
-            get.onsuccess = () => done(get.result.arcade.mines.current.board.mines);
+            get.onsuccess = () => done(get.result?.arcade?.mines?.current?.board ?? null);
           };
         })
-    )
-  );
+    );
+  // The save after the first tap is not instant: wait for this board, not the last one or an empty one.
+  const fresh = (b: { mines: number[]; open: boolean[] } | null) =>
+    !!b && b.mines.length > 0 && b.open[40] === true && b.open.filter(Boolean).length < b.open.length - b.mines.length;
+  await expect.poll(async () => fresh(await savedBoard())).toBe(true);
+  const mines = new Set<number>((await savedBoard())!.mines);
   for (let i = 0; i < 81; i++) {
     if (mines.has(i)) continue;
     const cell = page.locator(`[data-i="${i}"]`);
