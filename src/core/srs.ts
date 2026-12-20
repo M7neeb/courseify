@@ -373,6 +373,8 @@ export function interleaveSkills(cards: DueCard[]): DueCard[] {
 
 /** Forgotten this often after being learned, a question is flagged as slipping. */
 export const SLIP_LAPSES = 4;
+/** Back in normal review with memory lasting this many days, a slipping question counts as learned again. */
+export const SLIP_RECOVERED_DAYS = 21;
 
 export interface SlippingSkill {
   courseId: string;
@@ -396,6 +398,8 @@ export function slippingSkills(
     const bySkill = new Map<string, ReviewCard[]>();
     for (const card of Object.values(mastery[course.id]?.cards ?? {})) {
       if (card.lapses < SLIP_LAPSES || !questionExists(course.id, card.questionId)) continue;
+      // Lapses never go down, so without this a question learned at last would stay listed forever.
+      if (card.state === 2 && card.stability >= SLIP_RECOVERED_DAYS) continue;
       const list = bySkill.get(card.skillId) ?? [];
       list.push(card);
       bySkill.set(card.skillId, list);

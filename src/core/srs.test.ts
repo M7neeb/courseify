@@ -20,6 +20,7 @@ import {
   todayQueue,
   interleaveSkills,
   slippingSkills,
+  SLIP_RECOVERED_DAYS,
   SLIP_LAPSES,
   type DueCard
 } from './srs.ts';
@@ -358,6 +359,20 @@ test('today\'s cards are mixed so one lesson does not come twice in a row, keepi
   assert.deepEqual(interleaveSkills([]), []);
   // The most urgent card still opens the session.
   assert.equal(todayQueue(cards, 0, 20).cards[0]?.questionId, 'a1');
+});
+
+test('a slipping question drops off the list once it is held firmly again', () => {
+  const c = course('c1', 2, 2);
+  const base = scheduleCard(undefined, 'x', 'l1', right, NOW);
+  const cards = {
+    shaky: { ...base, questionId: 'shaky', skillId: 'l1', lapses: SLIP_LAPSES, state: 3, stability: 2 },
+    firm: { ...base, questionId: 'firm', skillId: 'l2', lapses: SLIP_LAPSES + 1, state: 2, stability: SLIP_RECOVERED_DAYS },
+    almost: { ...base, questionId: 'almost', skillId: 'l2', lapses: SLIP_LAPSES, state: 2, stability: SLIP_RECOVERED_DAYS - 1 }
+  };
+  const mastery = { c1: { courseId: 'c1', skills: {}, mistakes: [], updatedAt: NOW.toISOString(), cards } };
+  const list = slippingSkills([c], mastery, () => true);
+
+  assert.deepEqual(list.flatMap((s) => s.questionIds).sort(), ['almost', 'shaky']);
 });
 
 test('questions forgotten again and again are listed by lesson as slipping', () => {
