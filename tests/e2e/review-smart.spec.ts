@@ -56,10 +56,10 @@ const backup = {
   ]
 };
 
-async function restore(page: Page) {
+async function restore(page: Page, data: object = backup) {
   await page.clock.setFixedTime(NOW);
   await page.goto('./#/import');
-  await page.locator('input[type="file"]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await page.locator('input[type="file"]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await expect(page.getByRole('main').getByText('Backup restored.')).toBeVisible();
@@ -101,4 +101,62 @@ test('one question per idea a day, lessons mixed, and slipping questions lead ba
   await slipping.getByRole('button', { name: 'Read the lesson again' }).click();
   await expect(page).toHaveURL(/#\/course\/smart\/l2/);
   expect(errors).toEqual([]);
+});
+
+// The learner answered "Mitochondria release energy" wrong twice before.
+const withWrongAnswers = {
+  ...backup,
+  mastery: [
+    {
+      ...backup.mastery[0]!,
+      mistakes: [
+        { questionId: 'q4', skillId: 'l2', moduleId: 'm1', given: false, correct: false, at: LONG_AGO },
+        { questionId: 'q4', skillId: 'l2', moduleId: 'm1', given: false, correct: false, at: LONG_AGO }
+      ]
+    }
+  ]
+};
+
+test('slipping questions can be rewritten in a chat, and the rewrite keeps their history', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard reading needs Chromium');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await restore(page, withWrongAnswers);
+  await page.goto('./#/review');
+
+  const slipping = page.getByRole('region', { name: 'Keeps slipping' });
+  await slipping.getByRole('button', { name: 'Copy a prompt to rewrite them' }).click();
+  await expect(slipping.getByRole('status')).toHaveText('Copied. Paste it into a chat, then import the reply.');
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain('Mitochondria release energy.');
+  expect(prompt).toContain('ATP carries energy.');
+  expect(prompt).toContain('Forgotten 5 times');
+  expect(prompt).toContain('What I answered instead: false');
+  expect(prompt).not.toContain('Cells can divide.');
+
+  // The chat's reply, imported like any other.
+  const reply = { courseId: 'smart', questions: [{ ...tf('q4', 'Mitochondria release energy.'), explanation: 'Think of a power station inside the cell.' }] };
+  await slipping.getByRole('button', { name: 'Go to Import' }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'reply.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(reply)) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('1 question(s) in "Smart review" are fixed.')).toBeVisible();
+
+  // Same id, so the question keeps its place on the list until it is learned.
+  await page.goto('./#/review');
+  await expect(page.getByRole('region', { name: 'Keeps slipping' }).getByRole('listitem')).toContainText('2 questions');
+});
+
+test('when copying is blocked, the rewrite prompt is shown for copying by hand', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) }, configurable: true });
+    document.execCommand = () => false;
+  });
+  await restore(page);
+  await page.goto('./#/review');
+  const slipping = page.getByRole('region', { name: 'Keeps slipping' });
+  await slipping.getByRole('button', { name: 'Copy a prompt to rewrite them' }).click();
+  const box = slipping.getByRole('textbox', { name: 'Copy a prompt to rewrite them' });
+  await expect(box).toBeVisible();
+  await expect(box).toHaveValue(/Mitochondria release energy\./);
+  await expect(box).toBeFocused();
+  expect(await box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBeGreaterThan(100);
 });

@@ -11,6 +11,8 @@
   import { studyContext } from '../../core/studyContext.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
+  import { slippingPrompt, slippingQuestions } from '../../core/reports.ts';
+  import { copyText } from '../../ui/clipboard.ts';
   import { t } from '../../i18n/i18n.ts';
 
   type Mode = 'list' | 'due' | 'mistakes';
@@ -32,6 +34,23 @@
   });
 
   const slipping = $derived(slippingSkills(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true));
+
+  // One rewrite prompt per course, since the reply is imported into one course.
+  const slippingCourses = $derived([...new Set(slipping.map((item) => item.courseId))]);
+  let promptCopied = $state<{ courseId: string; ok: boolean; text: string } | null>(null);
+
+  async function copySlipping(courseId: string) {
+    const course = getCourse(courseId);
+    if (!course) return;
+    const ids = slipping.filter((item) => item.courseId === courseId).flatMap((item) => item.questionIds);
+    const prompt = slippingPrompt(course, slippingQuestions(course, app.mastery[courseId], ids));
+    promptCopied = { courseId, ok: await copyText(prompt), text: prompt };
+  }
+
+  function selectAll(node: HTMLTextAreaElement) {
+    node.focus();
+    node.select();
+  }
 
   function lessonName(courseId: string, skillId: string): string {
     const course = getCourse(courseId);
@@ -189,6 +208,23 @@
             </li>
           {/each}
         </ul>
+        <div class="cf-slipping-rewrite">
+          <p class="cf-muted cf-small">{t('review.slippingPromptHint')}</p>
+          <div class="cf-actions">
+            {#each slippingCourses as courseId (courseId)}
+              <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => copySlipping(courseId)}>
+                {slippingCourses.length === 1 ? t('review.slippingPrompt') : t('review.slippingPromptFor', { course: courseName(courseId) })}
+              </button>
+            {/each}
+            <button type="button" class="cf-link" onclick={() => navigate({ name: 'import' })}>{t('create.toImport')}</button>
+          </div>
+          {#if promptCopied}
+            <p class="cf-small" role="status">{promptCopied.ok ? t('review.slippingCopied') : t('review.slippingCopyFailed')}</p>
+            {#if !promptCopied.ok}
+              <textarea class="cf-copy-fallback" readonly rows="8" use:selectAll aria-label={t('review.slippingPrompt')}>{promptCopied.text}</textarea>
+            {/if}
+          {/if}
+        </div>
       </section>
     {/if}
 

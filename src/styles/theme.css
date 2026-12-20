@@ -602,6 +602,9 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-slipping-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .cf-slipping-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .cf-slipping-name { display: grid; gap: 2px; min-width: 0; }
+.cf-slipping-rewrite { border-top: 1px solid var(--line); padding-top: 12px; }
+.cf-slipping-rewrite > p { margin: 0 0 8px; }
+.cf-slipping-rewrite .cf-actions { margin: 0; align-items: center; }
 .cf-review-group header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .cf-review-group h2 { margin: 0; font-size: 1.15rem; }
 .cf-review-group header .cf-btn { margin-left: auto; }
