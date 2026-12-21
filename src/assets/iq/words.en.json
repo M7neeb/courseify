@@ -1,0 +1,1188 @@
+[
+ {
+  "id": "en-p01",
+  "type": "analogy",
+  "prompt": "night : dark = day : ?",
+  "options": [
+   "light",
+   "moon",
+   "sleep",
+   "black",
+   "cold"
+  ],
+  "answer": 0,
+  "b": -2.5,
+  "reviewed": false,
+  "practice": true
+ },
+ {
+  "id": "en-a01",
+  "type": "analogy",
+  "prompt": "bird : fly = fish : ?",
+  "options": [
+   "swim",
+   "run",
+   "sing",
+   "climb",
+   "crawl"
+  ],
+  "answer": 0,
+  "b": -2.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-a02",
+  "type": "analogy",
+  "prompt": "hot : cold = up : ?",
+  "options": [
+   "down",
+   "high",
+   "top",
+   "over",
+   "warm"
+  ],
+  "answer": 0,
+  "b": -2.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-a03",
+  "type": "analogy",
+  "prompt": "puppy : dog = kitten : ?",
+  "options": [
+   "cat",
+   "mouse",
+   "cub",
+   "lamb",
+   "pet"
+  ],
+  "answer": 0,
+  "b": -2.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-a04",
+  "type": "analogy",
+  "prompt": "glove : hand = sock : ?",
+  "options": [
+   "foot",
+   "shoe",
+   "leg",
+   "knee",
+   "arm"
+  ],
+  "answer": 0,
+  "b": -2.1,
+  "reviewed": false
+ },
+ {
+  "id": "en-a05",
+  "type": "analogy",
+  "prompt": "day : night = summer : ?",
+  "options": [
+   "winter",
+   "spring",
+   "sun",
+   "hot",
+   "year"
+  ],
+  "answer": 0,
+  "b": -2.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a06",
+  "type": "analogy",
+  "prompt": "pen : write = knife : ?",
+  "options": [
+   "cut",
+   "fork",
+   "sharp",
+   "cook",
+   "eat"
+  ],
+  "answer": 0,
+  "b": -1.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-a07",
+  "type": "analogy",
+  "prompt": "big : small = fast : ?",
+  "options": [
+   "slow",
+   "quick",
+   "run",
+   "short",
+   "light"
+  ],
+  "answer": 0,
+  "b": -2.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a08",
+  "type": "analogy",
+  "prompt": "eye : see = ear : ?",
+  "options": [
+   "hear",
+   "sound",
+   "smell",
+   "head",
+   "touch"
+  ],
+  "answer": 0,
+  "b": -1.8,
+  "reviewed": false
+ },
+ {
+  "id": "en-a09",
+  "type": "analogy",
+  "prompt": "teacher : school = doctor : ?",
+  "options": [
+   "hospital",
+   "medicine",
+   "patient",
+   "nurse",
+   "illness"
+  ],
+  "answer": 0,
+  "b": -1.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-a10",
+  "type": "analogy",
+  "prompt": "bread : baker = house : ?",
+  "options": [
+   "builder",
+   "brick",
+   "home",
+   "roof",
+   "painter"
+  ],
+  "answer": 0,
+  "b": -1.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-a11",
+  "type": "analogy",
+  "prompt": "wheel : bicycle = sail : ?",
+  "options": [
+   "boat",
+   "wind",
+   "sea",
+   "mast",
+   "anchor"
+  ],
+  "answer": 0,
+  "b": -1.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-a12",
+  "type": "analogy",
+  "prompt": "water : thirst = food : ?",
+  "options": [
+   "hunger",
+   "eat",
+   "meal",
+   "plate",
+   "taste"
+  ],
+  "answer": 0,
+  "b": -1.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-a13",
+  "type": "analogy",
+  "prompt": "leaf : tree = petal : ?",
+  "options": [
+   "flower",
+   "stem",
+   "garden",
+   "bee",
+   "seed"
+  ],
+  "answer": 0,
+  "b": -1.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-a14",
+  "type": "analogy",
+  "prompt": "hammer : nail = screwdriver : ?",
+  "options": [
+   "screw",
+   "bolt",
+   "tool",
+   "wood",
+   "drill"
+  ],
+  "answer": 0,
+  "b": -1.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a15",
+  "type": "analogy",
+  "prompt": "kilogram : weight = metre : ?",
+  "options": [
+   "length",
+   "speed",
+   "scale",
+   "ruler",
+   "time"
+  ],
+  "answer": 0,
+  "b": -0.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-a16",
+  "type": "analogy",
+  "prompt": "thermometer : temperature = clock : ?",
+  "options": [
+   "time",
+   "hour",
+   "wall",
+   "alarm",
+   "hand"
+  ],
+  "answer": 0,
+  "b": -0.8,
+  "reviewed": false
+ },
+ {
+  "id": "en-a17",
+  "type": "analogy",
+  "prompt": "cow : herd = wolf : ?",
+  "options": [
+   "pack",
+   "den",
+   "flock",
+   "howl",
+   "forest"
+  ],
+  "answer": 0,
+  "b": -0.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-a18",
+  "type": "analogy",
+  "prompt": "painter : brush = writer : ?",
+  "options": [
+   "pen",
+   "book",
+   "paper",
+   "story",
+   "desk"
+  ],
+  "answer": 0,
+  "b": -0.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-a19",
+  "type": "analogy",
+  "prompt": "seed : plant = egg : ?",
+  "options": [
+   "bird",
+   "shell",
+   "nest",
+   "yolk",
+   "feather"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-a20",
+  "type": "analogy",
+  "prompt": "author : novel = composer : ?",
+  "options": [
+   "symphony",
+   "piano",
+   "concert",
+   "orchestra",
+   "singer"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-a21",
+  "type": "analogy",
+  "prompt": "lock : key = question : ?",
+  "options": [
+   "answer",
+   "ask",
+   "problem",
+   "test",
+   "mark"
+  ],
+  "answer": 0,
+  "b": -0.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-a22",
+  "type": "analogy",
+  "prompt": "caterpillar : butterfly = tadpole : ?",
+  "options": [
+   "frog",
+   "fish",
+   "pond",
+   "egg",
+   "snail"
+  ],
+  "answer": 0,
+  "b": -0.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-a23",
+  "type": "analogy",
+  "prompt": "island : sea = oasis : ?",
+  "options": [
+   "desert",
+   "water",
+   "palm",
+   "sand",
+   "camel"
+  ],
+  "answer": 0,
+  "b": 0.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a24",
+  "type": "analogy",
+  "prompt": "drought : rain = famine : ?",
+  "options": [
+   "food",
+   "hunger",
+   "crop",
+   "desert",
+   "flood"
+  ],
+  "answer": 0,
+  "b": 0.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-a25",
+  "type": "analogy",
+  "prompt": "sculptor : marble = potter : ?",
+  "options": [
+   "clay",
+   "wheel",
+   "vase",
+   "kiln",
+   "glaze"
+  ],
+  "answer": 0,
+  "b": 0.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-a26",
+  "type": "analogy",
+  "prompt": "pessimist : gloomy = optimist : ?",
+  "options": [
+   "hopeful",
+   "sad",
+   "realist",
+   "careful",
+   "honest"
+  ],
+  "answer": 0,
+  "b": 0.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-a27",
+  "type": "analogy",
+  "prompt": "prologue : book = overture : ?",
+  "options": [
+   "opera",
+   "song",
+   "stage",
+   "music",
+   "curtain"
+  ],
+  "answer": 0,
+  "b": 0.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-a28",
+  "type": "analogy",
+  "prompt": "venison : deer = mutton : ?",
+  "options": [
+   "sheep",
+   "cow",
+   "pig",
+   "goat",
+   "horse"
+  ],
+  "answer": 0,
+  "b": 0.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-a29",
+  "type": "analogy",
+  "prompt": "mercury : thermometer = sand : ?",
+  "options": [
+   "hourglass",
+   "beach",
+   "desert",
+   "castle",
+   "shovel"
+  ],
+  "answer": 0,
+  "b": 0.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-a30",
+  "type": "analogy",
+  "prompt": "mile : distance = decibel : ?",
+  "options": [
+   "loudness",
+   "light",
+   "speed",
+   "heat",
+   "pressure"
+  ],
+  "answer": 0,
+  "b": 1.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a31",
+  "type": "analogy",
+  "prompt": "abundant : scarce = transparent : ?",
+  "options": [
+   "opaque",
+   "clear",
+   "glassy",
+   "visible",
+   "thin"
+  ],
+  "answer": 0,
+  "b": 1.1,
+  "reviewed": false
+ },
+ {
+  "id": "en-a32",
+  "type": "analogy",
+  "prompt": "shy : bold = frugal : ?",
+  "options": [
+   "extravagant",
+   "careful",
+   "poor",
+   "cheap",
+   "modest"
+  ],
+  "answer": 0,
+  "b": 1.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-a33",
+  "type": "analogy",
+  "prompt": "botany : plants = entomology : ?",
+  "options": [
+   "insects",
+   "words",
+   "fossils",
+   "birds",
+   "stars"
+  ],
+  "answer": 0,
+  "b": 1.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-a34",
+  "type": "analogy",
+  "prompt": "benevolent : kind = malevolent : ?",
+  "options": [
+   "spiteful",
+   "sad",
+   "weak",
+   "foolish",
+   "careless"
+  ],
+  "answer": 0,
+  "b": 1.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-a35",
+  "type": "analogy",
+  "prompt": "epilogue : novel = coda : ?",
+  "options": [
+   "sonata",
+   "poem",
+   "chapter",
+   "painting",
+   "sermon"
+  ],
+  "answer": 0,
+  "b": 1.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-a36",
+  "type": "analogy",
+  "prompt": "myopia : sight = tinnitus : ?",
+  "options": [
+   "hearing",
+   "smell",
+   "balance",
+   "speech",
+   "taste"
+  ],
+  "answer": 0,
+  "b": 1.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-a37",
+  "type": "analogy",
+  "prompt": "cartographer : maps = lexicographer : ?",
+  "options": [
+   "dictionaries",
+   "letters",
+   "novels",
+   "laws",
+   "atlases"
+  ],
+  "answer": 0,
+  "b": 1.8,
+  "reviewed": false
+ },
+ {
+  "id": "en-a38",
+  "type": "analogy",
+  "prompt": "ornithologist : birds = herpetologist : ?",
+  "options": [
+   "reptiles",
+   "fish",
+   "insects",
+   "mammals",
+   "plants"
+  ],
+  "answer": 0,
+  "b": 1.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-a39",
+  "type": "analogy",
+  "prompt": "ephemeral : lasting = lethargic : ?",
+  "options": [
+   "energetic",
+   "tired",
+   "slow",
+   "sleepy",
+   "lazy"
+  ],
+  "answer": 0,
+  "b": 2.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-a40",
+  "type": "analogy",
+  "prompt": "loquacious : talk = voracious : ?",
+  "options": [
+   "eat",
+   "sleep",
+   "shout",
+   "read",
+   "fight"
+  ],
+  "answer": 0,
+  "b": 2.1,
+  "reviewed": false
+ },
+ {
+  "id": "en-v01",
+  "type": "vocab",
+  "prompt": "big",
+  "options": [
+   "large",
+   "small",
+   "heavy",
+   "round",
+   "loud"
+  ],
+  "answer": 0,
+  "b": -2.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-v02",
+  "type": "vocab",
+  "prompt": "happy",
+  "options": [
+   "glad",
+   "tired",
+   "angry",
+   "quiet",
+   "early"
+  ],
+  "answer": 0,
+  "b": -2.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-v03",
+  "type": "vocab",
+  "prompt": "begin",
+  "options": [
+   "start",
+   "stop",
+   "wait",
+   "try",
+   "rest"
+  ],
+  "answer": 0,
+  "b": -2.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v04",
+  "type": "vocab",
+  "prompt": "quick",
+  "options": [
+   "fast",
+   "slow",
+   "late",
+   "light",
+   "bright"
+  ],
+  "answer": 0,
+  "b": -2.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v05",
+  "type": "vocab",
+  "prompt": "shut",
+  "options": [
+   "close",
+   "open",
+   "push",
+   "break",
+   "lift"
+  ],
+  "answer": 0,
+  "b": -2.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-v06",
+  "type": "vocab",
+  "prompt": "gift",
+  "options": [
+   "present",
+   "party",
+   "box",
+   "price",
+   "wish"
+  ],
+  "answer": 0,
+  "b": -1.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-v07",
+  "type": "vocab",
+  "prompt": "enormous",
+  "options": [
+   "huge",
+   "tiny",
+   "tall",
+   "wide",
+   "heavy"
+  ],
+  "answer": 0,
+  "b": -1.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-v08",
+  "type": "vocab",
+  "prompt": "damp",
+  "options": [
+   "wet",
+   "cold",
+   "dirty",
+   "dry",
+   "warm"
+  ],
+  "answer": 0,
+  "b": -1.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-v09",
+  "type": "vocab",
+  "prompt": "ancient",
+  "options": [
+   "old",
+   "new",
+   "rare",
+   "broken",
+   "famous"
+  ],
+  "answer": 0,
+  "b": -1.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-v10",
+  "type": "vocab",
+  "prompt": "brave",
+  "options": [
+   "courageous",
+   "afraid",
+   "strong",
+   "proud",
+   "loud"
+  ],
+  "answer": 0,
+  "b": -1.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-v11",
+  "type": "vocab",
+  "prompt": "rapid",
+  "options": [
+   "swift",
+   "steady",
+   "gentle",
+   "sudden",
+   "heavy"
+  ],
+  "answer": 0,
+  "b": -1.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v12",
+  "type": "vocab",
+  "prompt": "weary",
+  "options": [
+   "tired",
+   "bored",
+   "sad",
+   "weak",
+   "sick"
+  ],
+  "answer": 0,
+  "b": -0.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-v13",
+  "type": "vocab",
+  "prompt": "vacant",
+  "options": [
+   "empty",
+   "quiet",
+   "dark",
+   "full",
+   "closed"
+  ],
+  "answer": 0,
+  "b": -0.8,
+  "reviewed": false
+ },
+ {
+  "id": "en-v14",
+  "type": "vocab",
+  "prompt": "conceal",
+  "options": [
+   "hide",
+   "reveal",
+   "find",
+   "keep",
+   "steal"
+  ],
+  "answer": 0,
+  "b": -0.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-v15",
+  "type": "vocab",
+  "prompt": "frail",
+  "options": [
+   "weak",
+   "thin",
+   "old",
+   "short",
+   "small"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-v16",
+  "type": "vocab",
+  "prompt": "reluctant",
+  "options": [
+   "unwilling",
+   "eager",
+   "unable",
+   "slow",
+   "nervous"
+  ],
+  "answer": 0,
+  "b": -0.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-v17",
+  "type": "vocab",
+  "prompt": "tranquil",
+  "options": [
+   "calm",
+   "dull",
+   "noisy",
+   "bright",
+   "cold"
+  ],
+  "answer": 0,
+  "b": -0.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-v18",
+  "type": "vocab",
+  "prompt": "diligent",
+  "options": [
+   "hardworking",
+   "clever",
+   "polite",
+   "lazy",
+   "quick"
+  ],
+  "answer": 0,
+  "b": 0.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-v19",
+  "type": "vocab",
+  "prompt": "ambiguous",
+  "options": [
+   "unclear",
+   "certain",
+   "hidden",
+   "false",
+   "complex"
+  ],
+  "answer": 0,
+  "b": 0.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v20",
+  "type": "vocab",
+  "prompt": "candid",
+  "options": [
+   "frank",
+   "secret",
+   "rude",
+   "kind",
+   "shy"
+  ],
+  "answer": 0,
+  "b": 0.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-v21",
+  "type": "vocab",
+  "prompt": "obsolete",
+  "options": [
+   "outdated",
+   "useless",
+   "broken",
+   "cheap",
+   "popular"
+  ],
+  "answer": 0,
+  "b": 0.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-v22",
+  "type": "vocab",
+  "prompt": "meagre",
+  "options": [
+   "scant",
+   "plentiful",
+   "bitter",
+   "hasty",
+   "distant"
+  ],
+  "answer": 0,
+  "b": 0.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-v23",
+  "type": "vocab",
+  "prompt": "ominous",
+  "options": [
+   "threatening",
+   "lucky",
+   "cheerful",
+   "loud",
+   "distant"
+  ],
+  "answer": 0,
+  "b": 0.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-v24",
+  "type": "vocab",
+  "prompt": "lucid",
+  "options": [
+   "clear",
+   "lucky",
+   "dreamy",
+   "false",
+   "sleepy"
+  ],
+  "answer": 0,
+  "b": 1.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-v25",
+  "type": "vocab",
+  "prompt": "mitigate",
+  "options": [
+   "lessen",
+   "worsen",
+   "ignore",
+   "measure",
+   "delay"
+  ],
+  "answer": 0,
+  "b": 1.1,
+  "reviewed": false
+ },
+ {
+  "id": "en-v26",
+  "type": "vocab",
+  "prompt": "fastidious",
+  "options": [
+   "fussy",
+   "fast",
+   "angry",
+   "relaxed",
+   "wealthy"
+  ],
+  "answer": 0,
+  "b": 1.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v27",
+  "type": "vocab",
+  "prompt": "ubiquitous",
+  "options": [
+   "everywhere",
+   "unique",
+   "ancient",
+   "hidden",
+   "useful"
+  ],
+  "answer": 0,
+  "b": 1.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-v28",
+  "type": "vocab",
+  "prompt": "placate",
+  "options": [
+   "soothe",
+   "anger",
+   "ignore",
+   "praise",
+   "puzzle"
+  ],
+  "answer": 0,
+  "b": 1.4,
+  "reviewed": false
+ },
+ {
+  "id": "en-v29",
+  "type": "vocab",
+  "prompt": "taciturn",
+  "options": [
+   "reserved",
+   "talkative",
+   "sour",
+   "clumsy",
+   "honest"
+  ],
+  "answer": 0,
+  "b": 1.5,
+  "reviewed": false
+ },
+ {
+  "id": "en-v30",
+  "type": "vocab",
+  "prompt": "garrulous",
+  "options": [
+   "talkative",
+   "angry",
+   "silent",
+   "cheerful",
+   "greedy"
+  ],
+  "answer": 0,
+  "b": 1.6,
+  "reviewed": false
+ },
+ {
+  "id": "en-v31",
+  "type": "vocab",
+  "prompt": "laconic",
+  "options": [
+   "brief",
+   "lazy",
+   "sad",
+   "rude",
+   "loud"
+  ],
+  "answer": 0,
+  "b": 1.7,
+  "reviewed": false
+ },
+ {
+  "id": "en-v32",
+  "type": "vocab",
+  "prompt": "pernicious",
+  "options": [
+   "harmful",
+   "stubborn",
+   "foolish",
+   "careful",
+   "tiny"
+  ],
+  "answer": 0,
+  "b": 1.8,
+  "reviewed": false
+ },
+ {
+  "id": "en-v33",
+  "type": "vocab",
+  "prompt": "obdurate",
+  "options": [
+   "stubborn",
+   "gloomy",
+   "lazy",
+   "clumsy",
+   "ignorant"
+  ],
+  "answer": 0,
+  "b": 1.9,
+  "reviewed": false
+ },
+ {
+  "id": "en-v34",
+  "type": "vocab",
+  "prompt": "ebullient",
+  "options": [
+   "exuberant",
+   "bitter",
+   "sleepy",
+   "cautious",
+   "quiet"
+  ],
+  "answer": 0,
+  "b": 2.0,
+  "reviewed": false
+ },
+ {
+  "id": "en-v35",
+  "type": "vocab",
+  "prompt": "sanguine",
+  "options": [
+   "optimistic",
+   "gloomy",
+   "angry",
+   "careless",
+   "shy"
+  ],
+  "answer": 0,
+  "b": 2.1,
+  "reviewed": false
+ },
+ {
+  "id": "en-v36",
+  "type": "vocab",
+  "prompt": "recalcitrant",
+  "options": [
+   "defiant",
+   "thoughtful",
+   "generous",
+   "nervous",
+   "careless"
+  ],
+  "answer": 0,
+  "b": 2.2,
+  "reviewed": false
+ },
+ {
+  "id": "en-v37",
+  "type": "vocab",
+  "prompt": "perfunctory",
+  "options": [
+   "cursory",
+   "thorough",
+   "polite",
+   "cheerful",
+   "expensive"
+  ],
+  "answer": 0,
+  "b": 2.3,
+  "reviewed": false
+ },
+ {
+  "id": "en-v38",
+  "type": "vocab",
+  "prompt": "enervate",
+  "options": [
+   "weaken",
+   "energize",
+   "annoy",
+   "explain",
+   "decorate"
+  ],
+  "answer": 0,
+  "b": 2.4,
+  "reviewed": false
+ }
+]

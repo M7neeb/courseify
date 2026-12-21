@@ -1,0 +1,1173 @@
+[
+ {
+  "id": "de-p01",
+  "type": "analogy",
+  "prompt": "Fuß : Schuh = Hand : ?",
+  "options": [
+   "Handschuh",
+   "Ring",
+   "Finger",
+   "Arm",
+   "Uhr"
+  ],
+  "answer": 0,
+  "b": -2.5,
+  "reviewed": false,
+  "practice": true
+ },
+ {
+  "id": "de-a01",
+  "type": "analogy",
+  "prompt": "Tag : hell = Nacht : ?",
+  "options": [
+   "dunkel",
+   "kalt",
+   "Mond",
+   "still",
+   "spät"
+  ],
+  "answer": 0,
+  "b": -2.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-a02",
+  "type": "analogy",
+  "prompt": "Hund : bellen = Katze : ?",
+  "options": [
+   "miauen",
+   "springen",
+   "kratzen",
+   "schlafen",
+   "fressen"
+  ],
+  "answer": 0,
+  "b": -2.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-a03",
+  "type": "analogy",
+  "prompt": "groß : klein = laut : ?",
+  "options": [
+   "leise",
+   "hell",
+   "schnell",
+   "hoch",
+   "warm"
+  ],
+  "answer": 0,
+  "b": -2.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-a04",
+  "type": "analogy",
+  "prompt": "Winter : kalt = Sommer : ?",
+  "options": [
+   "heiß",
+   "Sonne",
+   "Urlaub",
+   "Juli",
+   "lang"
+  ],
+  "answer": 0,
+  "b": -2.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-a05",
+  "type": "analogy",
+  "prompt": "Auge : sehen = Ohr : ?",
+  "options": [
+   "hören",
+   "Kopf",
+   "laut",
+   "Musik",
+   "fühlen"
+  ],
+  "answer": 0,
+  "b": -2.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-a06",
+  "type": "analogy",
+  "prompt": "Fuß : Zeh = Hand : ?",
+  "options": [
+   "Finger",
+   "Nagel",
+   "Arm",
+   "Handgelenk",
+   "Faust"
+  ],
+  "answer": 0,
+  "b": -1.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-a07",
+  "type": "analogy",
+  "prompt": "Bäcker : Brot = Schreiner : ?",
+  "options": [
+   "Tisch",
+   "Holz",
+   "Säge",
+   "Nagel",
+   "Haus"
+  ],
+  "answer": 0,
+  "b": -1.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-a08",
+  "type": "analogy",
+  "prompt": "Lehrer : Schule = Arzt : ?",
+  "options": [
+   "Praxis",
+   "Patient",
+   "Medizin",
+   "Krankheit",
+   "Spritze"
+  ],
+  "answer": 0,
+  "b": -1.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-a09",
+  "type": "analogy",
+  "prompt": "Kuh : Milch = Biene : ?",
+  "options": [
+   "Honig",
+   "Blume",
+   "Stachel",
+   "Summen",
+   "Garten"
+  ],
+  "answer": 0,
+  "b": -1.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-a10",
+  "type": "analogy",
+  "prompt": "Rad : Fahrrad = Segel : ?",
+  "options": [
+   "Boot",
+   "Wind",
+   "Meer",
+   "Mast",
+   "Anker"
+  ],
+  "answer": 0,
+  "b": -1.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-a11",
+  "type": "analogy",
+  "prompt": "Blatt : Baum = Feder : ?",
+  "options": [
+   "Vogel",
+   "fliegen",
+   "Nest",
+   "Ei",
+   "leicht"
+  ],
+  "answer": 0,
+  "b": -1.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-a12",
+  "type": "analogy",
+  "prompt": "Hammer : Nagel = Schraubenzieher : ?",
+  "options": [
+   "Schraube",
+   "Werkzeug",
+   "Holz",
+   "Bohrer",
+   "Dübel"
+  ],
+  "answer": 0,
+  "b": -1.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-a13",
+  "type": "analogy",
+  "prompt": "Meter : Länge = Kilogramm : ?",
+  "options": [
+   "Gewicht",
+   "Waage",
+   "Größe",
+   "Zeit",
+   "Wärme"
+  ],
+  "answer": 0,
+  "b": -0.9,
+  "reviewed": false
+ },
+ {
+  "id": "de-a14",
+  "type": "analogy",
+  "prompt": "Uhr : Zeit = Thermometer : ?",
+  "options": [
+   "Temperatur",
+   "Luft",
+   "Regen",
+   "Glas",
+   "Winter"
+  ],
+  "answer": 0,
+  "b": -0.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-a15",
+  "type": "analogy",
+  "prompt": "Schaf : Herde = Wolf : ?",
+  "options": [
+   "Rudel",
+   "Höhle",
+   "Wald",
+   "heulen",
+   "Schwarm"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-a16",
+  "type": "analogy",
+  "prompt": "Same : Pflanze = Ei : ?",
+  "options": [
+   "Küken",
+   "Schale",
+   "Nest",
+   "Dotter",
+   "Feder"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-a17",
+  "type": "analogy",
+  "prompt": "Dichter : Gedicht = Komponist : ?",
+  "options": [
+   "Sinfonie",
+   "Klavier",
+   "Konzert",
+   "Orchester",
+   "Sänger"
+  ],
+  "answer": 0,
+  "b": -0.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-a18",
+  "type": "analogy",
+  "prompt": "Raupe : Schmetterling = Kaulquappe : ?",
+  "options": [
+   "Frosch",
+   "Fisch",
+   "Teich",
+   "Ei",
+   "Schnecke"
+  ],
+  "answer": 0,
+  "b": -0.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-a19",
+  "type": "analogy",
+  "prompt": "Insel : Meer = Oase : ?",
+  "options": [
+   "Wüste",
+   "Wasser",
+   "Palme",
+   "Sand",
+   "Kamel"
+  ],
+  "answer": 0,
+  "b": 0.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-a20",
+  "type": "analogy",
+  "prompt": "Wildschwein : Frischling = Pferd : ?",
+  "options": [
+   "Fohlen",
+   "Kalb",
+   "Stute",
+   "Hengst",
+   "Lamm"
+  ],
+  "answer": 0,
+  "b": 0.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-a21",
+  "type": "analogy",
+  "prompt": "Dürre : Regen = Hungersnot : ?",
+  "options": [
+   "Nahrung",
+   "Hunger",
+   "Ernte",
+   "Wüste",
+   "Flut"
+  ],
+  "answer": 0,
+  "b": 0.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-a22",
+  "type": "analogy",
+  "prompt": "Bildhauer : Marmor = Töpfer : ?",
+  "options": [
+   "Ton",
+   "Scheibe",
+   "Vase",
+   "Ofen",
+   "Glasur"
+  ],
+  "answer": 0,
+  "b": 0.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-a23",
+  "type": "analogy",
+  "prompt": "Optimist : hoffen = Pessimist : ?",
+  "options": [
+   "befürchten",
+   "lachen",
+   "warten",
+   "vergessen",
+   "glauben"
+  ],
+  "answer": 0,
+  "b": 0.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-a24",
+  "type": "analogy",
+  "prompt": "Vorwort : Buch = Ouvertüre : ?",
+  "options": [
+   "Oper",
+   "Lied",
+   "Bühne",
+   "Musik",
+   "Vorhang"
+  ],
+  "answer": 0,
+  "b": 0.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-a25",
+  "type": "analogy",
+  "prompt": "Gift : Gegengift = Krankheit : ?",
+  "options": [
+   "Heilmittel",
+   "Arzt",
+   "Fieber",
+   "Virus",
+   "Schmerz"
+  ],
+  "answer": 0,
+  "b": 0.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-a26",
+  "type": "analogy",
+  "prompt": "Meile : Entfernung = Dezibel : ?",
+  "options": [
+   "Lautstärke",
+   "Licht",
+   "Geschwindigkeit",
+   "Wärme",
+   "Druck"
+  ],
+  "answer": 0,
+  "b": 1.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-a27",
+  "type": "analogy",
+  "prompt": "Chronist : Ereignisse = Biograf : ?",
+  "options": [
+   "Leben",
+   "Bücher",
+   "Bilder",
+   "Zahlen",
+   "Lieder"
+  ],
+  "answer": 0,
+  "b": 1.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-a28",
+  "type": "analogy",
+  "prompt": "sparsam : verschwenderisch = schüchtern : ?",
+  "options": [
+   "forsch",
+   "leise",
+   "ängstlich",
+   "höflich",
+   "müde"
+  ],
+  "answer": 0,
+  "b": 1.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-a29",
+  "type": "analogy",
+  "prompt": "Wolle : Schaf = Seide : ?",
+  "options": [
+   "Raupe",
+   "Stoff",
+   "Kleid",
+   "Baumwolle",
+   "Faden"
+  ],
+  "answer": 0,
+  "b": 1.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-a30",
+  "type": "analogy",
+  "prompt": "Botanik : Pflanzen = Entomologie : ?",
+  "options": [
+   "Insekten",
+   "Wörter",
+   "Fossilien",
+   "Vögel",
+   "Sterne"
+  ],
+  "answer": 0,
+  "b": 1.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-a31",
+  "type": "analogy",
+  "prompt": "üppig : karg = durchsichtig : ?",
+  "options": [
+   "opak",
+   "klar",
+   "gläsern",
+   "sichtbar",
+   "dünn"
+  ],
+  "answer": 0,
+  "b": 1.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-a32",
+  "type": "analogy",
+  "prompt": "wohlwollend : gütig = böswillig : ?",
+  "options": [
+   "gehässig",
+   "traurig",
+   "schwach",
+   "dumm",
+   "nachlässig"
+  ],
+  "answer": 0,
+  "b": 1.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-a33",
+  "type": "analogy",
+  "prompt": "Epilog : Roman = Coda : ?",
+  "options": [
+   "Sonate",
+   "Gedicht",
+   "Kapitel",
+   "Gemälde",
+   "Predigt"
+  ],
+  "answer": 0,
+  "b": 1.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-a34",
+  "type": "analogy",
+  "prompt": "Kurzsichtigkeit : Sehen = Tinnitus : ?",
+  "options": [
+   "Hören",
+   "Riechen",
+   "Gleichgewicht",
+   "Sprechen",
+   "Schmecken"
+  ],
+  "answer": 0,
+  "b": 1.7,
+  "reviewed": false
+ },
+ {
+  "id": "de-a35",
+  "type": "analogy",
+  "prompt": "Kartograf : Landkarten = Lexikograf : ?",
+  "options": [
+   "Wörterbücher",
+   "Briefe",
+   "Romane",
+   "Gesetze",
+   "Atlanten"
+  ],
+  "answer": 0,
+  "b": 1.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-a36",
+  "type": "analogy",
+  "prompt": "Ornithologe : Vögel = Herpetologe : ?",
+  "options": [
+   "Reptilien",
+   "Fische",
+   "Insekten",
+   "Säugetiere",
+   "Pflanzen"
+  ],
+  "answer": 0,
+  "b": 1.9,
+  "reviewed": false
+ },
+ {
+  "id": "de-a37",
+  "type": "analogy",
+  "prompt": "vergänglich : dauerhaft = träge : ?",
+  "options": [
+   "tatkräftig",
+   "müde",
+   "langsam",
+   "schläfrig",
+   "faul"
+  ],
+  "answer": 0,
+  "b": 2.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-a38",
+  "type": "analogy",
+  "prompt": "redselig : reden = gefräßig : ?",
+  "options": [
+   "essen",
+   "schlafen",
+   "schreien",
+   "lesen",
+   "streiten"
+  ],
+  "answer": 0,
+  "b": 2.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v01",
+  "type": "vocab",
+  "prompt": "beginnen",
+  "options": [
+   "anfangen",
+   "beenden",
+   "warten",
+   "versuchen",
+   "ruhen"
+  ],
+  "answer": 0,
+  "b": -2.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-v02",
+  "type": "vocab",
+  "prompt": "schnell",
+  "options": [
+   "rasch",
+   "langsam",
+   "laut",
+   "spät",
+   "leicht"
+  ],
+  "answer": 0,
+  "b": -2.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-v03",
+  "type": "vocab",
+  "prompt": "leise",
+  "options": [
+   "still",
+   "laut",
+   "hell",
+   "langsam",
+   "kalt"
+  ],
+  "answer": 0,
+  "b": -2.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v04",
+  "type": "vocab",
+  "prompt": "froh",
+  "options": [
+   "heiter",
+   "müde",
+   "böse",
+   "still",
+   "früh"
+  ],
+  "answer": 0,
+  "b": -2.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-v05",
+  "type": "vocab",
+  "prompt": "mutig",
+  "options": [
+   "tapfer",
+   "ängstlich",
+   "stark",
+   "stolz",
+   "laut"
+  ],
+  "answer": 0,
+  "b": -1.9,
+  "reviewed": false
+ },
+ {
+  "id": "de-v06",
+  "type": "vocab",
+  "prompt": "kaputt",
+  "options": [
+   "defekt",
+   "neu",
+   "sauber",
+   "leer",
+   "teuer"
+  ],
+  "answer": 0,
+  "b": -1.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-v07",
+  "type": "vocab",
+  "prompt": "Angst",
+  "options": [
+   "Furcht",
+   "Mut",
+   "Wut",
+   "Freude",
+   "Hoffnung"
+  ],
+  "answer": 0,
+  "b": -1.7,
+  "reviewed": false
+ },
+ {
+  "id": "de-v08",
+  "type": "vocab",
+  "prompt": "Geschenk",
+  "options": [
+   "Präsent",
+   "Feier",
+   "Paket",
+   "Preis",
+   "Wunsch"
+  ],
+  "answer": 0,
+  "b": -1.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-v09",
+  "type": "vocab",
+  "prompt": "müde",
+  "options": [
+   "erschöpft",
+   "gelangweilt",
+   "traurig",
+   "schwach",
+   "krank"
+  ],
+  "answer": 0,
+  "b": -1.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-v10",
+  "type": "vocab",
+  "prompt": "verstecken",
+  "options": [
+   "verbergen",
+   "zeigen",
+   "finden",
+   "behalten",
+   "stehlen"
+  ],
+  "answer": 0,
+  "b": -0.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-v11",
+  "type": "vocab",
+  "prompt": "ruhig",
+  "options": [
+   "gelassen",
+   "kalt",
+   "dumpf",
+   "laut",
+   "hell"
+  ],
+  "answer": 0,
+  "b": -0.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-v12",
+  "type": "vocab",
+  "prompt": "zögerlich",
+  "options": [
+   "zaghaft",
+   "eifrig",
+   "unfähig",
+   "laut",
+   "fröhlich"
+  ],
+  "answer": 0,
+  "b": -0.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-v13",
+  "type": "vocab",
+  "prompt": "fleißig",
+  "options": [
+   "emsig",
+   "klug",
+   "höflich",
+   "faul",
+   "schnell"
+  ],
+  "answer": 0,
+  "b": -0.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-v14",
+  "type": "vocab",
+  "prompt": "stur",
+  "options": [
+   "starrköpfig",
+   "düster",
+   "faul",
+   "ungeschickt",
+   "unwissend"
+  ],
+  "answer": 0,
+  "b": -0.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v15",
+  "type": "vocab",
+  "prompt": "mehrdeutig",
+  "options": [
+   "zweideutig",
+   "sicher",
+   "versteckt",
+   "falsch",
+   "kompliziert"
+  ],
+  "answer": 0,
+  "b": 0.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v16",
+  "type": "vocab",
+  "prompt": "wortkarg",
+  "options": [
+   "schweigsam",
+   "gesprächig",
+   "sauer",
+   "ungeschickt",
+   "ehrlich"
+  ],
+  "answer": 0,
+  "b": 0.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-v17",
+  "type": "vocab",
+  "prompt": "gebrechlich",
+  "options": [
+   "hinfällig",
+   "dünn",
+   "blass",
+   "kurz",
+   "klein"
+  ],
+  "answer": 0,
+  "b": 0.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-v18",
+  "type": "vocab",
+  "prompt": "freimütig",
+  "options": [
+   "offen",
+   "geheim",
+   "grob",
+   "nett",
+   "scheu"
+  ],
+  "answer": 0,
+  "b": 0.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-v19",
+  "type": "vocab",
+  "prompt": "lindern",
+  "options": [
+   "mildern",
+   "verschlimmern",
+   "ignorieren",
+   "messen",
+   "verzögern"
+  ],
+  "answer": 0,
+  "b": 0.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-v20",
+  "type": "vocab",
+  "prompt": "pingelig",
+  "options": [
+   "kleinlich",
+   "schnell",
+   "wütend",
+   "entspannt",
+   "reich"
+  ],
+  "answer": 0,
+  "b": 0.7,
+  "reviewed": false
+ },
+ {
+  "id": "de-v21",
+  "type": "vocab",
+  "prompt": "antiquiert",
+  "options": [
+   "altmodisch",
+   "nutzlos",
+   "kaputt",
+   "billig",
+   "beliebt"
+  ],
+  "answer": 0,
+  "b": 0.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-v22",
+  "type": "vocab",
+  "prompt": "bedrohlich",
+  "options": [
+   "unheilvoll",
+   "glücklich",
+   "fröhlich",
+   "laut",
+   "fern"
+  ],
+  "answer": 0,
+  "b": 0.9,
+  "reviewed": false
+ },
+ {
+  "id": "de-v23",
+  "type": "vocab",
+  "prompt": "oberflächlich",
+  "options": [
+   "flüchtig",
+   "gründlich",
+   "höflich",
+   "fröhlich",
+   "teuer"
+  ],
+  "answer": 0,
+  "b": 1.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v24",
+  "type": "vocab",
+  "prompt": "überschwänglich",
+  "options": [
+   "euphorisch",
+   "bitter",
+   "schläfrig",
+   "vorsichtig",
+   "still"
+  ],
+  "answer": 0,
+  "b": 1.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-v25",
+  "type": "vocab",
+  "prompt": "widerspenstig",
+  "options": [
+   "aufsässig",
+   "nachdenklich",
+   "großzügig",
+   "nervös",
+   "nachlässig"
+  ],
+  "answer": 0,
+  "b": 1.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-v26",
+  "type": "vocab",
+  "prompt": "frugal",
+  "options": [
+   "bescheiden",
+   "üppig",
+   "bitter",
+   "hastig",
+   "fern"
+  ],
+  "answer": 0,
+  "b": 1.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-v27",
+  "type": "vocab",
+  "prompt": "besänftigen",
+  "options": [
+   "beschwichtigen",
+   "verärgern",
+   "ignorieren",
+   "loben",
+   "verwirren"
+  ],
+  "answer": 0,
+  "b": 1.4,
+  "reviewed": false
+ },
+ {
+  "id": "de-v28",
+  "type": "vocab",
+  "prompt": "schädlich",
+  "options": [
+   "abträglich",
+   "stur",
+   "dumm",
+   "vorsichtig",
+   "winzig"
+  ],
+  "answer": 0,
+  "b": 1.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-v29",
+  "type": "vocab",
+  "prompt": "eloquent",
+  "options": [
+   "redegewandt",
+   "schüchtern",
+   "verwirrt",
+   "nachlässig",
+   "launisch"
+  ],
+  "answer": 0,
+  "b": 1.5,
+  "reviewed": false
+ },
+ {
+  "id": "de-v30",
+  "type": "vocab",
+  "prompt": "akribisch",
+  "options": [
+   "sorgfältig",
+   "grob",
+   "schnell",
+   "ängstlich",
+   "freundlich"
+  ],
+  "answer": 0,
+  "b": 1.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-v31",
+  "type": "vocab",
+  "prompt": "lethargisch",
+  "options": [
+   "teilnahmslos",
+   "aufgeregt",
+   "wütend",
+   "gesund",
+   "laut"
+  ],
+  "answer": 0,
+  "b": 1.6,
+  "reviewed": false
+ },
+ {
+  "id": "de-v32",
+  "type": "vocab",
+  "prompt": "obsolet",
+  "options": [
+   "überholt",
+   "modern",
+   "teuer",
+   "selten",
+   "nützlich"
+  ],
+  "answer": 0,
+  "b": 1.7,
+  "reviewed": false
+ },
+ {
+  "id": "de-v33",
+  "type": "vocab",
+  "prompt": "prekär",
+  "options": [
+   "heikel",
+   "sicher",
+   "teuer",
+   "deutlich",
+   "langweilig"
+  ],
+  "answer": 0,
+  "b": 1.8,
+  "reviewed": false
+ },
+ {
+  "id": "de-v34",
+  "type": "vocab",
+  "prompt": "ubiquitär",
+  "options": [
+   "allgegenwärtig",
+   "einzigartig",
+   "uralt",
+   "versteckt",
+   "nützlich"
+  ],
+  "answer": 0,
+  "b": 1.9,
+  "reviewed": false
+ },
+ {
+  "id": "de-v35",
+  "type": "vocab",
+  "prompt": "perfide",
+  "options": [
+   "heimtückisch",
+   "offen",
+   "prächtig",
+   "ehrlich",
+   "harmlos"
+  ],
+  "answer": 0,
+  "b": 2.0,
+  "reviewed": false
+ },
+ {
+  "id": "de-v36",
+  "type": "vocab",
+  "prompt": "lapidar",
+  "options": [
+   "knapp",
+   "lästig",
+   "traurig",
+   "grob",
+   "laut"
+  ],
+  "answer": 0,
+  "b": 2.1,
+  "reviewed": false
+ },
+ {
+  "id": "de-v37",
+  "type": "vocab",
+  "prompt": "sublim",
+  "options": [
+   "erhaben",
+   "unterirdisch",
+   "plump",
+   "gewöhnlich",
+   "sauer"
+  ],
+  "answer": 0,
+  "b": 2.2,
+  "reviewed": false
+ },
+ {
+  "id": "de-v38",
+  "type": "vocab",
+  "prompt": "konziliant",
+  "options": [
+   "entgegenkommend",
+   "streng",
+   "verwirrt",
+   "ängstlich",
+   "eitel"
+  ],
+  "answer": 0,
+  "b": 2.3,
+  "reviewed": false
+ },
+ {
+  "id": "de-v39",
+  "type": "vocab",
+  "prompt": "obstinat",
+  "options": [
+   "starrsinnig",
+   "stumpf",
+   "ängstlich",
+   "beliebt",
+   "hastig"
+  ],
+  "answer": 0,
+  "b": 2.4,
+  "reviewed": false
+ }
+]
