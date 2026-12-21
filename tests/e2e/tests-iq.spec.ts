@@ -77,6 +77,28 @@ async function doPractice(page: Page) {
 
 const counter = (page: Page) => page.getByTestId('iq-counter');
 
+async function setVisibility(page: Page, state: 'hidden' | 'visible') {
+  await page.evaluate((v) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+}
+
+async function savedTabSwitches(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((done, fail) => {
+        const req = indexedDB.open('course-app');
+        req.onerror = () => fail(req.error);
+        req.onsuccess = () => {
+          const get = req.result.transaction('kv').objectStore('kv').get('iq');
+          get.onsuccess = () => done(get.result.attempts[0].flags.tabSwitches);
+          get.onerror = () => fail(get.error);
+        };
+      })
+  );
+}
+
 /** Skips every puzzle left in a part and stops on the pause screen. */
 async function skipPart(page: Page, seen?: Set<string>) {
   const pause = page.getByTestId('iq-pause');
@@ -385,6 +407,21 @@ test('an under-16 attempt stays practice; a later adult attempt becomes the main
   await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Your result');
   await page.goto('./#/tests');
   await expect(page.getByTestId('iq-card')).toContainText('December 4, 2026: IQ');
+});
+
+test('only leaving the test and coming back counts as a switch, not closing the app', async ({ page }) => {
+  await startTest(page);
+  await doPractice(page);
+  await expect(page.getByTestId('iq-puzzle')).toBeVisible();
+  // Hidden with no return is what closing the app or the browser looks like.
+  for (let k = 0; k < 3; k++) await setVisibility(page, 'hidden');
+  await page.waitForTimeout(200);
+  expect(await savedTabSwitches(page)).toBe(0);
+  await setVisibility(page, 'visible');
+  await expect.poll(() => savedTabSwitches(page)).toBe(1);
+  await setVisibility(page, 'visible');
+  await page.waitForTimeout(200);
+  expect(await savedTabSwitches(page)).toBe(1);
 });
 
 test('a test with many tab switches carries a warning', async ({ page }) => {

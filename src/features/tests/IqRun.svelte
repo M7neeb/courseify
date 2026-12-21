@@ -64,12 +64,46 @@
     if (a && itemId && a.openItem?.id !== itemId) void commit(showItem(a, itemId, Date.now()));
   });
 
+  // A switch counts when someone leaves mid-puzzle and comes back. Closing the app is allowed, and
+  // looks the same as leaving until the page is shown again, so nothing is counted on the way out.
+  let leftMidPuzzle = false;
   $effect(() => {
-    const onHide = () => {
-      if (document.visibilityState === 'hidden' && a && !a.finishedAt && stage === 'run') void commit(noteTabSwitch(a));
+    const onChange = () => {
+      if (document.visibilityState === 'hidden') {
+        leftMidPuzzle = !!a && !a.finishedAt && stage === 'run';
+      } else if (leftMidPuzzle) {
+        leftMidPuzzle = false;
+        if (a && !a.finishedAt) void commit(noteTabSwitch(a));
+      }
     };
-    document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  });
+
+  // Keep the screen on during puzzles, so a phone locking itself on a long one isn't taken for leaving.
+  $effect(() => {
+    if (stage !== 'run' || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let stopped = false;
+    const take = () => {
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(
+        (l) => {
+          if (stopped) return void l.release();
+          void lock?.release();
+          lock = l;
+        },
+        () => {}
+      );
+    };
+    take();
+    // The browser drops the lock whenever the page is hidden.
+    document.addEventListener('visibilitychange', take);
+    return () => {
+      stopped = true;
+      document.removeEventListener('visibilitychange', take);
+      void lock?.release();
+    };
   });
 
   /** Saves the next state; a new part starts with the break, before any of its puzzles shows. */
