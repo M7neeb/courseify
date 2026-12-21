@@ -3,6 +3,7 @@ import { readArcade } from './arcade.ts';
 import type { Backup, Block, ChessRecord, Course, CourseMastery, Module, Question, SavedGame, TrashedCourse } from './types.ts';
 import { replaceQuestions } from './reports.ts';
 import { migrateBackup, migrateCourse } from './migrations.ts';
+import { readIq } from './iq/syncIq.ts';
 import { mergeSettings } from './settings.ts';
 import { normalizeProgress } from './progress.ts';
 import { mergeModule } from './course-utils.ts';
@@ -155,7 +156,8 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
     activity,
     trash,
     games,
-    ...(chess ? { chess } : {})
+    ...(chess ? { chess } : {}),
+    ...(isObject(b.iq) ? { iq: readIq(b.iq) } : {})
   };
   return { kind: 'backup', backup, warnings: [] };
 }

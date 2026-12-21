@@ -157,3 +157,21 @@ test('personality: a varied run says how it compares', async ({ page }) => {
   await expect(page.getByTestId('big5-trait')).toHaveCount(5);
   await expect(page.getByText(/Higher than about \d+ of 100 people/)).toHaveCount(5);
 });
+
+test('a restored backup brings the test results with it', async ({ page }) => {
+  const backup = {
+    kind: 'course-app-backup',
+    schemaVersion: 3,
+    exportedAt: '2026-12-21T10:00:00.000Z',
+    courses: [],
+    iq: { attempts: [], seen: [], speed: [{ id: 's1', at: '2026-12-21T10:00:00.000Z', right: 47, wrong: 1 }] }
+  };
+  await page.goto('./#/import');
+  await page.getByLabel('Or paste it here').fill(JSON.stringify(backup));
+  await page.getByRole('button', { name: 'Check' }).click();
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByRole('main')).toContainText(/restored/i);
+  await page.goto('./#/tests/speed');
+  await expect(page.getByRole('main')).toContainText('46 points');
+});

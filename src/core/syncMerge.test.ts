@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { normalizeProgress, stampChanges } from './progress.ts';
 import { defaultSettings } from './settings.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
+import { analyzeImport } from './import.ts';
 import { asRestoredAt, mergeMastery, mergeProgress, mergeSyncData, parseSyncFile, sameData, syncDataFrom, SYNC_FORMAT_VERSION, type SyncData } from './syncMerge.ts';
 import type { Course, CourseMastery, CourseProgress, SavedGame } from './types.ts';
 
@@ -454,6 +455,25 @@ test('IQ attempts from two devices are joined and a second sync changes nothing'
 test('a backup without IQ data reads as an empty IQ record', () => {
   const backup = { kind: 'course-app-backup' as const, schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: NOW.toISOString(), courses: [], progress: [], courseMeta: [], settings: defaultSettings() };
   assert.deepEqual(syncDataFrom(backup, {}).iq, { attempts: [], seen: [] });
+});
+
+test('test results survive being written to a file and read back, in a sync file and in a backup', () => {
+  const run = { id: 's1', at: '2026-12-21T10:00:00.000Z', right: 30, wrong: 1 };
+  const answers = { id: 'p1', startedAt: '2026-12-21T10:00:00.000Z', finishedAt: '2026-12-21T10:09:00.000Z', answers: [1, 2, 3] };
+  const iq = { attempts: [], seen: ['x'], speed: [run], personality: [answers], interests: [answers] };
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ iq: iq as never }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(sync.file.data.iq, iq);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], iq }));
+  assert.ok(backup.kind === 'backup');
+  assert.deepEqual(backup.backup.iq, iq);
+});
+
+test('a backup from before the tests has no IQ record, so a restore leaves the saved one alone', () => {
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [] }));
+  assert.ok(backup.kind === 'backup');
+  assert.equal('iq' in backup.backup, false);
 });
 
 // ---------- things taken back ----------
