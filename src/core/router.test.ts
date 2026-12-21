@@ -91,3 +91,19 @@ test('the leaderboard and public profiles have their own routes in the Games are
   assert.equal(formatHash({ name: 'gamer', id: 'abc123def456' }), '#/games/players/abc123def456');
   assert.deepEqual(parseHash('#/games/players'), { name: 'games' });
 });
+
+test('the Tests pages have their own addresses', () => {
+  const routes: Route[] = [
+    { name: 'tests' },
+    { name: 'tests', test: 'iq' },
+    { name: 'tests', test: 'iq', view: 'run' },
+    { name: 'tests', test: 'iq', view: 'result', id: 'iq-abc' },
+    { name: 'tests', test: 'iq', view: 'about' }
+  ];
+  for (const r of routes) assert.deepEqual(parseHash(formatHash(r)), r);
+  assert.equal(formatHash({ name: 'tests', test: 'iq', view: 'result', id: 'iq-abc' }), '#/tests/iq/result/iq-abc');
+  assert.deepEqual(parseHash('#/tests/xyz'), { name: 'tests' });
+  assert.deepEqual(parseHash('#/tests/iq/nope'), { name: 'tests', test: 'iq' });
+  // A result needs its attempt; without one, show the test's intro.
+  assert.deepEqual(parseHash('#/tests/iq/result'), { name: 'tests', test: 'iq' });
+});

@@ -7,6 +7,8 @@ import {
   currentItemId,
   finishPractice,
   isMain,
+  mainAttempt,
+  partNumber,
   noteTabSwitch,
   overallResult,
   partResult,
@@ -15,6 +17,7 @@ import {
   showItem,
   startAttempt,
   timeLimitMs,
+  unfinishedAttempt,
   type IqAttempt
 } from './attempt.ts';
 import { loadBank } from './bank.ts';
@@ -184,4 +187,24 @@ test('many tab switches or very fast hard answers add a warning', () => {
     b = answer(b, bank, rightChoice(id), T0 + 1000);
   }
   assert.ok(b.flags.fastCorrect >= 1);
+});
+
+test('the hub finds the main result and the attempt still open', () => {
+  assert.equal(mainAttempt([]), undefined);
+  assert.equal(unfinishedAttempt([]), undefined);
+  const first = finishAll(startAttempt(bank, 'en', '25-39', new Set(), makeRng(1), new Date(T0)));
+  const second = { ...finishAll(startAttempt(bank, 'en', '25-39', new Set(), makeRng(2), new Date(T0))), finishedAt: new Date(T0 + 90_000_000).toISOString() };
+  const old = startAttempt(bank, 'en', '25-39', new Set(), makeRng(3), new Date(T0 - 1000));
+  const open = startAttempt(bank, 'en', '25-39', new Set(), makeRng(4), new Date(T0 + 5000));
+  assert.equal(mainAttempt([second, open, first])?.id, first.id);
+  // With two left open, Continue picks the newest.
+  assert.equal(unfinishedAttempt([old, second, open])?.id, open.id);
+  assert.equal(unfinishedAttempt([first, second]), undefined);
+});
+
+test('the part number counts from 1 and stays on the last part once every part is done', () => {
+  const a = start();
+  assert.equal(partNumber(a), 1);
+  assert.equal(partNumber({ ...a, current: { part: 'spatial', index: 0 } }), 3);
+  assert.equal(partNumber({ ...a, current: null }), 5);
 });

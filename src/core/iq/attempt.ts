@@ -163,3 +163,18 @@ export function isMain(a: IqAttempt, all: IqAttempt[]): boolean {
   const finished = all.filter((x) => x.finishedAt).sort((x, y) => x.finishedAt!.localeCompare(y.finishedAt!));
   return finished[0]?.id === a.id;
 }
+
+/** The main result: the first attempt ever finished. */
+export function mainAttempt(all: IqAttempt[]): IqAttempt | undefined {
+  return all.find((a) => isMain(a, all));
+}
+
+/** The newest attempt not finished yet, for Continue. */
+export function unfinishedAttempt(all: IqAttempt[]): IqAttempt | undefined {
+  return all.filter((a) => !a.finishedAt).sort((x, y) => y.startedAt.localeCompare(x.startedAt))[0];
+}
+
+/** Which part the attempt is on, counted from 1, for "part 3 of 5". */
+export function partNumber(a: IqAttempt): number {
+  return a.current ? a.partOrder.indexOf(a.current.part) + 1 : a.partOrder.length;
+}

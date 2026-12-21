@@ -44,6 +44,7 @@
   import ExploreMenu from './ui/ExploreMenu.svelte';
   import LearnerNav from './ui/LearnerNav.svelte';
   import TabBar from './ui/TabBar.svelte';
+
   import Leaderboard from './features/leaderboard/Leaderboard.svelte';
   import GamerProfile from './features/leaderboard/GamerProfile.svelte';
   import JoinSheet from './features/leaderboard/JoinSheet.svelte';
@@ -53,6 +54,9 @@
   import { watchGlossary } from './ui/glossaryLayer.ts';
 
   const route = $derived(app.route);
+  // The Tests pages carry the puzzle bank, so they load only when opened.
+  let testsArea: Promise<typeof import('./features/tests/TestsArea.svelte').default> | undefined;
+  const loadTests = () => (testsArea ??= import('./features/tests/TestsArea.svelte').then((m) => m.default));
   const courseRoute = $derived(route.name === 'player' || route.name === 'unit' || route.name === 'exercise' || route.name === 'challenge' || route.name === 'cards' || route.name === 'sheet' || route.name === 'exam');
   let drawerOpen = $state(false);
   let profileMenuOpen = $state(false);
@@ -124,6 +128,7 @@
   $effect(() => {
     const root = document.documentElement;
     if (isGamesRoute(route)) root.dataset.area = 'games';
+    else if (route.name === 'tests') root.dataset.area = 'tests';
     else delete root.dataset.area;
   });
 
@@ -353,6 +358,10 @@
           {#key route.id}<GamerProfile id={route.id} />{/key}
         {:else if route.name === 'play'}
           <Play view={route.view} id={route.id} />
+        {:else if route.name === 'tests'}
+          {#await loadTests() then TestsArea}
+            <TestsArea test={route.test} view={route.view} id={route.id} />
+          {/await}
         {:else}
           <Settings courseId={route.courseId} />
         {/if}

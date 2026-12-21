@@ -33,6 +33,7 @@ import './styles/themes.css';
 import './styles/chess.css';
 import './styles/games.css';
 import './styles/leaderboard.css';
+import './styles/tests.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { installKeepFieldVisible } from './ui/keepFieldVisible.ts';

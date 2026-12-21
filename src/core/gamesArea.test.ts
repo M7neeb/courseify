@@ -40,3 +40,10 @@ test('the daily dot stays until today\'s puzzle is solved or failed', () => {
   assert.equal(dailyWaiting({ '2026-12-15': 'solved' }, '2026-12-15'), false);
   assert.equal(dailyWaiting({ '2026-12-15': 'failed' }, '2026-12-15'), false);
 });
+
+test('the IQ test hides the tab bar only while it runs', () => {
+  assert.equal(hidesTabBar({ name: 'tests', test: 'iq', view: 'run' }), true);
+  assert.equal(hidesTabBar({ name: 'tests', test: 'iq' }), false);
+  assert.equal(hidesTabBar({ name: 'tests', test: 'iq', view: 'result', id: 'x' }), false);
+  assert.equal(hidesTabBar({ name: 'tests' }), false);
+});

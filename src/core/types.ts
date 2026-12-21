@@ -763,6 +763,9 @@ export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'end
 /** The games beside chess, as they appear in the address: #/games/minesweeper and so on. */
 export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsearch' | 'wordguess' | 'hangman' | 'five' | 'blocky' | 'course' | 'boss' | 'duel';
 
+/** Pages of one test: the intro is the test without a view. */
+export type TestView = 'run' | 'result' | 'about';
+
 export type Route =
   | { name: 'home' }
   | { name: 'library' }
@@ -787,4 +790,6 @@ export type Route =
   | { name: 'challenge'; courseId: string }
   | { name: 'cards'; courseId: string }
   | { name: 'sheet'; courseId: string; moduleId?: string }
-  | { name: 'exam'; courseId: string };
+  | { name: 'exam'; courseId: string }
+  /** The Tests section: #/tests, the IQ test's intro, run, result and About pages. */
+  | { name: 'tests'; test?: 'iq'; view?: TestView; id?: string };

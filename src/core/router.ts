@@ -36,6 +36,10 @@ export function formatHash(route: Route): string {
       return route.id ? `#/gallery/${encodeURIComponent(route.id)}` : '#/gallery';
     case 'trash':
       return '#/trash';
+    case 'tests':
+      if (!route.test) return '#/tests';
+      if (!route.view) return `#/tests/${route.test}`;
+      return route.view === 'result' && route.id ? `#/tests/${route.test}/result/${encodeURIComponent(route.id)}` : `#/tests/${route.test}/${route.view}`;
     case 'exercise':
       return `#/exercise/${encodeURIComponent(route.courseId)}/${encodeURIComponent(route.skillId)}`;
     case 'challenge':
@@ -71,6 +75,13 @@ export function parseHash(hash: string): Route {
   if (first === 'stats') return { name: 'stats' };
   if (first === 'review') return { name: 'review' };
   if (first === 'trash') return { name: 'trash' };
+  if (first === 'tests') {
+    if (second !== 'iq') return { name: 'tests' };
+    const fourth = parts[3];
+    if (third === 'run' || third === 'about') return { name: 'tests', test: 'iq', view: third };
+    if (third === 'result' && fourth) return { name: 'tests', test: 'iq', view: 'result', id: decodeURIComponent(fourth) };
+    return { name: 'tests', test: 'iq' };
+  }
   if (first === 'gallery') return second ? { name: 'gallery', id: decodeURIComponent(second) } : { name: 'gallery' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') {

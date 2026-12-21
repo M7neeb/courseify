@@ -1,0 +1,84 @@
+/* The Tests area: a quiet exam-hall page. One narrow column of text, serif headings, hairline
+   rules instead of boxes, nothing that moves. It keeps the app theme's colours, light or dark,
+   so App.svelte only marks <html data-area="tests"> and this file does the rest. */
+
+:root[data-area='tests'] {
+  --tests-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --tests-rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --tests-measure: 38rem;
+}
+
+.cf-tests {
+  max-width: var(--tests-measure);
+  margin: 0 auto;
+  padding-bottom: var(--space-7);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.cf-tests h1,
+.cf-tests h2 {
+  font-family: var(--tests-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.cf-tests h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; margin: 0; }
+.cf-tests h2 { font-size: 1.3rem; line-height: 1.25; margin: var(--space-6) 0 var(--space-2); }
+.cf-tests p { margin: 0 0 var(--space-3); }
+
+.cf-tests-head { padding-bottom: var(--space-4); border-bottom: 1px solid var(--tests-rule); }
+.cf-tests-lead { margin: var(--space-3) 0 0 !important; color: var(--muted); font-size: 1.08rem; }
+
+.cf-tests-back {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  min-height: 2.75rem; margin-bottom: var(--space-2);
+  color: var(--muted); text-decoration: none; font-size: 0.95rem;
+}
+.cf-tests-back::before { content: ''; width: 0.5rem; height: 0.5rem; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.cf-tests-back:hover { color: var(--ink); }
+
+/* The list of tests: entries divided by rules, the title is the link. */
+.cf-tests-list { list-style: none; margin: 0; padding: 0; }
+.cf-tests-entry { position: relative; padding: var(--space-5) 0; border-bottom: 1px solid var(--tests-rule); }
+.cf-tests-entry h2 { margin-top: 0; font-size: 1.6rem; }
+.cf-tests-entry h2 a { color: inherit; text-decoration: none; }
+/* The whole entry answers a tap, not only its title. */
+.cf-tests-entry h2 a::after { content: ''; position: absolute; inset: 0; }
+.cf-tests-entry:hover h2 a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.cf-tests-entry h2 a:focus-visible { outline: none; }
+.cf-tests-entry:has(a:focus-visible) { outline: 2px solid var(--focus, var(--accent)); outline-offset: 4px; }
+.cf-tests-meta { color: var(--muted); font-size: 0.92rem; margin: 0 !important; }
+.cf-tests-result { font-family: var(--tests-serif); font-size: 1.1rem; }
+.cf-tests-note { color: var(--muted); }
+
+.cf-tests-rules { margin: 0 0 var(--space-4); padding-left: 1.2rem; }
+.cf-tests-rules li { margin-bottom: var(--space-2); padding-left: 0.2rem; }
+.cf-tests-rules li::marker { color: var(--muted); }
+
+.cf-tests-go {
+  display: grid; gap: var(--space-3); justify-items: start;
+  margin: var(--space-5) 0; padding: var(--space-5) 0;
+  border-top: 1px solid var(--tests-rule); border-bottom: 1px solid var(--tests-rule);
+}
+.cf-tests-go .cf-tests-note { margin: 0; }
+.cf-tests-field { display: grid; gap: var(--space-1); width: 100%; max-width: 18rem; font-weight: 600; }
+.cf-tests-field select { font-weight: 400; min-height: 2.75rem; }
+/* No lift or glow on buttons here: an exam page stays still. */
+:root[data-area='tests'] .cf-tests .btn,
+:root[data-area='tests'] .cf-tests .btn:hover:not(:disabled) { transform: none; box-shadow: none; }
+.cf-tests .btn.primary { padding-inline: 1.5rem; }
+
+.cf-tests-parts { margin: 0; }
+.cf-tests-parts > div { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--tests-rule); }
+.cf-tests-parts > div:last-child { border-bottom: 1px solid var(--tests-rule); }
+.cf-tests-parts dt { font-family: var(--tests-serif); font-weight: 600; }
+.cf-tests-parts dd { margin: 0; color: var(--muted); }
+@media (max-width: 30rem) {
+  .cf-tests-parts > div { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+
+.cf-tests-papers { padding-left: 1.4rem; font-size: 0.92rem; color: var(--muted); }
+.cf-tests-papers li { margin-bottom: var(--space-2); }
