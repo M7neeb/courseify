@@ -1,8 +1,10 @@
-// The IQ test's saved attempts, loaded once and written after every answer.
+// What the Tests pages save, loaded once and written after every answer.
 
 import { storage } from '../storage.ts';
 import { SYNCED_EVENT } from '../syncMerge.ts';
 import { readIq, type IqRecord } from './syncIq.ts';
+import type { PersonalityRun } from '../tests/personality.ts';
+import type { SpeedRun } from '../tests/speed.ts';
 import type { IqAttempt } from './attempt.ts';
 
 export const iq = $state({ loaded: false, record: { attempts: [], seen: [] } as IqRecord });
@@ -25,6 +27,19 @@ export async function saveAttempt(a: IqAttempt): Promise<void> {
   const others = iq.record.attempts.filter((x) => x.id !== a.id);
   const shown = Object.values(a.form.parts).flatMap((p) => p.items);
   const seen = [...new Set([...iq.record.seen, ...shown])];
-  iq.record = { attempts: [...others, a], seen };
+  await save({ ...iq.record, attempts: [...others, a], seen });
+}
+
+async function save(record: IqRecord): Promise<void> {
+  iq.record = record;
   await storage.saveRecord('iq', $state.snapshot(iq.record));
+}
+
+export async function saveSpeed(run: SpeedRun): Promise<void> {
+  await save({ ...iq.record, speed: [...(iq.record.speed ?? []), run] });
+}
+
+/** Saves a questionnaire, new or updated. */
+export async function savePersonality(run: PersonalityRun): Promise<void> {
+  await save({ ...iq.record, personality: [...(iq.record.personality ?? []).filter((x) => x.id !== run.id), run] });
 }

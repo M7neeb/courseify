@@ -1,9 +1,15 @@
+import type { PersonalityRun } from '../tests/personality.ts';
+import type { SpeedRun } from '../tests/speed.ts';
 import type { IqAttempt } from './attempt.ts';
 
+/** Everything the Tests pages save. */
 export interface IqRecord {
   attempts: IqAttempt[];
   /** Puzzle ids this device has shown, so a retake can prefer new ones. */
   seen: string[];
+  /** Left out while empty, as in records from before these tests existed. */
+  speed?: SpeedRun[];
+  personality?: PersonalityRun[];
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -20,11 +26,38 @@ function looksLikeAttempt(v: unknown): v is IqAttempt {
   );
 }
 
+const looksLikeSpeed = (v: unknown): v is SpeedRun =>
+  isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && Number.isFinite(v.right) && Number.isFinite(v.wrong);
+
+const looksLikePersonality = (v: unknown): v is PersonalityRun =>
+  isObject(v) && typeof v.id === 'string' && typeof v.startedAt === 'string' && Array.isArray(v.answers);
+
+const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(ok) : []);
+
+const extras = (speed: SpeedRun[], personality: PersonalityRun[]): Pick<IqRecord, 'speed' | 'personality'> => ({
+  ...(speed.length ? { speed } : {}),
+  ...(personality.length ? { personality } : {})
+});
+
+/** One of each id, sorted; the first list wins where both have it, unless only the other is finished. */
+function union<T extends { id: string; finishedAt?: string }>(mine: T[], theirs: T[]): T[] {
+  const out = new Map(mine.map((x) => [x.id, x]));
+  for (const x of theirs) {
+    const have = out.get(x.id);
+    if (!have || (x.finishedAt && !have.finishedAt)) out.set(x.id, x);
+  }
+  return [...out.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+/** Like the attempts: an open questionnaire stays on the device where it was started. */
+const mergeExtras = (mine: IqRecord, theirs: IqRecord) =>
+  extras(union(mine.speed ?? [], theirs.speed ?? []), union(mine.personality ?? [], (theirs.personality ?? []).filter((p) => p.finishedAt)));
+
 export function readIq(raw: unknown): IqRecord {
   if (!isObject(raw)) return { attempts: [], seen: [] };
   const attempts = Array.isArray(raw.attempts) ? raw.attempts.filter(looksLikeAttempt) : [];
   const seen = Array.isArray(raw.seen) ? raw.seen.filter((s): s is string => typeof s === 'string') : [];
-  return { attempts, seen };
+  return { attempts, seen, ...extras(list(raw.speed, looksLikeSpeed), list(raw.personality, looksLikePersonality)) };
 }
 
 const sorted = (r: IqRecord): IqRecord => ({
@@ -46,7 +79,7 @@ export function mergeIq(local: IqRecord | undefined, remote: IqRecord | undefine
     const mine = out.get(a.id);
     if (!mine || !mine.finishedAt) out.set(a.id, a);
   }
-  return sorted({ attempts: [...out.values()], seen: [...l.seen, ...r.seen] });
+  return { ...sorted({ attempts: [...out.values()], seen: [...l.seen, ...r.seen] }), ...mergeExtras(l, r) };
 }
 
 /** A restored backup adds its attempts; one from before the IQ test existed changes nothing. */
@@ -57,5 +90,5 @@ export function restoreIq(current: IqRecord | undefined, fromBackup: IqRecord | 
   const out = new Map<string, IqAttempt>();
   for (const a of b.attempts) if (a.finishedAt) out.set(a.id, a);
   for (const a of c.attempts) out.set(a.id, a);
-  return sorted({ attempts: [...out.values()], seen: [...c.seen, ...b.seen] });
+  return { ...sorted({ attempts: [...out.values()], seen: [...c.seen, ...b.seen] }), ...mergeExtras(c, b) };
 }
