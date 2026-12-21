@@ -9,7 +9,7 @@ import { navDirection } from './navMotion.ts';
 import { flushSync } from 'svelte';
 import { flattenCourse, isNewerVersion } from './course-utils.ts';
 import { t } from '../i18n/i18n.ts';
-import { newProgress, pruneProgress } from './progress.ts';
+import { newProgress, pruneProgress, stampChanges } from './progress.ts';
 import { dayKey, emptyDay, withActivity, type ActivityDay } from './activity.ts';
 import { applyReview } from './exercise.ts';
 import { applyCard, daysRightFromLog } from './srs.ts';
@@ -442,8 +442,11 @@ export async function updateProgress(courseId: string, change: (p: CourseProgres
   const p = app.progress[courseId] ?? newProgress(courseId, getCourse(courseId)?.version ?? 1);
   app.progress[courseId] = p;
   const live = app.progress[courseId] as CourseProgress;
+  const before = $state.snapshot(live) as CourseProgress;
   change(live);
-  live.lastOpened = new Date().toISOString();
+  const now = new Date().toISOString();
+  stampChanges(before, live, now);
+  live.lastOpened = now;
   await storage.saveProgress($state.snapshot(live) as CourseProgress);
 }
 

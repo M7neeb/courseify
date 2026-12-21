@@ -26,7 +26,7 @@ import { reviewInterval } from './exercise.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { MASTERY } from './mastery.ts';
 import { isExpired } from './trash.ts';
-import { normalizeProgress } from './progress.ts';
+import { CHANGE_LISTS, CHANGE_MAPS, normalizeProgress } from './progress.ts';
 import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
@@ -341,20 +341,40 @@ export function mergeProgress(l: CourseProgress | undefined, r: CourseProgress |
   };
   const position = primary.position ?? other.position;
   if (position) out.position = position;
-  const maps = ['imageOverrides', 'notes', 'questionNotes'] as const;
-  for (const key of maps) {
+  for (const key of ['imageOverrides', 'notes', 'questionNotes'] as const) {
     if (primary[key] || other[key]) out[key] = { ...other[key], ...primary[key] };
+  }
+  if (primary.bookmarks || other.bookmarks) out.bookmarks = union(primary.bookmarks ?? [], other.bookmarks ?? []);
+  // An entry whose last change is known follows the copy that changed it last, removals included.
+  if (primary.changed || other.changed) out.changed = mergeKeyed(primary.changed ?? {}, other.changed ?? {}, (a, b) => (b > a ? b : a));
+  const lastChanged = (stamp: string) => ((other.changed?.[stamp] ?? '') > (primary.changed?.[stamp] ?? '') ? other : primary);
+  for (const stamp of Object.keys(out.changed ?? {})) {
+    const cut = stamp.indexOf(':');
+    const id = stamp.slice(cut + 1);
+    const winner = lastChanged(stamp);
+    for (const list of CHANGE_LISTS) {
+      if (list !== stamp.slice(0, cut) || !out[list]) continue;
+      if (!winner[list]?.includes(id)) out[list] = out[list].filter((x) => x !== id);
+      else if (!out[list].includes(id)) out[list] = [...out[list], id];
+    }
+    for (const map of CHANGE_MAPS) {
+      if (map !== stamp.slice(0, cut) || !out[map]) continue;
+      const value = winner[map]?.[id];
+      if (value === undefined) delete out[map][id];
+      else out[map][id] = value;
+    }
   }
   // A picture's credit belongs to the copy whose picture won, never to the other copy's picture.
   if (primary.imageCredits || other.imageCredits) {
     const credits: NonNullable<CourseProgress['imageCredits']> = {};
     for (const id of Object.keys(out.imageOverrides ?? {})) {
-      const credit = primary.imageOverrides?.[id] !== undefined ? primary.imageCredits?.[id] : other.imageCredits?.[id];
+      const stamp = 'imageOverrides:' + id;
+      const from = out.changed?.[stamp] ? lastChanged(stamp) : primary.imageOverrides?.[id] !== undefined ? primary : other;
+      const credit = from.imageCredits?.[id];
       if (credit) credits[id] = credit;
     }
     if (Object.keys(credits).length > 0) out.imageCredits = credits;
   }
-  if (primary.bookmarks || other.bookmarks) out.bookmarks = union(primary.bookmarks ?? [], other.bookmarks ?? []);
   if (primary.reflections || other.reflections) {
     out.reflections = mergeKeyed(primary.reflections ?? {}, other.reflections ?? {}, mergeReflection);
   }

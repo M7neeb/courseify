@@ -378,6 +378,8 @@ export interface CourseProgress {
   reports?: Record<string, QuestionReport>;
   /** Where each video clip was left, keyed by block id. */
   videos?: Record<string, VideoSpot>;
+  /** When an entry was last set or taken back, as "notes:<id>", so sync can tell a removal from something the other device never had. */
+  changed?: Record<string, string>;
   lastOpened: string;
 }
 

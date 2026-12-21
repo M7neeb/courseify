@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { normalizeProgress, stampChanges } from './progress.ts';
 import { defaultSettings } from './settings.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
-import { asRestoredAt, mergeMastery, mergeSyncData, parseSyncFile, sameData, syncDataFrom, SYNC_FORMAT_VERSION, type SyncData } from './syncMerge.ts';
+import { asRestoredAt, mergeMastery, mergeProgress, mergeSyncData, parseSyncFile, sameData, syncDataFrom, SYNC_FORMAT_VERSION, type SyncData } from './syncMerge.ts';
 import type { Course, CourseMastery, CourseProgress, SavedGame } from './types.ts';
 
 const NOW = new Date('2026-10-23T12:00:00.000Z');
@@ -453,4 +454,44 @@ test('IQ attempts from two devices are joined and a second sync changes nothing'
 test('a backup without IQ data reads as an empty IQ record', () => {
   const backup = { kind: 'course-app-backup' as const, schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: NOW.toISOString(), courses: [], progress: [], courseMeta: [], settings: defaultSettings() };
   assert.deepEqual(syncDataFrom(backup, {}).iq, { attempts: [], seen: [] });
+});
+
+// ---------- things taken back ----------
+
+test('a deleted note, an unticked lesson and a removed bookmark stay gone after a sync', () => {
+  const cloud = progress('a', '2026-12-20T10:00:00.000Z', { completedLessons: ['l1', 'l2'], notes: { l1: 'old', l2: 'keep' }, bookmarks: ['l1'], imageOverrides: { pic: 'https://x/y.png' } });
+  const phone = structuredClone(cloud);
+  const before = structuredClone(phone);
+  phone.completedLessons = ['l2'];
+  delete phone.notes!.l1;
+  phone.bookmarks = [];
+  delete phone.imageOverrides!.pic;
+  stampChanges(before, phone, '2026-12-21T10:00:00.000Z');
+  phone.lastOpened = '2026-12-21T10:00:00.000Z';
+  for (const merged of [mergeProgress(phone, cloud)!, mergeProgress(cloud, phone)!]) {
+    assert.deepEqual(merged.completedLessons, ['l2']);
+    assert.deepEqual(merged.notes, { l2: 'keep' });
+    assert.deepEqual(merged.bookmarks, []);
+    assert.deepEqual(merged.imageOverrides, {});
+  }
+  // The other device was used later without knowing about it: still gone.
+  const laptop = { ...structuredClone(cloud), lastOpened: '2026-12-22T10:00:00.000Z' };
+  assert.deepEqual(mergeProgress(phone, laptop)!.completedLessons, ['l2']);
+  assert.equal(mergeProgress(phone, laptop)!.notes!.l1, undefined);
+});
+
+test('doing it again after taking it back counts, on whichever device it happened last', () => {
+  const phone = progress('a', '2026-12-21T10:00:00.000Z', { completedLessons: ['l1'], notes: { l1: 'x' } });
+  const undone = structuredClone(phone);
+  undone.completedLessons = [];
+  undone.notes = {};
+  stampChanges(phone, undone, '2026-12-21T11:00:00.000Z');
+  const again = structuredClone(undone);
+  again.completedLessons = ['l1'];
+  again.notes = { l1: 'new' };
+  stampChanges(undone, again, '2026-12-21T12:00:00.000Z');
+  const merged = mergeProgress({ ...undone, lastOpened: '2026-12-23T10:00:00.000Z' }, again)!;
+  assert.deepEqual(merged.completedLessons, ['l1']);
+  assert.deepEqual(merged.notes, { l1: 'new' });
+  assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(merged)))?.changed, merged.changed);
 });

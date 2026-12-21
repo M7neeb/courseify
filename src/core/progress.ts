@@ -13,6 +13,25 @@ export function newProgress(courseId: string, courseVersion = 1): CourseProgress
   };
 }
 
+// What a learner can take back: a lesson marked not done, a deleted note, a saved lesson removed.
+export const CHANGE_LISTS = ['completedLessons', 'bookmarks'] as const;
+export const CHANGE_MAPS = ['notes', 'questionNotes', 'imageOverrides', 'videoOverrides'] as const;
+
+/** Notes in `after.changed` when each entry that differs from `before` was set or removed. */
+export function stampChanges(before: CourseProgress, after: CourseProgress, at: string): void {
+  const stamp = (key: string) => ((after.changed ??= {})[key] = at);
+  for (const field of CHANGE_LISTS) {
+    const was = new Set(before[field] ?? []);
+    const is = new Set(after[field] ?? []);
+    for (const id of new Set([...was, ...is])) if (was.has(id) !== is.has(id)) stamp(`${field}:${id}`);
+  }
+  for (const field of CHANGE_MAPS) {
+    const was = before[field] ?? {};
+    const is = after[field] ?? {};
+    for (const id of new Set([...Object.keys(was), ...Object.keys(is)])) if (was[id] !== is[id]) stamp(`${field}:${id}`);
+  }
+}
+
 /** Accepts anything from a backup file and returns a safe progress record, or null if unusable. */
 export function normalizeProgress(raw: unknown): CourseProgress | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -69,6 +88,9 @@ export function normalizeProgress(raw: unknown): CourseProgress | null {
     p.videos = videos;
   }
   if (Array.isArray(r.bookmarks)) p.bookmarks = [...new Set(r.bookmarks.filter((x): x is string => typeof x === 'string'))];
+  if (typeof r.changed === 'object' && r.changed !== null && !Array.isArray(r.changed)) {
+    p.changed = Object.fromEntries(Object.entries(r.changed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  }
   if (typeof r.lastOpened === 'string') p.lastOpened = r.lastOpened;
   const pos = r.position as { lessonId?: unknown } | undefined;
   if (pos && typeof pos.lessonId === 'string') p.position = { lessonId: pos.lessonId };
