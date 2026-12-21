@@ -73,7 +73,7 @@
 
 <div class="cf-iq-puzzle" data-testid="iq-puzzle" data-type={item.type} data-practice={String(practice)}>
   <div class="cf-iq-ask-row">
-    <h1 class="cf-iq-ask">{t('tests.ask.' + item.type)}</h1>
+    <h1 class="cf-iq-ask" lang={item.part === 'words' ? lang : undefined}>{item.part === 'words' ? tIn(lang, 'tests.ask.' + item.type) : t('tests.ask.' + item.type)}</h1>
     {#if !practice && left <= countdownMs}
       <p class="cf-iq-countdown" data-testid="iq-countdown" role="timer">{t('tests.run.secondsLeft', { n: Math.ceil(left / 1000) })}</p>
     {/if}

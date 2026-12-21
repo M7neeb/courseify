@@ -2920,7 +2920,7 @@
   "tests.iq.how2": "You can skip a puzzle, but you can't go back to it. Skipped puzzles count as wrong.",
   "tests.iq.how3": "Each part starts with one practice puzzle that is explained. It doesn't count.",
   "tests.iq.how4": "The real puzzles are not explained, and their answers are never shown.",
-  "tests.iq.how5": "If you close the app, you continue where you stopped.",
+  "tests.iq.how5": "If you close the app, you continue where you stopped. The puzzle that was on screen counts as skipped.",
   "tests.iq.quiet": "Find a quiet place and give it your full attention. Please don't use paper or a calculator.",
   "tests.iq.age": "Your age",
   "tests.iq.ageChoose": "Choose your age",

@@ -2920,7 +2920,7 @@
   "tests.iq.how2": "Du kannst eine Aufgabe überspringen, aber nicht zu ihr zurück. Übersprungene Aufgaben zählen als falsch.",
   "tests.iq.how3": "Jeder Teil beginnt mit einer Übungsaufgabe, die erklärt wird. Sie zählt nicht.",
   "tests.iq.how4": "Die echten Aufgaben werden nicht erklärt, und ihre Lösungen werden nie gezeigt.",
-  "tests.iq.how5": "Wenn du die App schließt, machst du dort weiter, wo du aufgehört hast.",
+  "tests.iq.how5": "Wenn du die App schließt, machst du dort weiter, wo du aufgehört hast. Das Rätsel, das gerade zu sehen war, zählt als übersprungen.",
   "tests.iq.quiet": "Such dir einen ruhigen Ort und sei ganz bei der Sache. Bitte nimm kein Papier und keinen Taschenrechner.",
   "tests.iq.age": "Dein Alter",
   "tests.iq.ageChoose": "Alter wählen",

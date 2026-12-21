@@ -15,6 +15,7 @@
     partNumber,
     resume,
     showItem,
+    showSpan,
     timeLimitMs,
     unfinishedAttempt,
     type IqAttempt
@@ -29,8 +30,9 @@
   import SpanScreen from './SpanScreen.svelte';
 
   const MINUTES: Record<IqPart, number> = { reasoning: 10, numbers: 10, spatial: 10, memory: 8, words: 6 };
-  // End-to-end tests set this to get through the test quickly.
-  const fast = !!(window as unknown as { __iqFast?: boolean }).__iqFast;
+  // End-to-end tests set this to get through the test quickly. It also puts the answers of the span
+  // rounds on the page, so it only works on a local server.
+  const fast = ['localhost', '127.0.0.1'].includes(location.hostname) && !!(window as unknown as { __iqFast?: boolean }).__iqFast;
 
   const bank = loadBank();
   const byId = new Map(bank.map((i) => [i.id, i]));
@@ -180,7 +182,7 @@
     {:else if spanKind}
       {@const span = a.spans[spanKind]!}
       {#key `${spanKind}-${span.trials.length}`}
-        <SpanScreen {span} first={span.trials.length === 0} {fast} onresult={onSpan} />
+        <SpanScreen {span} first={span.trials.length === 0} {fast} onshow={() => void commit(showSpan(a!))} onresult={onSpan} />
       {/key}
     {/if}
   {/if}

@@ -1,6 +1,7 @@
 // The IQ test's saved attempts, loaded once and written after every answer.
 
 import { storage } from '../storage.ts';
+import { SYNCED_EVENT } from '../syncMerge.ts';
 import { readIq, type IqRecord } from './syncIq.ts';
 import type { IqAttempt } from './attempt.ts';
 
@@ -9,6 +10,14 @@ export const iq = $state({ loaded: false, record: { attempts: [], seen: [] } as 
 export async function loadIq(): Promise<void> {
   iq.record = readIq(await storage.getRecord<IqRecord>('iq'));
   iq.loaded = true;
+}
+
+// Sync writes attempts from another device straight to storage. Without reading them back, the next
+// answer saved here would write the older list over them.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SYNCED_EVENT, () => {
+    if (iq.loaded) void loadIq();
+  });
 }
 
 /** Saves an attempt (new or updated) and remembers which puzzles it showed. */

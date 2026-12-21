@@ -25,6 +25,8 @@ export interface IqAttempt {
   practiceDone: IqPart[];
   flags: { tabSwitches: number; fastCorrect: number };
   openItem?: { id: string; shownAt: number };
+  /** A span round has started and has no answer yet. */
+  openSpan?: true;
 }
 
 const FAST_MS = 3000;
@@ -97,17 +99,24 @@ export function answer(a: IqAttempt, bank: BankItem[], choice: number | null, no
   return advance({ ...rest, responses: [...a.responses, response], flags }, nowMs);
 }
 
+/** Notes that a span round is on screen, so closing the app can't buy a fresh one. */
+export function showSpan(a: IqAttempt): IqAttempt {
+  return { ...a, openSpan: true };
+}
+
 /** Records one span trial; when both span tasks are over the test moves on. */
 export function answerSpan(a: IqAttempt, shown: number[], reply: number[], nowMs = Date.now()): IqAttempt {
   const kind = currentSpanKind(a);
   if (!kind) return a;
   const spans = { ...a.spans, [kind]: recordSpan(a.spans[kind]!, shown, reply) };
-  const next = { ...a, spans };
+  const { openSpan: _open, ...rest } = a;
+  const next = { ...rest, spans };
   return spans.digitSpan!.done && spans.spatialSpan!.done ? nextPart(next, nowMs) : next;
 }
 
-/** On reopening: a puzzle that was on screen when the app closed counts as skipped. */
+/** On reopening: a puzzle or span round that was on screen when the app closed counts as missed. */
 export function resume(a: IqAttempt): IqAttempt {
+  if (a.openSpan) return answerSpan(a, [0], []);
   const id = currentItemId(a);
   if (!a.openItem || a.openItem.id !== id) {
     const { openItem: _open, ...rest } = a;

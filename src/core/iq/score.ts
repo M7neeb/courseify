@@ -62,6 +62,13 @@ export function normalCdf(z: number): number {
   return 0.5 * (1 + erf(z / Math.SQRT2));
 }
 
+/** Which wording a range needs, with the numbers held inside what the test can measure. */
+export function rangeShape(d: IqDisplay): { key: 'range'; low: number; high: number } | { key: 'rangeUp'; low: number } | { key: 'rangeDown'; high: number } {
+  if (d.high > IQ_CEILING && d.low >= IQ_FLOOR) return { key: 'rangeUp', low: Math.min(d.low, IQ_CEILING) };
+  if (d.low < IQ_FLOOR && d.high <= IQ_CEILING) return { key: 'rangeDown', high: Math.max(d.high, IQ_FLOOR) };
+  return { key: 'range', low: Math.max(d.low, IQ_FLOOR), high: Math.min(d.high, IQ_CEILING) };
+}
+
 export function toDisplay(est: AbilityEstimate): IqDisplay {
   const exact = IQ_MEAN + IQ_SD * est.theta;
   const margin = 1.96 * IQ_SD * est.se;

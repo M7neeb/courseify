@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateAbility, pCorrect, toDisplay, labelFor } from './score.ts';
+import { estimateAbility, pCorrect, toDisplay, labelFor, rangeShape } from './score.ts';
 import type { IrtParams } from './types.ts';
 
 const close = (actual: number, expected: number, tol: number) =>
@@ -72,4 +72,14 @@ test('label bands follow the WAIS-5 style', () => {
   assert.equal(labelFor(79), 'veryLow');
   assert.equal(labelFor(70), 'veryLow');
   assert.equal(labelFor(69), 'belowRange');
+});
+
+test('the range names no number the test cannot measure', () => {
+  const d = (low: number, high: number) => ({ iq: 100, low, high, shown: '', percentile: 50, label: 'average' as const });
+  assert.deepEqual(rangeShape(d(95, 112)), { key: 'range', low: 95, high: 112 });
+  assert.deepEqual(rangeShape(d(128, 151)), { key: 'rangeUp', low: 128 });
+  assert.deepEqual(rangeShape(d(143, 160)), { key: 'rangeUp', low: 140 });
+  assert.deepEqual(rangeShape(d(52, 74)), { key: 'rangeDown', high: 74 });
+  assert.deepEqual(rangeShape(d(44, 66)), { key: 'rangeDown', high: 70 });
+  assert.deepEqual(rangeShape(d(66, 143)), { key: 'range', low: 70, high: 140 });
 });

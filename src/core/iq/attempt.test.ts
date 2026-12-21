@@ -15,6 +15,7 @@ import {
   rawCounts,
   resume,
   showItem,
+  showSpan,
   startAttempt,
   timeLimitMs,
   unfinishedAttempt,
@@ -109,6 +110,21 @@ test('a puzzle left open when the app closed counts as skipped on return', () =>
   assert.equal(a.responses[0].skipped, true);
   assert.notEqual(currentItemId(a), first);
   assert.equal(resume(a).responses.length, 1);
+});
+
+test('a span round that was on screen when the app closed counts as missed, once', () => {
+  let a = start();
+  for (let k = 0; k < 3; k++) a = doPart(a, () => true);
+  assert.equal(a.current!.part, 'memory');
+  // Between two rounds nothing is on screen, so nothing is lost.
+  assert.equal(resume(a).spans.digitSpan!.trials.length, 0);
+  a = JSON.parse(JSON.stringify(showSpan(a)));
+  a = resume(a);
+  assert.deepEqual(a.spans.digitSpan!.trials, [{ length: 3, correct: false }]);
+  assert.equal(resume(a).spans.digitSpan!.trials.length, 1);
+  // An answered round is closed again.
+  a = answerSpan(showSpan(a), [1, 2, 3], [3, 2, 1], T0);
+  assert.equal(resume(a).spans.digitSpan!.trials.length, 2);
 });
 
 test('part results appear when a part is done, the overall one only at the end', () => {

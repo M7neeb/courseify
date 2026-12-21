@@ -10,6 +10,7 @@
     first,
     practice = false,
     fast,
+    onshow,
     onresult,
     ondone
   }: {
@@ -18,6 +19,8 @@
     first: boolean;
     practice?: boolean;
     fast: boolean;
+    /** The first item is about to appear. */
+    onshow?: () => void;
     onresult: (shown: number[], reply: number[]) => void;
     ondone?: () => void;
   } = $props();
@@ -39,6 +42,7 @@
 
   function show() {
     phase = 'show';
+    onshow?.();
     seq.forEach((v, i) => {
       timers.push(setTimeout(() => (lit = v), i * (ON + OFF) + OFF));
       timers.push(setTimeout(() => (lit = null), i * (ON + OFF) + OFF + ON));

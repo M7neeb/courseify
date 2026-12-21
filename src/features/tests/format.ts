@@ -2,7 +2,7 @@
 
 import { t } from '../../i18n/i18n.ts';
 import { app } from '../../core/state.svelte.ts';
-import { IQ_CEILING, IQ_FLOOR } from '../../core/iq/score.ts';
+import { IQ_CEILING, IQ_FLOOR, rangeShape } from '../../core/iq/score.ts';
 import type { IqDisplay } from '../../core/iq/types.ts';
 
 /** The IQ as shown: the number, or "above 140" / "below 70" outside the range the test measures. */
@@ -23,7 +23,6 @@ export function scoreText(d: IqDisplay): string {
 
 /** The range, cut off at the edges the test measures. */
 export function rangeText(d: IqDisplay): string {
-  if (d.high > IQ_CEILING && d.low >= IQ_FLOOR) return t('tests.result.rangeUp', { low: d.low });
-  if (d.low < IQ_FLOOR && d.high <= IQ_CEILING) return t('tests.result.rangeDown', { high: d.high });
-  return t('tests.result.range', { low: Math.max(d.low, IQ_FLOOR - 15), high: Math.min(d.high, IQ_CEILING + 15) });
+  const { key, ...numbers } = rangeShape(d);
+  return t(`tests.result.${key}`, numbers);
 }

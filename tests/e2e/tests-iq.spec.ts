@@ -226,6 +226,22 @@ test('the memory part takes digits and squares in reverse order', async ({ page 
   await expect(span).toHaveAttribute('data-trial', '1');
 });
 
+test('a memory round left open by a reload counts as missed', async ({ page }) => {
+  await startTest(page);
+  for (let part = 0; part < 3; part++) {
+    await doPractice(page);
+    await skipPart(page);
+    await page.getByRole('button', { name: /Go on to part/ }).click();
+  }
+  await doMemoryPractice(page);
+  const span = page.getByTestId('iq-span');
+  await expect(span).toHaveAttribute('data-trial', '0');
+  await span.getByRole('button', { name: 'Show the digits' }).click();
+  await expect(span.getByLabel('Digits in reverse order')).toBeVisible();
+  await page.reload();
+  await expect(span).toHaveAttribute('data-trial', '1');
+});
+
 test('every puzzle type fits a 320 px phone with options big enough to tap', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 320, height: 640 });
@@ -311,10 +327,8 @@ function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: nu
   return a;
 }
 
-async function seed(page: Page, attempts: IqAttempt[]) {
-  await page.goto('./#/tests');
-  await expect(page.getByRole('heading', { level: 1, name: 'Tests' })).toBeVisible();
-  await page.evaluate(
+const store = (page: Page, attempts: IqAttempt[]) =>
+  page.evaluate(
     (record) =>
       new Promise<void>((done, fail) => {
         const req = indexedDB.open('course-app');
@@ -328,6 +342,11 @@ async function seed(page: Page, attempts: IqAttempt[]) {
       }),
     { attempts, seen: [] }
   );
+
+async function seed(page: Page, attempts: IqAttempt[]) {
+  await page.goto('./#/tests');
+  await expect(page.getByRole('heading', { level: 1, name: 'Tests' })).toBeVisible();
+  await store(page, attempts);
   // The page read the empty record when it opened; load it again with the seeded one.
   await page.reload();
 }
@@ -442,6 +461,33 @@ test('a second finished test is practice; the first stays the main result', asyn
   await page.goto('./#/tests');
   await expect(page.getByTestId('iq-card')).toContainText('December 1, 2026');
   await expect(page.getByTestId('iq-history').getByText('Practice')).toHaveCount(1);
+});
+
+test('a result that sync brings in shows up at once and is not written over', async ({ page }) => {
+  const mine = played({ parts: 1, seed: 3 });
+  const other = played({ seed: 4, start: Date.UTC(2026, 11, 2) });
+  await seed(page, [mine]);
+  await expect(page.getByTestId('iq-card')).toContainText('not finished');
+  await store(page, [mine, other]);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('courseify:synced')));
+  await expect(page.getByTestId('iq-card')).toContainText('Your result from');
+  // Going on with the open test saves again; the synced result has to survive that.
+  await page.goto('./#/tests/iq/run');
+  await page.getByRole('button', { name: 'Try the practice puzzle' }).click();
+  await page.getByTestId('iq-option').first().click();
+  await page.getByRole('button', { name: 'Start the real puzzles' }).click();
+  await expect(counter(page)).toBeVisible();
+  await page.goto('./#/tests');
+  await page.reload();
+  await expect(page.getByTestId('iq-card')).toContainText('Your result from');
+});
+
+test('a test started in German asks its word puzzles in German, whatever the app language', async ({ page }) => {
+  const open = finishPractice({ ...played({ parts: 4, seed: 5 }), lang: 'de' }, 'words');
+  await seed(page, [open]);
+  await page.goto('./#/tests/iq/run');
+  await expect(page.getByTestId('iq-puzzle').getByRole('heading')).toHaveText(/^Welches Wort/);
+  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
 });
 
 test('sharing sends the IQ with its range, and only after a tap', async ({ page }) => {
