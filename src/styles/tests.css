@@ -210,3 +210,45 @@
 .cf-iq-span-cell:not(:disabled) { cursor: pointer; }
 .cf-iq-span-cell.lit { background: var(--iq-ink); border-color: var(--iq-ink); }
 .cf-iq-span-cell.tapped { background: var(--accent); border-color: var(--accent); }
+
+/* ---------- Result ---------- */
+
+.cf-iq-overall { margin: var(--space-5) 0 var(--space-3); }
+.cf-tests .cf-iq-score-unit { margin: 0 !important; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.cf-tests .cf-iq-score { margin: 0 !important; font-family: var(--tests-serif); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.cf-tests .cf-iq-range { margin: var(--space-1) 0 0 !important; font-size: 1.1rem; color: var(--muted); }
+.cf-iq-label { display: block; margin-top: var(--space-1); font-weight: 600; }
+.cf-iq-warning { padding: var(--space-3) var(--space-4); border: 1px solid var(--tests-rule); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
+
+.cf-iq-curve { display: block; width: 100%; max-width: 30rem; height: auto; margin: var(--space-2) 0 var(--space-4); overflow: visible; }
+.cf-iq-curve .area { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cf-iq-curve .range { fill: color-mix(in srgb, var(--accent) 32%, transparent); }
+.cf-iq-curve .line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.cf-iq-curve .base, .cf-iq-curve .tick { stroke: var(--tests-rule); stroke-width: 1; }
+.cf-iq-curve .tick-label { font-size: 10px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.cf-iq-curve .score { stroke: var(--ink); stroke-width: 2; }
+.cf-iq-curve .score-dot { fill: var(--ink); }
+
+.cf-iq-parts { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+.cf-iq-parts li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0; border-top: 1px solid var(--tests-rule);
+}
+.cf-iq-parts li:last-child { border-bottom: 1px solid var(--tests-rule); }
+.cf-iq-part-name { font-family: var(--tests-serif); font-weight: 600; }
+.cf-iq-part-score { font-variant-numeric: tabular-nums; text-align: right; }
+.cf-iq-part-bar { grid-column: 1 / -1; position: relative; height: 10px; }
+.cf-iq-part-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 4.5px; height: 1px; background: var(--tests-rule); }
+.cf-iq-part-bar .range { position: absolute; top: 2px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.cf-iq-part-bar .dot { position: absolute; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); }
+.cf-iq-part-range { grid-column: 1 / -1; font-size: 0.88rem; color: var(--muted); }
+
+.cf-iq-result .cf-iq-actions { align-items: center; margin: var(--space-5) 0 var(--space-3); }
+
+/* Hub extras */
+.cf-tests-parts-done { margin: 0 0 var(--space-2); padding-left: 1.1rem; }
+.cf-tests-more { position: relative; z-index: 1; margin: var(--space-2) 0 0 !important; }
+.cf-tests-history { list-style: none; margin: 0; padding: 0; }
+.cf-tests-history li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--tests-rule); }
+.cf-tests-history a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.cf-tests-tag { font-size: 0.78rem; padding: 0.1rem 0.45rem; border: 1px solid var(--tests-rule); border-radius: 999px; color: var(--muted); }

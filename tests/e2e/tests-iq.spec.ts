@@ -246,3 +246,166 @@ test('every puzzle type fits a 320 px phone with options big enough to tap', asy
   }
   expect([...seen].sort()).toEqual(['analogy', 'balance', 'cubeNet', 'grid', 'odd', 'rotation', 'series', 'vocab']);
 });
+
+// ---------- Results ----------
+// Attempts are built here with the app's own state machine and written into its database, so each
+// case (under 16, a warning, a retake, a test stopped early) is exact.
+
+import { readFileSync } from 'node:fs';
+import { answer, answerSpan, finishPractice, noteTabSwitch, showItem, startAttempt, type AgeBand, type IqAttempt } from '../../src/core/iq/attempt.ts';
+import { decodeKey } from '../../src/core/iq/key.ts';
+import { makeRng } from '../../src/core/iq/rng.ts';
+import type { BankItem } from '../../src/core/iq/types.ts';
+
+const bank: BankItem[] = JSON.parse(readFileSync(new URL('../../src/assets/iq/bank.json', import.meta.url), 'utf8'));
+const DAY = 86_400_000;
+
+/** Plays an attempt: every third puzzle wrong, span rounds right until length 5, through `parts` parts. */
+function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: number; tabSwitches?: number } = {}): IqAttempt {
+  const { age = '25-39', parts = 5, seed = 1, start = Date.UTC(2026, 11, 1), tabSwitches = 0 } = opts;
+  let t = start;
+  let a = startAttempt(bank, 'en', age, new Set(), makeRng(seed), new Date(t));
+  let n = 0;
+  while (a.current && a.partOrder.indexOf(a.current.part) < parts) {
+    const part = a.current.part;
+    a = finishPractice(a, part);
+    if (part === 'memory') {
+      const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
+      const span = a.spans[kind]!;
+      const shown = Array.from({ length: span.length }, (_, i) => i);
+      a = answerSpan(a, shown, span.length < 5 ? [...shown].reverse() : [], (t += 5000));
+      continue;
+    }
+    const id = a.form.parts[part as 'reasoning'].items[a.current.index];
+    const item = bank.find((i) => i.id === id)!;
+    a = showItem(a, id, (t += 1000));
+    const right = decodeKey(id, item.key);
+    a = answer(a, bank, n++ % 3 === 2 ? (right + 1) % item.options.length : right, (t += 12_000));
+  }
+  for (let k = 0; k < tabSwitches; k++) a = noteTabSwitch(a);
+  return a;
+}
+
+async function seed(page: Page, attempts: IqAttempt[]) {
+  await page.goto('./#/tests');
+  await expect(page.getByRole('heading', { level: 1, name: 'Tests' })).toBeVisible();
+  await page.evaluate(
+    (record) =>
+      new Promise<void>((done, fail) => {
+        const req = indexedDB.open('course-app');
+        req.onerror = () => fail(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(record, 'iq');
+          tx.oncomplete = () => done();
+          tx.onerror = () => fail(tx.error);
+        };
+      }),
+    { attempts, seen: [] }
+  );
+  // The page read the empty record when it opened; load it again with the seeded one.
+  await page.reload();
+}
+
+const result = (page: Page) => page.getByTestId('iq-result');
+
+test('a finished test opens its result: IQ with range, percentile, curve, label and five parts', async ({ page }) => {
+  const a = played();
+  await seed(page, [a]);
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  const r = result(page);
+  await expect(r.getByTestId('iq-overall')).toContainText(/About \d+/);
+  await expect(r.getByTestId('iq-overall')).toContainText(/likely between \d+ and \d+/);
+  await expect(r).toContainText(/Higher than about \d+% of people/);
+  await expect(r.getByTestId('iq-curve').locator('[data-mark="score"]')).toHaveCount(1);
+  await expect(r.getByTestId('iq-curve').locator('[data-mark="range"]')).toHaveCount(1);
+  await expect(r.getByTestId('iq-label')).not.toBeEmpty();
+  await expect(r.getByTestId('iq-part')).toHaveCount(5);
+  for (const row of await r.getByTestId('iq-part').all()) await expect(row).toContainText(/\d+/);
+  await expect(r).toContainText('not a clinical result');
+  // Nothing on the page gives away a puzzle or its answer.
+  await expect(page.getByTestId('iq-puzzle')).toHaveCount(0);
+  await expect(page.getByTestId('iq-option')).toHaveCount(0);
+});
+
+test('finishing the last part leads to the result', async ({ page }) => {
+  const a = played({ parts: 4 });
+  // Leave the words part with one puzzle to go.
+  const last = { ...a, current: { part: 'words' as const, index: 10 }, practiceDone: [...a.practiceDone, 'words' as const] };
+  await seed(page, [last]);
+  await page.addInitScript(() => ((window as unknown as { __iqFast: boolean }).__iqFast = true));
+  await page.goto('./#/tests/iq/run');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByTestId('iq-done')).toBeVisible();
+  await page.getByRole('link', { name: 'See your result' }).click();
+  await expect(page).toHaveURL(new RegExp(`#/tests/iq/result/${a.id}$`));
+  await expect(result(page).getByTestId('iq-overall')).toBeVisible();
+});
+
+test('a test stopped after three parts shows those parts on the Tests page', async ({ page }) => {
+  await seed(page, [played({ parts: 3 })]);
+  await page.goto('./#/tests');
+  const card = page.getByTestId('iq-card');
+  await expect(card.getByTestId('iq-part')).toHaveCount(3);
+  await expect(card).toContainText('Finish the remaining parts for your overall IQ.');
+});
+
+test('under 16 the result shows right answers per part and no IQ', async ({ page }) => {
+  const a = played({ age: 'under16' });
+  await seed(page, [a]);
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  const r = result(page);
+  await expect(r.getByTestId('iq-part')).toHaveCount(5);
+  await expect(r.getByTestId('iq-part').first()).toContainText(/\d+ of \d+ right/);
+  await expect(r.getByTestId('iq-overall')).toHaveCount(0);
+  await expect(r.getByTestId('iq-curve')).toHaveCount(0);
+  await expect(r).not.toContainText('IQ ');
+});
+
+test('a test with many tab switches carries a warning', async ({ page }) => {
+  const a = played({ tabSwitches: 3 });
+  await seed(page, [a]);
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  await expect(result(page)).toContainText('may not reflect your true ability');
+});
+
+test('a second finished test is practice; the first stays the main result', async ({ page }) => {
+  const first = played({ seed: 1 });
+  const second = played({ seed: 2, start: Date.UTC(2026, 11, 1) + 3 * DAY });
+  await seed(page, [second, first]);
+  await page.goto(`./#/tests/iq/result/${second.id}`);
+  await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Practice attempt');
+  await page.goto(`./#/tests/iq/result/${first.id}`);
+  await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Your result');
+  await page.goto('./#/tests');
+  await expect(page.getByTestId('iq-card')).toContainText('December 1, 2026');
+  await expect(page.getByTestId('iq-history').getByText('Practice')).toHaveCount(1);
+});
+
+test('sharing sends the IQ with its range, and only after a tap', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sent: string[] = [];
+    (window as unknown as { __sent: string[] }).__sent = sent;
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { text: string }) => void sent.push(d.text) });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s: string) => void sent.push(s) } });
+  });
+  const a = played();
+  await seed(page, [a]);
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  await expect(result(page).getByTestId('iq-overall')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __sent: string[] }).__sent)).toEqual([]);
+  await page.getByRole('button', { name: 'Share result' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __sent: string[] }).__sent.length)).toBe(1);
+  const text = await page.evaluate(() => (window as unknown as { __sent: string[] }).__sent[0]);
+  expect(text).toMatch(/about \d+, likely between \d+ and \d+/);
+});
+
+test('the result still opens after switching the app language', async ({ page }) => {
+  const a = played();
+  await seed(page, [a]);
+  await page.goto('./#/settings');
+  await page.getByLabel('App language').selectOption('de');
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Dein Ergebnis');
+  await expect(result(page).getByTestId('iq-part')).toHaveCount(5);
+});

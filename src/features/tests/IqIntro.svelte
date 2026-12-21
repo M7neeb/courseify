@@ -4,7 +4,7 @@
   import { t } from '../../i18n/i18n.ts';
   import { app } from '../../core/state.svelte.ts';
   import { iq, loadIq, saveAttempt } from '../../core/iq/iqStore.svelte.ts';
-  import { startAttempt, unfinishedAttempt, partNumber, type AgeBand } from '../../core/iq/attempt.ts';
+  import { mainAttempt, startAttempt, unfinishedAttempt, partNumber, type AgeBand } from '../../core/iq/attempt.ts';
   import { loadBank } from '../../core/iq/bank.ts';
 
   const AGES: AgeBand[] = ['under16', '16-24', '25-39', '40-59', '60+'];
@@ -55,6 +55,9 @@
           {/each}
         </select>
       </label>
+      {#if mainAttempt(iq.record.attempts)}
+        <p class="cf-tests-note">{t('tests.iq.retakeNote')}</p>
+      {/if}
       {#if age === 'under16'}
         <p class="cf-tests-note">{t('tests.iq.under16')}</p>
       {/if}
