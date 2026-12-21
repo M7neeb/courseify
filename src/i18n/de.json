@@ -3057,5 +3057,9 @@
   "tests.nav": "Tests",
   "tabs.review": "Fehler",
   "tabs.library": "Regal",
-  "tabs.progress": "Verlauf"
+  "tabs.progress": "Verlauf",
+  "tests.about.accuracyTitle": "Wie genau er ist",
+  "tests.about.accuracy1": "Für den ganzen Test ist der Bereich bei den meisten etwa ±8 Punkte breit, weit weg vom Durchschnitt etwa ±11. In der Simulation lag das wahre Niveau zwischen IQ 85 und 115 in 95 von 100 Fällen im Bereich, bei 70 und 130 in etwa 92 von 100.",
+  "tests.about.accuracy2": "Teilergebnisse beruhen auf weniger Aufgaben, deshalb ist ihr Bereich etwa ±18 Punkte breit (±12 beim Gedächtnis). Weit weg vom Durchschnitt werden sie außerdem Richtung 100 gezogen: bei 85 oder 115 um etwa 5 Punkte, bei 70 oder 130 um etwa 13. Das Gesamtergebnis wird viel weniger gezogen, bei 70 oder 130 um etwa 3 Punkte.",
+  "tests.about.accuracy3": "Diese Zahlen stammen aus 2.000 simulierten Personen pro Niveau, bewertet wie du. Sie setzen voraus, dass das Schwierigkeitsmodell stimmt, was echte Ergebnisse noch nicht bestätigt haben."
 }

@@ -35,6 +35,11 @@
   <p>{t('tests.about.score2')}</p>
   <p>{t('tests.about.score3')}</p>
 
+  <h2>{t('tests.about.accuracyTitle')}</h2>
+  <p>{t('tests.about.accuracy1')}</p>
+  <p>{t('tests.about.accuracy2')}</p>
+  <p class="cf-tests-note">{t('tests.about.accuracy3')}</p>
+
   <h2>{t('tests.about.limitsTitle')}</h2>
   <ul class="cf-tests-rules">
     {#each LIMITS as key (key)}

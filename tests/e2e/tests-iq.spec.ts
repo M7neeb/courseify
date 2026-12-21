@@ -30,6 +30,9 @@ test('About this test opens from the intro and names its sources', async ({ page
   await expect(page).toHaveURL(/#\/tests\/iq\/about$/);
   await expect(page.getByRole('heading', { level: 1, name: 'About this test' })).toBeVisible();
   await expect(page.getByText(/Carpenter, Just and Shell/)).toBeVisible();
+  // The precision measured by scripts/simulate-iq.ts.
+  await expect(page.getByRole('heading', { name: 'How precise it is' })).toBeVisible();
+  await expect(page.getByText(/about ±8 points/)).toBeVisible();
 });
 
 test('the Tests pages fit a 320 px phone without sideways scrolling', async ({ page }) => {

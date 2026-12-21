@@ -3057,5 +3057,9 @@
   "tests.nav": "Tests",
   "tabs.review": "Review",
   "tabs.library": "Library",
-  "tabs.progress": "Progress"
+  "tabs.progress": "Progress",
+  "tests.about.accuracyTitle": "How precise it is",
+  "tests.about.accuracy1": "For the whole test the range is about ±8 points for most people, and about ±11 far from average. In the simulation the range held the true level 95 times out of 100 between IQ 85 and 115, and about 92 times out of 100 at 70 and 130.",
+  "tests.about.accuracy2": "Part scores rest on fewer puzzles, so their range is about ±18 points (±12 for memory). Far from average they are also pulled toward 100: by about 5 points at 85 or 115, and about 13 at 70 or 130. The overall score is pulled much less, about 3 points at 70 or 130.",
+  "tests.about.accuracy3": "These numbers come from 2,000 simulated people at each level, scored the same way as you. They assume the difficulty model is right, which real results haven't confirmed yet."
 }
