@@ -5,11 +5,14 @@
   import TestsHub from './TestsHub.svelte';
   import IqIntro from './IqIntro.svelte';
   import IqAbout from './IqAbout.svelte';
+  import IqRun from './IqRun.svelte';
 
   let { test, view }: { test?: 'iq'; view?: TestView; id?: string } = $props();
 </script>
 
-{#if test && view === 'about'}
+{#if test && view === 'run'}
+  <IqRun />
+{:else if test && view === 'about'}
   <IqAbout />
 {:else if test}
   <IqIntro />
