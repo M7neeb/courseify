@@ -1,4 +1,4 @@
-import { TEST_IDS, type ArcadeGame, type ChessView, type Route } from './types.ts';
+import { OTHER_TESTS, TEST_IDS, type ArcadeGame, type ChessView, type Route } from './types.ts';
 
 export function formatHash(route: Route): string {
   switch (route.name) {
@@ -76,7 +76,7 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'trash') return { name: 'trash' };
   if (first === 'tests') {
-    const test = TEST_IDS.find((id) => id === second);
+    const test = [...TEST_IDS, ...OTHER_TESTS].find((id) => id === second);
     if (!test) return { name: 'tests' };
     const fourth = parts[3];
     if (third === 'run' || (third === 'about' && test === 'iq')) return { name: 'tests', test, view: third };

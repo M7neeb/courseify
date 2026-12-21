@@ -100,6 +100,8 @@ test('the Tests pages have their own addresses', () => {
     { name: 'tests', test: 'iq', view: 'result', id: 'iq-abc' },
     { name: 'tests', test: 'iq', view: 'about' },
     { name: 'tests', test: 'figures', view: 'run' },
+    { name: 'tests', test: 'speed', view: 'run' },
+    { name: 'tests', test: 'personality', view: 'result', id: 'p-1' },
     { name: 'tests', test: 'memory', view: 'result', id: 'iq-abc' }
   ];
   for (const r of routes) assert.deepEqual(parseHash(formatHash(r)), r);

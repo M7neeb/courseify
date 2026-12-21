@@ -766,6 +766,9 @@ export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsea
 /** Pages of one test: the intro is the test without a view. */
 export const TEST_IDS = ['iq', 'short', 'figures', 'spatial', 'memory'] as const;
 export type TestId = (typeof TEST_IDS)[number];
+/** Tests with pages of their own, not scored like the ones above. */
+export const OTHER_TESTS = ['speed', 'personality'] as const;
+export type OtherTest = (typeof OTHER_TESTS)[number];
 export type TestView = 'run' | 'result' | 'about';
 
 export type Route =
@@ -794,4 +797,4 @@ export type Route =
   | { name: 'sheet'; courseId: string; moduleId?: string }
   | { name: 'exam'; courseId: string }
   /** The Tests section: #/tests, then each test's intro, run and result, and the IQ test's About page. */
-  | { name: 'tests'; test?: TestId; view?: TestView; id?: string };
+  | { name: 'tests'; test?: TestId | OtherTest; view?: TestView; id?: string };
