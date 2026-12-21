@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.41.0';
+export const VERSION = '1.42.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.42.0',
+    date: '2026-12-21',
+    changes: [
+      'Four more tests next to the IQ test: a short IQ test of about 15 minutes, Figure reasoning, a Spatial test and a Memory test. Each keeps its own first result, and says how precise it is before you start.',
+      'New kinds of puzzle: line overlays, folded and punched paper, and rows of digits and letters to sort. The figure and spatial tests also have more grids, odd ones out, turned shapes and cube nets than the IQ test alone.',
+      'A memory row you leave by closing the app now counts as missed, so it can no longer be seen twice. Test results that arrive from another device stay when you finish a test on this one.',
+      'Word search: every word of a round is now hidden in the grid. Before, a long word was sometimes left out, and that round could not set a best time.'
+    ]
+  },
   {
     version: '1.41.0',
     date: '2026-12-21',
