@@ -150,7 +150,7 @@ export function generateRotation(rng: () => number, level: Level): { spec: Rotat
       spec: { target: target.blocks, view: target.view },
       options,
       answer,
-      template: `rotation-${flat ? 'flat' : 'solid'}-n${n}${level === 5 ? '-near' : ''}`,
+      template: `rotation-L${level}-${flat ? 'flat' : 'solid'}-n${n}`,
       b: bByLevel[level]
     };
   }
