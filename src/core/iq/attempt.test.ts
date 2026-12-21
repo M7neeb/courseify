@@ -1,0 +1,187 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  answer,
+  answerSpan,
+  attemptWarning,
+  currentItemId,
+  finishPractice,
+  isMain,
+  noteTabSwitch,
+  overallResult,
+  partResult,
+  rawCounts,
+  resume,
+  showItem,
+  startAttempt,
+  timeLimitMs,
+  type IqAttempt
+} from './attempt.ts';
+import { loadBank } from './bank.ts';
+import { decodeKey } from './key.ts';
+import { nextSequence } from './memory.ts';
+import { makeRng } from './rng.ts';
+import type { IqPart } from './types.ts';
+
+const bank = loadBank();
+const byId = new Map(bank.map((i) => [i.id, i]));
+const T0 = Date.UTC(2026, 11, 21, 10, 0, 0);
+const rightChoice = (id: string) => decodeKey(id, byId.get(id)!.key);
+
+function start(age: IqAttempt['age'] = '25-39', lang: 'en' | 'de' = 'en') {
+  return startAttempt(bank, lang, age, new Set(), makeRng(1), new Date(T0));
+}
+
+/** Answers every puzzle of the current part (right when `right` says so), 10 s each. */
+function doPart(a: IqAttempt, right: (i: number) => boolean, clock = { t: T0 }): IqAttempt {
+  const part = a.current!.part;
+  if (part === 'memory') {
+    const rng = makeRng(2);
+    let i = 0;
+    while (a.current?.part === 'memory') {
+      const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
+      const shown = nextSequence(a.spans[kind]!, rng);
+      a = answerSpan(a, shown, right(i++) ? [...shown].reverse() : shown.map((v) => v + 20));
+    }
+    return a;
+  }
+  let i = 0;
+  while (a.current?.part === part) {
+    const id = currentItemId(a)!;
+    a = showItem(a, id, clock.t);
+    clock.t += 10_000;
+    const ok = right(i++);
+    a = answer(a, bank, ok ? rightChoice(id) : (rightChoice(id) + 1) % byId.get(id)!.options.length, clock.t);
+  }
+  return a;
+}
+
+function finishAll(a: IqAttempt, right: (i: number) => boolean = () => true): IqAttempt {
+  while (a.current) a = doPart(a, right);
+  return a;
+}
+
+test('parts come in the order reasoning, numbers, spatial, memory, words', () => {
+  let a = start();
+  const order: IqPart[] = [];
+  while (a.current) {
+    order.push(a.current.part);
+    a = doPart(a, () => true);
+  }
+  assert.deepEqual(order, ['reasoning', 'numbers', 'spatial', 'memory', 'words']);
+  assert.ok(a.finishedAt);
+  assert.equal(a.current, null);
+});
+
+test('skip and running out of time both count as wrong', () => {
+  let a = start();
+  const first = currentItemId(a)!;
+  a = showItem(a, first, T0);
+  a = answer(a, bank, null, T0 + 5_000);
+  assert.deepEqual({ correct: a.responses[0].correct, skipped: a.responses[0].skipped }, { correct: false, skipped: true });
+  const second = currentItemId(a)!;
+  a = showItem(a, second, T0 + 6_000);
+  a = answer(a, bank, rightChoice(second), T0 + 6_000 + timeLimitMs(byId.get(second)!) + 1);
+  assert.equal(a.responses[1].correct, false);
+  assert.equal(a.responses[1].timedOut, true);
+});
+
+test('the time limit is 45 s, or 60 s for hard balance and cube puzzles', () => {
+  const easy = bank.find((i) => i.type === 'grid')!;
+  assert.equal(timeLimitMs(easy), 45_000);
+  const hardBalance = bank.find((i) => i.type === 'balance' && i.irt.b >= 1)!;
+  assert.equal(timeLimitMs(hardBalance), 60_000);
+  const easyBalance = bank.find((i) => i.type === 'balance' && i.irt.b < 1)!;
+  assert.equal(timeLimitMs(easyBalance), 45_000);
+});
+
+test('a puzzle left open when the app closed counts as skipped on return', () => {
+  let a = start();
+  const first = currentItemId(a)!;
+  a = showItem(a, first, T0);
+  a = JSON.parse(JSON.stringify(a));
+  a = resume(a);
+  assert.equal(a.responses.length, 1);
+  assert.equal(a.responses[0].itemId, first);
+  assert.equal(a.responses[0].skipped, true);
+  assert.notEqual(currentItemId(a), first);
+  assert.equal(resume(a).responses.length, 1);
+});
+
+test('part results appear when a part is done, the overall one only at the end', () => {
+  let a = start();
+  a = showItem(a, currentItemId(a)!, T0);
+  a = answer(a, bank, 0, T0 + 1000);
+  assert.equal(partResult(a, bank, 'reasoning'), null);
+  a = doPart(a, () => true);
+  assert.ok(partResult(a, bank, 'reasoning'));
+  for (let k = 0; k < 3; k++) a = doPart(a, () => true);
+  assert.equal(a.current!.part, 'words');
+  assert.equal(overallResult(a, bank), null);
+  a = doPart(a, () => true);
+  assert.ok(overallResult(a, bank));
+});
+
+test('more right answers give a higher IQ', () => {
+  const strong = finishAll(start(), () => true);
+  const weak = finishAll(start(), (i) => i % 3 === 0);
+  assert.ok(overallResult(strong, bank)!.iq > overallResult(weak, bank)!.iq);
+  assert.ok(partResult(strong, bank, 'memory')!.iq > partResult(weak, bank, 'memory')!.iq);
+});
+
+test('under 16 there is no IQ, only right answers per part', () => {
+  const a = finishAll(start('under16'), (i) => i % 2 === 0);
+  assert.equal(overallResult(a, bank), null);
+  assert.equal(partResult(a, bank, 'reasoning'), null);
+  const counts = rawCounts(a, bank, 'reasoning');
+  assert.equal(counts.total, 11);
+  assert.equal(counts.right, 6);
+});
+
+test('practice puzzles never reach the score', () => {
+  let a = start();
+  a = finishPractice(a, 'reasoning');
+  assert.deepEqual(a.practiceDone, ['reasoning']);
+  const practiceIds = new Set(bank.filter((i) => i.practice).map((i) => i.id));
+  a = finishAll(a);
+  assert.ok(a.responses.every((r) => !practiceIds.has(r.itemId)));
+});
+
+test('word puzzles stay in the language the attempt started with', () => {
+  const a = start('25-39', 'de');
+  for (const id of a.form.parts.words.items) assert.equal(byId.get(id)!.lang, 'de');
+  const done = finishAll(a);
+  assert.ok(partResult(done, bank, 'words'));
+});
+
+test('a saved and reloaded attempt gives the same results', () => {
+  const a = finishAll(start(), (i) => i % 2 === 0);
+  const copy: IqAttempt = JSON.parse(JSON.stringify(a));
+  assert.deepEqual(overallResult(copy, bank), overallResult(a, bank));
+  assert.deepEqual(partResult(copy, bank, 'spatial'), partResult(a, bank, 'spatial'));
+});
+
+test('the earliest finished attempt is the main one', () => {
+  const first = finishAll(startAttempt(bank, 'en', '25-39', new Set(), makeRng(1), new Date(T0)));
+  const second = { ...finishAll(startAttempt(bank, 'en', '25-39', new Set(), makeRng(2), new Date(T0 + 86_400_000))), finishedAt: new Date(T0 + 90_000_000).toISOString() };
+  const open = startAttempt(bank, 'en', '25-39', new Set(), makeRng(3), new Date(T0 - 1000));
+  const all = [second, open, first];
+  assert.equal(isMain(first, all), true);
+  assert.equal(isMain(second, all), false);
+  assert.equal(isMain(open, all), false);
+});
+
+test('many tab switches or very fast hard answers add a warning', () => {
+  let a = start();
+  assert.equal(attemptWarning(a), false);
+  for (let k = 0; k < 3; k++) a = noteTabSwitch(a);
+  assert.equal(attemptWarning(a), true);
+  let b = start();
+  b = { ...b, current: { part: 'reasoning', index: 8 } };
+  for (let k = 0; k < 3; k++) {
+    const id = currentItemId(b)!;
+    b = showItem(b, id, T0);
+    b = answer(b, bank, rightChoice(id), T0 + 1000);
+  }
+  assert.ok(b.flags.fastCorrect >= 1);
+});
