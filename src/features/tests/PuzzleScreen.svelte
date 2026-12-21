@@ -12,6 +12,8 @@
   import Rotation from './puzzles/Rotation.svelte';
   import CubeNet from './puzzles/CubeNet.svelte';
   import Words from './puzzles/Words.svelte';
+  import Overlay from './puzzles/Overlay.svelte';
+  import Fold from './puzzles/Fold.svelte';
 
   let {
     item,
@@ -34,7 +36,7 @@
     ondone: () => void;
   } = $props();
 
-  const VIEWS: Partial<Record<ItemType, typeof Grid>> = { grid: Grid, odd: Odd, series: Series, balance: Balance, rotation: Rotation, cubeNet: CubeNet, analogy: Words, vocab: Words };
+  const VIEWS: Partial<Record<ItemType, typeof Grid>> = { grid: Grid, odd: Odd, series: Series, balance: Balance, rotation: Rotation, cubeNet: CubeNet, overlay: Overlay, fold: Fold, analogy: Words, vocab: Words };
   const View = $derived(VIEWS[item.type]!);
 
   let picked = $state<number | null>(null);

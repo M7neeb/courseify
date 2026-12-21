@@ -1,4 +1,4 @@
-import type { ArcadeGame, ChessView, Route } from './types.ts';
+import { TEST_IDS, type ArcadeGame, type ChessView, type Route } from './types.ts';
 
 export function formatHash(route: Route): string {
   switch (route.name) {
@@ -76,11 +76,12 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'trash') return { name: 'trash' };
   if (first === 'tests') {
-    if (second !== 'iq') return { name: 'tests' };
+    const test = TEST_IDS.find((id) => id === second);
+    if (!test) return { name: 'tests' };
     const fourth = parts[3];
-    if (third === 'run' || third === 'about') return { name: 'tests', test: 'iq', view: third };
-    if (third === 'result' && fourth) return { name: 'tests', test: 'iq', view: 'result', id: decodeURIComponent(fourth) };
-    return { name: 'tests', test: 'iq' };
+    if (third === 'run' || (third === 'about' && test === 'iq')) return { name: 'tests', test, view: third };
+    if (third === 'result' && fourth) return { name: 'tests', test, view: 'result', id: decodeURIComponent(fourth) };
+    return { name: 'tests', test };
   }
   if (first === 'gallery') return second ? { name: 'gallery', id: decodeURIComponent(second) } : { name: 'gallery' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };

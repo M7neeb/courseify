@@ -11,6 +11,8 @@ import { generateGrid, generateOdd } from '../src/core/iq/gen/matrix.ts';
 import { generateSeries } from '../src/core/iq/gen/series.ts';
 import { generateBalance } from '../src/core/iq/gen/balance.ts';
 import { generateRotation } from '../src/core/iq/gen/rotation.ts';
+import { generateFold } from '../src/core/iq/gen/fold.ts';
+import { generateOverlay } from '../src/core/iq/gen/overlay.ts';
 import { generateCubeNet } from '../src/core/iq/gen/cubeNet.ts';
 import type { BankItem, IqPart, ItemType } from '../src/core/iq/types.ts';
 
@@ -100,6 +102,30 @@ for (const lang of ['en', 'de'] as const) {
     if (w.practice) item.practice = true;
     if (w.reviewed) item.reviewed = true;
     bank.push(item);
+  }
+}
+
+// Added later, with a seed of their own, so the puzzles above keep their ids and pictures.
+const MORE: { type: ItemType; part: IqPart; gen: Gen; count: number; prefix: string; first: number }[] = [
+  { type: 'grid', part: 'reasoning', gen: generateGrid as Gen, count: 20, prefix: 'grid', first: 31 },
+  { type: 'odd', part: 'reasoning', gen: generateOdd as Gen, count: 12, prefix: 'odd', first: 13 },
+  { type: 'overlay', part: 'reasoning', gen: generateOverlay as Gen, count: 25, prefix: 'ovl', first: 1 },
+  { type: 'rotation', part: 'spatial', gen: generateRotation as Gen, count: 10, prefix: 'rot', first: 23 },
+  { type: 'cubeNet', part: 'spatial', gen: generateCubeNet as Gen, count: 12, prefix: 'net', first: 19 },
+  { type: 'fold', part: 'spatial', gen: generateFold as Gen, count: 25, prefix: 'fold', first: 1 }
+];
+const more = makeRng(SEED + 1);
+const specs = new Set(bank.map((i) => JSON.stringify(i.spec)));
+const practiceTemplates = new Set(bank.filter((i) => i.practice).map((i) => i.template));
+for (const { type, part, gen, count, prefix, first } of MORE) {
+  for (let n = 0, tries = 0; n < count; tries++) {
+    if (tries > count * 200) throw new Error(`gave up on ${type}`);
+    const made = gen(more, ((n % 5) + 1) as 1 | 2 | 3 | 4 | 5);
+    const key = JSON.stringify(made.spec);
+    if (specs.has(key) || practiceTemplates.has(made.template)) continue;
+    specs.add(key);
+    bank.push(toItem(`${prefix}-${String(first + n).padStart(2, '0')}`, type, part, made, false));
+    n++;
   }
 }
 

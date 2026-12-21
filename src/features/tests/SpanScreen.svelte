@@ -1,9 +1,9 @@
 <script lang="ts">
-  // One round of a backward span task: watch the digits (or lit squares) one at a time, then give
-  // them back last first. A new component is made for every round.
+  // One round of a span task: watch the digits, squares or letters one at a time, then give them
+  // back in the order the task asks for. A new component is made for every round.
   import { onDestroy, onMount, untrack } from 'svelte';
   import { t } from '../../i18n/i18n.ts';
-  import { nextSequence, type SpanState } from '../../core/iq/memory.ts';
+  import { expectedReply, nextSequence, readTyped, spanLabel, type SpanState } from '../../core/iq/memory.ts';
 
   let {
     span,
@@ -25,7 +25,9 @@
     ondone?: () => void;
   } = $props();
 
-  const digits = $derived(span.kind === 'digitSpan');
+  const digits = $derived(span.kind !== 'spatialSpan');
+  const INTRO = { digitForward: 'tests.span.forwardIntro', digitSpan: 'tests.span.digitIntro', spatialSpan: 'tests.span.spatialIntro', letterNumber: 'tests.span.mixedIntro' };
+  const LABEL = { digitForward: 'tests.span.forwardLabel', digitSpan: 'tests.span.digitsLabel', spatialSpan: '', letterNumber: 'tests.span.mixedLabel' };
   // Each round is its own component, so the sequence is drawn once.
   const seq = untrack(() => nextSequence(span, Math.random));
   const ON = $derived(fast ? 100 : 1000);
@@ -41,6 +43,7 @@
   onDestroy(() => timers.forEach(clearTimeout));
 
   function show() {
+    if (phase !== 'ready') return;
     phase = 'show';
     onshow?.();
     seq.forEach((v, i) => {
@@ -61,7 +64,7 @@
   function submit(e?: Event) {
     e?.preventDefault();
     if (phase !== 'answer') return;
-    reply = digits ? [...typed.replace(/\D/g, '')].map(Number) : taps;
+    reply = digits ? readTyped(typed) : taps;
     if (practice) phase = 'feedback';
     else onresult(seq, reply);
   }
@@ -72,8 +75,9 @@
     if (taps.length === seq.length) submit();
   }
 
-  const right = $derived(reply.length === seq.length && reply.every((v, i) => v === seq[seq.length - 1 - i]));
-  const say = (list: number[]) => list.map((v) => (digits ? String(v) : String(v + 1))).join(' ');
+  const wanted = $derived(expectedReply(span.kind, seq));
+  const right = $derived(reply.length === wanted.length && reply.every((v, i) => v === wanted[i]));
+  const say = (list: number[]) => list.map((v) => (digits ? spanLabel(v) : String(v + 1))).join(' ');
 </script>
 
 <div
@@ -83,20 +87,20 @@
   data-trial={practice ? undefined : span.trials.length}
   data-seq={fast ? seq.join(',') : undefined}
 >
-  <p class="cf-iq-span-length">{digits ? t('tests.span.digits', { n: seq.length }) : t('tests.span.squares', { n: seq.length })}</p>
+  <p class="cf-iq-span-length">{t(span.kind === 'letterNumber' ? 'tests.span.mixed' : digits ? 'tests.span.digits' : 'tests.span.squares', { n: seq.length })}</p>
 
   {#if phase === 'ready'}
-    <p>{digits ? t('tests.span.digitIntro') : t('tests.span.spatialIntro')}</p>
-    <button class="btn primary" type="button" onclick={show}>{digits ? t('tests.span.showDigits') : t('tests.span.showSquares')}</button>
+    <p>{t(INTRO[span.kind])}</p>
+    <button class="btn primary" type="button" onclick={show}>{span.kind === 'letterNumber' ? t('tests.span.showMixed') : digits ? t('tests.span.showDigits') : t('tests.span.showSquares')}</button>
   {:else if digits}
     {#if phase === 'show'}
-      <p class="cf-iq-digit" aria-live="off">{lit ?? ''}</p>
+      <p class="cf-iq-digit" aria-live="off">{lit === null ? '' : spanLabel(lit)}</p>
       <p class="cf-tests-note">{t('tests.span.watch')}</p>
     {:else}
       <form class="cf-iq-span-form" onsubmit={submit}>
         <label class="cf-tests-field">
-          <span>{t('tests.span.digitsLabel')}</span>
-          <input bind:this={input} bind:value={typed} type="text" inputmode="numeric" autocomplete="off" disabled={phase !== 'answer'} />
+          <span>{t(LABEL[span.kind])}</span>
+          <input bind:this={input} bind:value={typed} type="text" inputmode={span.kind === 'letterNumber' ? 'text' : 'numeric'} autocomplete="off" autocapitalize="characters" spellcheck="false" disabled={phase !== 'answer'} />
         </label>
         {#if phase === 'answer'}<button class="btn primary" type="submit" disabled={!typed.trim()}>{t('tests.span.done')}</button>{/if}
       </form>
@@ -131,7 +135,7 @@
 
   {#if phase === 'feedback'}
     <div class="cf-iq-explain" data-testid="iq-explain" aria-live="polite">
-      <p><strong>{right ? t('tests.run.right') : t('tests.run.notQuite')}</strong> {t('tests.explain.memory', { shown: say(seq), reversed: say([...seq].reverse()) })}</p>
+      <p><strong>{right ? t('tests.run.right') : t('tests.run.notQuite')}</strong> {t(span.kind === 'digitForward' ? 'tests.explain.forward' : 'tests.explain.memory', { shown: say(seq), reversed: say(wanted) })}</p>
       <p class="cf-tests-note">{t('tests.run.afterPractice')}</p>
       <button class="btn primary" type="button" onclick={ondone}>{t('tests.run.startRealMemory')}</button>
     </div>

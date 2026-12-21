@@ -764,6 +764,8 @@ export type ChessView = 'bots' | 'game' | 'review' | 'games' | 'endgames' | 'end
 export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsearch' | 'wordguess' | 'hangman' | 'five' | 'blocky' | 'course' | 'boss' | 'duel';
 
 /** Pages of one test: the intro is the test without a view. */
+export const TEST_IDS = ['iq', 'short', 'figures', 'spatial', 'memory'] as const;
+export type TestId = (typeof TEST_IDS)[number];
 export type TestView = 'run' | 'result' | 'about';
 
 export type Route =
@@ -791,5 +793,5 @@ export type Route =
   | { name: 'cards'; courseId: string }
   | { name: 'sheet'; courseId: string; moduleId?: string }
   | { name: 'exam'; courseId: string }
-  /** The Tests section: #/tests, the IQ test's intro, run, result and About pages. */
-  | { name: 'tests'; test?: 'iq'; view?: TestView; id?: string };
+  /** The Tests section: #/tests, then each test's intro, run and result, and the IQ test's About page. */
+  | { name: 'tests'; test?: TestId; view?: TestView; id?: string };

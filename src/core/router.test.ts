@@ -98,11 +98,14 @@ test('the Tests pages have their own addresses', () => {
     { name: 'tests', test: 'iq' },
     { name: 'tests', test: 'iq', view: 'run' },
     { name: 'tests', test: 'iq', view: 'result', id: 'iq-abc' },
-    { name: 'tests', test: 'iq', view: 'about' }
+    { name: 'tests', test: 'iq', view: 'about' },
+    { name: 'tests', test: 'figures', view: 'run' },
+    { name: 'tests', test: 'memory', view: 'result', id: 'iq-abc' }
   ];
   for (const r of routes) assert.deepEqual(parseHash(formatHash(r)), r);
   assert.equal(formatHash({ name: 'tests', test: 'iq', view: 'result', id: 'iq-abc' }), '#/tests/iq/result/iq-abc');
   assert.deepEqual(parseHash('#/tests/xyz'), { name: 'tests' });
+  assert.deepEqual(parseHash('#/tests/short/about'), { name: 'tests', test: 'short' });
   assert.deepEqual(parseHash('#/tests/iq/nope'), { name: 'tests', test: 'iq' });
   // A result needs its attempt; without one, show the test's intro.
   assert.deepEqual(parseHash('#/tests/iq/result'), { name: 'tests', test: 'iq' });

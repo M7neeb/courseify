@@ -9,10 +9,14 @@ export type ItemType =
   | 'balance'
   | 'rotation'
   | 'cubeNet'
+  | 'overlay'
+  | 'fold'
   | 'analogy'
   | 'vocab'
   | 'digitSpan'
-  | 'spatialSpan';
+  | 'spatialSpan'
+  | 'digitForward'
+  | 'letterNumber';
 
 /** 3PL item parameters: discrimination, difficulty, guessing floor. */
 export interface IrtParams {

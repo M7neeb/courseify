@@ -252,3 +252,14 @@
 .cf-tests-history li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--tests-rule); }
 .cf-tests-history a { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .cf-tests-tag { font-size: 0.78rem; padding: 0.1rem 0.45rem; border: 1px solid var(--tests-rule); border-radius: 999px; color: var(--muted); }
+
+/* Line overlays and folded sheets */
+.cf-iq-lines { display: block; width: 100%; height: auto; }
+.cf-iq-lines line { stroke: var(--iq-ink); stroke-width: 6; stroke-linecap: round; }
+.cf-iq-folds { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-4); list-style: none; margin: 0; padding: 0; }
+.cf-iq-folds li { display: grid; gap: var(--space-1); justify-items: center; width: 5.6rem; font-size: 0.88rem; color: var(--muted); }
+.cf-iq-paper { display: block; width: 100%; height: auto; }
+.cf-iq-paper .sheet { fill: var(--iq-paper); stroke: var(--iq-ink); stroke-width: 2.5; }
+.cf-iq-paper .sheet.folded { fill: var(--iq-face-right); }
+.cf-iq-paper .ghost { fill: none; stroke: var(--iq-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cf-iq-paper .hole { fill: var(--iq-ink); }

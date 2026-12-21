@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextSequence, recordSpan, spanIrt, startSpan, type SpanState } from './memory.ts';
+import { expectedReply, nextSequence, readTyped, recordSpan, spanIrt, spanLabel, startSpan, type SpanState } from './memory.ts';
 import { makeRng } from './rng.ts';
 
 const rev = (s: number[]) => [...s].reverse();
@@ -77,4 +77,25 @@ test('longer spans are harder and cannot be guessed', () => {
   }
   assert.equal(spanIrt('digitSpan', 3).b, -2.4);
   assert.equal(spanIrt('spatialSpan', 2).b, -2.4);
+});
+
+test('digits forward, and digits with letters sorted: the right reply counts, the shown order alone does not', () => {
+  assert.deepEqual(expectedReply('digitForward', [4, 1, 7]), [4, 1, 7]);
+  // 10 is A, 13 is D: digits first, then letters.
+  assert.deepEqual(expectedReply('letterNumber', [13, 3, 10, 1]), [1, 3, 10, 13]);
+  const rng = makeRng(3);
+  let s = startSpan('letterNumber');
+  for (let n = 0; n < 8 && !s.done; n++) {
+    const shown = nextSequence(s, rng);
+    assert.equal(new Set(shown).size, s.length);
+    assert.ok(shown.some((v) => v < 10) && shown.some((v) => v >= 10));
+    assert.equal(recordSpan(s, shown, shown).trials.at(-1)!.correct, false);
+    s = recordSpan(s, shown, expectedReply('letterNumber', shown));
+    assert.equal(s.trials.at(-1)!.correct, true);
+  }
+});
+
+test('typed replies: spaces and small letters are fine', () => {
+  assert.deepEqual(readTyped(' 1 3 a-d '), [1, 3, 10, 13]);
+  assert.equal([1, 3, 10, 13].map(spanLabel).join(''), '13AD');
 });

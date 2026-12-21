@@ -1,20 +1,22 @@
-// How precise is the IQ test? Simulated people with a known ability take a full form: each puzzle is
+// How precise is a test? Simulated people with a known ability take a full form: each puzzle is
 // answered right with the chance the scoring model gives, span rounds run with the real stop rule,
 // and everything is scored with the app's own functions. Prints, per true IQ, the average width of
 // the 95% range, the bias (average estimate minus the truth) and how often the range held the truth.
 //
-//   node --no-warnings scripts/simulate-iq.ts [people per level]
+//   node --no-warnings scripts/simulate-iq.ts [people per level] [iq | short | figures | spatial | memory]
 
 import { loadBank } from '../src/core/iq/bank.ts';
 import { pickForm, type FormPart } from '../src/core/iq/form.ts';
-import { recordSpan, spanIrt, startSpan, type SpanKind } from '../src/core/iq/memory.ts';
+import { expectedReply, recordSpan, spanIrt, startSpan, type SpanKind } from '../src/core/iq/memory.ts';
+import { PLANS, type TestId } from '../src/core/iq/plans.ts';
 import { makeRng } from '../src/core/iq/rng.ts';
 import { estimateAbility, pCorrect } from '../src/core/iq/score.ts';
 import type { IqPart, IrtParams } from '../src/core/iq/types.ts';
 
 const PEOPLE = Number(process.argv[2] ?? 2000);
 const THETAS = [-3, -2, -1, 0, 1, 2, 3];
-const PARTS: IqPart[] = ['reasoning', 'numbers', 'spatial', 'memory', 'words'];
+const PLAN = PLANS[(process.argv[3] ?? 'iq') as TestId];
+const PARTS: IqPart[] = PLAN.order;
 
 const bank = loadBank();
 const byId = new Map(bank.map((i) => [i.id, i]));
@@ -27,7 +29,7 @@ function spanAnswers(kind: SpanKind, theta: number): Answer[] {
   while (!state.done) {
     const shown = Array.from({ length: state.length }, (_, i) => i);
     const right = rng() < pCorrect(theta, spanIrt(kind, state.length));
-    state = recordSpan(state, shown, right ? [...shown].reverse() : []);
+    state = recordSpan(state, shown, right ? expectedReply(kind, shown) : []);
   }
   return state.trials.map((t) => ({ irt: spanIrt(kind, t.length), correct: t.correct }));
 }
@@ -44,11 +46,11 @@ for (const theta of THETAS) {
   const trueIq = 100 + 15 * theta;
   const tally: Record<string, Tally> = Object.fromEntries([...PARTS, 'overall'].map((k) => [k, blank()]));
   for (let n = 0; n < PEOPLE; n++) {
-    const form = pickForm(bank, 'en', new Set(), rng);
+    const form = pickForm(bank, 'en', new Set(), rng, PLAN.counts);
     const answers: Record<IqPart, Answer[]> = { reasoning: [], numbers: [], spatial: [], memory: [], words: [] };
     for (const part of PARTS) {
       if (part === 'memory') {
-        answers.memory = [...spanAnswers('digitSpan', theta), ...spanAnswers('spatialSpan', theta)];
+        answers.memory = PLAN.spans.flatMap((kind) => spanAnswers(kind, theta));
         continue;
       }
       answers[part] = form.parts[part as FormPart].items.map((id) => {

@@ -2,10 +2,10 @@ import bankData from '../../assets/iq/bank.json' with { type: 'json' };
 import type { BankItem, IqPart, ItemType } from './types.ts';
 
 export const PART_TYPES: Record<IqPart, ItemType[]> = {
-  reasoning: ['grid', 'odd'],
+  reasoning: ['grid', 'odd', 'overlay'],
   numbers: ['series', 'balance'],
-  spatial: ['rotation', 'cubeNet'],
-  memory: ['digitSpan', 'spatialSpan'],
+  spatial: ['rotation', 'cubeNet', 'fold'],
+  memory: ['digitForward', 'digitSpan', 'spatialSpan', 'letterNumber'],
   words: ['analogy', 'vocab']
 };
 
