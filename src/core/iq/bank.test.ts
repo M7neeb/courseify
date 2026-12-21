@@ -60,10 +60,10 @@ test('each part covers easy and hard puzzles', () => {
 });
 
 test('the bank passes its own checks', () => {
-  assert.deepEqual(validateBank(bank, { requireReviewed: false }), []);
+  assert.deepEqual(validateBank(bank, { requireReviewed: true }), []);
 });
 
 test('validation refuses unreviewed word puzzles when asked to', () => {
-  const words = bank.filter((i) => i.part === 'words' && !i.reviewed);
-  if (words.length) assert.ok(validateBank(bank, { requireReviewed: true }).length > 0);
+  const unreviewed = bank.map((i) => (i.id === 'en-a01' ? { ...i, reviewed: undefined } : i));
+  assert.deepEqual(validateBank(unreviewed, { requireReviewed: true }), ['en-a01: not reviewed yet']);
 });
