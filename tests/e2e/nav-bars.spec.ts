@@ -10,7 +10,7 @@ test('the bottom bar has a Games tab that stays lit on every Games screen', asyn
   test.skip(!isMobile, 'phone only');
   await page.goto('./#/home');
   const tabs = page.getByRole('navigation', { name: 'Main screens' });
-  await expect(tabs.locator('.cf-tab-label')).toHaveText(['Courses', 'Review', 'Games', 'Library', 'Progress']);
+  await expect(tabs.locator('.cf-tab-label')).toHaveText(['Courses', 'Review', 'Games', 'Tests', 'Library', 'Progress']);
   await expect(tabs.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
 
   await tabs.getByRole('link', { name: /^Games/ }).click();

@@ -409,3 +409,39 @@ test('the result still opens after switching the app language', async ({ page })
   await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Dein Ergebnis');
   await expect(result(page).getByTestId('iq-part')).toHaveCount(5);
 });
+
+// ---------- The Tests tab ----------
+
+for (const lang of ['en', 'de'] as const) {
+  test(`six tabs fit a 320 px phone in ${lang === 'en' ? 'English' : 'German'}, Tests lit on its pages`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    if (lang === 'de') {
+      await page.goto('./#/settings');
+      await page.getByLabel('App language').selectOption('de');
+    }
+    await page.goto('./#/home');
+    const bar = page.locator('nav.cf-tabbar');
+    const links = bar.getByRole('link');
+    await expect(links).toHaveCount(6);
+    for (const link of await links.all()) await expect(link).toBeInViewport();
+    const cut = await bar.locator('.cf-tab-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
+    expect(cut).toEqual([]);
+    const tests = bar.getByRole('link', { name: 'Tests' });
+    await tests.click();
+    await expect(page).toHaveURL(/#\/tests$/);
+    for (const hash of ['#/tests', '#/tests/iq', '#/tests/iq/about']) {
+      await page.goto('./' + hash);
+      await expect(tests, hash).toHaveAttribute('aria-current', 'page');
+    }
+  });
+}
+
+test('the sidebar on a computer links to Tests', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'computer only');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./#/home');
+  const link = page.locator('.cf-learner-nav').getByRole('link', { name: 'Tests' });
+  await link.click();
+  await expect(page).toHaveURL(/#\/tests$/);
+  await expect(link).toHaveAttribute('aria-current', 'page');
+});

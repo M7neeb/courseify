@@ -84,5 +84,9 @@
     <path d="M8.5 9.8v3.4M6.8 11.5h3.4" />
     <circle cx="15.2" cy="10.6" r="1" fill="currentColor" stroke="none" />
     <circle cx="17.2" cy="12.6" r="1" fill="currentColor" stroke="none" />
+  {:else if name === 'tests'}
+    <path d="M9 4.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-2" />
+    <rect x="9" y="3" width="6" height="3" rx="1" />
+    <path d="M8.5 13.2l2.3 2.3 4.7-4.8" />
   {/if}
 </svg>

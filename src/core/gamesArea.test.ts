@@ -47,3 +47,9 @@ test('the IQ test hides the tab bar only while it runs', () => {
   assert.equal(hidesTabBar({ name: 'tests', test: 'iq', view: 'result', id: 'x' }), false);
   assert.equal(hidesTabBar({ name: 'tests' }), false);
 });
+
+test('every Tests page lights up the Tests tab', () => {
+  assert.equal(currentTab({ name: 'tests' }), 'tests');
+  assert.equal(currentTab({ name: 'tests', test: 'iq', view: 'result', id: 'x' }), 'tests');
+  assert.equal(currentTab({ name: 'tests', test: 'iq', view: 'about' }), 'tests');
+});

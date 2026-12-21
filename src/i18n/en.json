@@ -3053,5 +3053,9 @@
   "tests.hub.historyTitle": "All attempts",
   "tests.hub.practiceTag": "Practice",
   "tests.hub.partLine": "{part}: {score}",
-  "tests.iq.retakeNote": "Your first finished test stays your main result. Later ones count as practice."
+  "tests.iq.retakeNote": "Your first finished test stays your main result. Later ones count as practice.",
+  "tests.nav": "Tests",
+  "tabs.review": "Review",
+  "tabs.library": "Library",
+  "tabs.progress": "Progress"
 }

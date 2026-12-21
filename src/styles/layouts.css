@@ -8,7 +8,7 @@
   --tab-link-pad: 5px;
   --tab-ease: var(--ease-out);
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: var(--tab-pad) var(--tab-pad) calc(var(--tab-pad) + env(safe-area-inset-bottom, 0px));
   background: var(--surface); border-top: 1px solid var(--line);
   display: none;
@@ -22,19 +22,19 @@
 .cf-tabbar a.active { color: var(--accent); }
 .cf-tabbar a:active .cf-tab-icon { transform: scale(0.9); transition-duration: 80ms; }
 .cf-tab-icon {
-  position: relative; display: inline-grid; place-items: center; width: 56px; height: 28px; border-radius: var(--radius-ctl);
+  position: relative; display: inline-grid; place-items: center; width: min(56px, 100%); height: 28px; border-radius: var(--radius-ctl);
   transition: transform 220ms var(--tab-ease);
 }
 /* One pill for the whole bar that glides to the tab you tap, so the eye follows the move. */
 .cf-tab-pill {
   position: absolute; z-index: 0; top: calc(var(--tab-pad) + var(--tab-link-pad)); left: var(--tab-pad);
-  width: calc((100% - 2 * var(--tab-pad)) / 5); height: 28px;
+  width: calc((100% - 2 * var(--tab-pad)) / 6); height: 28px;
   transform: translateX(calc(var(--tab-index, 0) * 100%)); opacity: 0;
   transition: transform 340ms var(--tab-ease), opacity 160ms ease;
   pointer-events: none;
 }
 .cf-tab-pill::before {
-  content: ''; position: absolute; inset: 0; margin: 0 auto; width: 56px; border-radius: var(--radius-ctl);
+  content: ''; position: absolute; inset: 0; margin: 0 auto; width: min(56px, 100% - 4px); border-radius: var(--radius-ctl);
   background: var(--accent-soft);
 }
 .cf-tab-pill.shown { opacity: 1; }

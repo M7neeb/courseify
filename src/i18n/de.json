@@ -3053,5 +3053,9 @@
   "tests.hub.historyTitle": "Alle Versuche",
   "tests.hub.practiceTag": "Übung",
   "tests.hub.partLine": "{part}: {score}",
-  "tests.iq.retakeNote": "Dein erster abgeschlossener Test bleibt dein Hauptergebnis. Spätere zählen als Übung."
+  "tests.iq.retakeNote": "Dein erster abgeschlossener Test bleibt dein Hauptergebnis. Spätere zählen als Übung.",
+  "tests.nav": "Tests",
+  "tabs.review": "Fehler",
+  "tabs.library": "Regal",
+  "tabs.progress": "Verlauf"
 }

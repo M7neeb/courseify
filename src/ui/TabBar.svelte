@@ -1,7 +1,7 @@
 <script lang="ts">
   // The bottom tab bar: on phones it replaces the learner sidebar, so the main screens are one tap
   // away instead of behind the menu. The Simple layout shows it on every screen size.
-  // Settings lives in the account menu at the top right; Games gets the middle spot so it is found.
+  // Settings lives in the account menu at the top right; Games and Tests sit in the middle so they are found.
   import { onMount } from 'svelte';
   import { app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
@@ -13,12 +13,14 @@
 
   const reviewCount = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage).length);
 
+  // Six tabs share a 320 px phone, so the bar has its own short labels where German needs them.
   const tabs = [
     { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.courses' },
-    { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
+    { route: 'review', href: '#/review', icon: 'review', key: 'tabs.review' },
     { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
-    { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
-    { route: 'stats', href: '#/stats', icon: 'stats', key: 'home.nav.progress' }
+    { route: 'tests', href: '#/tests', icon: 'tests', key: 'tests.nav' },
+    { route: 'library', href: '#/library', icon: 'library', key: 'tabs.library' },
+    { route: 'stats', href: '#/stats', icon: 'stats', key: 'tabs.progress' }
   ] as const;
 
   const current = $derived(currentTab(app.route));
