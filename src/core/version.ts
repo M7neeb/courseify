@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.40.0';
+export const VERSION = '1.41.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.41.0',
+    date: '2026-12-21',
+    changes: [
+      'New Tests tab with an IQ test. It takes about 45 minutes in five parts: reasoning, numbers, spatial sense, memory and words, with a break after each part. Every part starts with a practice puzzle that explains itself and does not count.',
+      'The result gives an IQ for each part and one overall, each with the range it most likely falls in. Your first finished test is your main result; later ones are kept as practice. The test works in English and German.',
+      'About this test says how the IQ is worked out and how precise it is, measured on simulated test takers: for 95 of 100 people the overall IQ lands within about 8 points of the true value.'
+    ]
+  },
   {
     version: '1.40.0',
     date: '2026-12-20',
