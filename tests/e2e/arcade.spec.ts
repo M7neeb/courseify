@@ -83,6 +83,7 @@ test('every game starts with help mode off', async ({ page }) => {
   await expect(page.getByLabel('Help mode')).not.toBeChecked();
   await page.getByLabel('Help mode').check();
   await page.goto('./#/games');
+  await expect(page.getByLabel('Help mode')).toHaveCount(0);
   await page.goto('./#/play');
   await expect(page.getByLabel('Help mode')).not.toBeChecked();
   for (const game of ['2048', 'minesweeper', 'sudoku']) {
