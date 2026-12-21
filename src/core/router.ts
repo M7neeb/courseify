@@ -34,6 +34,8 @@ export function formatHash(route: Route): string {
       return route.id ? `#/drills/${encodeURIComponent(route.id)}` : '#/drills';
     case 'gallery':
       return route.id ? `#/gallery/${encodeURIComponent(route.id)}` : '#/gallery';
+    case 'focus':
+      return '#/focus';
     case 'notes':
       return '#/notes';
     case 'trash':
@@ -76,6 +78,7 @@ export function parseHash(hash: string): Route {
   if (first === 'profile') return { name: 'profile' };
   if (first === 'stats') return { name: 'stats' };
   if (first === 'review') return { name: 'review' };
+  if (first === 'focus') return { name: 'focus' };
   if (first === 'notes') return { name: 'notes' };
   if (first === 'trash') return { name: 'trash' };
   if (first === 'tests') {

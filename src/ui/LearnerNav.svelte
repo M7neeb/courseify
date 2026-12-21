@@ -17,6 +17,7 @@
         { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' },
+        { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
         { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
         { route: 'tests', href: '#/tests', icon: 'tests', key: 'tests.nav' }

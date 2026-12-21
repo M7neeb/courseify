@@ -481,12 +481,18 @@ function mergeActivity(l: ActivityDay[], r: ActivityDay[]): ActivityDay[] {
   const days = byId(l, (d) => d.day);
   for (const day of r) {
     const mine = days.get(day.day);
-    days.set(
-      day.day,
-      mine
-        ? { day: day.day, correct: Math.max(mine.correct, day.correct), lessons: Math.max(mine.lessons, day.lessons), xp: Math.max(mine.xp, day.xp) }
-        : day
-    );
+    if (!mine) {
+      days.set(day.day, day);
+      continue;
+    }
+    const focus = Math.max(mine.focus ?? 0, day.focus ?? 0);
+    days.set(day.day, {
+      day: day.day,
+      correct: Math.max(mine.correct, day.correct),
+      lessons: Math.max(mine.lessons, day.lessons),
+      xp: Math.max(mine.xp, day.xp),
+      ...(focus > 0 ? { focus } : {})
+    });
   }
   return [...days.values()];
 }

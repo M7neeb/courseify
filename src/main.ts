@@ -35,6 +35,7 @@ import './styles/games.css';
 import './styles/leaderboard.css';
 import './styles/tests.css';
 import './styles/notes.css';
+import './styles/focus.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { installKeepFieldVisible } from './ui/keepFieldVisible.ts';

@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.43.0';
+export const VERSION = '1.44.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.44.0',
+    date: '2026-12-22',
+    changes: [
+      'My notes: a page with everything you wrote under your lessons, in all courses. Search it, open the lesson, copy it or save it as a file. The new Save lesson button puts a lesson on the same page.',
+      'Focus timer: study for 15 to 60 minutes, then take a break. It keeps going while the app is closed, shows in the header, and adds the minutes to your week.',
+      'Sync: a note you deleted or a lesson you marked as not done no longer comes back from your other device.'
+    ]
+  },
   {
     version: '1.43.0',
     date: '2026-12-22',

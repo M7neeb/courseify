@@ -13,6 +13,7 @@
     const [y, m, d] = day.split('-').map(Number);
     return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12).toLocaleDateString(locale, { weekday: style });
   }
+  const focused = $derived(report.days.reduce((n, d) => n + (app.activity[d.day]?.focus ?? 0), 0));
   const grown = $derived(
     report.stronger.slice(0, 3).map((s) => {
       const course = getCourse(s.courseId);
@@ -26,7 +27,7 @@
     <h2 id="cf-week-title">{title}</h2>
     {#if ondismiss}<button type="button" class="link small" onclick={ondismiss}>{t('week.dismiss')}</button>{/if}
   </div>
-  {#if report.xp === 0 && report.lessons === 0 && report.correct === 0}
+  {#if report.xp === 0 && report.lessons === 0 && report.correct === 0 && focused === 0}
     <p class="cf-week-empty">{t('week.empty')}</p>
   {:else}
     <div class="cf-week-bars" role="img" aria-label={t('week.barsLabel', { xp: report.xp })}>
@@ -42,6 +43,7 @@
       <li><strong>{report.correct}</strong> {t('week.correct')}</li>
       <li><strong>{report.lessons}</strong> {t('week.lessons')}</li>
       <li><strong>{report.activeDays}</strong> {t('week.days')}</li>
+      {#if focused > 0}<li><strong>{focused}</strong> {t('week.focus')}</li>{/if}
     </ul>
   {/if}
   {#if report.bestDay}<p class="cf-muted cf-small">{t('week.bestDay', { day: dayName(report.bestDay.day, 'long'), xp: report.bestDay.xp })}</p>{/if}

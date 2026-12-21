@@ -793,6 +793,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'trash' }
   | { name: 'notes' }
+  | { name: 'focus' }
   | { name: 'gallery'; id?: string }
   | { name: 'exercise'; courseId: string; skillId: string }
   | { name: 'challenge'; courseId: string }

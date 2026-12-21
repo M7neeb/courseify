@@ -10,6 +10,7 @@ import { flushSync } from 'svelte';
 import { flattenCourse, isNewerVersion } from './course-utils.ts';
 import { t } from '../i18n/i18n.ts';
 import { newProgress, pruneProgress, stampChanges } from './progress.ts';
+import { withFocus } from './focus.ts';
 import { dayKey, emptyDay, withActivity, type ActivityDay } from './activity.ts';
 import { applyReview } from './exercise.ts';
 import { applyCard, daysRightFromLog } from './srs.ts';
@@ -462,6 +463,13 @@ export function saveReflection(courseId: string, key: string, patch: Partial<Ref
 export async function recordActivity(kind: 'correct' | 'lesson'): Promise<void> {
   const day = dayKey(new Date());
   const next = withActivity(app.activity[day] ?? emptyDay(day), kind);
+  app.activity[day] = next;
+  await storage.saveActivity($state.snapshot(next) as ActivityDay);
+}
+
+/** Adds minutes from the focus timer to a day. */
+export async function recordFocus(day: string, minutes: number): Promise<void> {
+  const next = withFocus(app.activity[day] ?? emptyDay(day), minutes);
   app.activity[day] = next;
   await storage.saveActivity($state.snapshot(next) as ActivityDay);
 }

@@ -18,6 +18,7 @@
   import Settings from './features/settings/Settings.svelte';
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
+  import Focus from './features/focus/Focus.svelte';
   import Notes from './features/notes/Notes.svelte';
   import Trash from './features/trash/Trash.svelte';
   import Home from './features/home/Home.svelte';
@@ -51,6 +52,10 @@
   import JoinSheet from './features/leaderboard/JoinSheet.svelte';
   import { loadLeaderboard } from './features/leaderboard/leaderboard.svelte.ts';
   import { t } from './i18n/i18n.ts';
+  import { clockText } from './core/focus.ts';
+  import { focus, resumeFocus } from './core/focusStore.svelte.ts';
+  import { playCelebrate } from './ui/sound.ts';
+  import { buzz } from './ui/haptics.ts';
   import { watchDiagrams } from './ui/diagrams.ts';
   import { watchGlossary } from './ui/glossaryLayer.ts';
 
@@ -103,14 +108,23 @@
     style.id = 'theme-vars';
     style.textContent = themeCss();
     document.head.appendChild(style);
+    let leaveFocus = () => {};
     void initApp().then(() => {
+      leaveFocus = resumeFocus((kind) => {
+        if (app.settings.sounds) playCelebrate();
+        buzz('right');
+        if (app.route.name !== 'focus') showToast(t(kind === 'work' ? 'focus.done' : 'focus.breakOver'));
+      });
       startSync();
       // Results played offline go out once the app is open again.
       void loadLeaderboard();
     });
     watchDiagrams();
     watchGlossary();
-    return () => style.remove();
+    return () => {
+      style.remove();
+      leaveFocus();
+    };
   });
 
   $effect(() => {
@@ -247,6 +261,9 @@
         </div>
 
         <div class="cf-header-right">
+          {#if focus.run && route.name !== 'focus'}
+            <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href="#/focus" aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
+          {/if}
           <details class="cf-user" bind:open={profileMenuOpen}>
             <summary aria-label={`${profileLabel}, ${t('profile.openMenu')}`}>
               <span class="cf-user-avatar" style:background={app.settings.profileColor} aria-hidden="true">{initials}</span>
@@ -259,6 +276,8 @@
               <hr />
               <a href="#/import" onclick={closeProfileMenu}>{t('home.nav.import')}</a>
               <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
+              <a href="#/notes" onclick={closeProfileMenu}>{t('mynotes.title')}</a>
+              <a href="#/focus" onclick={closeProfileMenu}>{t('focus.title')}</a>
               <a href="#/drills" onclick={closeProfileMenu}>{t('drills.nav')}</a>
               <a href="#/games" onclick={closeProfileMenu}>{t('games.nav')}</a>
               <a href="#/trash" onclick={closeProfileMenu}>{t('nav.trash')}</a>
@@ -345,6 +364,8 @@
           <Review />
         {:else if route.name === 'profile'}
           <Profile />
+        {:else if route.name === 'focus'}
+          <Focus />
         {:else if route.name === 'notes'}
           <Notes />
         {:else if route.name === 'trash'}

@@ -7,6 +7,8 @@ export interface ActivityDay {
   correct: number;
   lessons: number;
   xp: number;
+  /** Minutes from the focus timer. Left out on days without any. */
+  focus?: number;
 }
 
 export const XP_PER_CORRECT = 10;
@@ -37,7 +39,8 @@ export function normalizeActivity(raw: unknown): ActivityDay | null {
   const r = raw as Record<string, unknown>;
   if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day)) return null;
   const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
-  return { day: r.day, correct: num(r.correct), lessons: num(r.lessons), xp: num(r.xp) };
+  const focus = num(r.focus);
+  return { day: r.day, correct: num(r.correct), lessons: num(r.lessons), xp: num(r.xp), ...(focus > 0 ? { focus } : {}) };
 }
 
 /** The calendar day before the given one, using local date arithmetic. */

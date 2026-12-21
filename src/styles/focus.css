@@ -1,0 +1,15 @@
+/* Focus timer */
+.cf-focus-now { display: grid; justify-items: start; gap: var(--space-3); }
+.cf-focus-now p { margin: 0; }
+.cf-focus-clock { font-size: clamp(4rem, 24vw, 7.5rem); line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cf-focus-line { width: min(100%, 26rem); height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.cf-focus-line span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.cf-focus-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-focus-pick h2 { flex-basis: 100%; margin: 0; font-size: 1.1rem; }
+.cf-focus-ended { margin: 0; font-weight: 600; }
+.cf-focus-sums { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.cf-focus-sums dt { color: var(--muted); font-size: 0.9rem; }
+.cf-focus-sums dd { margin: 0; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.cf-focus-chip { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; color: inherit; white-space: nowrap; }
+.cf-focus-chip.rest { opacity: 0.7; }
