@@ -139,6 +139,8 @@ test('Word search: find every word by dragging or tapping; a wrong line does not
   await page.mouse.up();
   await expect(page.getByTestId('words-left')).toContainText(`Found 1 of ${placed.length}`);
 
+  // The save finishes a moment after the counter moves.
+  await expect.poll(async () => (await currentRound(page, 'wordsearch')).search.found.length).toBe(1);
   await page.reload();
   await expect(page.getByTestId('words-left')).toContainText(`Found 1 of ${placed.length}`);
 

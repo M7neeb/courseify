@@ -152,13 +152,19 @@ test('word search: every word is hidden in a straight line, the grid is full', (
     assert.equal(ws.size, 12);
     assert.equal(ws.grid.length, 144);
     assert.ok(ws.grid.every((ch) => ch.length === 1));
-    assert.ok(ws.placed.length >= 7, `seed ${seed}: ${ws.placed.length}`);
+    assert.equal(ws.placed.length, words.length, `seed ${seed}`);
     for (const p of ws.placed) {
       const t = words.find((w) => w.id === p.id)!;
       assert.equal(p.cells.map((c) => ws.grid[c]).join(''), t.letters);
       assert.deepEqual(lineBetween(ws.size, p.cells[0]!, p.cells.at(-1)!), p.cells);
     }
   }
+});
+
+test('word search: eight long words all find a place, whatever the seed', () => {
+  // Eight words of 9 to 12 letters are the tightest round the game deals.
+  const long = ['WIDERSTAND', 'KONDENSATOR', 'SPANNUNGEN', 'TRANSISTOR', 'LEISTUNGEN', 'MAGNETFELD', 'WECHSELSTROM', 'GENERATOR'].map((letters, i) => ({ ...words[0]!, id: `long-${i}`, letters }));
+  for (let seed = 1; seed <= 400; seed++) assert.equal(makeWordSearch(long, seededRng(seed)).placed.length, 8, `seed ${seed}`);
 });
 
 test('word search: short words only make a 10 by 10 grid', () => {

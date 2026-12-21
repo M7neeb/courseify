@@ -66,36 +66,51 @@ export interface WordSearch {
 
 const DIRS: readonly [number, number][] = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
 
+/** Every place where a word fits what is already in the grid. */
+function spotsFor(word: readonly string[], grid: readonly string[], size: number): number[][] {
+  const spots: number[][] = [];
+  const last = word.length - 1;
+  for (const [dr, dc] of DIRS) {
+    for (let r0 = 0; r0 < size; r0++) {
+      for (let c0 = 0; c0 < size; c0++) {
+        const r1 = r0 + dr * last;
+        const c1 = c0 + dc * last;
+        if (r1 < 0 || c1 < 0 || r1 >= size || c1 >= size) continue;
+        const cells = word.map((_, k) => (r0 + dr * k) * size + c0 + dc * k);
+        if (cells.every((cell, k) => !grid[cell] || grid[cell] === word[k])) spots.push(cells);
+      }
+    }
+  }
+  return spots;
+}
+
+/** Fresh starts when a word finds no place. Long words need a few now and then. */
+const LAYOUTS = 60;
+
 /** Hides the terms in a grid, across, down and diagonally, either way round. Terms that don't fit are left out. */
 export function makeWordSearch(terms: readonly StudyTerm[], rng: Rng): WordSearch {
   const longest = Math.max(0, ...terms.map((t) => t.letters.length));
   const size = longest <= 10 ? 10 : 12;
-  const grid: string[] = Array(size * size).fill('');
-  const placed: WordSearch['placed'] = [];
+  let grid: string[] = [];
+  let placed: WordSearch['placed'] = [];
   // Longest first: they are the hardest to fit.
-  for (const term of [...terms].sort((a, b) => b.letters.length - a.letters.length)) {
-    const word = [...term.letters];
-    if (word.length > size) continue;
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const [dr, dc] = DIRS[Math.floor(rng() * DIRS.length)]!;
-      const r0 = Math.floor(rng() * size);
-      const c0 = Math.floor(rng() * size);
-      const cells: number[] = [];
-      let ok = true;
-      for (let k = 0; k < word.length; k++) {
-        const r = r0 + dr * k;
-        const c = c0 + dc * k;
-        if (r < 0 || c < 0 || r >= size || c >= size || (grid[r * size + c] && grid[r * size + c] !== word[k])) {
-          ok = false;
-          break;
-        }
-        cells.push(r * size + c);
-      }
-      if (!ok) continue;
-      cells.forEach((cell, k) => (grid[cell] = word[k]!));
-      placed.push({ id: term.id, cells });
-      break;
+  const words = terms.filter((t) => t.letters.length <= size).sort((a, b) => b.letters.length - a.letters.length);
+  for (let layout = 0; layout < LAYOUTS; layout++) {
+    const g: string[] = Array(size * size).fill('');
+    const done: WordSearch['placed'] = [];
+    for (const term of words) {
+      const word = [...term.letters];
+      const spots = spotsFor(word, g, size);
+      const cells = spots[Math.floor(rng() * spots.length)];
+      if (!cells) continue;
+      cells.forEach((cell, k) => (g[cell] = word[k]!));
+      done.push({ id: term.id, cells });
     }
+    if (layout === 0 || done.length > placed.length) {
+      grid = g;
+      placed = done;
+    }
+    if (placed.length === words.length) break;
   }
   // The filler letters come from the hidden words, so Ä, Ö and Ü don't give a word away.
   const pool = terms.flatMap((t) => [...t.letters]);
