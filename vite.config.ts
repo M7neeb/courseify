@@ -5,6 +5,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 // base './' lets the built app work from a GitHub Pages sub-path (user.github.io/courseify/).
 export default defineConfig({
   base: './',
+  build: {
+    rollupOptions: {
+      output: {
+        // The interface texts get a file of their own: the main file stays under the 2 MB that the
+        // offline cache takes per file, and a release that only changes code doesn't reload them.
+        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : undefined)
+      }
+    }
+  },
   plugins: [
     svelte(),
     VitePWA({
