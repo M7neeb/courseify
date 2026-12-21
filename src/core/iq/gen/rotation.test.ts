@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../rng.ts';
-import { generateRotation, isMirrorOf, solveRotation } from './rotation.ts';
+import { generateRotation, isMirrorOf, solveRotation, visibleShares } from './rotation.ts';
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
@@ -50,4 +50,22 @@ test('the shown option is never the very same picture as the target', () => {
 test('rotation difficulty rises with level', () => {
   const mean = (level: 1 | 2 | 3 | 4 | 5) => SEEDS.slice(0, 50).map((s) => generateRotation(makeRng(s), level).b).reduce((a, b) => a + b, 0) / 50;
   assert.ok(mean(1) < mean(3) && mean(3) < mean(5));
+});
+
+test('a cube boxed in on its right, front and top counts as hidden', () => {
+  // The middle cube has neighbours on all three sides the drawing shows.
+  const blocks: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [0, -1, 0], [0, 0, 1]];
+  assert.equal(visibleShares(blocks)[0], 0);
+  assert.equal(visibleShares([[0, 0, 0], [1, 0, 0]])[0], 2 / 3);
+});
+
+test('no cube is hidden in any 3D rotation picture', () => {
+  for (const level of [3, 4, 5] as const) {
+    for (const seed of SEEDS) {
+      const r = generateRotation(makeRng(seed * 10 + level), level);
+      for (const shape of [r.spec.target, ...r.options.map((o) => o.blocks)]) {
+        assert.ok(Math.min(...visibleShares(shape)) >= 0.15, `level ${level} seed ${seed}`);
+      }
+    }
+  }
 });

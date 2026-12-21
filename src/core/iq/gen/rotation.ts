@@ -66,15 +66,45 @@ export function solveRotation(spec: RotationSpec, options: RotationOption[]): nu
   return options.map((o, i) => (sameShape(o.blocks, spec.target) ? i : -1)).filter((i) => i >= 0);
 }
 
-/** The drawing looks from the front, right and above; a cube straight behind another can't be seen. */
+/** The drawing looks from the front, right and above, so each cube shows its top, front and right faces. */
 const VIEW: Block = [1, -1, 1];
-function fullyVisible(blocks: readonly Block[]): boolean {
-  const set = new Set(blocks.map((b) => b.join(',')));
-  return blocks.every((b) => {
-    for (let k = 1; k <= 8; k++) if (set.has([b[0] + k * VIEW[0], b[1] + k * VIEW[1], b[2] + k * VIEW[2]].join(','))) return false;
-    return true;
+const SHOWN_FACES: ((u: number, v: number) => number[])[] = [(u, v) => [u, v, 1], (u, v) => [u, 0, v], (u, v) => [1, u, v]];
+
+/** Does the ray from p towards the viewer pass through the unit cube at b? */
+function rayHits(p: number[], b: Block): boolean {
+  let near = 1e-6;
+  let far = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const t0 = (b[i] - p[i]) / VIEW[i];
+    const t1 = (b[i] + 1 - p[i]) / VIEW[i];
+    near = Math.max(near, Math.min(t0, t1));
+    far = Math.min(far, Math.max(t0, t1));
+  }
+  return far - near > 1e-6;
+}
+
+/** For each cube, the share of its three drawn faces that nothing else covers (0 = hidden). */
+export function visibleShares(blocks: readonly Block[]): number[] {
+  const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
+  return blocks.map((b, i) => {
+    let seen = 0;
+    let total = 0;
+    for (const face of SHOWN_FACES) {
+      for (const u of steps) {
+        for (const v of steps) {
+          const q = face(u, v);
+          const p = [b[0] + q[0], b[1] + q[1], b[2] + q[2]];
+          total++;
+          if (!blocks.some((o, j) => j !== i && rayHits(p, o))) seen++;
+        }
+      }
+    }
+    return seen / total;
   });
 }
+
+// Every cube must show a fair part of itself, or a wrong option could be ruled out by counting.
+const wellSeen = (blocks: readonly Block[]) => Math.min(...visibleShares(blocks)) >= 0.15;
 
 const AXES: Block[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
@@ -143,7 +173,7 @@ export function generateRotation(rng: () => number, level: Level): { spec: Rotat
     const options = shuffle(rng, [right, ...wrong]);
     const keys = new Set(options.map((o) => keyOf(o.blocks)));
     if (keys.size !== 4) continue;
-    if (!flat && [target, ...options].some((o) => !fullyVisible(o.blocks))) continue;
+    if (!flat && [target, ...options].some((o) => !wellSeen(o.blocks))) continue;
     const answer = options.indexOf(right);
     if (solveRotation({ target: target.blocks, view: target.view }, options).join() !== String(answer)) continue;
     return {

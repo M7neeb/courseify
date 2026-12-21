@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { loadBank, validateBank } from './bank.ts';
 import { decodeKey } from './key.ts';
 import { solveItem } from './solve.ts';
+import { visibleShares, type Block } from './gen/rotation.ts';
 import type { BankItem, IqPart } from './types.ts';
 
 const bank = loadBank();
@@ -23,6 +24,17 @@ test('each part has enough scored puzzles and exactly one practice puzzle', () =
 test('every generated puzzle still solves to its stored answer', () => {
   for (const item of bank.filter((i) => i.part !== 'words')) {
     assert.deepEqual(solveItem(item), [decodeKey(item.id, item.key)], item.id);
+  }
+});
+
+test('every cube in a 3D rotation picture can be seen', () => {
+  for (const item of bank.filter((i) => i.type === 'rotation')) {
+    const spec = item.spec as { target: Block[] };
+    const shapes = [spec.target, ...(item.options as { blocks: Block[] }[]).map((o) => o.blocks)];
+    if (spec.target.every((b) => b[2] === 0)) continue;
+    for (const blocks of shapes) {
+      assert.ok(Math.min(...visibleShares(blocks)) >= 0.15, `${item.id} ${JSON.stringify(blocks)}`);
+    }
   }
 });
 
