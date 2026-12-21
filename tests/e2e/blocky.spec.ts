@@ -165,12 +165,12 @@ test('a jump of the cursor when the mouse is captured does not swing the view ro
   expect(after.pitch).toBeCloseTo(before.pitch, 3);
 });
 
-/** Holds the dig button on the middle of the view. */
-async function holdDig(page: Page, ms: number) {
+/** Holds the dig button on the middle of the view until `until` is met. */
+async function holdDig(page: Page, until: () => Promise<unknown>) {
   const box = (await page.locator('.cf-bk canvas').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(ms);
+  await until();
   await page.mouse.up();
 }
 
@@ -194,10 +194,10 @@ test('survival: digging takes holding, and what is dug goes into the backpack', 
   await expect(page.getByTestId('blocky-vitals')).toHaveAttribute('data-health', '20');
   await play(page);
   // A short click is not enough to break grass.
-  await holdDig(page, 150);
+  await holdDig(page, () => page.waitForTimeout(150));
   await expect(game(page)).toHaveAttribute('data-edits', '0');
-  await holdDig(page, 1400);
-  await expect(game(page)).not.toHaveAttribute('data-edits', '0');
+  // Until it breaks, not a fixed time: with few frames a second, the game runs slower than the clock.
+  await holdDig(page, () => expect(game(page)).not.toHaveAttribute('data-edits', '0', { timeout: 20_000 }));
   await expect(page.getByRole('radio', { name: /Slot 1: Dirt/ })).toBeVisible();
   await menu(page);
   await page.getByTestId('blocky-leave').click();
