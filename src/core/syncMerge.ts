@@ -31,6 +31,7 @@ import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
 import { mergeAchievements } from './achievements.ts';
+import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
 export const SYNCED_EVENT = 'courseify:synced';
@@ -61,6 +62,7 @@ export interface SyncData {
   milestones: Record<string, string>;
   /** Things deleted for good ("game:<id>") -> when, so the other device does not bring them back. */
   tombstones: Record<string, string>;
+  iq: IqRecord;
 }
 
 export interface SyncFile {
@@ -121,7 +123,8 @@ export function parseSyncFile(text: string): ParsedSync {
         chess: b.chess ?? { endgames: {} },
         drills: readDrills(data.drills),
         milestones: readStringMap(data.milestones),
-        tombstones: readStringMap(data.tombstones)
+        tombstones: readStringMap(data.tombstones),
+        iq: readIq(b.iq)
       }
     }
   };
@@ -162,7 +165,8 @@ export function syncDataFrom(
     chess: backup.chess ?? { endgames: {} },
     drills: readDrills(extra.drills),
     milestones: readStringMap(extra.milestones),
-    tombstones: readStringMap(extra.tombstones)
+    tombstones: readStringMap(extra.tombstones),
+    iq: readIq(backup.iq)
   };
 }
 
@@ -202,7 +206,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     chess: mergeChess(local.chess, remote.chess),
     drills: mergeDrills(local.drills, remote.drills),
     milestones: mergeMilestones(local.milestones, remote.milestones),
-    tombstones
+    tombstones,
+    iq: mergeIq(local.iq, remote.iq)
   };
   return canonical(out);
 }

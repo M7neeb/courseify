@@ -34,7 +34,8 @@ function empty(): SyncData {
     chess: { endgames: {} },
     drills: {},
     milestones: {},
-    tombstones: {}
+    tombstones: {},
+    iq: { attempts: [], seen: [] }
   };
 }
 
@@ -425,4 +426,31 @@ test('a picture credit travels with its picture and reads back unchanged', () =>
   assert.deepEqual(p.imageCredits?.b2, credit);
   const parsed = parseSyncFile(JSON.stringify({ kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: 3, data: merged }));
   assert.ok(parsed.ok && sameData(parsed.file.data, merged));
+});
+
+test('IQ attempts from two devices are joined and a second sync changes nothing', () => {
+  const finished = (id: string, finishedAt: string) => ({
+    id,
+    startedAt: finishedAt,
+    finishedAt,
+    lang: 'en' as const,
+    age: '25-39' as const,
+    form: { parts: { reasoning: { practice: 'grid-p', items: [] }, numbers: { practice: 'ser-p', items: [] }, spatial: { practice: 'rot-p', items: [] }, words: { practice: 'en-p01', items: [] } } },
+    partOrder: ['reasoning', 'numbers', 'spatial', 'memory', 'words'] as ('reasoning' | 'numbers' | 'spatial' | 'memory' | 'words')[],
+    current: null,
+    responses: [],
+    spans: {},
+    practiceDone: [],
+    flags: { tabSwitches: 0, fastCorrect: 0 }
+  });
+  const local = data({ iq: { attempts: [finished('b', '2026-12-21T10:00:00.000Z')], seen: ['x'] } });
+  const remote = data({ iq: { attempts: [finished('a', '2026-12-20T10:00:00.000Z')], seen: ['y'] } });
+  const merged = mergeSyncData(local, remote, NOW);
+  assert.deepEqual(merged.iq.attempts.map((a) => a.id), ['a', 'b']);
+  assert.ok(sameData(mergeSyncData(merged, remote, NOW), merged));
+});
+
+test('a backup without IQ data reads as an empty IQ record', () => {
+  const backup = { kind: 'course-app-backup' as const, schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: NOW.toISOString(), courses: [], progress: [], courseMeta: [], settings: defaultSettings() };
+  assert.deepEqual(syncDataFrom(backup, {}).iq, { attempts: [], seen: [] });
 });
