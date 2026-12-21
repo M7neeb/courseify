@@ -50,25 +50,26 @@ test('speed: leaving the app during a run throws it away', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your runs' })).toHaveCount(0);
 });
 
-/** How many answers of the open questionnaire are in the database. */
-const saved = (page: Page) =>
+/** The answers of the open questionnaire that are in the database. */
+const saved = (page: Page, test: 'personality' | 'interests') =>
   page.evaluate(
-    () =>
-      new Promise<number>((done, fail) => {
+    (key) =>
+      new Promise<number[]>((done, fail) => {
         const req = indexedDB.open('course-app');
         req.onerror = () => fail(req.error);
         req.onsuccess = () => {
           const get = req.result.transaction('kv').objectStore('kv').get('iq');
-          get.onsuccess = () => done(get.result.personality[0].answers.filter((a: number | null) => a !== null).length);
+          get.onsuccess = () => done(get.result[key][0].answers.filter((a: number | null) => a !== null));
           get.onerror = () => fail(get.error);
         };
-      })
+      }),
+    test
   );
 
-async function answerPage(page: Page, value: number) {
-  const sets = page.locator('fieldset.cf-big5');
-  await expect(sets).toHaveCount(10);
-  for (let i = 0; i < 10; i++) await sets.nth(i).getByRole('radio').nth(value - 1).check();
+async function answerPage(page: Page, value: number, count = 10) {
+  const sets = page.locator('fieldset.cf-rate');
+  await expect(sets).toHaveCount(count);
+  for (let i = 0; i < count; i++) await sets.nth(i).getByRole('radio').nth(value - 1).check();
 }
 
 test('personality: gaps are pointed out, answers survive a reload, the result adds up', async ({ page }) => {
@@ -77,23 +78,23 @@ test('personality: gaps are pointed out, answers survive a reload, the result ad
   await page.getByTestId('personality-card').getByRole('link').click();
   expect(await narrow(page)).toBe(true);
   await page.getByRole('link', { name: 'Start the test' }).click();
-  await page.locator('fieldset.cf-big5').first().getByRole('radio').nth(3).check();
+  await page.locator('fieldset.cf-rate').first().getByRole('radio').nth(3).check();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByRole('alert')).toContainText('still need an answer');
-  await expect(page.locator('fieldset.cf-big5.open')).toHaveCount(9);
+  await expect(page.locator('fieldset.cf-rate.open')).toHaveCount(9);
   await answerPage(page, 4);
   await page.getByRole('button', { name: 'Next page' }).click();
-  await expect(page.getByTestId('big5-page')).toHaveText('Page 2 of 5');
-  await page.locator('fieldset.cf-big5').first().getByRole('radio').nth(1).check();
-  await expect.poll(() => saved(page)).toBe(11);
+  await expect(page.getByTestId('rate-page')).toHaveText('Page 2 of 5');
+  await page.locator('fieldset.cf-rate').first().getByRole('radio').nth(1).check();
+  await expect.poll(async () => (await saved(page, 'personality')).length).toBe(11);
   await page.reload();
-  await expect(page.getByTestId('big5-page')).toHaveText('Page 2 of 5');
-  await expect(page.locator('fieldset.cf-big5').first().getByRole('radio').nth(1)).toBeChecked();
+  await expect(page.getByTestId('rate-page')).toHaveText('Page 2 of 5');
+  await expect(page.locator('fieldset.cf-rate').first().getByRole('radio').nth(1)).toBeChecked();
   await page.getByRole('button', { name: 'Page before' }).click();
-  await expect(page.locator('fieldset.cf-big5').nth(9).getByRole('radio').nth(3)).toBeChecked();
+  await expect(page.locator('fieldset.cf-rate').nth(9).getByRole('radio').nth(3)).toBeChecked();
   await page.getByRole('button', { name: 'Next page' }).click();
   for (let p = 2; p <= 5; p++) {
-    await expect(page.getByTestId('big5-page')).toHaveText(`Page ${p} of 5`);
+    await expect(page.getByTestId('rate-page')).toHaveText(`Page ${p} of 5`);
     await answerPage(page, 4);
     await page.getByRole('button', { name: p < 5 ? 'Next page' : 'See your result' }).click();
   }
@@ -101,8 +102,58 @@ test('personality: gaps are pointed out, answers survive a reload, the result ad
   // All fours: a trait with k of 10 statements reversed averages (4 * (10 - k) + 2 * k) / 10.
   await expect(page.getByTestId('big5-trait')).toHaveText([/Extraversion.*3\.0 of 5/, /Agreeableness.*3\.2 of 5/, /Conscientiousness.*3\.2 of 5/, /Emotional stability.*2\.4 of 5/, /Openness.*3\.4 of 5/]);
   await expect(page.getByText(/almost every statement the same answer/)).toBeVisible();
+  // Such a run isn't compared with anyone.
+  await expect(page.getByText(/of 100 people/)).toHaveCount(0);
   expect(await narrow(page)).toBe(true);
   await page.goto('./#/tests');
   await page.getByTestId('personality-card').getByRole('link', { name: /Your result from/ }).click();
   await expect(page.getByTestId('big5-trait')).toHaveCount(5);
+});
+
+test('interests: the strongest areas are named, compared, and kept', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/tests');
+  await page.getByTestId('interests-card').getByRole('link').click();
+  expect(await narrow(page)).toBe(true);
+  await page.getByRole('link', { name: 'Start the test' }).click();
+  // Two activities per area on each page: practical comes 1st and 7th, social 4th and 10th.
+  const sets = page.locator('fieldset.cf-rate');
+  const rate = (i: number, value: number) => sets.nth(i).getByRole('radio').nth(value - 1).check();
+  for (let p = 1; p <= 4; p++) {
+    await expect(page.getByTestId('rate-page')).toHaveText(`Page ${p} of 4`);
+    await answerPage(page, 2, 12);
+    await rate(0, 5);
+    await rate(6, 5);
+    await rate(3, 4);
+    await rate(9, 5);
+    if (p === 2) {
+      await expect.poll(async () => (await saved(page, 'interests'))[21]).toBe(5);
+      await page.reload();
+      await expect(page.getByTestId('rate-page')).toHaveText('Page 3 of 4');
+      await page.getByRole('button', { name: 'Page before' }).click();
+      await expect(sets.first().getByRole('radio').nth(4)).toBeChecked();
+    }
+    await page.getByRole('button', { name: p < 4 ? 'Next page' : 'See your result' }).click();
+  }
+  await expect(page.getByTestId('interests-top')).toHaveText('What you like most: Practical.');
+  const areas = page.getByTestId('interests-area');
+  await expect(areas).toHaveCount(6);
+  await expect(areas.nth(0)).toContainText('5.0 of 5');
+  await expect(areas.nth(0)).toContainText('Higher than about 99 of 100 people');
+  await expect(areas.nth(1)).toContainText(/Social.*4\.5 of 5/);
+  expect(await narrow(page)).toBe(true);
+  await page.goto('./#/tests');
+  await page.getByTestId('interests-card').getByRole('link', { name: /Your result from/ }).click();
+  await expect(page.getByTestId('interests-top')).toBeVisible();
+});
+
+test('personality: a varied run says how it compares', async ({ page }) => {
+  await page.goto('./#/tests/personality/run');
+  for (let p = 1; p <= 5; p++) {
+    await expect(page.getByTestId('rate-page')).toHaveText(`Page ${p} of 5`);
+    await answerPage(page, p === 1 ? 5 : 3);
+    await page.getByRole('button', { name: p < 5 ? 'Next page' : 'See your result' }).click();
+  }
+  await expect(page.getByTestId('big5-trait')).toHaveCount(5);
+  await expect(page.getByText(/Higher than about \d+ of 100 people/)).toHaveCount(5);
 });

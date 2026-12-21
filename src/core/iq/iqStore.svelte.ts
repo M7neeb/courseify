@@ -3,7 +3,7 @@
 import { storage } from '../storage.ts';
 import { SYNCED_EVENT } from '../syncMerge.ts';
 import { readIq, type IqRecord } from './syncIq.ts';
-import type { PersonalityRun } from '../tests/personality.ts';
+import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
 import type { IqAttempt } from './attempt.ts';
 
@@ -40,6 +40,6 @@ export async function saveSpeed(run: SpeedRun): Promise<void> {
 }
 
 /** Saves a questionnaire, new or updated. */
-export async function savePersonality(run: PersonalityRun): Promise<void> {
-  await save({ ...iq.record, personality: [...(iq.record.personality ?? []).filter((x) => x.id !== run.id), run] });
+export async function saveAnswers(test: 'personality' | 'interests', run: QuestionRun): Promise<void> {
+  await save({ ...iq.record, [test]: [...(iq.record[test] ?? []).filter((x) => x.id !== run.id), run] });
 }

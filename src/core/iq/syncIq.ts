@@ -1,4 +1,4 @@
-import type { PersonalityRun } from '../tests/personality.ts';
+import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
 import type { IqAttempt } from './attempt.ts';
 
@@ -9,7 +9,8 @@ export interface IqRecord {
   seen: string[];
   /** Left out while empty, as in records from before these tests existed. */
   speed?: SpeedRun[];
-  personality?: PersonalityRun[];
+  personality?: QuestionRun[];
+  interests?: QuestionRun[];
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -29,14 +30,16 @@ function looksLikeAttempt(v: unknown): v is IqAttempt {
 const looksLikeSpeed = (v: unknown): v is SpeedRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && Number.isFinite(v.right) && Number.isFinite(v.wrong);
 
-const looksLikePersonality = (v: unknown): v is PersonalityRun =>
+const looksLikeAnswers = (v: unknown): v is QuestionRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.startedAt === 'string' && Array.isArray(v.answers);
 
 const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(ok) : []);
 
-const extras = (speed: SpeedRun[], personality: PersonalityRun[]): Pick<IqRecord, 'speed' | 'personality'> => ({
-  ...(speed.length ? { speed } : {}),
-  ...(personality.length ? { personality } : {})
+type Extras = Pick<IqRecord, 'speed' | 'personality' | 'interests'>;
+const extras = ({ speed, personality, interests }: Extras): Extras => ({
+  ...(speed?.length ? { speed } : {}),
+  ...(personality?.length ? { personality } : {}),
+  ...(interests?.length ? { interests } : {})
 });
 
 /** One of each id, sorted; the first list wins where both have it, unless only the other is finished. */
@@ -50,14 +53,19 @@ function union<T extends { id: string; finishedAt?: string }>(mine: T[], theirs:
 }
 
 /** Like the attempts: an open questionnaire stays on the device where it was started. */
+const answered = (mine: QuestionRun[] = [], theirs: QuestionRun[] = []) => union(mine, theirs.filter((r) => r.finishedAt));
 const mergeExtras = (mine: IqRecord, theirs: IqRecord) =>
-  extras(union(mine.speed ?? [], theirs.speed ?? []), union(mine.personality ?? [], (theirs.personality ?? []).filter((p) => p.finishedAt)));
+  extras({
+    speed: union(mine.speed ?? [], theirs.speed ?? []),
+    personality: answered(mine.personality, theirs.personality),
+    interests: answered(mine.interests, theirs.interests)
+  });
 
 export function readIq(raw: unknown): IqRecord {
   if (!isObject(raw)) return { attempts: [], seen: [] };
   const attempts = Array.isArray(raw.attempts) ? raw.attempts.filter(looksLikeAttempt) : [];
   const seen = Array.isArray(raw.seen) ? raw.seen.filter((s): s is string => typeof s === 'string') : [];
-  return { attempts, seen, ...extras(list(raw.speed, looksLikeSpeed), list(raw.personality, looksLikePersonality)) };
+  return { attempts, seen, ...extras({ speed: list(raw.speed, looksLikeSpeed), personality: list(raw.personality, looksLikeAnswers), interests: list(raw.interests, looksLikeAnswers) }) };
 }
 
 const sorted = (r: IqRecord): IqRecord => ({

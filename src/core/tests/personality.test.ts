@@ -40,3 +40,9 @@ test('the same answer everywhere is noticed', () => {
   assert.equal(sameAnswers(fill(() => 4)), true);
   assert.equal(sameAnswers(fill((i) => (i % 5) + 1)), false);
 });
+
+test('each trait says how many of 100 people scored lower', () => {
+  const middle = Object.fromEntries(traitScores(fill(() => 3)).map((s) => [s.trait, s.above]));
+  assert.deepEqual(middle, { extraversion: 54, agreeableness: 15, conscientiousness: 33, stability: 54, openness: 8 });
+  assert.ok(traitScores(fill((i) => (STATEMENTS[i].key === 1 ? 5 : 1))).every((s) => s.above === 99));
+});

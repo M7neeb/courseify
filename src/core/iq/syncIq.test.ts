@@ -70,16 +70,17 @@ const speed = (id: string) => ({ id, at: '2026-12-21T10:00:00.000Z', right: 30, 
 const answers = (finishedAt?: string) => ({ startedAt: '2026-12-21T10:00:00.000Z', ...(finishedAt ? { finishedAt } : {}), answers: [3, null] });
 
 test('speed runs and finished questionnaires from both devices are kept, an open one stays put', () => {
-  const local: IqRecord = { attempts: [], seen: [], speed: [speed('s2')], personality: [{ id: 'p2', ...answers() }] };
-  const remote: IqRecord = { attempts: [], seen: [], speed: [speed('s1'), speed('s2')], personality: [{ id: 'p1', ...answers('2026-12-21T11:00:00.000Z') }, { id: 'p3', ...answers() }] };
+  const local: IqRecord = { attempts: [], seen: [], speed: [speed('s2')], personality: [{ id: 'p2', ...answers() }], interests: [{ id: 'i2', ...answers() }] };
+  const remote: IqRecord = { attempts: [], seen: [], speed: [speed('s1'), speed('s2')], personality: [{ id: 'p1', ...answers('2026-12-21T11:00:00.000Z') }, { id: 'p3', ...answers() }], interests: [{ id: 'i1', ...answers('2026-12-21T11:00:00.000Z') }, { id: 'i3', ...answers() }] };
   for (const merged of [mergeIq(local, remote), restoreIq(local, remote)]) {
     assert.deepEqual(merged.speed!.map((r) => r.id), ['s1', 's2']);
     assert.deepEqual(merged.personality!.map((r) => r.id), ['p1', 'p2']);
+    assert.deepEqual(merged.interests!.map((r) => r.id), ['i1', 'i2']);
   }
   assert.deepEqual(mergeIq({ attempts: [], seen: [] }, remote).speed!.length, 2);
 });
 
 test('records without the newer tests read as before, and broken entries are dropped', () => {
   assert.deepEqual(readIq({ attempts: [], seen: [] }), { attempts: [], seen: [] });
-  assert.deepEqual(readIq({ attempts: [], seen: [], speed: [{ id: 'x' }, null], personality: 'no' }), { attempts: [], seen: [] });
+  assert.deepEqual(readIq({ attempts: [], seen: [], speed: [{ id: 'x' }, null], personality: 'no', interests: [{ id: 'i' }] }), { attempts: [], seen: [] });
 });

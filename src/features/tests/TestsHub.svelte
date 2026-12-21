@@ -16,9 +16,13 @@
   const all = $derived(iq.record.attempts);
   const finished = $derived(all.filter((a) => a.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!)));
   const fastest = $derived(bestSpeed(iq.record.speed ?? []));
-  const profiles = $derived(iq.record.personality ?? []);
-  const profile = $derived(profiles.filter((p) => p.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!))[0]);
-  const openProfile = $derived(profiles.some((p) => !p.finishedAt));
+  /** The questionnaires, with their newest result and whether one is still open. */
+  const questionnaires = $derived(
+    (['personality', 'interests'] as const).map((id) => {
+      const runs = iq.record[id] ?? [];
+      return { id, open: runs.some((r) => !r.finishedAt), last: runs.filter((r) => r.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!))[0] };
+    })
+  );
 </script>
 
 <section class="cf-tests">
@@ -35,13 +39,15 @@
       {#if fastest}<p class="cf-tests-result">{t('tests.speed.best', { n: speedScore(fastest), date: dateText(fastest.at) })}</p>{/if}
       <p class="cf-tests-meta">{t('tests.speed.meta')}</p>
     </li>
-    <li class="cf-tests-entry" data-testid="personality-card">
-      <h2><a href="#/tests/personality">{t('tests.personality.title')}</a></h2>
-      <p>{t('tests.personality.text')}</p>
-      {#if openProfile}<p class="cf-tests-note">{t('tests.hub.openLine')}</p>{/if}
-      <p class="cf-tests-meta">{t('tests.personality.meta')}</p>
-      {#if profile}<p class="cf-tests-more"><a href="#/tests/personality/result/{profile.id}">{t('tests.hub.seeFrom', { date: dateText(profile.finishedAt!) })}</a></p>{/if}
-    </li>
+    {#each questionnaires as q (q.id)}
+      <li class="cf-tests-entry" data-testid="{q.id}-card">
+        <h2><a href="#/tests/{q.id}">{t(`tests.${q.id}.title`)}</a></h2>
+        <p>{t(`tests.${q.id}.text`)}</p>
+        {#if q.open}<p class="cf-tests-note">{t('tests.hub.openLine')}</p>{/if}
+        <p class="cf-tests-meta">{t(`tests.${q.id}.meta`)}</p>
+        {#if q.last}<p class="cf-tests-more"><a href="#/tests/{q.id}/result/{q.last.id}">{t('tests.hub.seeFrom', { date: dateText(q.last.finishedAt!) })}</a></p>{/if}
+      </li>
+    {/each}
   </ul>
 
   {#if finished.length > 1}

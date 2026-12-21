@@ -2,6 +2,9 @@
 // Personality Item Pool (ipip.ori.org), which is in the public domain. Ten statements per trait, in
 // turn. The German wording is this app's own translation.
 
+import { TRAIT_NORMS } from './norms.ts';
+import { finishRun, firstOpenPage, outOf100, rateAt, startRun, type QuestionRun } from './questionnaire.ts';
+
 export type Trait = 'extraversion' | 'agreeableness' | 'conscientiousness' | 'stability' | 'openness';
 export const TRAITS: Trait[] = ['extraversion', 'agreeableness', 'conscientiousness', 'stability', 'openness'];
 
@@ -85,38 +88,19 @@ export const STATEMENTS: Statement[] = Array.from({ length: 50 }, (_, i) => {
 
 export const PER_PAGE = 10;
 
-export interface PersonalityRun {
-  id: string;
-  startedAt: string;
-  finishedAt?: string;
-  /** 1 (not at all like me) to 5 (very much like me), by position in STATEMENTS. */
-  answers: (number | null)[];
-}
-
-export function startPersonality(now: Date, rng: () => number): PersonalityRun {
-  return { id: `p-${now.getTime().toString(36)}-${Math.floor(rng() * 1e9).toString(36)}`, startedAt: now.toISOString(), answers: STATEMENTS.map(() => null) };
-}
-
-export function rate(run: PersonalityRun, index: number, value: number): PersonalityRun {
-  if (run.finishedAt || index < 0 || index >= STATEMENTS.length || !(value >= 1 && value <= 5)) return run;
-  return { ...run, answers: run.answers.map((a, i) => (i === index ? value : a)) };
-}
-
-/** The first page with a statement still open. */
-export function openPage(run: PersonalityRun): number {
-  const i = run.answers.findIndex((a) => a === null);
-  return i < 0 ? STATEMENTS.length / PER_PAGE - 1 : Math.floor(i / PER_PAGE);
-}
-
-export function finishPersonality(run: PersonalityRun, now: Date): PersonalityRun {
-  return run.finishedAt || run.answers.some((a) => a === null) ? run : { ...run, finishedAt: now.toISOString() };
-}
+export type PersonalityRun = QuestionRun;
+export const startPersonality = (now: Date, rng: () => number): PersonalityRun => startRun('p', STATEMENTS.length, now, rng);
+export const rate = rateAt;
+export const openPage = (run: PersonalityRun): number => firstOpenPage(run, PER_PAGE);
+export const finishPersonality = finishRun;
 
 export interface TraitScore {
   trait: Trait;
   /** Average of the ten answers after turning the reversed statements round, 1 to 5. */
   mean: number;
   level: 'low' | 'middle' | 'high';
+  /** How many of 100 people who took it online scored lower. */
+  above: number;
 }
 
 export function traitScores(run: PersonalityRun): TraitScore[] {
@@ -126,7 +110,7 @@ export function traitScores(run: PersonalityRun): TraitScore[] {
       return s.trait !== trait || a === null || a === undefined ? [] : [s.key === 1 ? a : 6 - a];
     });
     const mean = values.length ? Math.round((10 * values.reduce((x, y) => x + y, 0)) / values.length) / 10 : 3;
-    return { trait, mean, level: mean >= 3.5 ? 'high' : mean <= 2.5 ? 'low' : 'middle' };
+    return { trait, mean, above: outOf100(TRAIT_NORMS[trait], 10, mean * 10), level: mean >= 3.5 ? 'high' : mean <= 2.5 ? 'low' : 'middle' };
   });
 }
 

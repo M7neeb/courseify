@@ -9,6 +9,7 @@
   import IqRun from './IqRun.svelte';
   import IqResult from './IqResult.svelte';
   import SpeedTest from './SpeedTest.svelte';
+  import Interests from './Interests.svelte';
   import Personality from './Personality.svelte';
 
   let { test, view, id }: { test?: TestId | OtherTest; view?: TestView; id?: string } = $props();
@@ -18,6 +19,8 @@
   {#key `${view}/${id}`}<SpeedTest {view} {id} />{/key}
 {:else if test === 'personality'}
   {#key `${view}/${id}`}<Personality {view} {id} />{/key}
+{:else if test === 'interests'}
+  {#key `${view}/${id}`}<Interests {view} {id} />{/key}
 {:else if test && view === 'run'}
   <IqRun {test} />
 {:else if test && view === 'result'}
