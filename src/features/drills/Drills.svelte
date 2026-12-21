@@ -24,6 +24,7 @@
   const CUSTOM = ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'];
   const groups: { group: DrillGroup; key: string }[] = [
     { group: 'it', key: 'drills.group.it' },
+    { group: 'electric', key: 'drills.group.electric' },
     { group: 'maths', key: 'drills.group.maths' }
   ];
   const levels: Level[] = [1, 2, 3];

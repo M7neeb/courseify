@@ -1,11 +1,12 @@
-// Generated practice: endless IT and networks drills (number systems, units, subnets) and maths
-// drills (equations, percent, fractions, ...). Every problem comes with a worked solution, step by
+// Generated practice: endless IT and networks drills (number systems, units, subnets), electrical
+// engineering (electricDrills.ts) and maths drills (equations, percent, fractions, ...). Every problem comes with a worked solution, step by
 // step. Text is stored as i18n keys plus values, so the same problem reads in English and German.
 
 import { evaluate } from './expr.ts';
+import { ELECTRIC_DRILLS } from './electricDrills.ts';
 import { IPV6_DRILLS, isFullIpv6, isShortestIpv6, sameIpv6 } from './ipv6.ts';
 
-export type DrillGroup = 'it' | 'maths';
+export type DrillGroup = 'it' | 'electric' | 'maths';
 export type AnswerType = 'int' | 'number' | 'bin' | 'hex' | 'ip' | 'fraction' | 'set' | 'ipv6' | 'ipv6short' | 'ipv6full';
 export type Level = 1 | 2 | 3;
 
@@ -562,7 +563,7 @@ const scientific: DrillDef = {
 
 const ohm: DrillDef = {
   id: 'ohm',
-  group: 'maths',
+  group: 'electric',
   make(rng, level) {
     const milli = level >= 2;
     const r = milli ? pick(rng, [1, 1.5, 2, 2.2, 3.3, 4.7, 5, 10, 12, 22, 47]) : int(rng, 2, 60);
@@ -670,11 +671,12 @@ export const DRILLS: DrillDef[] = [
   subnetDef('subnet-network'),
   subnetDef('subnet-broadcast'),
   ...IPV6_DRILLS,
+  ohm,
+  ...ELECTRIC_DRILLS,
   linear,
   percent,
   fractions,
   scientific,
-  ohm,
   quadratic,
   line
 ];
@@ -686,6 +688,15 @@ export function drillById(id: string): DrillDef | undefined {
 export function makeProblem(id: string, level: Level, rng: Rng = Math.random): DrillProblem | null {
   const def = drillById(id);
   return def ? { drill: id, ...def.make(rng, level) } : null;
+}
+
+/**
+ * Decimal points as the language writes them: German gets a comma. An IP address has more than one
+ * point, so it stays. In a formula the comma needs braces, or it is set with a gap after it.
+ */
+export function localDecimals(text: string, lang: string, formula = false): string {
+  if (lang !== 'de') return text;
+  return text.replace(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g, formula ? '$1{,}$2' : '$1,$2');
 }
 
 // ---------- Checking ----------

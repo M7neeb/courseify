@@ -118,3 +118,23 @@ test('a sync landing in the middle of a drill keeps the problem and what was typ
   await expect(page.locator('.drill-prompt')).toHaveText(prompt);
   await expect(answer).toHaveValue('12');
 });
+
+test('electrical drills: German writes decimal commas and takes them as an answer', async ({ page }) => {
+  await page.goto('./#/drills');
+  await expect(page.getByRole('heading', { name: 'Electrical engineering' })).toBeVisible();
+  await page.goto('./#/settings');
+  await page.getByLabel('App language').selectOption('de');
+  await page.goto('./#/drills/wire');
+  await page.getByRole('button', { name: 'Leicht' }).click();
+  const prompt = page.locator('.drill-prompt');
+  await expect(prompt).toContainText('ρ = 0,0178');
+  const text = await prompt.innerText();
+  const [, length] = /(\d+) m lang/.exec(text)!;
+  const [, area] = /von ([\d,]+) mm²/.exec(text)!;
+  const ohms = (0.0178 * Number(length)) / Number(area.replace(',', '.'));
+  await page.getByLabel('Deine Antwort').fill(`${ohms.toFixed(2).replace('.', ',')} Ω`);
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await expect(page.locator('.drill-right')).toBeVisible();
+  await expect(page.locator('.drill-steps .katex-error')).toHaveCount(0);
+  await expect(page.locator('.drill-steps')).toContainText('0,0178');
+});

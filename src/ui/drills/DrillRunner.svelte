@@ -2,7 +2,7 @@
   // One drill session: a generated problem, an answer field, steps to reveal one by one, and the
   // next problem. A set of `count` problems ends with a short result; without a count it never ends.
   import { tick, untrack } from 'svelte';
-  import { checkDrillAnswer, makeProblem, type DrillProblem, type Level, type Line } from '../../core/drills.ts';
+  import { checkDrillAnswer, localDecimals, makeProblem, type DrillProblem, type Level, type Line } from '../../core/drills.ts';
   import { renderMarkdown, renderTex } from '../../core/markdown.ts';
   import { recordActivity } from '../../core/state.svelte.ts';
   import { playCorrect, playWrong } from '../sound.ts';
@@ -66,9 +66,10 @@
   };
 
   function lineHtml(line: Line): string {
-    if ('tex' in line) return renderTex(line.tex, true);
+    if ('tex' in line) return renderTex(localDecimals(line.tex, lang, true), true);
     if ('mono' in line) return '';
-    return renderMarkdown(tr(line.k, line.v));
+    const vars = Object.fromEntries(Object.entries(line.v ?? {}).map(([key, v]) => [key, localDecimals(String(v), lang)]));
+    return renderMarkdown(tr(line.k, vars));
   }
 
   function check(event?: Event) {
@@ -183,7 +184,7 @@
       {:else if phase === 'wrong'}
         <p class="drill-wrong">{tr('drill.wrong')}</p>
       {:else if phase === 'shown'}
-        <p class="drill-answer-shown">{tr('drill.answerIs')} <strong>{problem.answer}{problem.unit ? ` ${problem.unit}` : ''}</strong></p>
+        <p class="drill-answer-shown">{tr('drill.answerIs')} <strong>{localDecimals(problem.answer, lang)}{problem.unit ? ` ${problem.unit}` : ''}</strong></p>
       {/if}
     </div>
 
