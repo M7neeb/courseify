@@ -374,6 +374,19 @@ test('under 16 the result shows right answers per part and no IQ', async ({ page
   await expect(r).not.toContainText('IQ ');
 });
 
+test('an under-16 attempt stays practice; a later adult attempt becomes the main result', async ({ page }) => {
+  const young = played({ age: 'under16' });
+  await seed(page, [young]);
+  await page.goto('./#/tests');
+  await expect(page.getByTestId('iq-card')).toContainText('December 1, 2026');
+  const adult = played({ seed: 2, start: Date.UTC(2026, 11, 1) + 3 * DAY });
+  await seed(page, [young, adult]);
+  await page.goto(`./#/tests/iq/result/${adult.id}`);
+  await expect(result(page).getByRole('heading', { level: 1 })).toHaveText('Your result');
+  await page.goto('./#/tests');
+  await expect(page.getByTestId('iq-card')).toContainText('December 4, 2026: IQ');
+});
+
 test('a test with many tab switches carries a warning', async ({ page }) => {
   const a = played({ tabSwitches: 3 });
   await seed(page, [a]);

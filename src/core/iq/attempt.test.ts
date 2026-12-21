@@ -174,6 +174,14 @@ test('the earliest finished attempt is the main one', () => {
   assert.equal(isMain(open, all), false);
 });
 
+test('an under-16 attempt is practice and never takes the main result', () => {
+  const young = finishAll(startAttempt(bank, 'en', 'under16', new Set(), makeRng(1), new Date(T0)));
+  const adult = { ...finishAll(startAttempt(bank, 'en', '25-39', new Set(), makeRng(2), new Date(T0))), finishedAt: new Date(T0 + 90_000_000).toISOString() };
+  assert.equal(isMain(young, [young]), false);
+  assert.equal(mainAttempt([young]), undefined);
+  assert.equal(mainAttempt([young, adult])?.id, adult.id);
+});
+
 test('many tab switches or very fast hard answers add a warning', () => {
   let a = start();
   assert.equal(attemptWarning(a), false);

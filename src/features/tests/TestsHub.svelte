@@ -12,7 +12,9 @@
   const bank = loadBank();
 
   const all = $derived(iq.record.attempts);
-  const main = $derived(mainAttempt(all));
+  const finished = $derived(all.filter((a) => a.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!)));
+  // Under 16 nothing is the main result, so the card links to the newest finished attempt instead.
+  const main = $derived(mainAttempt(all) ?? finished[0]);
   const result = $derived(main ? overallResult(main, bank) : null);
   const open = $derived(unfinishedAttempt(all));
   const openParts = $derived(
@@ -25,7 +27,6 @@
           })
       : []
   );
-  const finished = $derived(all.filter((a) => a.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!)));
 </script>
 
 <section class="cf-tests">

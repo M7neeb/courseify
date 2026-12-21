@@ -159,12 +159,13 @@ export function rawCounts(a: IqAttempt, bank: BankItem[], part: IqPart): { right
 }
 
 export function isMain(a: IqAttempt, all: IqAttempt[]): boolean {
-  if (!a.finishedAt) return false;
-  const finished = all.filter((x) => x.finishedAt).sort((x, y) => x.finishedAt!.localeCompare(y.finishedAt!));
+  if (!a.finishedAt || a.age === 'under16') return false;
+  // Under 16 the test is only practice, so it can't hold the main slot for a later adult attempt.
+  const finished = all.filter((x) => x.finishedAt && x.age !== 'under16').sort((x, y) => x.finishedAt!.localeCompare(y.finishedAt!));
   return finished[0]?.id === a.id;
 }
 
-/** The main result: the first attempt ever finished. */
+/** The main result: the first attempt finished at 16 or older. */
 export function mainAttempt(all: IqAttempt[]): IqAttempt | undefined {
   return all.find((a) => isMain(a, all));
 }
