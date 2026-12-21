@@ -256,6 +256,17 @@
     else window.scrollTo({ top: 0 });
   }
 
+  const isSaved = $derived(!!current && !!progress?.bookmarks?.includes(current.id));
+
+  async function toggleSaved() {
+    if (!current) return;
+    const id = current.id;
+    await updateProgress(courseId, (p) => {
+      const saved = p.bookmarks ?? [];
+      p.bookmarks = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
+    });
+  }
+
   async function markNotDone() {
     if (!current) return;
     const id = current.id;
@@ -327,6 +338,9 @@
         <a class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={16} />{t('course.settings')}</a>
         {#if speechAvailable}
           {#key current.id}<ReadAloud markdown={lessonSpeech(current, cs.explanationLanguage, cs.explanationLevel)} lang={cs.explanationLanguage} />{/key}
+        {/if}
+        {#if current.kind === 'lesson'}
+          <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" aria-pressed={isSaved} onclick={toggleSaved}>{isSaved ? t('player.saved') : t('player.save')}</button>
         {/if}
         <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" aria-pressed={app.focusMode} onclick={() => (app.focusMode = !app.focusMode)}>
           {app.focusMode ? t('player.exitFocus') : t('player.focus')}
@@ -402,6 +416,7 @@
             oninput={() => queueNoteSave(courseId, current.id, notes)}
             onblur={() => flushNoteSave(courseId, current.id, notes)}
           ></textarea>
+          <p class="cf-small"><a href="#/notes">{t('mynotes.link')}</a></p>
         </section>
       {/if}
 

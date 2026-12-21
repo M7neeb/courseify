@@ -1,0 +1,11 @@
+/* My notes */
+.cf-mynotes-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.cf-mynotes-tools .library-search { flex: 1 1 14rem; min-width: 0; }
+.cf-mynotes-tools .library-search input { width: 100%; }
+.cf-mynotes-course > h2 { margin-bottom: var(--space-2); }
+.cf-mynotes-course ul { list-style: none; margin: 0; padding: 0; }
+.cf-mynotes-course li { padding: var(--space-4) 0; border-top: 1px solid var(--line); }
+.cf-mynotes-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
+.cf-mynotes-head h3 { margin: 0; font-size: 1.08rem; min-width: 0; overflow-wrap: anywhere; }
+.cf-mynotes-course p { margin: var(--space-1) 0 0; }
+.cf-mynotes-course .cf-mynotes-text { margin-top: var(--space-2); max-width: 65ch; white-space: pre-wrap; overflow-wrap: anywhere; }

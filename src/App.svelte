@@ -18,6 +18,7 @@
   import Settings from './features/settings/Settings.svelte';
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
+  import Notes from './features/notes/Notes.svelte';
   import Trash from './features/trash/Trash.svelte';
   import Home from './features/home/Home.svelte';
   import Profile from './features/profile/Profile.svelte';
@@ -344,6 +345,8 @@
           <Review />
         {:else if route.name === 'profile'}
           <Profile />
+        {:else if route.name === 'notes'}
+          <Notes />
         {:else if route.name === 'trash'}
           <Trash />
         {:else if route.name === 'drills'}

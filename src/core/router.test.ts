@@ -94,6 +94,7 @@ test('the leaderboard and public profiles have their own routes in the Games are
 
 test('the Tests pages have their own addresses', () => {
   const routes: Route[] = [
+    { name: 'notes' },
     { name: 'tests' },
     { name: 'tests', test: 'iq' },
     { name: 'tests', test: 'iq', view: 'run' },
