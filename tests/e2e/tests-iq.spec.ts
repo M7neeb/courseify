@@ -263,9 +263,9 @@ import type { BankItem } from '../../src/core/iq/types.ts';
 const bank: BankItem[] = JSON.parse(readFileSync(new URL('../../src/assets/iq/bank.json', import.meta.url), 'utf8'));
 const DAY = 86_400_000;
 
-/** Plays an attempt: every third puzzle wrong, span rounds right until length 5, through `parts` parts. */
-function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: number; tabSwitches?: number } = {}): IqAttempt {
-  const { age = '25-39', parts = 5, seed = 1, start = Date.UTC(2026, 11, 1), tabSwitches = 0 } = opts;
+/** Plays an attempt: every third puzzle wrong, span rounds right until length 5, through `parts` parts. A perfect run gets everything right. */
+function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: number; tabSwitches?: number; perfect?: boolean } = {}): IqAttempt {
+  const { age = '25-39', parts = 5, seed = 1, start = Date.UTC(2026, 11, 1), tabSwitches = 0, perfect = false } = opts;
   let t = start;
   let a = startAttempt(bank, 'en', age, new Set(), makeRng(seed), new Date(t));
   let n = 0;
@@ -276,14 +276,14 @@ function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: nu
       const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
       const span = a.spans[kind]!;
       const shown = Array.from({ length: span.length }, (_, i) => i);
-      a = answerSpan(a, shown, span.length < 5 ? [...shown].reverse() : [], (t += 5000));
+      a = answerSpan(a, shown, perfect || span.length < 5 ? [...shown].reverse() : [], (t += 5000));
       continue;
     }
     const id = a.form.parts[part as 'reasoning'].items[a.current.index];
     const item = bank.find((i) => i.id === id)!;
     a = showItem(a, id, (t += 1000));
     const right = decodeKey(id, item.key);
-    a = answer(a, bank, n++ % 3 === 2 ? (right + 1) % item.options.length : right, (t += 12_000));
+    a = answer(a, bank, !perfect && n++ % 3 === 2 ? (right + 1) % item.options.length : right, (t += 12_000));
   }
   for (let k = 0; k < tabSwitches; k++) a = noteTabSwitch(a);
   return a;
@@ -351,6 +351,15 @@ test('a test stopped after three parts shows those parts on the Tests page', asy
   const card = page.getByTestId('iq-card');
   await expect(card.getByTestId('iq-part')).toHaveCount(3);
   await expect(card).toContainText('Finish the remaining parts for your overall IQ.');
+});
+
+test('a top score on the Tests page gives its range only as far as the test measures', async ({ page }) => {
+  await seed(page, [played({ perfect: true })]);
+  await page.goto('./#/tests');
+  const card = page.getByTestId('iq-card');
+  await expect(card).toContainText('IQ above 140');
+  await expect(card).toContainText(/likely \d+ or higher/);
+  await expect(card).not.toContainText('between');
 });
 
 test('under 16 the result shows right answers per part and no IQ', async ({ page }) => {

@@ -2909,7 +2909,7 @@
   "tests.iq.title": "IQ test",
   "tests.iq.text": "Reasoning, numbers, spatial sense, memory and words, each scored on its own.",
   "tests.iq.meta": "About 45 minutes · 5 parts",
-  "tests.iq.resultLine": "Your result from {date}: IQ {iq}, likely between {low} and {high}",
+  "tests.iq.resultLine": "Your result from {date}: IQ {iq}, {range}",
   "tests.iq.openLine": "Your last test is not finished. You can continue at part {n} of 5.",
   "tests.iq.above": "above {n}",
   "tests.iq.below": "below {n}",

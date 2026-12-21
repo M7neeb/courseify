@@ -6,7 +6,7 @@
   import { iq, loadIq } from '../../core/iq/iqStore.svelte.ts';
   import { isMain, mainAttempt, overallResult, partDone, partNumber, partResult, rawCounts, unfinishedAttempt } from '../../core/iq/attempt.ts';
   import { loadBank } from '../../core/iq/bank.ts';
-  import { dateText, iqText, scoreText } from './format.ts';
+  import { dateText, iqText, rangeText, scoreText } from './format.ts';
 
   onMount(() => void loadIq());
   const bank = loadBank();
@@ -39,7 +39,7 @@
       <h2><a href="#/tests/iq">{t('tests.iq.title')}</a></h2>
       <p>{t('tests.iq.text')}</p>
       {#if main && result}
-        <p class="cf-tests-result">{t('tests.iq.resultLine', { date: dateText(main.finishedAt!), iq: iqText(result), low: result.low, high: result.high })}</p>
+        <p class="cf-tests-result">{t('tests.iq.resultLine', { date: dateText(main.finishedAt!), iq: iqText(result), range: rangeText(result) })}</p>
       {:else if main}
         <p class="cf-tests-result">{t('tests.hub.seeFrom', { date: dateText(main.finishedAt!) })}</p>
       {/if}

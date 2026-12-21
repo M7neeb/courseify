@@ -2909,7 +2909,7 @@
   "tests.iq.title": "IQ-Test",
   "tests.iq.text": "Logik, Zahlen, räumliches Denken, Gedächtnis und Sprache, jeder Teil einzeln bewertet.",
   "tests.iq.meta": "Etwa 45 Minuten · 5 Teile",
-  "tests.iq.resultLine": "Dein Ergebnis vom {date}: IQ {iq}, wahrscheinlich zwischen {low} und {high}",
+  "tests.iq.resultLine": "Dein Ergebnis vom {date}: IQ {iq}, {range}",
   "tests.iq.openLine": "Dein letzter Test ist noch nicht fertig. Du kannst bei Teil {n} von 5 weitermachen.",
   "tests.iq.above": "über {n}",
   "tests.iq.below": "unter {n}",
