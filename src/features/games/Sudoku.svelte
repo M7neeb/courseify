@@ -231,7 +231,7 @@
   </div>
 
   <div class="cf-sudoku-layout">
-    <div class="cf-sudoku-grid" role="grid" aria-label={t('sudoku.boardLabel')} data-state={done ? 'solved' : 'playing'}>
+    <div class="cf-sudoku-grid" role="group" aria-label={t('sudoku.boardLabel')} data-state={done ? 'solved' : 'playing'}>
       {#each BOXES as box, b (b)}
       <div class="cf-sudoku-box" role="presentation">
       {#each box as i (i)}

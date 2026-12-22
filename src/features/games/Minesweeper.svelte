@@ -189,7 +189,7 @@
       class:lost={isLost(game.board)}
       class:won={isWon(game.board)}
       style:--cols={game.board.cols}
-      role="grid"
+      role="group"
       aria-label={t('mines.boardLabel', { rows: game.board.rows, cols: game.board.cols })}
       data-state={isWon(game.board) ? 'won' : isLost(game.board) ? 'lost' : 'playing'}
     >

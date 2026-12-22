@@ -23,3 +23,12 @@ test('progress bars, the profile button and the activity calendar can be read ou
   await expect(page.getByRole('region', { name: 'Activity' })).toHaveAttribute('tabindex', '0');
   expect(await page.locator('.day-square[aria-label]:not([role="img"])').count()).toBe(0);
 });
+
+test('the Sudoku and Minesweeper boards are read out as groups of named fields', async ({ page }) => {
+  // A grid without rows is announced as an empty table.
+  await page.goto('./#/games/sudoku');
+  await expect(page.getByRole('group', { name: 'Sudoku grid' }).getByRole('button')).toHaveCount(81);
+  await page.goto('./#/games/minesweeper');
+  const board = page.getByRole('group', { name: /Minefield|Minesweeper/ });
+  await expect.poll(() => board.getByRole('button').count()).toBeGreaterThan(60);
+});
