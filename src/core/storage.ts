@@ -4,7 +4,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ActivityDay } from './activity.ts';
 import { readArcade } from './arcade.ts';
-import type { Backup, ChessRecord, Course, CourseMastery, CourseMeta, CourseProgress, SavedGame, Settings, TrashedCourse } from './types.ts';
+import type { Backup, ChessRecord, Course, CourseMastery, CourseMeta, CourseProgress, OwnCard, SavedGame, Settings, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
@@ -12,6 +12,7 @@ import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
 import { readAchievements } from './achievements.ts';
 import { keepAccount, readAccount } from './leaderboard/account.ts';
+import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
 
 interface CourseAppDB extends DBSchema {
@@ -28,7 +29,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 5;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -205,6 +206,28 @@ export const storage = {
     await (await db()).put('kv', value, key);
   },
 
+  /**
+   * Changes the learner's own cards in one step, starting from what is saved now, so another tab or a
+   * sync that wrote in between is not overwritten. Returns the saved list.
+   */
+  async updateOwnCards(change: (cards: OwnCard[]) => OwnCard[]): Promise<OwnCard[]> {
+    writes++;
+    const tx = (await db()).transaction('kv', 'readwrite');
+    const before = readOwnCards(await tx.store.get('ownCards'));
+    const after = readOwnCards(change(before));
+    const left = new Set(after.map((c) => c.id));
+    const gone = before.filter((c) => !left.has(c.id));
+    if (gone.length > 0) {
+      const tombstones = { ...((await tx.store.get('tombstones')) as Record<string, string> | undefined) };
+      const at = new Date().toISOString();
+      for (const c of gone) tombstones[`card:${c.id}`] = at;
+      await tx.store.put(tombstones, 'tombstones');
+    }
+    await tx.store.put(after, 'ownCards');
+    await tx.done;
+    return after;
+  },
+
   async getSettings(): Promise<Settings> {
     const saved = await (await db()).get('kv', 'settings');
     return mergeSettings(saved);
@@ -215,7 +238,7 @@ export const storage = {
   },
 
   async exportBackup(): Promise<Backup> {
-    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq] = await Promise.all([
+    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards] = await Promise.all([
       this.listCourses(),
       this.listProgress(),
       this.listMeta(),
@@ -225,7 +248,8 @@ export const storage = {
       this.listMastery(),
       this.listGames(),
       this.getChess(),
-      this.getRecord<IqRecord>('iq')
+      this.getRecord<IqRecord>('iq'),
+      this.getRecord('ownCards')
     ]);
     return {
       kind: 'course-app-backup',
@@ -240,7 +264,8 @@ export const storage = {
       trash,
       games,
       chess,
-      iq: readIq(iq)
+      iq: readIq(iq),
+      ownCards: readOwnCards(ownCards)
     };
   },
 
@@ -260,6 +285,11 @@ export const storage = {
     if (b.chess) jobs.push(tx.objectStore('kv').put(keepAccount(b.chess, (await tx.objectStore('kv').get('chess')) as ChessRecord | undefined), 'chess'));
     jobs.push(tx.objectStore('kv').put(b.settings, 'settings'));
     if (b.iq) jobs.push(tx.objectStore('kv').put(restoreIq((await tx.objectStore('kv').get('iq')) as IqRecord | undefined, b.iq), 'iq'));
+    if (b.ownCards) {
+      // The backup's copy replaces a card with the same id; cards written since then stay.
+      const kept = readOwnCards(await tx.objectStore('kv').get('ownCards'));
+      jobs.push(tx.objectStore('kv').put(readOwnCards([...kept, ...b.ownCards]), 'ownCards'));
+    }
     await Promise.all(jobs);
   },
 
@@ -315,6 +345,7 @@ export const storage = {
     jobs.push(kv.put(data.milestones, 'milestones'));
     jobs.push(kv.put(data.tombstones, 'tombstones'));
     jobs.push(kv.put(data.iq, 'iq'));
+    jobs.push(kv.put(data.ownCards, 'ownCards'));
     await Promise.all(jobs);
   },
 

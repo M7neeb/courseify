@@ -19,6 +19,7 @@
   import { studyContext } from '../../core/studyContext.ts';
   import { lessonDigest, lessonKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
+  import NewCard from '../../ui/cards/NewCard.svelte';
   import { autoPretest } from '../../core/pretest.ts';
   import { lessonRecall } from '../../core/recall.ts';
   import { lessonQuestionCount, readingMinutes, shows } from '../../core/layout.ts';
@@ -417,6 +418,13 @@
             onblur={() => flushNoteSave(courseId, current.id, notes)}
           ></textarea>
           <p class="cf-small"><a href="#/notes">{t('mynotes.link')}</a></p>
+          {#if course}
+            <details class="cf-mycards-paste">
+              <summary>{t('mycards.fromLesson')}</summary>
+              <NewCard deck={displayTitle(course)} />
+              <p class="cf-small"><a href="#/my-cards">{t('mycards.title')}</a></p>
+            </details>
+          {/if}
         </section>
       {/if}
 

@@ -13,6 +13,7 @@ import type {
   MistakeLogEntry,
   QuestionReview,
   Reflection,
+  OwnCard,
   ReviewCard,
   SavedGame,
   Settings,
@@ -31,6 +32,7 @@ import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
 import { mergeAchievements } from './achievements.ts';
+import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
@@ -63,6 +65,7 @@ export interface SyncData {
   /** Things deleted for good ("game:<id>") -> when, so the other device does not bring them back. */
   tombstones: Record<string, string>;
   iq: IqRecord;
+  ownCards: OwnCard[];
 }
 
 export interface SyncFile {
@@ -124,7 +127,8 @@ export function parseSyncFile(text: string): ParsedSync {
         drills: readDrills(data.drills),
         milestones: readStringMap(data.milestones),
         tombstones: readStringMap(data.tombstones),
-        iq: readIq(b.iq)
+        iq: readIq(b.iq),
+        ownCards: readOwnCards(b.ownCards)
       }
     }
   };
@@ -140,6 +144,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
   return {
     ...backup,
     settings: { ...backup.settings, changedAt: at },
+    ...(backup.ownCards ? { ownCards: touchCards(backup.ownCards, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -166,7 +171,8 @@ export function syncDataFrom(
     drills: readDrills(extra.drills),
     milestones: readStringMap(extra.milestones),
     tombstones: readStringMap(extra.tombstones),
-    iq: readIq(backup.iq)
+    iq: readIq(backup.iq),
+    ownCards: readOwnCards(backup.ownCards)
   };
 }
 
@@ -207,7 +213,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     drills: mergeDrills(local.drills, remote.drills),
     milestones: mergeMilestones(local.milestones, remote.milestones),
     tombstones,
-    iq: mergeIq(local.iq, remote.iq)
+    iq: mergeIq(local.iq, remote.iq),
+    ownCards: mergeOwnCards(local.ownCards, remote.ownCards, tombstones)
   };
   return canonical(out);
 }

@@ -7,6 +7,8 @@
   import { STICK_DAYS, dueCards, examBoost, reviewedToday, slippingSkills, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
   import { skillTitle } from '../../core/mastery.ts';
   import { examFocus } from '../../core/goals.ts';
+  import { todaysCards } from '../../core/ownCards.ts';
+  import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { dayKey } from '../../core/activity.ts';
   import { studyContext } from '../../core/studyContext.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
@@ -31,6 +33,12 @@
     const focus = examFocus(app.courses, app.meta, dayKey(now));
     const due = dueCards(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
+  });
+
+  void loadOwnCards();
+  const ownReady = $derived.by(() => {
+    const { due, fresh } = todaysCards(own.cards);
+    return due.length + fresh.length;
   });
 
   const slipping = $derived(slippingSkills(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true));
@@ -192,6 +200,13 @@
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'import' })}>{t('home.import')}</button>
       {/if}
     </section>
+
+    {#if ownReady > 0}
+      <p class="cf-review-own">
+        <span>{ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })}</span>
+        <a class="cf-btn cf-btn-secondary cf-btn-small" href="#/my-cards/study">{t('mycards.reviewGo')}</a>
+      </p>
+    {/if}
 
     {#if slipping.length > 0}
       <section class="cf-slipping" aria-labelledby="slipping-title">

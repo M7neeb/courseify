@@ -355,6 +355,21 @@ export interface MasteryAttempt {
   freshTry?: boolean;
 }
 
+/** A flashcard the learner wrote. */
+export interface OwnCard {
+  id: string;
+  front: string;
+  back: string;
+  /** The deck's name; a deck exists as long as it has cards. */
+  deck: string;
+  createdAt: string;
+  /** When the text or the deck last changed. */
+  changedAt: string;
+  /** When it was first studied. */
+  startedAt?: string;
+  review?: ReviewCard;
+}
+
 export interface CourseProgress {
   courseId: string;
   courseVersion: number;
@@ -564,6 +579,8 @@ export interface Backup {
   chess?: ChessRecord;
   /** IQ test attempts. Optional: older backups have none. */
   iq?: IqRecord;
+  /** Flashcards the learner wrote. Optional: older backups have none. */
+  ownCards?: OwnCard[];
 }
 
 // ---------- Chess games ----------
@@ -769,7 +786,7 @@ export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsea
 export const TEST_IDS = ['iq', 'short', 'figures', 'spatial', 'memory'] as const;
 export type TestId = (typeof TEST_IDS)[number];
 /** Tests with pages of their own, not scored like the ones above. */
-export const OTHER_TESTS = ['speed', 'personality', 'interests'] as const;
+export const OTHER_TESTS = ['speed', 'reaction', 'typing', 'personality', 'interests'] as const;
 export type OtherTest = (typeof OTHER_TESTS)[number];
 export type TestView = 'run' | 'result' | 'about';
 
@@ -793,6 +810,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'trash' }
   | { name: 'notes' }
+  | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
   | { name: 'gallery'; id?: string }
   | { name: 'exercise'; courseId: string; skillId: string }

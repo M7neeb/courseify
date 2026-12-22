@@ -4,6 +4,7 @@ import type { Backup, Block, ChessRecord, Course, CourseMastery, Module, Questio
 import { replaceQuestions } from './reports.ts';
 import { migrateBackup, migrateCourse } from './migrations.ts';
 import { readIq } from './iq/syncIq.ts';
+import { readOwnCards } from './ownCards.ts';
 import { mergeSettings } from './settings.ts';
 import { normalizeProgress } from './progress.ts';
 import { mergeModule } from './course-utils.ts';
@@ -157,7 +158,8 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
     trash,
     games,
     ...(chess ? { chess } : {}),
-    ...(isObject(b.iq) ? { iq: readIq(b.iq) } : {})
+    ...(isObject(b.iq) ? { iq: readIq(b.iq) } : {}),
+    ...(Array.isArray(b.ownCards) ? { ownCards: readOwnCards(b.ownCards) } : {})
   };
   return { kind: 'backup', backup, warnings: [] };
 }

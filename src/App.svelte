@@ -19,6 +19,7 @@
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
   import Focus from './features/focus/Focus.svelte';
+  import MyCards from './features/my-cards/MyCards.svelte';
   import Notes from './features/notes/Notes.svelte';
   import Trash from './features/trash/Trash.svelte';
   import Home from './features/home/Home.svelte';
@@ -276,6 +277,7 @@
               <hr />
               <a href="#/import" onclick={closeProfileMenu}>{t('home.nav.import')}</a>
               <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
+              <a href="#/my-cards" onclick={closeProfileMenu}>{t('mycards.title')}</a>
               <a href="#/notes" onclick={closeProfileMenu}>{t('mynotes.title')}</a>
               <a href="#/focus" onclick={closeProfileMenu}>{t('focus.title')}</a>
               <a href="#/drills" onclick={closeProfileMenu}>{t('drills.nav')}</a>
@@ -366,6 +368,8 @@
           <Profile />
         {:else if route.name === 'focus'}
           <Focus />
+        {:else if route.name === 'mycards'}
+          {#key `${route.study}/${route.deck}`}<MyCards deck={route.deck} study={route.study} />{/key}
         {:else if route.name === 'notes'}
           <Notes />
         {:else if route.name === 'trash'}

@@ -37,7 +37,8 @@ function empty(): SyncData {
     drills: {},
     milestones: {},
     tombstones: {},
-    iq: { attempts: [], seen: [] }
+    iq: { attempts: [], seen: [] },
+    ownCards: []
   };
 }
 
@@ -474,6 +475,23 @@ test('a backup from before the tests has no IQ record, so a restore leaves the s
   const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [] }));
   assert.ok(backup.kind === 'backup');
   assert.equal('iq' in backup.backup, false);
+});
+
+test("the learner's own cards survive a sync file and a backup, and a restore beats an older deletion", () => {
+  const review = { questionId: 'c1', skillId: '', due: '2026-12-25T10:00:00.000Z', stability: 3, difficulty: 5, scheduledDays: 3, reps: 1, lapses: 0, state: 2, lastReview: '2026-12-22T10:00:00.000Z' };
+  const card = { id: 'c1', front: 'Hund', back: 'dog', deck: 'Words', createdAt: '2026-12-21T10:00:00.000Z', changedAt: '2026-12-21T10:00:00.000Z', startedAt: '2026-12-22T10:00:00.000Z', review };
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ ownCards: [card] }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(sync.file.data.ownCards, [card]);
+  assert.deepEqual(mergeSyncData(data({}), sync.file.data, NOW).ownCards, [card]);
+  const deleted = data({ tombstones: { 'card:c1': '2026-12-23T10:00:00.000Z' } });
+  const now = new Date('2026-12-24T10:00:00.000Z');
+  assert.deepEqual(mergeSyncData(deleted, sync.file.data, now).ownCards, []);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], ownCards: [card] }));
+  assert.ok(backup.kind === 'backup');
+  const restored = syncDataFrom(asRestoredAt(backup.backup, now), { tombstones: deleted.tombstones });
+  assert.equal(mergeSyncData(restored, deleted, now).ownCards.length, 1);
 });
 
 // ---------- things taken back ----------

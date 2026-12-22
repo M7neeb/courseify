@@ -1,0 +1,175 @@
+// Flashcards the learner writes themselves: named decks, spaced with the same scheduler as the
+// questions, a small portion of new cards a day. Pure logic; ownCardsStore keeps them.
+
+import { deckToText } from './cards.ts';
+import { dayKey } from './activity.ts';
+import { isCardDue, scheduleCard } from './srs.ts';
+import type { OwnCard, ReviewCard } from './types.ts';
+
+export type { OwnCard } from './types.ts';
+
+/** New cards offered per day, over all decks, so a pasted list of 300 does not land in one evening. */
+export const NEW_PER_DAY = 20;
+
+export type CardGrade = 'again' | 'hard' | 'good';
+
+export interface CardText {
+  front: string;
+  back: string;
+}
+
+const key = (card: CardText) => `${card.front.trim().toLocaleLowerCase()}\n${card.back.trim().toLocaleLowerCase()}`;
+
+/** Time first, then the place in the list, so ids sort in the order the cards were written. */
+function newId(now: Date, index: number): string {
+  return `${now.getTime().toString(36)}-${index.toString(36).padStart(3, '0')}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** Adds cards to a deck. Cards with an empty side are left out, exact repeats in the deck are counted. */
+export function addCards(cards: readonly OwnCard[], list: readonly CardText[], deck: string, now: Date = new Date()): { cards: OwnCard[]; added: OwnCard[]; repeats: number } {
+  const name = deck.trim();
+  const known = new Set(cards.filter((c) => c.deck === name).map(key));
+  const added: OwnCard[] = [];
+  let repeats = 0;
+  const at = now.toISOString();
+  for (const item of list) {
+    const front = item.front.trim();
+    const back = item.back.trim();
+    if (!front || !back) continue;
+    if (known.has(key(item))) {
+      repeats += 1;
+      continue;
+    }
+    known.add(key(item));
+    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at });
+  }
+  return { cards: [...cards, ...added], added, repeats };
+}
+
+export function editCard(cards: OwnCard[], id: string, text: CardText & { deck: string }, now: Date = new Date()): OwnCard[] {
+  const front = text.front.trim();
+  const back = text.back.trim();
+  const deck = text.deck.trim();
+  if (!front || !back || !deck) return cards;
+  return cards.map((c) => (c.id === id ? { ...c, front, back, deck, changedAt: now.toISOString() } : c));
+}
+
+export function renameDeck(cards: OwnCard[], from: string, to: string, now: Date = new Date()): OwnCard[] {
+  const name = to.trim();
+  if (!name || name === from) return cards;
+  return cards.map((c) => (c.deck === from ? { ...c, deck: name, changedAt: now.toISOString() } : c));
+}
+
+/** Marks cards as changed now, so they win over an older deletion on another device. */
+export function touchCards(cards: readonly OwnCard[], now: Date = new Date()): OwnCard[] {
+  return cards.map((c) => ({ ...c, changedAt: now.toISOString() }));
+}
+
+/** Records how well a card was known. The day's first answer decides, as with questions. */
+export function gradeCard(cards: OwnCard[], id: string, grade: CardGrade, now: Date = new Date(), retention?: number): OwnCard[] {
+  return cards.map((c) => {
+    if (c.id !== id) return c;
+    const answer = { correct: grade !== 'again', usedHint: false, ...(grade === 'hard' ? { confidence: 'unsure' as const } : {}) };
+    return { ...c, startedAt: c.startedAt ?? now.toISOString(), review: scheduleCard(c.review, c.id, '', answer, now, retention) };
+  });
+}
+
+export interface TodaysCards {
+  /** Seen before and due again. */
+  due: OwnCard[];
+  /** Never seen, within today's portion. */
+  fresh: OwnCard[];
+  /** New cards kept for the next days. */
+  waiting: number;
+}
+
+const byId = (a: OwnCard, b: OwnCard) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+export function todaysCards(cards: readonly OwnCard[], now: Date = new Date(), deck?: string): TodaysCards {
+  const today = dayKey(now);
+  const started = cards.filter((c) => c.startedAt && dayKey(new Date(c.startedAt)) === today).length;
+  const mine = deck === undefined ? [...cards] : cards.filter((c) => c.deck === deck);
+  const unseen = mine.filter((c) => !c.review).sort(byId);
+  const fresh = unseen.slice(0, Math.max(0, NEW_PER_DAY - started));
+  const due = mine.filter((c) => isCardDue(c.review, now)).sort((a, b) => (a.review!.due < b.review!.due ? -1 : 1));
+  return { due, fresh, waiting: unseen.length - fresh.length };
+}
+
+export interface DeckInfo {
+  name: string;
+  total: number;
+  /** Cards to study today. */
+  ready: number;
+}
+
+export function deckList(cards: readonly OwnCard[], now: Date = new Date()): DeckInfo[] {
+  const names = [...new Set(cards.map((c) => c.deck))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return names.map((name) => {
+    const today = todaysCards(cards, now, name);
+    return { name, total: cards.filter((c) => c.deck === name).length, ready: today.due.length + today.fresh.length };
+  });
+}
+
+/** A card's text as Markdown that keeps the line breaks the learner typed. */
+export function cardMarkdown(text: string): string {
+  return text.split(/(\$\$[\s\S]+?\$\$|```[\s\S]*?```)/).map((part, i) => (i % 2 ? part : part.replace(/(?<!\n)\n(?!\n)/g, '  \n'))).join('');
+}
+
+/** The cards as a text file that Anki, Quizlet and this app's own import read. */
+export function cardsToText(cards: readonly OwnCard[]): string {
+  return deckToText(cards.map((c) => ({ id: c.id, front: c.front, back: c.back, lessonId: '', lessonTitle: c.deck, moduleId: '' })));
+}
+
+// ---------- reading and merging ----------
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+
+function looksLikeReview(v: unknown): v is ReviewCard {
+  return isObject(v) && isDate(v.due) && (['stability', 'difficulty', 'scheduledDays', 'reps', 'lapses', 'state'] as const).every((k) => Number.isFinite(v[k]));
+}
+
+export function readOwnCards(raw: unknown): OwnCard[] {
+  const out = new Map<string, OwnCard>();
+  for (const c of Array.isArray(raw) ? raw : []) {
+    if (!isObject(c) || typeof c.id !== 'string' || typeof c.front !== 'string' || typeof c.back !== 'string') continue;
+    if (typeof c.deck !== 'string' || !isDate(c.createdAt) || !isDate(c.changedAt)) continue;
+    out.set(c.id, {
+      id: c.id,
+      front: c.front,
+      back: c.back,
+      deck: c.deck,
+      createdAt: c.createdAt,
+      changedAt: c.changedAt,
+      ...(isDate(c.startedAt) ? { startedAt: c.startedAt } : {}),
+      ...(looksLikeReview(c.review) ? { review: c.review } : {})
+    });
+  }
+  return [...out.values()].sort(byId);
+}
+
+/** Text and reviews are merged on their own: a card fixed on the phone and studied on the PC keeps both. */
+export function mergeOwnCards(mine: readonly OwnCard[], theirs: readonly OwnCard[], tombstones: Record<string, string>): OwnCard[] {
+  const out = new Map(mine.map((c) => [c.id, c]));
+  for (const other of theirs) {
+    const own = out.get(other.id);
+    if (!own) {
+      out.set(other.id, other);
+      continue;
+    }
+    const text = other.changedAt > own.changedAt ? other : own;
+    const review = (other.review?.lastReview ?? '') > (own.review?.lastReview ?? '') ? other.review : (own.review ?? other.review);
+    const startedAt = [own.startedAt, other.startedAt].filter((s) => s !== undefined).sort()[0];
+    out.set(own.id, {
+      id: own.id,
+      front: text.front,
+      back: text.back,
+      deck: text.deck,
+      createdAt: own.createdAt,
+      changedAt: text.changedAt,
+      ...(startedAt ? { startedAt } : {}),
+      ...(review ? { review } : {})
+    });
+  }
+  return [...out.values()].filter((c) => (tombstones[`card:${c.id}`] ?? '') < c.changedAt).sort(byId);
+}

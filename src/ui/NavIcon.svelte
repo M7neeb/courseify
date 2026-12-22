@@ -46,6 +46,9 @@
   {:else if name === 'lock'}
     <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
     <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+  {:else if name === 'cards'}
+    <rect x="3.5" y="8" width="13" height="12" rx="2" />
+    <path d="M7.5 5h11a2 2 0 0 1 2 2v9" />
   {:else if name === 'notes'}
     <path d="M6 3.5h8.5L19 8v12.5H6Z" />
     <path d="M14 3.5V8.5h5M9 12.5h7M9 16h5" />

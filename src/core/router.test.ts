@@ -95,6 +95,10 @@ test('the leaderboard and public profiles have their own routes in the Games are
 test('the Tests pages have their own addresses', () => {
   const routes: Route[] = [
     { name: 'notes' },
+    { name: 'mycards' },
+    { name: 'mycards', study: true },
+    { name: 'mycards', deck: 'Lektion 3/4 & Übung' },
+    { name: 'mycards', study: true, deck: 'Netze' },
     { name: 'focus' },
     { name: 'tests' },
     { name: 'tests', test: 'iq' },
@@ -103,6 +107,8 @@ test('the Tests pages have their own addresses', () => {
     { name: 'tests', test: 'iq', view: 'about' },
     { name: 'tests', test: 'figures', view: 'run' },
     { name: 'tests', test: 'speed', view: 'run' },
+    { name: 'tests', test: 'typing', view: 'run' },
+    { name: 'tests', test: 'reaction', view: 'result', id: 'r-1' },
     { name: 'tests', test: 'personality', view: 'result', id: 'p-1' },
     { name: 'tests', test: 'memory', view: 'result', id: 'iq-abc' }
   ];

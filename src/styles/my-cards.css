@@ -1,0 +1,39 @@
+/* My cards: the learner's own flashcards */
+.cf-newcard { display: grid; gap: var(--space-3); max-width: 40rem; }
+.cf-newcard input[type='text'] { font-weight: 400; }
+.cf-newcard textarea { width: 100%; resize: vertical; }
+.cf-newcard-end { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.cf-newcard-end .cf-field { flex: 1 1 12rem; min-width: 0; }
+.cf-newcard-end input { width: 100%; }
+.cf-mycards h2 { margin: 0 0 var(--space-3); }
+.cf-mycards-back { margin: 0; }
+.cf-mycards-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-4) 0; border-block: 1px solid var(--line); }
+.cf-mycards-today h2, .cf-mycards-today p { margin: 0; }
+.cf-mycards-today p { font-variant-numeric: tabular-nums; }
+.cf-mycards-decks, .cf-mycards-list { list-style: none; margin: 0; padding: 0; }
+.cf-mycards-decks a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.cf-mycards-decks a:hover .cf-mycards-name { text-decoration: underline; }
+.cf-mycards-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.cf-mycards-paste > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.cf-mycards-paste > summary::-webkit-details-marker { display: none; }
+.cf-mycards-paste > summary::before { content: ''; width: 0.5rem; height: 0.5rem; margin: 0 0.7rem 0 0.2rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.cf-mycards-paste[open] > summary::before { transform: rotate(45deg); }
+.cf-mycards-paste[open] > summary { margin-bottom: var(--space-2); }
+.cf-mycards-rename { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.cf-mycards-rename .cf-field { flex: 1 1 14rem; min-width: 0; }
+.cf-mycards-search input { width: 100%; }
+.cf-mycards-list li { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.cf-mycards-list .prose { max-width: 65ch; overflow-wrap: anywhere; font-size: 1rem; }
+.cf-mycards-list .prose > * { margin: 0; }
+.cf-mycards-list .katex-display { text-align: start; }
+.cf-mycards-list .katex-display > .katex { text-align: start; }
+.cf-mycards-list .cf-mycards-front { font-weight: 700; }
+.cf-mycards-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); }
+.cf-mycards-foot > span:last-child { display: flex; gap: var(--space-4); }
+.cf-mycards-foot .cf-link { min-height: 2.75rem; }
+.cf-mycards-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.cf-mycards-grades .cf-btn { flex-direction: column; gap: 0; height: auto; min-height: 3.5rem; padding: var(--space-2); line-height: 1.3; }
+.cf-mycards-grades small { font-weight: 400; font-size: 0.8rem; }
+.cf-mycards-study .cf-mycards-back { margin-bottom: var(--space-4); }
+.cf-mycards-done h2 { margin-top: 0; }
+.cf-review-own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }

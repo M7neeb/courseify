@@ -2,8 +2,9 @@
   // Every flashcard of a course in one shuffled run. A card you miss comes back a few cards
   // later; the run ends when each card was known once. Nothing here counts for mastery.
   import { untrack } from 'svelte';
-  import { app, courseSettings, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
+  import { app, courseSettings, displayTitle, getCourse, navigate, showToast } from '../../core/state.svelte.ts';
   import { afterAnswer, courseDeck, deckToText, shuffleDeck, type DeckCard } from '../../core/cards.ts';
+  import { addOwnCards } from '../../core/ownCardsStore.svelte.ts';
   import { downloadFile } from '../../core/download.ts';
   import { entryModuleId } from '../../core/home.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
@@ -65,6 +66,17 @@
     downloadFile(`${course.id}${unit ? '-' + unit : ''}-cards.txt`, deckToText(deck), 'text/plain;charset=utf-8');
   }
 
+  /** Copies the shown cards into the learner's own decks, where they are spaced over the days. */
+  async function copyToOwn() {
+    if (!course) return;
+    const name = displayTitle(course);
+    const { added } = await addOwnCards(deck, name);
+    showToast(added === 0 ? t('mycards.copiedNone') : t('mycards.copied', { n: added }), {
+      actionLabel: t('mycards.open'),
+      onAction: () => navigate({ name: 'mycards', deck: name })
+    });
+  }
+
   function backToCourse() {
     const c = course;
     const moduleId = c ? entryModuleId(c, app.progress[courseId]) : undefined;
@@ -112,6 +124,7 @@
       {/if}
       {#if deck.length > 0}
         <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" onclick={exportDeck} title={t('cards.exportHint')}>{t('cards.export')}</button>
+        <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" onclick={copyToOwn}>{t('mycards.copyDeck')}</button>
       {/if}
     </header>
 

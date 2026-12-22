@@ -16,6 +16,7 @@
         { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.courses' },
         { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
+        { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' },
         { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
