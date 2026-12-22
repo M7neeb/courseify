@@ -281,6 +281,21 @@ export function dueCards(
   );
 }
 
+/**
+ * How many of these cards come up on each of the next days, today first. Overdue ones count for
+ * today. Only what is planned now: a card answered today can come back within the week.
+ */
+export function reviewsAhead(cards: readonly (ReviewCard | undefined)[], now: Date = new Date(), days = 7): { day: string; count: number }[] {
+  const out = Array.from({ length: days }, (_, i) => ({ day: dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12)), count: 0 }));
+  for (const card of cards) {
+    const at = card ? new Date(card.due) : null;
+    if (!at || !Number.isFinite(at.getTime())) continue;
+    const slot = isCardDue(card, now) ? out[0] : out.find((d) => d.day === dayKey(at));
+    if (slot) slot.count += 1;
+  }
+  return out;
+}
+
 function groupFields(group: string | undefined, answeredToday: Set<string>): Pick<DueCard, 'group' | 'siblingToday'> {
   if (!group) return {};
   return answeredToday.has(group) ? { group, siblingToday: true } : { group };

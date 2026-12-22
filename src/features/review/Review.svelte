@@ -4,7 +4,7 @@
   // wrong). Each practice run is frozen when it starts, so answering never reshuffles it.
   import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { groupMistakes, indexQuestions, listMistakes, mistakesToBlock, type MistakeEntry } from '../../core/mistakes.ts';
-  import { STICK_DAYS, dueCards, examBoost, reviewedToday, slippingSkills, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
+  import { STICK_DAYS, dueCards, examBoost, reviewedToday, slippingSkills, reviewsAhead, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
   import { skillTitle } from '../../core/mastery.ts';
   import { examFocus } from '../../core/goals.ts';
   import { todaysCards } from '../../core/ownCards.ts';
@@ -28,10 +28,12 @@
   const total = $derived(mistakes.length);
 
   const indexes = $derived(new Map(app.courses.map((course) => [course.id, indexQuestions(course)])));
+  /** Archived courses rest, here as on Home. */
+  const active = $derived(app.courses.filter((course) => !app.meta[course.id]?.archived));
   const queue = $derived.by(() => {
     const now = new Date();
-    const focus = examFocus(app.courses, app.meta, dayKey(now));
-    const due = dueCards(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
+    const focus = examFocus(active, app.meta, dayKey(now));
+    const due = dueCards(active, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
 
@@ -41,7 +43,21 @@
     return due.length + fresh.length;
   });
 
-  const slipping = $derived(slippingSkills(app.courses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true));
+  // The next seven days, with the learner's own cards.
+  const ahead = $derived(
+    reviewsAhead([
+      ...active.flatMap((course) => Object.values(app.mastery[course.id]?.cards ?? {}).filter((card) => indexes.get(course.id)?.has(card.questionId))),
+      ...own.cards.map((card) => card.review)
+    ])
+  );
+  const busiest = $derived(Math.max(...ahead.map((d) => d.count)));
+
+  function dayName(day: string, index: number): string {
+    if (index === 0) return t('review.aheadToday');
+    return new Date(`${day}T12:00:00`).toLocaleDateString(app.settings.uiLanguage === 'de' ? 'de-DE' : 'en-GB', { weekday: 'short' });
+  }
+
+  const slipping = $derived(slippingSkills(active, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true));
 
   // One rewrite prompt per course, since the reply is imported into one course.
   const slippingCourses = $derived([...new Set(slipping.map((item) => item.courseId))]);
@@ -206,6 +222,22 @@
         <span>{ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })}</span>
         <a class="cf-btn cf-btn-secondary cf-btn-small" href="#/my-cards/study">{t('mycards.reviewGo')}</a>
       </p>
+    {/if}
+
+    {#if busiest > 0}
+      <section class="cf-ahead" aria-labelledby="ahead-title">
+        <h2 id="ahead-title">{t('review.ahead')}</h2>
+        <ol>
+          {#each ahead as d, i (d.day)}
+            <li>
+              <span class="cf-ahead-count">{d.count}</span>
+              <span class="cf-ahead-bar" aria-hidden="true"><span style:height={(d.count / busiest) * 100 + '%'}></span></span>
+              <span class="cf-muted cf-small">{dayName(d.day, i)}</span>
+            </li>
+          {/each}
+        </ol>
+        <p class="cf-muted cf-small">{t('review.aheadHint')}</p>
+      </section>
     {/if}
 
     {#if slipping.length > 0}

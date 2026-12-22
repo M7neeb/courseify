@@ -14,6 +14,7 @@ import {
   isFading,
   ratingFor,
   retrievability,
+  reviewsAhead,
   reviewedToday,
   scheduleCard,
   skillRetention,
@@ -406,4 +407,13 @@ test('questions forgotten again and again are listed by lesson as slipping', () 
   assert.equal(list[0]!.skillId, 'l1');
   assert.deepEqual(list[0]!.questionIds, ['l1q2', 'l1q1']);
   assert.equal(slippingSkills([c], {}, () => true).length, 0);
+});
+
+test('the week ahead counts each card on its day, overdue ones today', () => {
+  const now = new Date(2026, 11, 28, 20);
+  const card = (due: Date) => ({ ...scheduleCard(undefined, 'q', 's', { correct: true, usedHint: false }, now), due: due.toISOString() });
+  const at = (day: number, h = 9) => new Date(2026, 11, day, h);
+  const ahead = reviewsAhead([card(at(20)), card(at(28, 23)), card(at(29, 0)), card(at(31, 23)), card(new Date(2027, 0, 3, 8)), card(new Date(2027, 0, 4, 8)), undefined], now);
+  assert.deepEqual(ahead.map((d) => d.count), [2, 1, 0, 1, 0, 0, 1]);
+  assert.deepEqual([ahead[0]!.day, ahead[6]!.day], ['2026-12-28', '2027-01-03']);
 });

@@ -160,3 +160,21 @@ test('when copying is blocked, the rewrite prompt is shown for copying by hand',
   await expect(box).toBeFocused();
   expect(await box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBeGreaterThan(100);
 });
+
+test('the week ahead shows, and an archived course rests on the review page as on Home', async ({ page }) => {
+  const later = (days: number) => new Date(2026, 11, 10 + days, 8).toISOString();
+  const cards = { q1: card('q1', 'l1'), q3: { ...card('q3', 'l1'), due: later(2) }, q4: { ...card('q4', 'l2'), due: later(2) }, q5: { ...card('q5', 'l2'), due: later(30) } };
+  const data = { ...backup, mastery: [{ ...backup.mastery[0], cards }] };
+  await page.setViewportSize({ width: 320, height: 640 });
+  await restore(page, data);
+  await page.goto('./#/review');
+  const week = page.getByRole('region', { name: 'The next 7 days' });
+  await expect(week.getByRole('listitem')).toHaveText([/1\s*Today/, /0\s*Fri/, /2\s*Sat/, /0/, /0/, /0/, /0/]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await restore(page, { ...data, courseMeta: [{ courseId: 'smart', archived: true, updatedAt: NOW.toISOString() }] });
+  await page.goto('./#/review');
+  await expect(page.getByRole('heading', { name: "Today's review" })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start review' })).toHaveCount(0);
+  await expect(week).toHaveCount(0);
+});

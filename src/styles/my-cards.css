@@ -37,3 +37,10 @@
 .cf-mycards-study .cf-mycards-back { margin-bottom: var(--space-4); }
 .cf-mycards-done h2 { margin-top: 0; }
 .cf-review-own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+
+/* The week ahead on the review page */
+.cf-ahead ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); max-width: 30rem; margin: var(--space-3) 0 var(--space-2); padding: 0; list-style: none; text-align: center; }
+.cf-ahead li { display: grid; gap: 4px; }
+.cf-ahead-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-ahead-bar { display: flex; align-items: flex-end; height: 4.5rem; border-bottom: 1px solid var(--line); }
+.cf-ahead-bar span { flex: 1; margin: 0 18%; border-radius: 3px 3px 0 0; background: var(--accent); }
