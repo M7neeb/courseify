@@ -36,6 +36,8 @@ connection. You need no account.
   to the test are filled by that.
 - Take a practice test on exactly those topics. It draws on your courses, the drills and your own
   cards, gives a mark, and the plan follows the result.
+- A study session walks you through the evening: one thing at a time, with a timer, breaks and the
+  time you will be done.
 - Homework is planned too, around school, the way home and your own dates.
 - Missed a few days? Courseify lists the lessons you missed and turns them into tasks.
 - Marks with averages, and the mark you need next. Notes and files are sorted by subject.

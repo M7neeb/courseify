@@ -17,8 +17,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       'Practice tests for every test at school: questions on exactly its topics, from your courses, the drills and your own cards, against the clock and with a mark at the end.',
       'The result changes the study plan. What went badly comes up more often, and you see what to go over.',
+      'Study session: one tap on Home, and everything for today comes one after the other, the hardest first, with a timer, breaks and the time you will be done.',
       'Today\'s study steps link to the lessons, drills and cards on their topic.',
       'Formulas are set properly in hints, answers and the list of mistakes, and German answers are written with a comma.',
+      'Chess and the games load when you open them, so the app itself starts faster.',
       'An exam with sounds on no longer gives away whether an answer was right.'
     ]
   },

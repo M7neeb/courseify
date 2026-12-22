@@ -8,6 +8,7 @@
   import { today as clock } from '../../core/today.svelte.ts';
   import { allPlans } from '../homework/plan.ts';
   import { dayInfo, dayLabel, isEmpty, longDay, shortWeekday } from './day.ts';
+  import SessionStart from '../session/SessionStart.svelte';
   import DayLines from './DayLines.svelte';
   import DayTimes from './DayTimes.svelte';
   import DayMarks from './DayMarks.svelte';
@@ -46,6 +47,7 @@
       </button>
     {/each}
   </div>
+  {#if shown.day === today}<SessionStart {today} />{/if}
   <div aria-live="polite">
     {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}{#if drawn}<DayTrack info={shown} {today} />{/if}<DayLines info={shown} untimed /><DayTimes info={shown} {today} ticks={shown.day === today} />{/if}
   </div>

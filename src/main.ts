@@ -55,8 +55,10 @@ import './styles/look.css';
 import './styles/say.css';
 import './blocks/index.ts';
 import App from './App.svelte';
+import { reloadWhenUpdated } from './ui/reloadWhenUpdated.ts';
 import { installKeepFieldVisible } from './ui/keepFieldVisible.ts';
 
+reloadWhenUpdated();
 const app = mount(App, { target: document.getElementById('app')! });
 installKeepFieldVisible();
 

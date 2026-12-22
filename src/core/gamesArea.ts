@@ -17,6 +17,7 @@ export function hidesTabBar(route: Route): boolean {
 export function currentTab(route: Route): string | undefined {
   if (isGamesRoute(route)) return 'games';
   if (route.name === 'timetable') return 'calendar';
+  if (route.name === 'session') return 'home';
   return route.name;
 }
 

@@ -29,3 +29,21 @@
 .cf-focus-subjects { max-width: 26rem; margin: 0; padding: 0; list-style: none; }
 .cf-focus-subjects li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: 2.75rem; border-top: 1px solid var(--line); }
 .cf-focus-subjects span { font-variant-numeric: tabular-nums; }
+
+/* ---------- study session ---------- */
+.cf-session-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-session-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 3.25rem; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.cf-session-list label { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; min-height: 2.75rem; cursor: pointer; }
+.cf-session-list li > .cf-muted { flex: none; font-variant-numeric: tabular-nums; }
+.cf-session-list li.out .cf-session-text { color: var(--muted); text-decoration: line-through; }
+.cf-session-list .icon { flex: none; color: var(--good); }
+.cf-session-text { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.cf-session-now { display: grid; gap: var(--space-2); padding: var(--space-4) 0 var(--space-4) var(--space-4); border-left: 6px solid var(--subject-full, var(--accent)); }
+.cf-session-now h1 { margin: 0; overflow-wrap: anywhere; }
+.cf-session-now p { margin: 0; }
+.cf-session-subject { font-weight: 700; }
+.cf-session-start { margin: var(--space-3) 0 0; padding-bottom: var(--space-3); }
+.cf-session h2 { margin: var(--space-4) 0 0; font-size: 1.1rem; }
+.cf-session-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 2.75rem; padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left)); border-bottom: 1px solid var(--line); background: var(--accent-soft); color: var(--ink); text-decoration: none; }
+.cf-session-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-session-bar strong { flex: none; font-variant-numeric: tabular-nums; }

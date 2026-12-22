@@ -53,3 +53,8 @@ test('every Tests page lights up the Tests tab', () => {
   assert.equal(currentTab({ name: 'tests', test: 'iq', view: 'result', id: 'x' }), 'tests');
   assert.equal(currentTab({ name: 'tests', test: 'iq', view: 'about' }), 'tests');
 });
+
+test('the study session belongs to Today, where it is started', () => {
+  assert.equal(currentTab({ name: 'session' }), 'home');
+  assert.equal(currentTab({ name: 'timetable' }), 'calendar');
+});

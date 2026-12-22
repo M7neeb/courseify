@@ -19,9 +19,9 @@
     hasBeenOpened,
     type ModuleStatus
   } from '../../core/home.ts';
-  import { indexQuestions } from '../../core/mistakes.ts';
+  import { reviewsToday } from '../../ui/review/due.ts';
   import { shows } from '../../core/layout.ts';
-  import { dueCards, examBoost, reviewedToday, todayQueue, type ExamFocus } from '../../core/srs.ts';
+  import { reviewedToday, type ExamFocus } from '../../core/srs.ts';
   import type { Course, Module } from '../../core/types.ts';
   import ComingUp from '../../ui/homework/ComingUp.svelte';
   import Masthead from '../../ui/shell/Masthead.svelte';
@@ -104,19 +104,13 @@
       .filter((p): p is { course: Course; plan: NonNullable<typeof p.plan> } => p.plan !== null)
       .sort((a, b) => a.plan.daysLeft - b.plan.daysLeft)
   );
-  // Today: the reviews that are due (capped per day) and the course to carry on with.
-  const today_ = $derived.by(() => {
-    const now = new Date(clock.now);
-    const indexes = new Map(active.map((course) => [course.id, indexQuestions(course)]));
-    const due = dueCards(active, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
-    return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
-  });
   const ownReady = $derived.by(() => {
     const { due, fresh } = todaysCards(own.cards, new Date(clock.now));
     return due.length + fresh.length;
   });
   // The course with the nearest exam comes first: its reviews and its next lesson.
   const focus = $derived<ExamFocus[]>(plans.map((p) => ({ courseId: p.course.id, daysLeft: p.plan.daysLeft })));
+  const reviews = $derived(reviewsToday(new Date(clock.now), focus));
   const continueCourse = $derived(plans.find((p) => p.plan.phase === 'learn')?.course ?? courses[0]);
   // Daily goal, in energy points (XP) earned today. Kept separate from the streak on purpose.
   const goal = $derived(app.settings.dailyGoal);
@@ -275,8 +269,8 @@
       <section class="cf-card cf-today" aria-labelledby="home-today">
         <div class="cf-today-text">
           <h2 id="home-today">{t('home.today')}</h2>
-          {#if today_.cards.length > 0}
-            <p>{today_.cards.length === 1 ? t('review.dueOne') : t('review.dueMany', { n: today_.cards.length })}</p>
+          {#if reviews.cards.length > 0}
+            <p>{reviews.cards.length === 1 ? t('review.dueOne') : t('review.dueMany', { n: reviews.cards.length })}</p>
           {:else}
             <p>{t('home.todayNoReviews')}</p>
           {/if}
@@ -300,11 +294,11 @@
           {/if}
         </div>
         <div class="cf-today-actions">
-          {#if today_.cards.length > 0}
+          {#if reviews.cards.length > 0}
             <button type="button" class="cf-btn cf-btn-primary" onclick={() => navigate({ name: 'review' })}>{t('home.todayReview')}</button>
           {/if}
           {#if continueCourse}
-            <button type="button" class="cf-btn" class:cf-btn-primary={today_.cards.length === 0} class:cf-btn-secondary={today_.cards.length > 0} onclick={continueOn}>{t('home.todayContinueCta')}</button>
+            <button type="button" class="cf-btn" class:cf-btn-primary={reviews.cards.length === 0} class:cf-btn-secondary={reviews.cards.length > 0} onclick={continueOn}>{t('home.todayContinueCta')}</button>
           {/if}
         </div>
       </section>
@@ -349,7 +343,7 @@
 
       {#if shows(layout, 'extraStats')}
         <ul class="cf-stat-strip" aria-label={t('home.statsLabel')}>
-          <li><strong>{today_.cards.length}</strong><span>{t('home.stat.due')}</span></li>
+          <li><strong>{reviews.cards.length}</strong><span>{t('home.stat.due')}</span></li>
           <li><strong>{reviewedToday(app.mastery, new Date(clock.now))}</strong><span>{t('home.stat.reviewed')}</span></li>
           <li><strong>{todayXp}</strong><span>{t('home.stat.xpToday')}</span></li>
           <li><strong>{stats.streak}</strong><span>{t('home.stat.streakDays')}</span></li>

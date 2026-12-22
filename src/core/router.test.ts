@@ -107,7 +107,7 @@ test('the Tests pages have their own addresses', () => {
     { name: 'mycards', study: true },
     { name: 'mycards', deck: 'Lektion 3/4 & Übung' },
     { name: 'mycards', study: true, deck: 'Netze' },
-    { name: 'focus' },
+    { name: 'focus' }, { name: 'session' },
     { name: 'tests' },
     { name: 'tests', test: 'iq' },
     { name: 'tests', test: 'iq', view: 'run' },

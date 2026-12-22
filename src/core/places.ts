@@ -56,6 +56,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/timetable', key: 'timetable.title', words: 'timetable schedule lessons school week stundenplan schule woche fächer' },
   { href: '#/homework', key: 'homework.title', words: 'homework tasks to do todo exam test due study plan lernplan hausaufgaben aufgaben arbeit klausur klassenarbeit' },
   { href: '#/grades', key: 'grades.title', words: 'marks average school noten durchschnitt schule zeugnis' },
+  { href: '#/session', key: 'session.title', words: 'start study today evening jetzt lernen abend heute' },
   { href: '#/focus', key: 'focus.title', words: 'pomodoro break pause' },
   { href: '#/drills', key: 'drills.nav', words: 'practice training üben' },
   { href: '#/games', key: 'games.nav' },

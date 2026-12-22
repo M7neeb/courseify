@@ -68,7 +68,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-overall > p:first-child { font-family: var(--display); font-size: 1.5rem; font-weight: var(--head-weight, 700); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 
 /* ---------- subjects: how strong their colour is depends on the theme ---------- */
-.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-strip-lessons span, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest {
+.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-strip-lessons span, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest, .cf-session-list li, .cf-session-now {
   --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145));
   --subject-soft: color-mix(in oklab, var(--subject-full) var(--subject-mix, 26%), var(--surface));
 }

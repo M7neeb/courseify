@@ -31,6 +31,7 @@
     {
       key: 'home.nav.practice',
       links: [
+        { route: 'session', href: '#/session', icon: 'play', key: 'session.title' },
         { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
         { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },

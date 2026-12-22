@@ -21,6 +21,9 @@
   import Settings from './features/settings/Settings.svelte';
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
+  import Session from './features/session/Session.svelte';
+  import SessionBar from './ui/session/SessionBar.svelte';
+  import { session } from './ui/session/session.svelte.ts';
   import Focus from './features/focus/Focus.svelte';
   import Timetable from './features/timetable/Timetable.svelte';
   import Calendar from './features/calendar/Calendar.svelte';
@@ -44,9 +47,7 @@
   import Cards from './features/cards/Cards.svelte';
   import Shortcuts from './ui/Shortcuts.svelte';
   import Sheet from './features/sheet/Sheet.svelte';
-  import Play from './features/play/Play.svelte';
   import GamesHub from './features/games/GamesHub.svelte';
-  import Arcade from './features/games/Arcade.svelte';
   import AchievementToast from './features/play/AchievementToast.svelte';
   import { hidesTabBar, isGamesRoute } from './core/gamesArea.ts';
   import { fade } from 'svelte/transition';
@@ -75,9 +76,13 @@
   import { watchSay } from './ui/sayLayer.ts';
 
   const route = $derived(app.route);
-  // The Tests pages carry the puzzle bank, so they load only when opened.
+  // The Tests pages carry the puzzle bank, chess and the games their boards, so they load only when opened.
   let testsArea: Promise<typeof import('./features/tests/TestsArea.svelte').default> | undefined;
   const loadTests = () => (testsArea ??= import('./features/tests/TestsArea.svelte').then((m) => m.default));
+  let play: Promise<typeof import('./features/play/Play.svelte').default> | undefined;
+  const loadPlay = () => (play ??= import('./features/play/Play.svelte').then((m) => m.default));
+  let arcade: Promise<typeof import('./features/games/Arcade.svelte').default> | undefined;
+  const loadArcade = () => (arcade ??= import('./features/games/Arcade.svelte').then((m) => m.default));
   const courseRoute = $derived(route.name === 'player' || route.name === 'unit' || route.name === 'exercise' || route.name === 'challenge' || route.name === 'cards' || route.name === 'sheet' || route.name === 'exam');
   let drawerOpen = $state(false);
   let profileMenuOpen = $state(false);
@@ -129,7 +134,7 @@
       leaveFocus = resumeFocus((kind) => {
         if (app.settings.sounds) playCelebrate();
         buzz('right');
-        if (app.route.name !== 'focus') showToast(t(kind === 'work' ? 'focus.done' : 'focus.breakOver'));
+        if (app.route.name !== 'focus' && app.route.name !== 'session') showToast(t(kind === 'work' ? 'focus.done' : 'focus.breakOver'));
       });
       startSync();
       // Fetches what is new at school, if an app is connected.
@@ -290,8 +295,8 @@
 
         <div class="cf-header-right">
           <FinishShared />
-          {#if focus.run && route.name !== 'focus'}
-            <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href="#/focus" aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
+          {#if focus.run && route.name !== 'focus' && route.name !== 'session'}
+            <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href={session.now ? '#/session' : '#/focus'} aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
           {/if}
           <details class="cf-user" bind:open={profileMenuOpen}>
             <summary aria-label={`${profileLabel}, ${t('profile.openMenu')}`}>
@@ -314,6 +319,7 @@
         </div>
       </div>
     </header>
+    {#if app.ready && route.name !== 'session'}<SessionBar />{/if}
   {/if}
 
   {#if drawerOpen && !app.focusMode}
@@ -392,6 +398,8 @@
           <Review />
         {:else if route.name === 'profile'}
           <Profile />
+        {:else if route.name === 'session'}
+          <Session />
         {:else if route.name === 'focus'}
           <Focus />
         {:else if route.name === 'calendar'}
@@ -415,7 +423,7 @@
         {:else if route.name === 'drills'}
           {#key route.id}<Drills id={route.id} />{/key}
         {:else if route.name === 'games' && route.game}
-          <Arcade game={route.game} daily={route.daily} />
+          {#await loadArcade() then Arcade}<Arcade game={route.game} daily={route.daily} />{/await}
         {:else if route.name === 'games'}
           <GamesHub />
         {:else if route.name === 'leaderboard'}
@@ -423,7 +431,7 @@
         {:else if route.name === 'gamer'}
           {#key route.id}<GamerProfile id={route.id} />{/key}
         {:else if route.name === 'play'}
-          <Play view={route.view} id={route.id} />
+          {#await loadPlay() then Play}<Play view={route.view} id={route.id} />{/await}
         {:else if route.name === 'tests'}
           {#await loadTests() then TestsArea}
             <TestsArea test={route.test} view={route.view} id={route.id} />

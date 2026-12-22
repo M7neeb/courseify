@@ -126,7 +126,7 @@ export function remindersFor(plan: ReminderPlan, lessonsOn: (day: string) => rea
 
     if (prefs.study && mine?.study) {
       const nearest = plan.ahead.find((x) => x.day >= day && mine.study!.names.some((n) => x.name.startsWith(n) || n.startsWith(x.name)));
-      out.push({ id: `s:${day}`, at: at(day, mine.study.at), title: say('study', { what: some(mine.study.names) }), body: [say('studyFor', { n: mine.study.minutes }), nearest && nearest.day > day ? say(daysTo(day, nearest.day) === 1 ? 'oneDay' : 'inDays', { n: daysTo(day, nearest.day), test: nearest.name }) : ''].filter(Boolean).join('\n'), href: `#/calendar/${day}` });
+      out.push({ id: `s:${day}`, at: at(day, mine.study.at), title: say('study', { what: some(mine.study.names) }), body: [say('studyFor', { n: mine.study.minutes }), nearest && nearest.day > day ? say(daysTo(day, nearest.day) === 1 ? 'oneDay' : 'inDays', { n: daysTo(day, nearest.day), test: nearest.name }) : ''].filter(Boolean).join('\n'), href: '#/session' });
     }
   }
   return out.sort((a, b) => a.at - b.at);

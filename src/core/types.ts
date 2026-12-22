@@ -1015,6 +1015,7 @@ export type Route =
   | { name: 'calendar'; day?: string }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
+  | { name: 'session' }
   | { name: 'gallery'; id?: string }
   | { name: 'exercise'; courseId: string; skillId: string }
   | { name: 'challenge'; courseId: string }

@@ -95,3 +95,13 @@ test('moves are listed with piece pictures', async ({ page }) => {
   await expect(first).toHaveText(/1\.\s*Nf3/);
   await expect(first.locator('.cf-san-piece[data-piece="wn"]')).toHaveCount(1);
 });
+
+test('a part that is gone after an update brings the new version instead of an empty page', async ({ page }) => {
+  await page.goto('./#/home');
+  await expect(page.getByRole('main')).toBeVisible();
+  let missing = true;
+  await page.route(/assets\/Arcade-.*\.js/, (route) => (missing ? route.fulfill({ status: 404, body: '' }) : route.continue()));
+  page.on('load', () => (missing = false));
+  await page.goto('./#/games/2048');
+  await expect(page.getByRole('heading', { name: '2048' })).toBeVisible();
+});
