@@ -17,6 +17,8 @@
   overflow-wrap: break-word;
 }
 
+.cf-tests-blocked { padding-bottom: var(--space-4); }
+
 .cf-tests h1,
 .cf-tests h2 {
   font-family: var(--tests-serif);

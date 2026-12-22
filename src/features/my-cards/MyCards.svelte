@@ -11,14 +11,17 @@
 
   let { deck, study = false }: { deck?: string; study?: boolean } = $props();
 
-  void loadOwnCards();
+  let blocked = $state(false);
+  void loadOwnCards().catch(() => (blocked = true));
   const decks = $derived(deckList(own.cards));
   const today = $derived(todaysCards(own.cards));
   const ready = $derived(today.due.length + today.fresh.length);
   const cardCount = (n: number) => t(n === 1 ? 'mycards.countOne' : 'mycards.count', { n });
 </script>
 
-{#if !own.loaded}
+{#if blocked}
+  <p role="alert">{t('mycards.blocked')}</p>
+{:else if !own.loaded}
   <p class="muted" role="status">{t('app.loading')}</p>
 {:else if study}
   <Study {deck} />

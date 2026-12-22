@@ -3,6 +3,8 @@
   // main bundle (it has to fit the offline cache).
   import type { TestId } from '../../core/iq/plans.ts';
   import type { OtherTest, TestView } from '../../core/types.ts';
+  import { iq } from '../../core/iq/iqStore.svelte.ts';
+  import { t } from '../../i18n/i18n.ts';
   import TestsHub from './TestsHub.svelte';
   import IqIntro from './IqIntro.svelte';
   import IqAbout from './IqAbout.svelte';
@@ -18,6 +20,7 @@
   let { test, view, id }: { test?: TestId | OtherTest; view?: TestView; id?: string } = $props();
 </script>
 
+{#if iq.blocked && view !== 'run'}<p class="cf-tests cf-tests-blocked" role="alert">{t('tests.blocked')}</p>{/if}
 {#if test === 'speed'}
   {#key `${view}/${id}`}<SpeedTest {view} {id} />{/key}
 {:else if test === 'reaction'}

@@ -36,7 +36,7 @@
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
 
-  void loadOwnCards();
+  void loadOwnCards().catch(() => {});
   const ownReady = $derived.by(() => {
     const { due, fresh } = todaysCards(own.cards);
     return due.length + fresh.length;

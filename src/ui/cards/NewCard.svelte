@@ -14,7 +14,7 @@
   let frontField = $state<HTMLTextAreaElement>();
   let saving = $state(false);
 
-  void loadOwnCards();
+  void loadOwnCards().catch(() => {});
   const decks = $derived([...new Set(own.cards.map((c) => c.deck))].sort((a, b) => a.localeCompare(b)));
   const ready = $derived(front.trim() !== '' && back.trim() !== '' && !saving);
 
@@ -23,8 +23,15 @@
     if (!ready) return;
     saving = true;
     const name = deck.trim() || t('mycards.defaultDeck');
-    const { added } = await addOwnCards([{ front, back }], name);
-    saving = false;
+    let added: number;
+    try {
+      ({ added } = await addOwnCards([{ front, back }], name));
+    } catch {
+      showToast(t('mycards.blocked'));
+      return;
+    } finally {
+      saving = false;
+    }
     if (added === 0) {
       showToast(t('mycards.known', { deck: name }));
       return;

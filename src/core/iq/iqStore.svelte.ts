@@ -10,10 +10,16 @@ import type { SureRun } from '../tests/sure.ts';
 import type { TypingRun } from '../tests/typing.ts';
 import type { IqAttempt } from './attempt.ts';
 
-export const iq = $state({ loaded: false, record: { attempts: [], seen: [] } as IqRecord });
+export const iq = $state({ loaded: false, blocked: false, record: { attempts: [], seen: [] } as IqRecord });
 
 export async function loadIq(): Promise<void> {
-  iq.record = readIq(await storage.getRecord<IqRecord>('iq'));
+  try {
+    iq.record = readIq(await storage.getRecord<IqRecord>('iq'));
+    iq.blocked = false;
+  } catch {
+    // Storage is blocked: the tests still work, their results last as long as the page.
+    iq.blocked = true;
+  }
   iq.loaded = true;
 }
 
@@ -35,6 +41,7 @@ export async function saveAttempt(a: IqAttempt): Promise<void> {
 
 async function save(record: IqRecord): Promise<void> {
   iq.record = record;
+  if (iq.blocked) return;
   await storage.saveRecord('iq', $state.snapshot(iq.record));
 }
 
