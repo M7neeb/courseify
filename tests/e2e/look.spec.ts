@@ -38,6 +38,22 @@ test('every theme sets the day in its own way, and it fits the smallest phone', 
   expect(looks.size).toBe(COLOR_THEMES.length);
 });
 
+test('the bar at the bottom shows every name whole in every theme and language', async ({ page }) => {
+  await page.goto('./#/home');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (const [width, uiLanguage] of [[320, 'en'], [320, 'de'], [375, 'en'], [390, 'en'], [402, 'en']] as const) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const theme of COLOR_THEMES) {
+      await settings(page, { colorTheme: theme, uiLanguage });
+      await page.reload();
+      await expect(page.locator('.cf-tab-label').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const cut = await page.locator('.cf-tab-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
+      expect(cut, `${theme} ${uiLanguage} ${width}`).toEqual([]);
+    }
+  }
+});
+
 test('answers in a quiz have an outline that can be seen, also at night', async ({ page }) => {
   await page.goto('./#/import');
   const question = { id: 'q', kind: 'multiple-choice', prompt: 'Pick one', options: ['Right', 'Wrong'], answer: 0, hint: 'h', explanation: 'e' };

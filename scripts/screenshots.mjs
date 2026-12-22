@@ -1,0 +1,192 @@
+// Takes the pictures for the README: docs/banner.png and docs/screenshots/. Everything in them is made up.
+// Run: npm run build && node scripts/screenshots.mjs [name ...]   (needs the browser the tests use)
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+
+const PORT = 4199;
+const HOST = `http://localhost:${PORT}/`;
+const OUT = new URL('../docs/screenshots/', import.meta.url).pathname;
+const NOW = new Date('2027-01-12T10:10:00');
+const only = process.argv.slice(2);
+
+/** Runs in the page: a pupil in the middle of a school week. */
+async function fill({ theme, mode, now }) {
+  const db = await new Promise((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => done(open.result);
+  });
+  const read = (store) => new Promise((done) => {
+    const all = db.transaction(store).objectStore(store).getAll();
+    all.onsuccess = () => done(all.result);
+  });
+  const courses = await read('courses');
+  const tx = db.transaction(['kv', 'mastery', 'progress', 'activity', 'games'], 'readwrite');
+  const kv = tx.objectStore('kv');
+  const settings = await new Promise((done) => {
+    const get = kv.get('settings');
+    get.onsuccess = () => done(get.result ?? {});
+  });
+  const stamp = '2027-01-10T16:00:00.000Z';
+  const own = (x) => ({ createdAt: stamp, changedAt: stamp, ...x });
+  const day = (n) => {
+    const d = new Date(`${now.slice(0, 10)}T12:00:00`);
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  kv.put({ ...settings, colorTheme: theme, theme: mode, uiLanguage: 'en', explanationLanguage: 'en', questionLanguage: 'en', gatingMode: 'free', profileName: 'Alex', dayTimes: { way: 45, from: '16:30', freeFrom: '11:00', to: '21:30' }, changedAt: now }, 'settings');
+
+  // Monday to Friday, three weeks of it. Tuesday is today.
+  const week = [
+    [['07:30', '09:00', 'Maths', 'M', 'B12', 'Miller'], ['09:20', '10:50', 'German', 'G', 'B12', 'Schulte'], ['11:10', '12:40', 'Electronics', 'EL', 'W3', 'Kaya'], ['13:00', '14:30', 'Sport', 'SP', 'Gym', 'Voss']],
+    [['07:30', '09:00', 'Electronics', 'EL', 'W3', 'Kaya'], ['09:20', '10:50', 'English', 'E', 'A07', 'Brandt'], ['11:10', '12:40', 'Computing', 'IT', 'IT2', 'Demir'], ['13:00', '14:30', 'Maths', 'M', 'B12', 'Miller']],
+    [['07:30', '10:50', 'Computing', 'IT', 'IT2', 'Demir'], ['11:10', '12:40', 'Politics', 'PO', 'A02', 'Horn']],
+    [['07:30', '09:00', 'Business', 'BU', 'A02', 'Horn'], ['09:20', '10:50', 'Physics', 'PH', 'N1', 'Yilmaz'], ['11:10', '12:40', 'English', 'E', 'A07', 'Brandt']],
+    [['07:30', '10:50', 'Electronics', 'EL', 'W3', 'Kaya'], ['11:10', '12:40', 'History', 'HI', 'A01', 'Paul']]
+  ];
+  const lessons = [-1, 6, 13].flatMap((monday) => week.flatMap((list, i) => list.map(([start, end, subject, short, room, teacher]) => ({ day: day(monday + i), start, end, subject, short, room, teacher, ...(monday === -1 && i === 3 && subject === 'Physics' ? { state: 'cancelled' } : {}) }))));
+  const item = (name, section, kind = 'file') => ({ name, section, kind, link: 'https://moodle.example/1' });
+  kv.put([{ id: 'u', app: 'untis', name: 'North College', server: 'x.example', school: 's', user: 'a', key: 'GEZDGNBVGY3TQOJQ' }], 'schoolLogins');
+  kv.put({ u: { at: now, data: { lessons, tasks: [], events: [{ id: 'untis-e', title: 'Open day', day: day(4) }], courses: [{ id: 'c1', name: 'Electronics', link: 'https://moodle.example/c', items: [item('Worksheet series circuits', 'Resistor networks'), item('Script chapter 2', 'Resistor networks'), item('Capacitors, slides', 'Capacitors')] }] } } }, 'schoolData');
+  kv.put({ u: { news: [{ id: 'n1', kind: 'news', title: 'Canteen closed on Friday', text: 'Bring your own lunch.', day: day(0) }], absences: [], parts: [{ part: 'timetable', state: 'ok', n: 60 }] } }, 'schoolPrivate');
+  const topic = (id, name, hard, known) => ({ id, name, hard, known });
+  kv.put([
+    own({ id: 't1', kind: 'test', subject: 'Electronics', text: 'Resistor networks', due: day(7), from: 'untis', topics: [topic('a', 'Series circuits', 1, 2), topic('b', 'Parallel circuits', 2, 1), topic('c', 'Kirchhoff\'s laws', 3, 0)], log: [{ topic: 'a', at: `${day(-1)}T17:00:00.000Z`, went: 'good' }] }),
+    own({ id: 't2', kind: 'test', subject: 'Maths', text: 'Quadratic functions', due: day(13), from: 'untis' }),
+    own({ id: 't3', kind: 'test', subject: 'English', text: 'Vocabulary unit 4', due: day(2) }),
+    own({ id: 'h1', kind: 'homework', subject: 'Maths', text: 'Page 43, 2 and 3', due: day(1), hard: 2 }),
+    own({ id: 'h2', kind: 'homework', subject: 'Computing', text: 'Draw the network plan', due: day(1), hard: 1 }),
+    own({ id: 'h3', kind: 'homework', subject: 'German', text: 'Revise the essay', due: day(6) })
+  ], 'tasks');
+  kv.put([own({ id: 'm1', subject: 'Maths', name: 'Test 1', value: 2.3, scale: 'marks', weight: 2, date: '2026-10-14' }), own({ id: 'm2', subject: 'Electronics', name: 'Test 1', value: 1.7, scale: 'marks', weight: 2, date: '2026-11-20' }), own({ id: 'm3', subject: 'English', name: 'Essay', value: 2, scale: 'marks', weight: 1, date: '2026-12-08' })], 'marks');
+  kv.put([own({ id: 'e1', title: 'Football', date: day(0), start: '17:30', endTime: '19:00' })], 'events');
+
+  const studied = { 'chess-to-1000': 0.6, 'elektrotechnik-grundlagen': 0.8, 'programmieren-grundlagen': 0.5, 'linux-kommandozeile': 0.35, 'sql-detektiv': 0.3 };
+  for (const course of courses) {
+    const share = studied[course.id];
+    if (!share) continue;
+    const all = course.modules.flatMap((m) => m.lessons);
+    const done = all.slice(0, Math.ceil(all.length * share));
+    const points = [100, 80, 100, 50, 80, 100, 80, 50];
+    tx.objectStore('mastery').put({ courseId: course.id, skills: Object.fromEntries(done.map((l, i) => [l.id, { skillId: l.id, points: points[i % 8], firstTry: {}, lastPracticedAt: `${day(-1)}T16:00:00.000Z`, updatedAt: stamp }])), mistakes: [], updatedAt: stamp });
+    tx.objectStore('progress').put({ courseId: course.id, courseVersion: 1, position: { lessonId: done.at(-1).id }, completedLessons: done.map((l) => l.id), answers: {}, videoOverrides: {}, lastOpened: `${day(-Math.round(share * 5))}T15:00:00.000Z` });
+  }
+  for (let i = 0; i < 24; i++) {
+    const n = [55, 70, 0, 95, 60, 40, 85][i % 7];
+    if (n || i < 3) tx.objectStore('activity').put({ day: day(-i), correct: Math.round((n || 45) / 5), lessons: i % 3 ? 1 : 2, xp: n || 45 });
+  }
+  // Paul Morphy's game at the opera, 1858.
+  tx.objectStore('games').put({
+    id: 'opera', botId: 'lena', color: 'w', startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', result: 'won', reason: 'mate', startedAt: stamp, finishedAt: stamp, rated: true,
+    moves: 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ')
+  });
+  await new Promise((done) => (tx.oncomplete = done));
+  db.close();
+}
+
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+
+async function open(theme, mode, phone) {
+  const context = await browser.newContext({ viewport: phone ? { width: 393, height: 852 } : { width: 1360, height: 850 }, deviceScaleFactor: phone ? 2 : 1.5, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await context.addInitScript(() => localStorage.setItem('courseify.remindersLater', '1'));
+  await context.route((url) => url.hostname !== 'localhost', (route) => route.abort());
+  const page = await context.newPage();
+  await page.clock.setFixedTime(NOW);
+  await page.goto(`${HOST}#/library`);
+  await page.getByRole('heading', { name: 'Das Pflichtenheft verstehen' }).first().waitFor();
+  await page.evaluate(fill, { theme, mode, now: NOW.toISOString() });
+  await page.goto('about:blank');
+  return page;
+}
+const go = async (page, path) => {
+  await page.goto(HOST + '#/' + path);
+  await page.locator('main').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(700);
+};
+const scrollTo = (page, locator, room = 90) => locator.evaluate((el, room) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - room), room);
+
+/** The review runs the engine over the whole game first. */
+async function reviewed(page) {
+  await page.clock.resume();
+  await go(page, 'play/review/opera');
+  await page.getByRole('button', { name: 'Start review' }).waitFor({ timeout: 120_000 });
+  await page.waitForTimeout(8000); // the achievement on top goes away by itself
+}
+
+const SHOTS = {
+  'desktop-home': ['default', 'light', false, (p) => go(p, 'home')],
+  'desktop-calendar': ['harbour', 'light', false, (p) => go(p, 'calendar')],
+  'desktop-plan': ['blueprint', 'light', false, (p) => go(p, 'homework/plan/t1')],
+  'desktop-lesson': ['paper', 'light', false, async (p) => { await go(p, 'course/elektrotechnik-grundlagen/m3-l3'); }],
+  'desktop-drill': ['ink', 'light', false, async (p) => {
+    await go(p, 'drills/subnet');
+  }],
+  'desktop-games': ['board', 'dark', false, (p) => go(p, 'games')],
+  'desktop-chess-review': ['board', 'dark', false, reviewed],
+  'phone-home': ['paper', 'light', true, (p) => go(p, 'home')],
+  'phone-plan': ['chalk', 'dark', true, (p) => go(p, 'homework/plan/t1')],
+  'phone-calendar': ['default', 'light', true, (p) => go(p, 'calendar')],
+  'phone-games': ['board', 'dark', true, async (p) => { await go(p, 'games'); await scrollTo(p, p.locator('.cf-arcade-cards').first(), 80); await p.waitForTimeout(200); }],
+  'phone-lesson': ['citrus', 'light', true, async (p) => {
+    await go(p, 'course/elektrotechnik-grundlagen/m3-l3');
+    await scrollTo(p, p.locator('.graph-block').first(), 80);
+    await p.waitForTimeout(400);
+  }]
+};
+
+const THEMES = [['default', 'light'], ['board', 'dark'], ['paper', 'light'], ['ink', 'light'], ['harbour', 'light'], ['blueprint', 'dark'], ['chalk', 'dark'], ['citrus', 'light']];
+const font = readFileSync(new URL('../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2', import.meta.url)).toString('base64');
+const phone = (png, extra = '') => `<img style="${extra}" src="data:image/png;base64,${png}">`;
+const sheet = (width, height, css, body) => `<!doctype html><style>@font-face{font-family:H;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}*{box-sizing:border-box;margin:0}body{width:${width}px;height:${height}px;font-family:H,sans-serif;overflow:hidden}img{display:block}${css}</style>${body}`;
+
+try {
+  mkdirSync(OUT, { recursive: true });
+  for (let i = 0; ; i++) {
+    if (await fetch(HOST).then((r) => r.ok, () => false)) break;
+    if (i > 40) throw new Error('The preview did not start. Run npm run build first.');
+    await new Promise((done) => setTimeout(done, 250));
+  }
+  const jobs = Object.entries(SHOTS).filter(([name]) => only.length === 0 || only.includes(name)).map(([name, [theme, mode, small, steps]]) => async () => {
+    const page = await open(theme, mode, small);
+    await steps(page);
+    await page.screenshot({ path: `${OUT}${name}.png` });
+    await page.context().close();
+    console.log(name);
+  });
+  const homes = [];
+  if (only.length === 0 || only.includes('themes') || only.includes('banner')) {
+    jobs.push(...THEMES.map(([theme, mode], i) => async () => {
+      const page = await open(theme, mode, true);
+      await go(page, 'home');
+      homes[i] = (await page.screenshot()).toString('base64');
+      await page.context().close();
+    }));
+  }
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) await job();
+  }));
+
+  if (homes.length > 0) {
+    const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, deviceScaleFactor: 1 });
+    await page.setContent(sheet(1680, 1000, 'body{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,498px);gap:4px;background:#262522}div{overflow:hidden}img{width:100%}', homes.map((png) => `<div>${phone(png)}</div>`).join('')));
+    await page.screenshot({ path: `${OUT}themes.png` });
+    await page.setViewportSize({ width: 1600, height: 760 });
+    await page.setContent(sheet(1600, 760, `
+      body{position:relative;background:linear-gradient(#e3eaf8 1px,transparent 1px) 0 -1px/32px 32px,linear-gradient(90deg,#e3eaf8 1px,transparent 1px) -1px 0/32px 32px,#fff;color:#14203d}
+      body::after{content:'';position:absolute;inset:0 auto 0 742px;width:2px;background:#d2293f}
+      h1{position:absolute;left:84px;top:172px;font-size:112px;font-weight:750;letter-spacing:-0.045em;line-height:1;padding:0 12px;margin-left:-12px;background:linear-gradient(#ffe36e 0 0) 0 80%/100% .36em no-repeat}
+      p{position:absolute;left:84px;top:334px;width:590px;font-size:36px;line-height:1.36;letter-spacing:-0.012em}
+      p+p{top:556px;font-size:24px;color:#55607a;width:600px}
+      img{position:absolute;width:266px;border-radius:26px;border:7px solid #14203d;height:576px;object-fit:cover;object-position:top}`,
+      `<h1>Courseify</h1><p>Your timetable, tests and homework in one place, with a plan for every evening and courses to learn from.</p><p>Free, works offline, English and German.</p>${phone(homes[0], 'left:800px;top:120px')}${phone(homes[2], 'left:1062px;top:64px')}${phone(homes[6], 'left:1324px;top:120px')}`));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: new URL('../docs/banner.png', import.meta.url).pathname });
+    console.log('themes, banner');
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}

@@ -409,3 +409,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-cal-home > .cf-muted { margin: 0 0 var(--space-3); }
 .cf-cal-home > .cf-small a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .cf-subject-name, .cf-subject-name h3 { min-width: 0; overflow-wrap: anywhere; }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-week .cf-block:not(.cancelled) { background: var(--bg); }
+/* Lexend runs wide: the longest tab name still has to fit. */
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.64rem; letter-spacing: -0.02em; }
+@media (max-width: 359px) { :root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.55rem; } }

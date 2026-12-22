@@ -15,7 +15,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '1.77.0',
     date: '2026-12-22',
     changes: [
-      'Games are a shelf of tiles now: a picture for each, and a tap anywhere on it starts the game.'
+      'Games are a shelf of tiles now: a picture for each, and a tap anywhere on it starts the game.',
+      'The names in the bar at the bottom are no longer cut off on smaller phones.'
     ]
   },
   {

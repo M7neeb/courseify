@@ -11,6 +11,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "node --test --no-warnings=ExperimentalWarning \"src/**/*.test.ts\" \"server/**/*.test.ts\"",
     "e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
     "e2e:report": "playwright show-report"
   },
   "dependencies": {

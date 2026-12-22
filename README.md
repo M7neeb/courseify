@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://m7neeb.github.io/courseify/"><img src="docs/banner.png" alt="Courseify: courses from your own notes, endless practice with worked solutions, and chess against 29 bots. Free, offline, no sign-up." width="100%" /></a>
+<a href="https://m7neeb.github.io/courseify/"><img src="docs/banner.png" alt="Courseify: your timetable, tests and homework in one place, with a plan for every evening and courses to learn from." width="100%" /></a>
 
 <br />
 
-**[Open Courseify](https://m7neeb.github.io/courseify/)** &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Screenshots](#a-closer-look) &nbsp;·&nbsp; [Courses included](#courses-included) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
+**[Open Courseify](https://m7neeb.github.io/courseify/)** &nbsp;·&nbsp; [What it does](#what-it-does) &nbsp;·&nbsp; [Themes](#eight-themes) &nbsp;·&nbsp; [Courses included](#courses-included) &nbsp;·&nbsp; [Your data](#your-data) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
 
 <br />
 
@@ -15,168 +15,124 @@
 
 <br />
 
-Courseify is a free study app that turns any topic, or your own handouts and notes, into a
-course: short lessons, plenty of practice, skills that level up from *Attempted* to *Mastered*, and a
-review that brings back exactly what you got wrong. Everything runs in your browser, works offline
-and your data stays on your device. No subscription, no tracking.
+Courseify is a free study app for school. It takes your timetable, homework and tests from the apps
+your school already uses, works out what to do on which evening, and has the courses, drills and
+flashcards to do it with. It runs in the browser, installs on your phone and works without a
+connection. You need no account.
 
 <div align="center">
-<img src="docs/screenshots/desktop-home.png" alt="The start page with today's goal and the courses in progress" width="900" />
+<img src="docs/screenshots/desktop-home.png" alt="The start page: today's lessons, the coming tests and what changed at school" width="900" />
 </div>
 
-## Features
+## What it does
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Plan school</h3>
-      <ul>
-        <li>Connect WebUntis, IServ or Moodle once: timetable, changes, homework, tests, course rooms and dates come in by themselves.</li>
-        <li>A calendar that plans your day by the clock: school, the way home, your own dates, homework and studying.</li>
-        <li>Every test gets a study plan. Say how hard each topic is and how well you know it, and the days up to the test are planned by that.</li>
-        <li>Homework, marks with averages and what you need for the next one, notes and files, all by subject.</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Be reminded</h3>
-      <ul>
-        <li>In the evening what tomorrow brings, before school whether a lesson is off, and when it is time to study. Also when the app is closed.</li>
-        <li>The text is written on your phone. The server only knows when to wake it.</li>
-        <li>On the iPhone, add Courseify to the Home Screen first.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Learn</h3>
-      <ul>
-        <li>Lessons in three depths: normal, simple (for when you're lost) and detailed, with worked examples, key points and common mistakes.</li>
-        <li>Formulas, diagrams and graphs. Graphs come with sliders you drag to see what each value does.</li>
-        <li>Tap a term for its meaning, in German and English.</li>
-        <li>Read aloud: any lesson read to you by your device's own voice.</li>
-        <li>German and English in one course, switchable in every lesson.</li>
-        <li>Code that runs right in the lesson, in Python or JavaScript.</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Practise</h3>
-      <ul>
-        <li>Fifteen question types, from multiple choice to written answers, tap-the-picture questions, trace tables, and programming, SQL and command-line tasks checked by the app.</li>
-        <li>Drills: endless new problems with a worked solution you open step by step, for IT (binary, hex, units, subnets, IPv6, packets and captures) and maths, plus a hash lab, a password check and a network plan builder.</li>
-        <li>Mock exams: a timed test over a whole course, graded at the end.</li>
-        <li>Cheat sheet: the key points, formulas, common mistakes and terms of a unit or course on a page you can print.</li>
-        <li>Mistake review brings back what you missed, spaced out so it sticks.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Play chess</h3>
-      <ul>
-        <li>29 bots from 100 to 3200 Elo, each with a style and favourite openings, or a custom bot at any strength.</li>
-        <li>Clocks from bullet to rapid, or no timer, with premoves.</li>
-        <li>Draw on the board: right-click for coloured squares and arrows.</li>
-        <li>Game review move by move: brilliant moves to blunders, the best move on the board, accuracy and the opening.</li>
-        <li>Endgame drills, a free board, board colours and sounds, and a bot rating.</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Track</h3>
-      <ul>
-        <li>Mastery for every skill on a 0-100 scale, rolled up into units, courses and subjects.</li>
-        <li>Exam date planner: set a date and get a plan for learning and review time up to it.</li>
-        <li>Weekly report and milestones, streaks and a daily goal.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Make your own</h3>
-      <ul>
-        <li>Course builder: six short steps turn a topic and your own notes into a ready-to-paste brief. Paste the reply into <i>Import</i> and it becomes a course.</li>
-        <li>Term lists: paste lines like <i>RAM - Arbeitsspeicher</i>, or a Quizlet or Anki text export, and get a course with flashcards and questions straight away.</li>
-        <li>Starting points for exam prep, programming, IT and networks, maths, chess and more.</li>
-        <li>Forgiving import that lists anything broken with a fix-it prompt; report a wrong question and fix it the same way.</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Yours</h3>
-      <ul>
-        <li>Works offline and installs on your phone's home screen.</li>
-        <li>Private: no analytics, and your data stays on your device or in your own Google Drive. What the optional parts send is on the <a href="https://m7neeb.github.io/courseify/privacy.html">privacy page</a>. Backups are one click.</li>
-        <li>Share a course as a single file.</li>
-        <li>Eight themes, each with its own fonts and colours, in light and dark.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+### Plans your school week
 
-## A closer look
+<img src="docs/screenshots/desktop-plan.png" alt="The study plan for a test, with three topics rated by difficulty" width="49%" /> <img src="docs/screenshots/desktop-calendar.png" alt="The calendar with tests, homework and study time" width="49%" />
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-chess-review.png" alt="Chess game review with move classes, accuracy and the evaluation graph" /><br /><sub>Game review. Every move classified, the best move on the board, accuracy for both sides.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-chess-bots.png" alt="Choosing a chess bot" /><br /><sub>29 bots. From a first game to 3200, each with its own style, plus clocks from bullet to rapid.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-drill.png" alt="A subnetting drill with the worked solution opened step by step" /><br /><sub>Drills. A new problem every time; open the solution one step at a time.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-lesson.png" alt="A bilingual lesson on Ohm's law" /><br /><sub>Lessons. Three depths, two languages, and terms you can tap.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/feature-graph.png" alt="A graph with a slider for the resistance" /><br /><sub>Graphs with sliders. Drag across the graph to read off values.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/feature-code.png" alt="A programming exercise checked by tests" /><br /><sub>Code exercises. Write the function; tests check it on the spot.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-progress.png" alt="Progress page with the weekly chart and mastery" /><br /><sub>Progress. This week at a glance, then mastery by subject, course and unit.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/desktop-exam.png" alt="A timed mock exam" /><br /><sub>Mock exam. Questions from every lesson, timed, graded at the end.</sub></td>
-  </tr>
-</table>
+- Connect WebUntis, IServ or Moodle once. Timetable, cancelled lessons, homework, tests, course
+  rooms and dates then come in by themselves.
+- Every test gets a study plan. Say how hard each topic is and how well you know it, and the days up
+  to the test are filled by that.
+- Homework is planned too, around school, the way home and your own dates.
+- Missed a few days? Courseify lists the lessons you missed and turns them into tasks.
+- Marks with averages, and the mark you need next. Notes and files are sorted by subject.
+- Reminders in the evening, before school and when it is time to study, also with the app closed. On
+  an iPhone, add Courseify to the Home Screen first.
 
-### On your phone
+### Teaches
+
+<img src="docs/screenshots/desktop-lesson.png" alt="A lesson on Ohm's law" width="49%" /> <img src="docs/screenshots/desktop-drill.png" alt="A subnetting drill" width="49%" />
+
+- Lessons come in three depths, with worked examples, diagrams, graphs you can drag, and videos that
+  stop to ask you something. Switch between German and English in any lesson.
+- Fifteen question types, including Python, JavaScript, SQL and command-line tasks that are checked
+  in the browser.
+- Drills with endless new problems and a solution you open step by step: number systems, subnets,
+  IPv6, electronics, cost accounting and maths.
+- What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
+  when you stop practising.
+- Mock exams, printable cheat sheets, your own flashcards (paste a list, or bring an Anki or Quizlet
+  export) and a focus timer.
+
+### Makes courses from your notes
+
+*Create a course* asks what it should cover and writes a brief for an AI chatbot of your choice. Paste
+the reply into *Import* and it is a course, one unit at a time. A list of terms is enough for
+flashcards and questions, with no chatbot involved. Courses can be shared as a file or a link.
+
+### Has games for the break
+
+<img src="docs/screenshots/desktop-games.png" alt="The games: chess, a daily puzzle, Minesweeper, Sudoku, 2048 and more" width="49%" /> <img src="docs/screenshots/desktop-chess-review.png" alt="A chess game review" width="49%" />
+
+- Chess against 29 bots from 100 to 3200 Elo, with a review of every game, puzzles and endgames.
+- Minesweeper, Sudoku, 2048, a daily word and Blocky, a small 3D block world for computers.
+- Study games that use the terms from your own courses, a weekly boss and a quiz duel for two.
+- A reasoning test with a cautious result, plus typing, reaction and memory tests.
+
+## Eight themes
+
+Each one has its own typeface, colours and way of showing the day, in light and dark.
+
+<img src="docs/screenshots/themes.png" alt="The start page in all eight themes: Notebook, Board, Paper, Ink, Harbour, Blueprint, Chalk and Citrus" width="100%" />
+
+## On your phone
 
 <div align="center">
 <table>
   <tr>
-    <td><img src="docs/screenshots/phone-home.png" width="190" alt="Start page on a phone" /></td>
-    <td><img src="docs/screenshots/phone-chess-review.png" width="190" alt="Chess review on a phone" /></td>
-    <td><img src="docs/screenshots/phone-drill.png" width="190" alt="A maths drill on a phone" /></td>
-    <td><img src="docs/screenshots/phone-graph.png" width="190" alt="A graph on a phone" /></td>
+    <td><img src="docs/screenshots/phone-home.png" width="180" alt="Start page on a phone" /></td>
+    <td><img src="docs/screenshots/phone-plan.png" width="180" alt="Study plan on a phone" /></td>
+    <td><img src="docs/screenshots/phone-calendar.png" width="180" alt="Calendar on a phone" /></td>
+    <td><img src="docs/screenshots/phone-lesson.png" width="180" alt="A graph in a lesson on a phone" /></td>
+    <td><img src="docs/screenshots/phone-games.png" width="180" alt="Games on a phone" /></td>
   </tr>
 </table>
-<sub>Add it to your home screen and it opens like an app, with or without a connection.</sub>
 </div>
+
+In Safari, tap *Share*, then *Add to Home Screen*. In Chrome, open the menu and choose *Install app*.
 
 ## Courses included
 
-These come with the app, in your library from the first start, and update by themselves when a new
-version is out (your progress stays). Delete one and it stays deleted; add it back any time from
-*Ready-made courses*.
+They are in your library from the first start. When one gets a new version it updates and your
+progress stays. Delete the ones you don't need; the course gallery brings them back.
 
 | Course | Language | Lessons |
 |---|---|---|
-| Chess: from improver to 1000 (118 puzzles from real games) | English | 17 |
+| Chess: from improver to 1000 | English | 17 |
 | IT-Systeme: EVA-Modell, Einheiten und Zahlensysteme | German and English | 19 |
+| Hardware und Datendarstellung: Geräte, Zweierkomplement und ASCII | German and English | 27 |
+| Softwareentwicklung: Phasen, Vorgehensmodelle und GUI-Gestaltung | German and English | 24 |
+| Elektrotechnik: Leistung, Effektivwert und Leitungsdimensionierung | German and English | 24 |
+| Elektrotechnik: Gesamtwiederholung mit Probetest | German and English | 15 |
+| Hardware und Datendarstellung: Übungsaufgaben mit Lösungsweg | German and English | 4 |
+| Softwareentwicklung kompakt: Regeln und Vorgehensmodelle anwenden | German and English | 4 |
 | Datenbanken: ER-Modell, Schlüssel und Tabellen | German and English | 20 |
 | Elektrotechnik: Strom, Leistung und Wechselspannung | German and English | 23 |
 | Elektrotechnik kompakt: SI-Präfixe, Arbeitsstättenverordnung und Sinus | German and English | 11 |
-| Das Pflichtenheft verstehen | German | 11 |
+| Das Pflichtenheft verstehen | German and English | 11 |
 | SQL-Detektiv: Der Fall des Blauen Kristalls | German and English | 7 |
 | Programmieren: Pseudocode und Python | German and English | 8 |
 | Linux: Die Kommandozeile von Grund auf | German and English | 7 |
 | IT-Sicherheit: Schutzziele, Phishing und Passwörter | German and English | 7 |
 | Wirtschaft und Rechnen: Prozent, Netzplan, Kosten und Ausbildungsrecht | German and English | 8 |
 
-## How a course is made
+Wrote a good one? [Suggest it for the gallery](https://github.com/M7neeb/courseify/issues/new?template=course.yml).
 
-1. Describe it. Open *Create a course*, pick a starting point and add your notes or handouts.
-   (Only a list of terms to learn? Paste it straight into *Import*.)
-2. Get the brief. Courseify writes a complete brief: an outline first, then one unit at a time, so
-   a big course never gets cut off.
-3. Import the reply. Paste each reply into *Import*. Units land in the right course on their own.
-4. Study. Read, practise, review. Mastery and progress save as you go.
+## Your data
 
-Prefer to write a course by hand? A course is one JSON file. See
-[`examples/sample-course.json`](examples/sample-course.json) and the [course format](#course-format).
+Courses, marks, notes and progress are stored in your browser. There are no analytics and no ads.
+Some parts need the internet, and only if you use them:
+
+| Part | What leaves your device |
+|---|---|
+| Sync | Your data goes to a hidden folder in your own Google Drive. |
+| School apps | Your login goes to your school's server. For WebUntis and IServ it passes through a relay that stores nothing, because browsers may not ask those servers directly. |
+| Reminders | A server stores the address of your browser's push service and the times to wake it. The text is written on your device. |
+| Leaderboard | The name you pick and your scores. |
+
+The [privacy page](https://m7neeb.github.io/courseify/privacy.html) has the details. *Settings* has a
+backup of everything in one file, and a mode for shared computers.
 
 ## Run it locally
 
@@ -191,13 +147,29 @@ npm run dev        # http://localhost:5173
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests for all app logic |
+| `npm test` | Unit tests for the app logic and the servers |
 | `npm run check` | Type checks (svelte-check) |
 | `npm run build` | Production build into `dist/` |
 | `npm run e2e` | End-to-end tests in Chromium and WebKit (iPhone 15) |
+| `npm run screenshots` | Takes the pictures on this page again (build first) |
 
-The first end-to-end run needs the browsers: `npx playwright install chromium webkit`.
+The end-to-end tests and the screenshots need the browsers once: `npx playwright install chromium webkit`.
 Every push to `main` is tested, built and published to GitHub Pages.
+
+```
+src/
+  core/        app logic without any interface: planning, mastery, review, drills, chess, storage
+  features/    one folder per screen
+  blocks/      one renderer per lesson block type
+  ui/          shared components
+  push/        the part that runs when a reminder wakes the phone
+  styles/      the look; look.css and themes.css hold the eight themes
+  i18n/        English and German interface text
+courses/       the courses that come with the app
+server/        three small optional servers: school relay, reminders, leaderboard
+scripts/       puzzle banks, screenshots, server deploys
+tests/e2e/     end-to-end tests
+```
 
 ## Course format
 
@@ -235,48 +207,15 @@ The full reference is in [`src/prompts/schema.md`](src/prompts/schema.md).
 
 ## Built with
 
-- [Svelte 5](https://svelte.dev) and TypeScript, bundled with [Vite](https://vite.dev)
-- [idb](https://github.com/jakearchibald/idb) for storage in the browser (IndexedDB)
-- [marked](https://marked.js.org) and [DOMPurify](https://github.com/cure53/DOMPurify) for lesson text, [KaTeX](https://katex.org) for formulas, [Mermaid](https://mermaid.js.org) for diagrams
-- [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for spaced review
-- [chess.js](https://github.com/jhlywa/chess.js) for chess rules, and [Stockfish 18](https://stockfishchess.org) (the lite WebAssembly build from [stockfish.js](https://github.com/nmrugg/stockfish.js), GPL v3, licence in `public/engine/`) for the bots and game reviews
-- [three.js](https://threejs.org) (MIT) for the 3D world in Blocky, loaded only when a world opens
-- [Pyodide](https://pyodide.org) to run Python in the browser, downloaded only the first time you run Python code
-- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for offline use and installation
-- [Playwright](https://playwright.dev) for end-to-end tests
-- [Barlow](https://github.com/jpt/barlow) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), bundled so they work offline
-- Chess pieces from [Noto Sans Symbols 2](https://github.com/notofonts/symbols) (SIL Open Font License); puzzles from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0)
-
-No backend, no UI framework, no trackers.
-
-```
-src/
-  core/        app logic: mastery, review, drills, chess review, course builder, storage, import
-  features/    one folder per screen: home, unit, player, drills, play (chess), stats, …
-  blocks/      one renderer per lesson block type
-  ui/          shared components: board, graph, code editor, header menus, mastery squares
-  styles/      the look
-  i18n/        English and German interface text
-courses/       the courses that come with the app
-tests/e2e/     end-to-end tests
-```
-
-## Roadmap
-
-- [x] Spaced review (FSRS) and mastery that fades without practice
-- [x] Courses that come with the app
-- [x] Code exercises in lessons, JavaScript and Python
-- [x] Chess bots with full game reviews
-- [x] Generated drills for IT and maths, graphs with sliders
-- [ ] Free sync between devices through your own Google Drive ([plan](docs/plan-drive-sync.md))
-
-## Privacy
-
-Courseify has no server and no analytics. Your courses and progress live in your browser's storage on
-your device. Videos load from YouTube's privacy-enhanced domain only when you open a lesson that has
-one, and Python is downloaded from this site only when you first run Python code.
+- [Svelte 5](https://svelte.dev), TypeScript and [Vite](https://vite.dev), with [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for offline use
+- [idb](https://github.com/jakearchibald/idb) for storage, [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for spaced review
+- [marked](https://marked.js.org), [DOMPurify](https://github.com/cure53/DOMPurify), [KaTeX](https://katex.org) and [Mermaid](https://mermaid.js.org) for lessons
+- [Pyodide](https://pyodide.org) for Python and [sql.js](https://sql.js.org) for SQL, both downloaded on first use
+- [chess.js](https://github.com/jhlywa/chess.js) and [Stockfish 18](https://stockfishchess.org) (the lite build from [stockfish.js](https://github.com/nmrugg/stockfish.js)), puzzles from the [Lichess database](https://database.lichess.org/#puzzles) (CC0), pieces from [Noto Sans Symbols 2](https://github.com/notofonts/symbols)
+- [three.js](https://threejs.org) for Blocky, [Playwright](https://playwright.dev) for the end-to-end tests
+- Typefaces under the SIL Open Font License: Hanken Grotesk, Source Sans 3, Source Serif 4, Archivo, Atkinson Hyperlegible, Barlow, Lexend, Gabarito and JetBrains Mono
 
 ## License
 
-[MIT](LICENSE). Use it, change it, share it. The bundled Stockfish engine is GPL v3 (see
-`public/engine/STOCKFISH-LICENSE.txt`).
+[MIT](LICENSE). The bundled Stockfish engine is GPL v3, see
+[`STOCKFISH-LICENSE.txt`](public/engine/STOCKFISH-LICENSE.txt).

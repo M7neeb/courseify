@@ -6,3 +6,4 @@ dev-dist
 public/courses/
 test-results/
 playwright-report/
+graphify-out/
