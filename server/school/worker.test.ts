@@ -107,6 +107,13 @@ test('a link gives back calendars only, and never leads into a private network',
   assert.ok(publicHost('moodle.schule.nrw') && !publicHost('schule') && !publicHost('2130706433'));
 });
 
+test('it says whether it gets through to Untis', async () => {
+  const { handle: fresh } = (await import(`./worker.ts?${Date.now()}`)) as typeof import('./worker.ts');
+  const ask = async (go: typeof fetch) => (await fresh(new Request('https://school.test/health'), {}, go)).json();
+  // What Cloudflare answers when the other side drops the connection.
+  assert.deepEqual(await ask((async () => new Response('error code: 525', { status: 525 })) as unknown as typeof fetch), { ok: true, untis: false });
+});
+
 test('only the app may ask, only so often, and errors give nothing away', async () => {
   const r = relay(untisServer);
   assert.equal((await r.call('/untis/fetch', untis, 'https://evil.example')).status, 403);

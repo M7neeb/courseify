@@ -1,6 +1,6 @@
 <script lang="ts">
   // The school's own apps: connect them once, and their timetable, homework, tests and dates come in by themselves.
-  import { findSchools, moodleToken, relayWorks, untisKey, type SchoolLogin } from '../../core/school/connect.ts';
+  import { findSchools, moodleToken, reachable, untisKey, type SchoolLogin } from '../../core/school/connect.ts';
   import { moodleSite } from '../../core/school/moodle.ts';
   import { SchoolError, type SchoolApp, type SchoolProblem } from '../../core/school/types.ts';
   import { keyBytes, readUntisCode, type UntisSchool } from '../../core/school/untis.ts';
@@ -11,9 +11,8 @@
 
   let blocked = $state(false);
   void loadSchool().catch(() => (blocked = true));
-  /** Untis, IServ and links go through a small server; Moodle doesn't. */
-  let relay = $state<boolean | null>(null);
-  void relayWorks().then((ok) => (relay = ok));
+  let open = $state<Record<SchoolApp, boolean> | null>(null);
+  void reachable().then((now) => (open = now));
 
   const APPS: readonly SchoolApp[] = ['untis', 'moodle', 'iserv', 'link'];
   let kind = $state<SchoolApp>('untis');
@@ -166,8 +165,8 @@
           {#each APPS as a (a)}<button type="button" aria-pressed={kind === a} onclick={() => choose(a)}>{t(`school.app.${a}`)}</button>{/each}
         </div>
         <p>{t(`school.about.${kind}`)}</p>
-        {#if relay === false && kind !== 'moodle'}
-          <p class="cf-school-problem" role="status">{t('school.notYet')}</p>
+        {#if open?.[kind] === false}
+          <p class="cf-school-problem" role="status">{t(kind === 'untis' && open.iserv ? 'school.notUntis' : 'school.notYet')}</p>
         {:else}
           {#if kind === 'untis' && !place && !(withKey && code)}
             <form class="cf-gradeform" onsubmit={look}>

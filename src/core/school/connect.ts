@@ -30,7 +30,12 @@ async function relay<T>(path: string, input: unknown, go: typeof fetch): Promise
   return body as T;
 }
 
-export const relayWorks = (go: typeof fetch = fetch): Promise<boolean> => go(`${SCHOOL_RELAY}/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.ok, () => false);
+/** Which apps can be connected right now. Moodle needs no relay. */
+export async function reachable(go: typeof fetch = fetch): Promise<Record<SchoolLogin['app'], boolean>> {
+  const health = (await go(`${SCHOOL_RELAY}/health`, { signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { ok?: boolean; untis?: boolean } | null;
+  const relay = health?.ok === true;
+  return { untis: relay && health?.untis === true, iserv: relay, link: relay, moodle: true };
+}
 
 export const findSchools = (search: string, go: typeof fetch = fetch): Promise<{ schools: UntisSchool[]; more: boolean }> => relay('/untis/schools', { search }, go);
 

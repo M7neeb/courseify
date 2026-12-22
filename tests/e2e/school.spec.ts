@@ -126,6 +126,16 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await expect(page.getByRole('heading', { name: 'Fri 15 Jan' })).toBeVisible();
 });
 
+test('Untis is not offered while the server cannot reach it, the others are', async ({ page }) => {
+  await page.route(`${RELAY}/health`, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { ok: true, untis: false } }));
+  await page.goto('./#/school');
+  await expect(page.getByRole('status')).toContainText("Untis can't be reached");
+  await expect(page.getByLabel('Name or town of your school')).toHaveCount(0);
+  await page.getByRole('button', { name: 'IServ', exact: true }).click();
+  await expect(page.getByLabel('Address of your IServ')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
 test('Moodle is asked directly, and a missing relay only hides what needs it', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.clock.setFixedTime(new Date(2026, 11, 22, 7));

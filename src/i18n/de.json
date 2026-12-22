@@ -309,6 +309,7 @@
   "school.privacy.iserv": "IServ hat keinen Schlüssel für andere Apps, darum muss dein Passwort auf diesem Gerät gespeichert werden. Bei jedem Aktualisieren geht es über den Server von Courseify an deine Schule, der Server behält nichts. Es kommt nie in ein Backup oder die Synchronisierung.",
   "school.privacy.link": "Wer den Link hat, kann deinen Kalender lesen. Darum bleibt er auf diesem Gerät und kommt nie in ein Backup oder die Synchronisierung.",
   "school.notYet": "Diese Verbindung ist gerade nicht verfügbar. Moodle funktioniert auch ohne sie.",
+  "school.notUntis": "Untis ist vom Server von Courseify aus gerade nicht erreichbar. Bis dahin kannst du Stundenplan und Tests selbst eintragen, und Moodle und IServ lassen sich trotzdem verbinden.",
   "school.find": "Name oder Ort deiner Schule",
   "school.findExample": "Berufskolleg Köln",
   "school.search": "Suchen",
