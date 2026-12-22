@@ -24,6 +24,7 @@
   import { dueCards } from '../../core/srs.ts';
   import { indexQuestions } from '../../core/mistakes.ts';
   import CourseCatalog from '../../ui/CourseCatalog.svelte';
+  import { shortSubject, subjectColor } from '../../ui/subjects/color.svelte.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
   import StorageProblem from '../../ui/StorageProblem.svelte';
@@ -121,7 +122,10 @@
   }
 
   // Courses sit under their subject heading.
-  const subjectGroups = $derived(groupBySubject(visible, app.settings.uiLanguage));
+  /** What is being worked on comes first, the rest by subject. */
+  const plain = $derived(!searchText.trim() && !showArchived && sortBy === 'recent');
+  const going = $derived(plain ? visible.filter((c) => app.progress[c.id]?.position && percent(c.id) < 100).slice(0, 3) : []);
+  const subjectGroups = $derived([...(going.length > 0 ? [{ subject: '', going: true, courses: going }] : []), ...groupBySubject(visible.filter((c) => !going.includes(c)), app.settings.uiLanguage).map((g) => ({ ...g, going: false }))]);
 
   function openCourse(courseId: string) {
     const course = app.courses.find((c) => c.id === courseId);
@@ -203,25 +207,26 @@
       {/if}
     </div>
   {:else}
-    {#each subjectGroups as group (group.subject)}
+    {#each subjectGroups as group (group.going ? 'going' : group.subject)}
     <section class="cf-subject">
-    <h2 class="cf-subject-title">{group.subject || t('explore.other')}</h2>
-    <ul class="course-list">
+    <h2 class="cf-subject-title">{group.going ? t('library.continueSection') : group.subject || t('explore.other')}</h2>
+    <ul class="course-list" class:going={group.going}>
       {#each group.courses as course (course.id)}
         {@const pct = percent(course.id)}
         {@const archived = app.meta[course.id]?.archived}
         {@const last = app.progress[course.id]?.lastOpened}
         {@const tags = tagsFor(course)}
-        {@const isCurrent = continueCourse?.id === course.id && !searchText.trim() && !showArchived}
         {@const resumeItem = flattenCourse(course).find((item) => item.id === app.progress[course.id]?.position?.lessonId)}
-        {@const label = isCurrent ? t('library.continueSection') : course.subject ? '' : course.level || t('library.courseLabel')}
-        <li class="course-row" class:archived class:continuing={isCurrent}>
+        {@const label = group.going ? (course.subject ?? '') : course.subject ? '' : course.level || t('library.courseLabel')}
+        <li class="course-row" class:archived class:continuing={continueCourse?.id === course.id && group.going} style={subjectColor(course.subject || displayTitle(course))}>
+          <span class="cf-subject-code" aria-hidden="true">{shortSubject(course.subject || displayTitle(course))}</span>
           <div class="course-main">
             {#if label || archived}
               <p class="course-subject">{label}{#if archived}<span class="course-archived">{label ? ', ' : ''}{t('library.archived')}</span>{/if}</p>
             {/if}
             <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
-            <p class="muted course-summary">{#if isCurrent && (resumeItem?.title || resumeItem?.moduleTitle)}{resumeItem?.title || resumeItem?.moduleTitle}{', '}{/if}{t(flattenCourse(course).length === 1 ? 'library.partOne' : 'library.partMany', { n: flattenCourse(course).length })}{#if course.level && course.subject}{', '}{course.level}{/if}</p>
+            {#if group.going && (resumeItem?.title || resumeItem?.moduleTitle)}<p class="muted course-summary">{t('library.nextUp', { lesson: resumeItem?.title || resumeItem?.moduleTitle || '' })}</p>
+            {:else}<p class="muted course-summary">{t(flattenCourse(course).length === 1 ? 'library.partOne' : 'library.partMany', { n: flattenCourse(course).length })}{#if course.level && course.subject}{', '}{course.level}{/if}</p>{/if}
             {#if extra}
               {@const x = courseExtra(course)}
               <p class="cf-small cf-library-extra">{t('library.extra', { lessons: x.lessons, questions: x.questions, mastery: x.mastery, due: x.due })}</p>

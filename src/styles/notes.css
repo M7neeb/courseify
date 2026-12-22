@@ -1,11 +1,40 @@
 /* My notes */
 .cf-mynotes-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.cf-mynotes-tools .library-search { flex: 1 1 14rem; min-width: 0; }
-.cf-mynotes-tools .library-search input { width: 100%; }
-.cf-mynotes-course > h2 { margin-bottom: var(--space-2); }
+.cf-mynotes-course > h3 { margin-bottom: var(--space-2); }
 .cf-mynotes-course ul { list-style: none; margin: 0; padding: 0; }
 .cf-mynotes-course li { padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 .cf-mynotes-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
-.cf-mynotes-head h3 { margin: 0; font-size: 1.08rem; min-width: 0; overflow-wrap: anywhere; }
+.cf-mynotes-head h4 { margin: 0; font-size: 1.08rem; min-width: 0; overflow-wrap: anywhere; }
 .cf-mynotes-course p { margin: var(--space-1) 0 0; }
 .cf-mynotes-course .cf-mynotes-text { margin-top: var(--space-2); max-width: 65ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cf-mynotes-search { display: block; max-width: 44rem; }
+.cf-mynotes-search input { width: 100%; }
+.cf-mynotes-from { margin: var(--space-5) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+
+/* Notes from school: written like on a card, in the colour of the subject */
+.cf-note-new, .cf-notecards li, .cf-note-pick button, .cf-note-filter button { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); --card: color-mix(in oklab, var(--subject-full) 13%, var(--surface)); }
+.cf-snotes .cf-note-new { max-width: 44rem; gap: var(--space-3); margin: var(--space-3) 0 var(--space-5); }
+.cf-note-new textarea { width: 100%; min-height: 5.5rem; field-sizing: content; padding: var(--space-3) var(--space-4); border-top: 5px solid var(--subject-full); font-size: 1.1rem; line-height: 1.5; }
+.cf-note-new:not([style*='--subject']) textarea { border-top-color: var(--line); }
+.cf-note-for { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.cf-note-for .cf-field { flex: 1 1 11rem; }
+.cf-note-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-note-pick button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-ctl); background: color-mix(in oklab, var(--subject-full) 24%, var(--surface)); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.cf-note-pick button[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.cf-note-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.cf-note-filter button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cf-note-filter button > span:last-child { margin-left: 0.45em; font-weight: 400; color: var(--muted); }
+.cf-note-filter button[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cf-snotes .cf-notecards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: var(--space-4); }
+.cf-snotes .cf-notecards li { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-top: 5px solid var(--subject-full); border-radius: var(--radius-ctl); background: var(--card); }
+.cf-snotes .cf-notecards li:not([style*='--subject']) { --card: var(--surface); --subject-full: var(--muted); }
+.cf-snotes .cf-notecards p { flex: none; }
+.cf-note-head { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 0.9rem; }
+.cf-note-head a { min-width: 0; color: var(--ink); font-weight: 700; text-decoration: none; }
+.cf-note-head a:hover { text-decoration: underline; }
+.cf-note-head span { flex: none; margin-left: auto; color: color-mix(in srgb, var(--ink) 78%, var(--card)); }
+.cf-note-head > span:first-child { margin-left: 0; }
+.cf-snotes .cf-note-text { flex: 1 0 auto; font-size: 1.08rem; line-height: 1.5; white-space: pre-line; }
+.cf-note-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0; font-size: 0.9rem; }
+.cf-note-foot .cf-grades-do { margin-left: auto; }
+.cf-note-foot a { min-width: 0; padding: var(--space-1) 0; color: var(--ink); overflow-wrap: anywhere; }

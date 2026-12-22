@@ -4,6 +4,7 @@
   import { collectNotes, filterNotes, notesText, type NoteKind } from '../../core/notes.ts';
   import { downloadText } from '../../core/download.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import { subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -32,19 +33,25 @@
     </div>
   </div>
 
-  <SubjectNotes />
+  {#if all.length + subjectNotes.notes.length > 0}
+    <label class="library-search cf-mynotes-search">
+      <span class="sr-only">{t('mynotes.search')}</span>
+      <input type="search" bind:value={query} placeholder={t('mynotes.search')} />
+    </label>
+  {/if}
 
-  {#if all.length === 0}
+  <SubjectNotes {query} />
+
+  {#if all.length === 0 && subjectNotes.notes.length > 0}
+    <p class="cf-muted">{t('mynotes.emptyHint')}</p>
+  {:else if all.length === 0}
     <div class="empty-state">
       <p class="lead">{t('mynotes.empty')}</p>
       <p>{t('mynotes.emptyHint')}</p>
     </div>
   {:else}
+    <h2 class="cf-mynotes-from">{t('mynotes.fromCourses')}</h2>
     <div class="cf-mynotes-tools">
-      <label class="library-search">
-        <span class="sr-only">{t('mynotes.search')}</span>
-        <input type="search" bind:value={query} placeholder={t('mynotes.search')} />
-      </label>
       <div class="cf-segmented" role="group" aria-label={t('mynotes.show')}>
         {#each KINDS as k (k)}<button type="button" aria-pressed={kind === k} onclick={() => (kind = k)}>{t('mynotes.kind.' + k)}</button>{/each}
       </div>
@@ -52,12 +59,12 @@
 
     {#each shown as group (group.courseId)}
       <section class="cf-mynotes-course" aria-labelledby="mynotes-{group.courseId}">
-        <h2 id="mynotes-{group.courseId}">{group.title}</h2>
+        <h3 id="mynotes-{group.courseId}">{group.title}</h3>
         <ul>
           {#each group.entries as e (e.lessonId)}
             <li data-testid="note-entry">
               <div class="cf-mynotes-head">
-                <h3><a href="#/course/{encodeURIComponent(group.courseId)}/{encodeURIComponent(e.lessonId)}">{e.lesson}</a></h3>
+                <h4><a href="#/course/{encodeURIComponent(group.courseId)}/{encodeURIComponent(e.lessonId)}">{e.lesson}</a></h4>
                 {#if e.saved}<button type="button" class="cf-link" aria-label={t('mynotes.unsaveLabel', { lesson: e.lesson })} onclick={() => unsave(group.courseId, e.lessonId)}>{t('mynotes.unsave')}</button>{/if}
               </div>
               <p class="muted small">{e.unit}</p>

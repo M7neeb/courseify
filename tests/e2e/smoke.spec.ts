@@ -17,7 +17,7 @@ test('importing a course file and opening it shows the first lesson', async ({ p
   await page.goto('./#/import');
   await page.locator('input[type="file"]').setInputFiles(sampleCourse);
 
-  await expect(page.getByText(/\d+ modules?, \d+ parts/)).toBeVisible();
+  await expect(page.getByText(/\d+ units?, \d+ parts/)).toBeVisible();
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('main').getByText('Imported “Networking basics”.')).toBeVisible();
 
@@ -56,7 +56,9 @@ test('a course opens from Explore on its unit page with the mastery squares', as
   await expect(page.getByRole('list', { name: 'Mastery levels' })).toBeHidden();
   await page.getByText('What the squares mean').click();
   await expect(page.getByRole('list', { name: 'Mastery levels' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Unit test' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Unit test' })).toBeVisible();
+  // The first lesson is where to begin.
+  await expect(page.getByText('Start here')).toHaveCount(1);
 });
 
 test('a lesson video is ready to play, with no search term or link box', async ({ page }) => {

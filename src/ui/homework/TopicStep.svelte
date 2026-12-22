@@ -54,7 +54,7 @@
 {/if}
 <div class="cf-step-text">
   <span class="cf-step-title">{#if linked && step.kind === 'check' && !step.done}<a href="#/homework/test/{encodeURIComponent(taskId)}">{t('paper.title')}</a>{:else}{title}{/if}</span>
-  <span class="cf-muted cf-small"><span class:sr-only={compact}>{kind}, </span>{duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
+  <span class="cf-muted cf-small"><span class:sr-only={compact}>{kind},</span>{' '}{duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
   {#if asking && !step.done}
     <HowWasIt onpick={done} />
   {/if}

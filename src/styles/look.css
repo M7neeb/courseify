@@ -68,7 +68,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-overall > p:first-child { font-family: var(--display); font-size: 1.5rem; font-weight: var(--head-weight, 700); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 
 /* ---------- subjects: how strong their colour is depends on the theme ---------- */
-.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest, .cf-session-list li, .cf-session-now {
+.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-grades-subject, .course-row, .cf-cal-tests li, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest, .cf-session-list li, .cf-session-now {
   --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145));
   --subject-soft: color-mix(in oklab, var(--subject-full) var(--subject-mix, 26%), var(--surface));
 }
@@ -303,15 +303,38 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-lesson-about h2 .cf-link { color: var(--ink); font: inherit; text-align: left; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 .cf-lesson-about h2 .cf-link:hover { color: var(--accent); }
 .cf-lesson-block.locked h2 { color: var(--muted); }
-@media (max-width: 560px) { .cf-lesson-block { grid-template-columns: 26px minmax(0, 1fr); } .cf-lesson-block > .cf-btn { grid-column: 2; justify-self: start; } }
+.cf-lesson-block.next { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--accent-soft); }
+.cf-lesson-block.next + .cf-lesson-block { border-top: 0; }
+.cf-lesson-next { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+.cf-unit-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 12px; margin-top: var(--space-4); }
+.cf-unit-more > .cf-card { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: start; gap: 8px 14px; margin: 0; padding: var(--space-4); }
+.cf-unit-more > .cf-card > .cf-btn { grid-column: 2; justify-self: start; }
+.cf-unit-more h2 { font-size: 1.05rem; }
+.cf-unit-more-title { margin: var(--space-6) 0 0; font-size: 1.3rem; }
 
 /* Courses: one row each. */
 .cf-subject { margin-top: 1.6rem; }
-.course-list .course-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; }
-.course-list .course-row .course-actions { grid-column: 2; display: flex; flex-wrap: nowrap; justify-content: flex-end; width: auto; margin: 0; }
-.course-row .course-main h2 { margin: 0 0 2px; font-size: 1.12rem; }
-.course-row .progress { margin-top: 8px; }
-@media (max-width: 560px) { .course-row .course-actions .btn.primary { padding-inline: 12px; } }
+/* A course is a row that opens anywhere; its menu lies above that. */
+.course-list .course-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; }
+.course-list .course-row .course-actions { grid-column: 3; display: flex; flex-wrap: nowrap; justify-content: flex-end; width: auto; margin: 0; }
+.course-row .course-main h2 { margin: 0 0 2px; font-size: 1.12rem; line-height: 1.3; text-wrap: balance; }
+.course-row .course-main p { margin: 0; }
+.course-row .progress { margin: 8px 0 4px; }
+.course-row .course-last-opened { display: none; }
+:root[data-layout='detailed'] .course-row .course-last-opened { display: block; }
+.course-row .course-actions .btn.primary { position: absolute; inset: 0; z-index: 1; width: 100%; min-height: 0; border-radius: var(--radius-ctl); opacity: 0; }
+.course-row:has(.btn.primary:hover) h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.course-row:has(.btn.primary:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.course-more { z-index: 2; }
+.course-row:has(.course-more[open]) { z-index: 3; }
+.course-row .tag-editor { position: relative; z-index: 2; }
+.course-more summary.btn { border-color: transparent; background: none; box-shadow: none; color: var(--muted); }
+.course-list.going { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 12px; border-top: 0; }
+.course-list.going .course-row { align-items: start; padding: 16px; border: 0; border-radius: var(--radius-md); background: color-mix(in oklab, var(--subject-full) 20%, var(--surface)); }
+.course-list.going .cf-subject-code { background: color-mix(in oklab, var(--subject-full) 55%, var(--surface)); }
+.course-list.going .course-subject { font-size: 0.85rem; color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
+.course-list.going .progress { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.course-list.going .muted { color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
 
 /* The week strip and the month follow the theme. */
 :root:is([data-color-theme='paper'], [data-color-theme='ink']):not([data-area='games']) {
@@ -409,3 +432,30 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 /* Lexend runs wide: the longest tab name still has to fit. */
 :root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.64rem; letter-spacing: -0.02em; }
 @media (max-width: 359px) { :root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.55rem; } }
+
+/* ---------- notes from school ---------- */
+:root[data-color-theme='default']:not([data-area='games']) .cf-notecards li { border-radius: 2px; }
+:root[data-color-theme='default']:not([data-area='games']) .cf-notecards .cf-note-text { background: linear-gradient(transparent calc(100% - 1px), color-mix(in oklab, var(--subject-full) 45%, transparent) 0) 0 0 / 100% 1.62rem; line-height: 1.62rem; }
+:root[data-color-theme='board']:not([data-area='games']) .cf-notecards li { box-shadow: var(--edge); }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-notecards li { padding-inline: 0; border-top: 1px solid var(--ink); border-radius: 0; background: none; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-note-head a { color: color-mix(in oklab, var(--subject-full) 55%, var(--ink)); font-family: var(--serif); font-size: 1.05rem; }
+:root[data-color-theme='paper']:not([data-area='games']) .cf-note-text { font-family: var(--serif); }
+:root[data-color-theme='ink']:not([data-area='games']) .cf-notecards li { padding-inline: 0; border-top: 5px solid var(--ink); border-radius: 0; background: none; }
+:root[data-color-theme='harbour']:not([data-area='games']) .cf-notecards li { background: var(--surface); }
+:root[data-color-theme='blueprint']:not([data-area='games']) .cf-notecards li { border-radius: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
+:root[data-color-theme='chalk']:not([data-area='games']) .cf-notecards li { border: 2px solid color-mix(in oklab, var(--subject-full) 50%, var(--ink)); border-radius: 10px; background: none; }
+:root[data-color-theme='citrus']:not([data-area='games']) .cf-notecards li { padding: 18px; border-top: 0; border-radius: 20px; background: color-mix(in oklab, var(--subject-full) 34%, var(--surface)); }
+
+/* ---------- courses ---------- */
+.course-list .course-more summary.btn { border-color: transparent !important; background: none !important; box-shadow: none !important; }
+.cf-unit-shut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0; padding: var(--space-4); border-radius: var(--radius-md); background: var(--accent-soft); }
+.cf-unit-shut p { flex: 1 1 15rem; margin: 0; font-weight: 600; }
+.cf-unit-shut .cf-btn { white-space: normal; text-align: left; }
+.block.example { padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 4px); border: 0; border-left: 5px solid var(--accent); border-radius: 2px; background: color-mix(in oklab, var(--accent-soft) 60%, var(--surface)); }
+.block.example .example-label { color: var(--accent); }
+.block .prose :is(ul, ol) { padding-left: 1.4rem; }
+.block .prose li + li { margin-top: 0.35rem; }
+@media (max-width: 640px) {
+  .cf-course-main .cf-lesson, .cf-lesson .lesson-content { padding-inline: 0 !important; }
+  .block.example { margin-inline: calc(-1 * var(--space-4)); border-radius: 0; }
+}

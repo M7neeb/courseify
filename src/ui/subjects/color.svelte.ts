@@ -33,12 +33,17 @@ export const subjectColor = (name: string): string => {
 
 const shorts = $derived(new Map(Object.values(school.state).flatMap((s) => s.data.lessons).flatMap((l) => (l.short ? [[subjectKey(l.subject), l.short] as const] : []))));
 
+/** The usual short forms where the school app has none. */
+const USUAL: Record<string, string> = { datenbanken: 'DB', softwareentwicklung: 'SE', betriebssysteme: 'BS', programmieren: 'PR', hardware: 'HW', elektrotechnik: 'ET', informationstechnik: 'IT', schach: 'SC', chess: 'CH', netzwerke: 'NW', 'it-sicherheit': 'ITS', 'it-systeme': 'IT' };
+
 /** What fits into a narrow column: the school's short form, or one made from the name. */
 export function shortSubject(name: string, short?: string): string {
   const known = short || shorts.get(subjectKey(name));
   if (known) return known;
+  const usual = USUAL[name.toLocaleLowerCase('de')];
+  if (usual) return usual;
   if (name.length <= 6) return name;
   const words = name.split(/[\s/-]+/).filter(Boolean);
   if (words.length > 1) return words.map((w) => (/^\d+$/.test(w) ? w : w[0]!.toLocaleUpperCase())).join('').slice(0, 5);
-  return `${name.slice(0, 4)}.`;
+  return name.slice(0, 3);
 }

@@ -49,7 +49,7 @@
   </div>
   {@render children?.()}
   <div aria-live="polite">
-    <h2 class="cf-home-day">{shown.day === today ? t('homework.today') : longDay(shown.day)}</h2>
+    <h2 class="cf-home-day">{shown.day === today ? t('home.yourDay') : longDay(shown.day)}</h2>
     {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}{#if drawn}<DayTrack info={shown} {today} />{/if}<DayLines info={shown} untimed /><DayTimes info={shown} {today} ticks={shown.day === today} />{/if}
   </div>
   <p class="cf-small"><a href="#/calendar{shown.day === today ? '' : `/${shown.day}`}">{t('calendar.title')}</a></p>

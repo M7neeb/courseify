@@ -1,5 +1,6 @@
 <script lang="ts">
   // Homework and tests, sorted by the day they are due.
+  import { daysBetween } from '../../core/goals.ts';
   import { dayKey } from '../../core/activity.ts';
   import { addTask, editTask, groupTasks, tasksIcs, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
   import { bringBackTask, changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
@@ -8,7 +9,7 @@
   import { today as clock } from '../../core/today.svelte.ts';
   import { dateText, dayName } from '../../ui/homework/days.ts';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
-  import { taskName } from '../../ui/homework/plan.ts';
+  import { allPlans, taskName } from '../../ui/homework/plan.ts';
   import { enterMark } from '../../ui/homework/tick.ts';
   import TaskForm from '../../ui/homework/TaskForm.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
@@ -19,6 +20,8 @@
   void loadTasks().catch(() => (blocked = true));
 
   const today = $derived(dayKey(new Date(clock.now)));
+  /** How far the learning for each test has come. */
+  const ready = $derived(new Map(allPlans(homework.tasks, today).map((p) => [p.key, p.plan.ready])));
   const groups = $derived(groupTasks(homework.tasks, today));
   const open = $derived(groups.late.length + groups.days.length);
   let adding = $state(false);
@@ -62,6 +65,7 @@
       <TaskForm {task} onSave={(next) => save(task.id, next)} onCancel={() => (editing = '')} onDelete={() => remove(task)} />
     {:else}
       <TaskLine {task} {when}>
+        {#if ready.has(task.id) && !task.done}<span class="cf-task-ready"><span class="cf-progress" role="progressbar" aria-valuenow={ready.get(task.id)} aria-valuemin="0" aria-valuemax="100" aria-label={t('plan.readiness')}><span style:width={ready.get(task.id) + '%'}></span></span>{t('testplan.ready', { n: ready.get(task.id)! })}</span>{/if}
         <span class="cf-grades-do">
           {#if task.kind === 'test' && !task.done && task.due >= today}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
           {#if task.kind === 'test' && (task.done || task.due < today)}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
@@ -72,7 +76,7 @@
   </li>
 {/snippet}
 
-<section class="stack cf-homework">
+<section class="stack cf-homework cf-agenda">
   <div class="page-head">
     <div class="page-title-group">
       <h1>{t('homework.title')}</h1>
@@ -92,13 +96,13 @@
     {#if groups.late.length > 0}
       <section class="cf-homework-day" aria-labelledby="homework-late">
         <h2 id="homework-late" class="late">{t('homework.late')}</h2>
-        <ul>{#each groups.late as task (task.id)}{@render line(task, dayName(task.due, today))}{/each}</ul>
+        <ul class="cf-tasklist">{#each groups.late as task (task.id)}{@render line(task, dayName(task.due, today))}{/each}</ul>
       </section>
     {/if}
     {#each groups.days as day (day.due)}
       <section class="cf-homework-day" aria-labelledby="homework-{day.due}">
-        <h2 id="homework-{day.due}">{dayName(day.due, today)}</h2>
-        <ul>{#each day.tasks as task (task.id)}{@render line(task)}{/each}</ul>
+        <div class="cf-agenda-day"><h2 id="homework-{day.due}">{dayName(day.due, today)}</h2>{#if daysBetween(today, day.due) > 1}<span>{t('testplan.days', { n: daysBetween(today, day.due) })}</span>{/if}</div>
+        <ul class="cf-tasklist">{#each day.tasks as task (task.id)}{@render line(task)}{/each}</ul>
       </section>
     {/each}
     {#if calendar}

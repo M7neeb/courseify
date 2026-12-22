@@ -16,6 +16,7 @@
   import { timedDay } from '../../ui/calendar/times.ts';
   import { holidayOn } from '../../core/schoolStore.svelte.ts';
   import WeekGrid from '../../ui/school/WeekGrid.svelte';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import DayChips from '../../ui/calendar/DayChips.svelte';
   import { dayName } from '../../ui/homework/days.ts';
   import { allPlans, taskName, whenText, type Planned } from '../../ui/homework/plan.ts';
@@ -215,7 +216,7 @@
           {#if plans.length + loose.length === 0}<p class="cf-muted">{t('calendar.noTests')}</p>{/if}
           <ul>
             {#each plans as p (p.key)}
-              <li>
+              <li style={subjectColor(p.task?.subject || p.course?.subject || plannedName(p))}>
                 <span class="cf-task-text">
                   <span><strong>{plannedName(p)}</strong></span>
                   <span class="cf-muted cf-small">{[whenText(p.due, today), t('testplan.ready', { n: p.plan.ready }), pace(p)].filter(Boolean).join(', ')}</span>
@@ -224,7 +225,7 @@
               </li>
             {/each}
             {#each loose as task (task.id)}
-              <li>
+              <li style={subjectColor(task.subject || task.text)}>
                 <span class="cf-task-text"><span><strong>{taskName(task)}</strong></span><span class="cf-muted cf-small">{whenText(task.due, today)}. {t('topics.off')}</span></span>
                 <a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>
               </li>

@@ -75,7 +75,8 @@ test('study session: lesson, practice, mastery, review', async ({ page }) => {
 
   // Mastery moved: the skill square is no longer "Not started".
   await page.goto('./#/unit/networking-basics/m1');
-  await expect(page.getByRole('img', { name: /^What is a network\?: (?!Not started)/ })).toBeVisible();
+  const lesson = page.locator('.cf-lesson-block').filter({ has: page.getByRole('heading', { name: 'What is a network?' }) });
+  await expect(lesson).toContainText(/Video, (?!Not started)/);
   // The bar, the side list and the button all follow the same progress.
   const bar = page.getByRole('progressbar', { name: /^Unit mastery: \d+%$/ });
   await expect(bar).not.toHaveAttribute('aria-valuenow', '0');

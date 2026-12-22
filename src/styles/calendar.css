@@ -184,3 +184,5 @@
 .cf-times-steps .cf-notelines { margin: 4px 0; font-size: 0.92rem; font-weight: 400; color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
 .cf-times .cf-task-more summary { min-height: 2rem; font-size: 0.88rem; font-weight: 500; }
 .cf-ahead.tiles .cf-ahead-what strong { font-size: 0.95rem; }
+.cf-ahead-ready { display: grid; gap: 4px; }
+.cf-ahead.tiles .cf-small { font-size: 0.8rem; }

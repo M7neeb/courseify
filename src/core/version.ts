@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.79.0';
+export const VERSION = '1.80.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,19 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.80.0',
+    date: '2026-12-22',
+    changes: [
+      'The month in the calendar says what a day holds: tests, homework and dates as labels in the colour of their subject, instead of dots and a key.',
+      'Home shows the tests with the days that are left right under the week, and today\'s list is shorter.',
+      'Notes from school are cards in the colour of their subject. The lesson that is on is filled in already, and you can search them and pick a subject.',
+      'Homework is sorted next to its day, and every test shows how ready you are.',
+      'Your courses start with the ones you are working on, and a tap anywhere on a course opens it.',
+      'A unit marks where to go on, and says once why it is locked.',
+      'Lessons use the whole width of a phone.'
+    ]
+  },
   {
     version: '1.79.0',
     date: '2026-12-22',

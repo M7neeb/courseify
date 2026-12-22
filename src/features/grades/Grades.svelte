@@ -11,6 +11,7 @@
   import { number, withUnit } from '../../ui/grades/format.ts';
   import MarkChart from '../../ui/grades/MarkChart.svelte';
   import MarkForm from '../../ui/grades/MarkForm.svelte';
+  import { shortSubject, subjectColor } from '../../ui/subjects/color.svelte.ts';
   import SubjectMarks from '../../ui/grades/SubjectMarks.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -77,8 +78,9 @@
     {/each}
 
     {#each subjects as s (s.scale + s.key)}
-      <section class="cf-grades-subject" aria-label={s.subject} data-testid="grade-subject">
+      <section class="cf-grades-subject" aria-label={s.subject} data-testid="grade-subject" style={subjectColor(s.subject)}>
         <header>
+          <span class="cf-subject-code" aria-hidden="true">{shortSubject(s.subject)}</span>
           <h2><a href="#/subjects/{encodeURIComponent(s.key)}">{s.subject}</a></h2>
           <p><span class="cf-muted cf-small">{t('grades.average')}</span> <strong>{withUnit(s.average, s.scale)}</strong></p>
         </header>

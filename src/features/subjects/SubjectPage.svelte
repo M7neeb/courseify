@@ -75,11 +75,13 @@
       </div>
     </div>
     <Awaiting subject={s.key} />
+    <div class="cf-subject-cols">
+    <div class="stack">
 
     {#if s.tests.length + s.homework.length > 0}
       <section class="cf-homework-day" aria-labelledby="subject-open">
         <h2 id="subject-open">{t('homework.comingUp')}</h2>
-        <ul>
+        <ul class="cf-tasklist">
           {#each [...s.tests, ...s.homework] as task (task.id)}
             <li><TaskLine {task} when={dayName(task.due, today)}><span class="cf-grades-do">{#if task.kind === 'test'}{#if task.study}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{:else}<a class="cf-link" href="#/calendar/{task.due}">{t('subjects.planIt')}</a>{/if}{/if}</span></TaskLine></li>
           {/each}
@@ -103,6 +105,8 @@
 
     <SubjectNotes subject={s.key} name={s.name} />
 
+    </div>
+    <div class="stack">
     {#if rooms.length > 0}
       <section class="cf-homework-day cf-wide" aria-labelledby="subject-rooms">
         <h2 id="subject-rooms">{t('rooms.title')}</h2>
@@ -125,6 +129,8 @@
         {#if notes > 0}<p><a href="#/notes">{t(notes === 1 ? 'subjects.notesOne' : 'subjects.notes', { n: notes })}</a></p>{/if}
       </section>
     {/if}
+    </div>
+    </div>
   {:else if grades.loaded}
     <h1>{t('subjects.gone')}</h1>
     <p>{t('subjects.goneText')}</p>

@@ -105,3 +105,27 @@
 .cf-paper-parts li { display: grid; gap: 6px; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .cf-paper-parts p { margin: 0; }
 .cf-paper-part-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--space-4); font-variant-numeric: tabular-nums; }
+
+/* ---------- the homework page: the day on the left, what is due on the right ---------- */
+.cf-agenda .cf-homework-day { max-width: 54rem; }
+.cf-agenda .cf-homework-day h2 { margin: 0; font-size: 1.25rem; }
+.cf-agenda-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin-bottom: var(--space-2); }
+.cf-agenda-day span { font-size: 0.95rem; color: var(--muted); }
+.cf-tasklist { display: grid; gap: var(--space-2); }
+.cf-tasklist .cf-task { flex-wrap: wrap; gap: 0 var(--space-3); min-height: 3.5rem; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-left: 4px solid var(--subject-full); border-radius: var(--radius-ctl); background: color-mix(in oklab, var(--subject-full) 7%, var(--surface)); }
+.cf-tasklist .cf-task.test { background: color-mix(in oklab, var(--subject-full) 24%, var(--surface)); }
+.cf-tasklist .cf-task label { flex: 1 1 60%; }
+.cf-tasklist .cf-task-text > span:first-child { font-weight: 600; }
+.cf-tasklist .cf-dot { display: none; }
+.cf-task-ready { white-space: nowrap; order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: var(--space-3); padding: 0 0 var(--space-2) 2.1rem; font-size: 0.9rem; }
+.cf-task-ready .cf-progress { flex: 0 1 12rem; margin: 0; }
+.cf-tasklist .cf-task-more { order: 4; flex: 1 1 100%; margin-left: 2.1rem; }
+.cf-tasklist .cf-task-more summary { min-height: 2.25rem; font-size: 0.92rem; }
+@media (min-width: 900px) {
+  .cf-agenda .cf-homework-day { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
+  .cf-agenda-day { display: grid; align-content: start; gap: 2px; margin: var(--space-2) 0 0; }
+}
+
+.cf-cal-tests li { padding: var(--space-2) var(--space-3); border-left: 4px solid var(--subject-full); background: color-mix(in oklab, var(--subject-full) 12%, var(--surface)); border-radius: var(--radius-ctl); }
+.cf-cal-tests ul { display: grid; gap: var(--space-2); }
+.cf-testplan .cf-steps.compact li { min-height: 2.25rem; }

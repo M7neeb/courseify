@@ -32,7 +32,7 @@
         {#if holiday && blocks.every((b) => b.kind !== 'lesson')}<li class="cf-week-holiday"><span>{holiday.title}</span></li>{/if}
         {#each place(blocks, hours) as { item, from, size, lane, lanes } (item.key)}
           <li class="cf-block is-{item.kind} {item.state ?? ''}" style="{item.color}; top: {from}%; height: {size}%; left: {(lane / lanes) * 100}%; width: {100 / lanes}%">
-            <span class="cf-block-title"><span class="cf-block-long">{item.title}</span><span class="cf-block-short" aria-hidden="true">{item.short}</span></span>
+            <span class="cf-block-title"><span class="cf-block-long">{item.title.replace(/\//g, '/\u200b')}</span><span class="cf-block-short" aria-hidden="true">{item.short}</span></span>
             <span class="cf-block-time">{item.start}<span class="sr-only"> {t('timetable.until')} {item.end}</span></span>
             {#if item.state}<span class="cf-block-state">{t(`times.${item.state}`)}</span>{/if}
             {#if item.sub}<span class="cf-block-sub">{item.sub}</span>{/if}

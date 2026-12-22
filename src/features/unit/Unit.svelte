@@ -132,6 +132,15 @@
     navigate({ name: 'unit', courseId, moduleId: id });
     window.scrollTo({ top: 0 });
   }
+  /** The whole unit waits for the one before it: said once, not for every lesson. */
+  const shut = $derived.by(() => {
+    const gates = mod?.lessons.filter((l) => l.blocks.length > 0).map((l) => gateOf(flatFor(l.id))) ?? [];
+    return gates.length > 0 && gates.every((g) => g.locked && g.kind === 'module') ? gates[0]! : null;
+  });
+  const before = $derived(course && mod ? course.modules[course.modules.indexOf(mod) - 1] : undefined);
+  /** The first lesson that is still to do, and the first one done that can go up a step. */
+  const nextId = $derived(mod?.lessons.find((l) => l.blocks.length > 0 && !(app.progress[courseId]?.completedLessons ?? []).includes(l.id) && !gateOf(flatFor(l.id)).locked)?.id);
+  const levelId = $derived(mod?.lessons.find((l) => { const id = practiceSkillOf(l); return id && tierOf(id) !== 'mastered'; })?.id);
 </script>
 
 {#if !course}
@@ -216,7 +225,6 @@
       </div>
       {/if}
 
-      {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
 
       {#if weakSkillId}
         <button type="button" class="cf-btn cf-btn-secondary cf-weak" onclick={practiseWeak}>{t(unitPractised ? 'gate.practiseWeak' : 'gate.practiseFirst')}</button>
@@ -228,6 +236,13 @@
       </details>
 
 
+      {#if shut}
+        <div class="cf-unit-shut" role="note">
+          <NavIcon name="lock" size={20} />
+          <p>{gateText(shut)} {t('gate.current', { current: shut.current, target: shut.target })}</p>
+          {#if before}<button type="button" class="cf-btn cf-btn-secondary" onclick={() => openUnit(before.id)}>{t('unit.toBefore', { title: before.title })}</button>{/if}
+        </div>
+      {/if}
       {#if mod.lessons.length === 0}
         <p class="cf-muted">{t('unit.noLessons')}</p>
       {/if}
@@ -251,9 +266,10 @@
             {/if}
           </section>
         {:else}
-        <section class="cf-lesson-block" class:locked={gate.locked}>
+        <section class="cf-lesson-block" class:locked={gate.locked} class:next={lesson.id === nextId}>
           <span class="cf-lesson-mark" aria-hidden="true">{#if gate.locked}<NavIcon name="lock" size={18} />{:else if skillId}<MasteryIcon tier={tierOf(skillId)} size={26} />{:else}<NavIcon name={kindIcon(kind)} size={20} />{/if}</span>
           <div class="cf-lesson-about">
+            {#if lesson.id === nextId}<p class="cf-lesson-next">{t(app.progress[courseId]?.completedLessons.length ? 'unit.next' : 'unit.startHere')}</p>{/if}
             <h2>{#if gate.locked}{lesson.title}{:else}<button type="button" class="cf-link cf-learn-link" onclick={() => openItem(lesson.id)}>{lesson.title}</button>{/if}</h2>
             {#if lesson.goal}<p>{lesson.goal}</p>{/if}
             <p class="cf-muted cf-small">
@@ -267,11 +283,12 @@
                 <p class="cf-small cf-muted">{t('unit.skillExtra', { points: skillPoints(mastery, skillId), max: MASTERY.points.mastered })}{#if memory !== null}{', '}{t('unit.memory', { percent: memory })}{/if}</p>
               {/if}
             {/if}
-            {#if gate.locked}
+            {#if gate.locked && shut}<!-- said once above -->
+            {:else if gate.locked}
               <p class="cf-gate"><span>{gateText(gate)} {t('gate.current', { current: gate.current, target: gate.target })}</span></p>
             {:else}
               {#if gate.recommended}<p class="cf-muted cf-small">{t('gate.recommended', { requirement: gateText(gate) })}</p>{/if}
-              {#if skillId && tierOf(skillId) !== 'mastered'}<p class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(questionCount(skillId)), m: questionCount(skillId) })}</p>{/if}
+              {#if skillId && tierOf(skillId) !== 'mastered' && (extra || lesson.id === levelId)}<p class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(questionCount(skillId)), m: questionCount(skillId) })}</p>{/if}
             {/if}
           </div>
           {#if !gate.locked && skillId}<button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practise(skillId)}>{t('unit.practiceSkill')}</button>{/if}
@@ -312,6 +329,9 @@
         {/key}
       {/if}
 
+      {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
+      <h2 class="cf-unit-more-title">{t('unit.more')}</h2>
+      <div class="cf-unit-more">
       {#if deckSize > 0}
         <section class="cf-card cf-test-card cf-challenge-card">
           <MasteryIcon kind="quiz" size={32} />
@@ -353,6 +373,7 @@
         </div>
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'exam', courseId })}>{t('exam.cta')}</button>
       </section>
+      </div>
     </main>
   </div>
 {/if}

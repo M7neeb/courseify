@@ -114,7 +114,7 @@
       {#each later as day (day.day)}
         <section class="cf-homework-day" aria-labelledby="plan-{day.day}">
           <h2 id="plan-{day.day}">{dayName(day.day, today)}</h2>
-          <PlanSteps steps={day.steps} courseId={found.course?.id} taskId={task.id} />
+          <PlanSteps steps={day.steps} courseId={found.course?.id} taskId={task.id} compact />
         </section>
       {/each}
       {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if found.plan.shared > 0}{' '}{t('testplan.shared', { n: found.plan.shared })}{/if}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}

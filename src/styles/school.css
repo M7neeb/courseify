@@ -1,6 +1,6 @@
 /* School: subjects in their own colours, lessons as blocks, and the board on Home.
    --subject is a hue (ui/subjects/color.svelte.ts); it is mixed into the theme's own paper. */
-.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-session-list li, .cf-session-now {
+.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-grades-subject, .course-row, .cf-cal-tests li, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-session-list li, .cf-session-now {
   --subject-full: oklch(0.68 0.14 var(--subject, 145));
   --subject-soft: color-mix(in oklab, var(--subject-full) 26%, var(--surface));
 }
@@ -167,3 +167,7 @@ button.cf-week-head:hover { background: var(--accent-soft); }
 .cf-missed-do { display: flex; align-items: center; gap: var(--space-4); }
 .cf-missed-do .cf-link { min-height: 2.75rem; }
 .cf-missed .cf-small { font-weight: 400; }
+
+/* A short lesson has no room for more than its name. */
+.cf-week .cf-block { container-type: size; }
+@container (max-height: 2.9rem) { .cf-week .cf-block :is(.cf-block-time, .cf-block-sub) { display: none; } }

@@ -29,7 +29,7 @@ export const LAYOUT_PARTS = {
   headerTools: ['standard', 'detailed', 'compact'],
   /** The mastery legend and the row of skill squares on a unit. */
   masteryLegend: ['standard', 'detailed'],
-  skillRow: ['standard', 'detailed', 'compact'],
+  skillRow: ['detailed', 'compact'],
   /** "About this unit" and other intro cards. */
   aboutCards: ['standard', 'detailed'],
   /** Explanations under settings and page intros. */

@@ -28,7 +28,7 @@
             <span class="cf-ahead-days">{#if days <= 1}<strong>{t(days === 0 ? 'homework.today' : 'homework.tomorrow')}</strong>{:else}<strong>{days}</strong><span>{t('tests.days')}</span>{/if}</span>
             {#if tiles}
               <span class="cf-ahead-what"><strong>{x.subject || x.text}</strong><span class="sr-only">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span></span>
-              {#if ready.has(x.id)}<span class="cf-progress" role="progressbar" aria-valuenow={ready.get(x.id)} aria-valuemin="0" aria-valuemax="100" aria-label={t('plan.readiness')}><span style:width={ready.get(x.id) + '%'}></span></span>{/if}
+              {#if ready.has(x.id)}<span class="cf-ahead-ready"><span class="cf-progress" aria-hidden="true"><span style:width={ready.get(x.id) + '%'}></span></span><span class="cf-small">{t('testplan.ready', { n: ready.get(x.id)! })}</span></span>{:else}<span class="cf-small">{t('tests.makePlan')}</span>{/if}
             {:else}
             <span class="cf-task-text"><strong>{x.subject || x.text}</strong><span class="cf-small">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span><span class="cf-small">{ready.has(x.id) ? t('testplan.ready', { n: ready.get(x.id)! }) : t('tests.makePlan')}</span></span>
             {/if}

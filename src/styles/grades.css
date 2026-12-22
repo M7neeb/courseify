@@ -71,3 +71,9 @@
 .cf-notelines h2 { margin: 0 0 var(--space-1); font-size: 1rem; }
 .cf-notelines li { padding: var(--space-1) 0; overflow-wrap: anywhere; }
 .cf-notelines .cf-small { white-space: nowrap; }
+.cf-subject-cols { display: grid; gap: var(--space-6); min-width: 0; }
+.cf-subject-cols > * { min-width: 0; align-content: start; }
+@media (min-width: 1080px) { .cf-subject-cols:has(> :last-child > *) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-6) calc(var(--space-6) * 1.4); } }
+.cf-grades-subject > header { align-items: center; gap: var(--space-3); }
+.cf-grades-subject > header h2 { flex: 1 1 auto; }
+.cf-grades-all > header strong { font-family: var(--display); font-size: clamp(2.6rem, 11vw, 3.8rem); line-height: 1; }
