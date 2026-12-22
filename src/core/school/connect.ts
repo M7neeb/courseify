@@ -18,7 +18,7 @@ export type SchoolLogin = { id: string; name: string } & (
 
 const PROBLEMS: readonly SchoolProblem[] = ['login', 'address', 'unreachable', 'two_factor', 'format', 'relay'];
 
-async function relay<T>(path: string, input: unknown, go: typeof fetch): Promise<T> {
+async function relay<T>(path: string, input: unknown, go: typeof fetch, again = true): Promise<T> {
   let res: Response;
   try {
     res = await go(SCHOOL_RELAY + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(45_000) });
@@ -26,16 +26,14 @@ async function relay<T>(path: string, input: unknown, go: typeof fetch): Promise
     throw new SchoolError('unreachable');
   }
   const body = (await res.json().catch(() => null)) as { error?: SchoolProblem } | null;
+  // Now and then WebUntis drops all calls for a few seconds. The next try mostly gets through.
+  if (again && !res.ok && body?.error === 'unreachable') return relay(path, input, go, false);
   if (!res.ok || !body) throw new SchoolError(body?.error && PROBLEMS.includes(body.error) ? body.error : 'relay');
   return body as T;
 }
 
-/** Which apps can be connected right now. Moodle needs no relay. */
-export async function reachable(go: typeof fetch = fetch): Promise<Record<SchoolLogin['app'], boolean>> {
-  const health = (await go(`${SCHOOL_RELAY}/health`, { signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { ok?: boolean; untis?: boolean } | null;
-  const relay = health?.ok === true;
-  return { untis: relay && health?.untis === true, iserv: relay, link: relay, moodle: true };
-}
+/** Whether the server that Untis, IServ and links go through is up. */
+export const relayWorks = (go: typeof fetch = fetch): Promise<boolean> => go(`${SCHOOL_RELAY}/health`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.ok, () => false);
 
 export const findSchools = (search: string, go: typeof fetch = fetch): Promise<{ schools: UntisSchool[]; more: boolean }> => relay('/untis/schools', { search }, go);
 

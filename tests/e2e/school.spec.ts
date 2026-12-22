@@ -126,14 +126,22 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await expect(page.getByRole('heading', { name: 'Fri 15 Jan' })).toBeVisible();
 });
 
-test('Untis is not offered while the server cannot reach it, the others are', async ({ page }) => {
-  await page.route(`${RELAY}/health`, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { ok: true, untis: false } }));
+test('a search that does not get through says so and can be tried again', async ({ page }) => {
+  const cors = { 'access-control-allow-origin': '*' };
+  let up = false;
+  await page.route(`${RELAY}/health`, (route) => route.fulfill({ headers: cors, json: { ok: true } }));
+  await page.route(`${RELAY}/untis/schools`, (route) => up
+    ? route.fulfill({ headers: cors, json: { schools: [{ server: 'erato.webuntis.com', school: 'bk-nord', name: 'Berufskolleg Nord', address: 'Köln' }], more: false } })
+    : route.fulfill({ status: 502, headers: cors, json: { error: 'unreachable' } }));
   await page.goto('./#/school');
-  await expect(page.getByRole('status')).toContainText("Untis can't be reached");
-  await expect(page.getByLabel('Name or town of your school')).toHaveCount(0);
-  await page.getByRole('button', { name: 'IServ', exact: true }).click();
-  await expect(page.getByLabel('Address of your IServ')).toBeVisible();
-  await expect(page.getByRole('status')).toHaveCount(0);
+  const search = page.getByLabel('Name or town of your school');
+  await search.fill('Berufskolleg');
+  await search.press('Enter');
+  await expect(page.getByRole('alert')).toBeVisible();
+  up = true;
+  await search.press('Enter');
+  await expect(page.getByRole('button', { name: /Berufskolleg Nord/ })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('Moodle is asked directly, and a missing relay only hides what needs it', async ({ page }) => {

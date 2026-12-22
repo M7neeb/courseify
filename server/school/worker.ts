@@ -239,16 +239,6 @@ const ROUTES: Record<string, (go: Fetch, input: Obj) => Promise<unknown>> = {
   '/link': link
 };
 
-/** Whether this server gets through to WebUntis at all: from some networks it does not. Looked up every ten minutes, a no every minute. */
-let untisSeen: { at: number; ok: boolean } | null = null;
-async function untisOpen(go: Fetch, now: number): Promise<boolean> {
-  if (!untisSeen || now - untisSeen.at > (untisSeen.ok ? 600_000 : 60_000)) {
-    const ok = await untisSchools(go, { search: 'Berufskolleg' }).then(() => true, () => false);
-    untisSeen = { at: now, ok };
-  }
-  return untisSeen.ok;
-}
-
 export interface Env {
   /** Cloudflare's own counter: so many calls a minute from one address. */
   LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -266,7 +256,7 @@ export async function handle(request: Request, env: Env = {}, go: Fetch = fetch)
   const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-  if (request.method === 'GET' && path === '/health') return reply(200, { ok: true, untis: await untisOpen((...args) => go(...args), Date.now()) });
+  if (request.method === 'GET' && path === '/health') return reply(200, { ok: true });
   const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
   if (request.method !== 'POST' || !known) return reply(403, { error: 'relay' });
   if (!route) return reply(404, { error: 'relay' });

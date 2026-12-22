@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { analyzeImport } from '../import.ts';
 import { readTasks } from '../homework.ts';
 import { USERDATA_SCHEMA_VERSION } from '../types.ts';
-import { fetchSchool, reachable, untisKey, type SchoolLogin } from './connect.ts';
+import { fetchSchool, findSchools, untisKey, type SchoolLogin } from './connect.ts';
 import { lessonsAt, readData, takeMarks, takeTasks } from './merge.ts';
 import { SchoolError, type SchoolTask } from './types.ts';
 
@@ -84,10 +84,14 @@ test('a mark the school has entered comes in once, and stays away when it was de
   assert.deepEqual(takeMarks([{ ...first[0]!, id: 'mine', test: undefined, subject: 'M' }], back.slice(0, 1), {}, now).length, 1);
 });
 
-test('only what can be reached is offered', async () => {
-  const says = (body: string, status = 200) => reachable((() => Promise.resolve(new Response(body, { status }))) as unknown as typeof fetch);
-  assert.deepEqual(await says('{"ok":true,"untis":true}'), { untis: true, iserv: true, link: true, moodle: true });
-  assert.deepEqual(await says('{"ok":true,"untis":false}'), { untis: false, iserv: true, link: true, moodle: true });
-  assert.deepEqual(await says('x', 404), { untis: false, iserv: false, link: false, moodle: true });
-  assert.deepEqual(await reachable((() => Promise.reject(new TypeError())) as unknown as typeof fetch), { untis: false, iserv: false, link: false, moodle: true });
+test('when the school does not answer, the server is asked once more', async () => {
+  const answers = (list: [number, string][]) => { let calls = 0; return { go: (async () => { const [status, body] = list[Math.min(calls++, list.length - 1)]; return new Response(body, { status }); }) as unknown as typeof fetch, calls: () => calls }; };
+  const once = answers([[502, '{"error":"unreachable"}'], [200, '{"schools":[],"more":false}']]);
+  assert.deepEqual(await findSchools('abc', once.go), { schools: [], more: false });
+  const dead = answers([[502, '{"error":"unreachable"}']]);
+  await assert.rejects(findSchools('abc', dead.go), { code: 'unreachable' });
+  assert.equal(dead.calls(), 2);
+  const wrong = answers([[401, '{"error":"login"}']]);
+  await assert.rejects(findSchools('abc', wrong.go), { code: 'login' });
+  assert.equal(wrong.calls(), 1);
 });
