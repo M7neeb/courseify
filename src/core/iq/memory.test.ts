@@ -75,8 +75,9 @@ test('longer spans are harder and cannot be guessed', () => {
       prev = p.b;
     }
   }
-  assert.equal(spanIrt('digitSpan', 3).b, -2.4);
-  assert.equal(spanIrt('spatialSpan', 2).b, -2.4);
+  // An average adult gets about five digits back in reverse and six or seven forward.
+  assert.equal(spanIrt('digitSpan', 5).b, -0.1);
+  assert.equal(spanIrt('digitForward', 7).b, 0.5);
 });
 
 test('digits forward, and digits with letters sorted: the right reply counts, the shown order alone does not', () => {

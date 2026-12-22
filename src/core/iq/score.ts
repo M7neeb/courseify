@@ -1,4 +1,4 @@
-import type { AbilityEstimate, IqDisplay, IqLabel, IqPart, IrtParams } from './types.ts';
+import type { AbilityEstimate, IqDisplay, IqLabel, IqPart, IrtParams, ItemType } from './types.ts';
 
 export const IQ_MEAN = 100;
 export const IQ_SD = 15;
@@ -16,11 +16,23 @@ const LOADING: Record<IqPart, number> = { reasoning: 0.85, numbers: 0.82, spatia
 /** Puzzle difficulties are set by rule, not measured, so each may be off by about this much. */
 const DIFFICULTY_SD = 0.6;
 
+/**
+ * How far someone's knack for one kind of puzzle may sit from the skill it belongs to, together with
+ * the doubt about how hard that kind is on the whole. Forward and backward digit span, for example,
+ * correlate at only about .56 (Woods and others, 2011), so ten answers of one kind prove less than
+ * five each of two kinds.
+ */
+const KIND_SD = 0.5;
+
+/** Even an easy puzzle goes wrong now and then: a slip, a mistap, a distraction. */
+const SLIP = 0.02;
+
 export function pCorrect(theta: number, irt: IrtParams): number {
   return irt.c + (1 - irt.c) / (1 + Math.exp(-irt.a * (theta - irt.b)));
 }
 
 export interface Answer {
+  kind: ItemType;
   irt: IrtParams;
   correct: boolean;
 }
@@ -34,14 +46,34 @@ export interface TestEstimate {
   gaps: Partial<Record<IqPart, AbilityEstimate>>;
 }
 
-/** How well each ability level explains the answers, scaled so the best level has 1. */
+/** Weights for moving up or down the grid by a normal amount with this SD. */
+const SHIFT = Array.from({ length: 31 }, (_, i) => Math.exp(-((((i - 15) * 0.1) / KIND_SD) ** 2) / 2));
+
+/** How well each level of a part explains its answers, kind by kind. */
 function likelihood(answers: Answer[]): number[] {
+  const kinds = new Map<ItemType, Answer[]>();
+  for (const a of answers) kinds.set(a.kind, [...(kinds.get(a.kind) ?? []), a]);
+  const out = GRID.map(() => 1);
+  for (const list of kinds.values()) {
+    const fit = kindLikelihood(list);
+    const blurred = GRID.map((_, i) =>
+      // Past the ends of the grid the last value holds.
+      SHIFT.reduce((sum, w, k) => sum + w * fit[Math.min(GRID.length - 1, Math.max(0, i + k - 15))]!, 0)
+    );
+    blurred.forEach((v, i) => (out[i]! *= v));
+  }
+  const max = Math.max(...out);
+  return out.map((v) => v / max);
+}
+
+/** How well each level for one kind of puzzle explains the answers, scaled so the best level has 1. */
+function kindLikelihood(answers: Answer[]): number[] {
   const logs = GRID.map((theta) => {
     let sum = 0;
     for (const { irt, correct } of answers) {
       // Doubt about the difficulty flattens the curve: a miss on an "easy" puzzle proves less.
       const a = irt.a / Math.sqrt(1 + ((irt.a * DIFFICULTY_SD) / 1.7) ** 2);
-      const p = Math.min(Math.max(pCorrect(theta, { ...irt, a }), 1e-12), 1 - 1e-12);
+      const p = (1 - SLIP) * Math.max(pCorrect(theta, { ...irt, a }), 1e-12);
       sum += Math.log(correct ? p : 1 - p);
     }
     return sum;

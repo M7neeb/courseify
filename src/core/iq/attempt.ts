@@ -33,6 +33,7 @@ export interface IqAttempt {
 }
 
 const FAST_MS = 3000;
+const GUESS_MS = 2500;
 const HARD_B = 1;
 const VERY_HARD_B = 2;
 const SLOW_KINDS: ItemType[] = ['balance', 'cubeNet', 'fold', 'numberGrid', 'series', 'steps'];
@@ -163,8 +164,11 @@ export function noteTabSwitch(a: IqAttempt): IqAttempt {
   return { ...a, flags: { ...a.flags, tabSwitches: a.flags.tabSwitches + 1 } };
 }
 
+/** Wrong answers given faster than a puzzle can be read. */
+const guesses = (a: IqAttempt): number => a.responses.filter((r) => !r.correct && !r.skipped && !r.timedOut && r.ms > 0 && r.ms < GUESS_MS).length;
+
 export function attemptWarning(a: IqAttempt): boolean {
-  return a.flags.tabSwitches >= 3 || a.flags.fastCorrect >= 3;
+  return a.flags.tabSwitches >= 3 || a.flags.fastCorrect >= 3 || guesses(a) >= Math.max(3, a.responses.length * 0.1);
 }
 
 export function partDone(a: IqAttempt, part: IqPart): boolean {
@@ -174,11 +178,14 @@ export function partDone(a: IqAttempt, part: IqPart): boolean {
 
 function scoredAnswers(a: IqAttempt, bank: BankItem[], part: IqPart): Answer[] {
   if (part === 'memory') {
-    return SPAN_ORDER.flatMap((kind) => (a.spans[kind]?.trials ?? []).map((t) => ({ irt: spanIrt(kind, t.length), correct: t.correct })));
+    return SPAN_ORDER.flatMap((kind) => (a.spans[kind]?.trials ?? []).map((t) => ({ kind, irt: spanIrt(kind, t.length), correct: t.correct })));
   }
   const ids = new Set(a.form.parts[part as FormPart].items);
   const byId = new Map(bank.map((i) => [i.id, i]));
-  return a.responses.filter((r) => ids.has(r.itemId) && byId.has(r.itemId)).map((r) => ({ irt: byId.get(r.itemId)!.irt, correct: r.correct }));
+  return a.responses.flatMap((r) => {
+    const item = ids.has(r.itemId) ? byId.get(r.itemId) : undefined;
+    return item ? [{ kind: item.type, irt: item.irt, correct: r.correct }] : [];
+  });
 }
 
 const answersByPart = (a: IqAttempt, bank: BankItem[], parts = a.partOrder): PartAnswers =>
@@ -204,6 +211,55 @@ export function testResult(a: IqAttempt, bank: BankItem[]): TestResult {
   };
 }
 
+/**
+ * How much a kind of puzzle goes up, in SDs, once someone has done it in an earlier test. These are the
+ * gains on a second and third test with new puzzles in a review of 122 studies (Scharfen, Peters and
+ * Holling, 2018); after the third there is no clear further gain.
+ */
+const PRACTICE = [0, 0.23, 0.35];
+
+export interface Together {
+  result: TestResult & { overall: IqDisplay };
+  tests: number;
+}
+
+/**
+ * One score from every finished test, once the full IQ test is among them. Each puzzle counts the first
+ * time it was seen, and what practice adds is taken off. Tests that look unreliable stay out.
+ */
+export function together(all: IqAttempt[], bank: BankItem[]): Together | null {
+  const used = all
+    .filter((a) => a.finishedAt && a.age !== 'under16' && !attemptWarning(a))
+    .sort((x, y) => x.finishedAt!.localeCompare(y.finishedAt!));
+  if (used.length < 2 || !used.some((a) => testOf(a) === 'iq')) return null;
+  const byId = new Map(bank.map((i) => [i.id, i]));
+  const seen = new Set<string>();
+  const times = new Map<ItemType, number>();
+  const answers: PartAnswers = Object.fromEntries(PLANS.iq.order.map((p) => [p, []]));
+  for (const a of used) {
+    const gain = (kind: ItemType) => PRACTICE[Math.min(times.get(kind) ?? 0, PRACTICE.length - 1)]!;
+    const add = (part: IqPart, x: Answer) => answers[part]!.push({ ...x, irt: { ...x.irt, b: x.irt.b - gain(x.kind) } });
+    for (const x of a.partOrder.includes('memory') ? scoredAnswers(a, bank, 'memory') : []) add('memory', x);
+    for (const r of a.responses) {
+      const item = byId.get(r.itemId);
+      if (!item || seen.has(item.id)) continue;
+      seen.add(item.id);
+      add(item.part, { kind: item.type, irt: item.irt, correct: r.correct });
+    }
+    const kinds = new Set<ItemType>([...a.responses.flatMap((r) => byId.get(r.itemId)?.type ?? []), ...(Object.keys(a.spans) as SpanKind[])]);
+    for (const kind of kinds) times.set(kind, (times.get(kind) ?? 0) + 1);
+  }
+  const est = estimateTest(answers);
+  return {
+    tests: used.length,
+    result: {
+      overall: toDisplay(est.overall),
+      parts: Object.fromEntries(PLANS.iq.order.map((p) => [p, toDisplay(est.parts[p]!)])),
+      ...standouts(est)
+    }
+  };
+}
+
 /** Right answers, and how hard the puzzles were on average. */
 export interface Tally {
   right: number;
@@ -224,7 +280,7 @@ export function typeCounts(a: IqAttempt, bank: BankItem[]): (Tally & { type: Ite
   const out = new Map<ItemType, Answer[]>();
   for (const r of a.responses) {
     const item = byId.get(r.itemId);
-    if (item) out.set(item.type, [...(out.get(item.type) ?? []), { irt: item.irt, correct: r.correct }]);
+    if (item) out.set(item.type, [...(out.get(item.type) ?? []), { kind: item.type, irt: item.irt, correct: r.correct }]);
   }
   return [...new Set(bank.map((i) => i.type))].filter((type) => out.has(type)).map((type) => ({ type, ...tally(out.get(type)!) }));
 }

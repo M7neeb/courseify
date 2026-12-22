@@ -5,6 +5,7 @@ import {
   answerSpan,
   attemptWarning,
   currentItemId,
+  currentSpanKind,
   finishPractice,
   isMain,
   mainAttempt,
@@ -22,7 +23,7 @@ import {
 } from './attempt.ts';
 import { loadBank } from './bank.ts';
 import { decodeKey } from './key.ts';
-import { nextSequence } from './memory.ts';
+import { expectedReply, nextSequence } from './memory.ts';
 import { makeRng } from './rng.ts';
 import type { IqPart } from './types.ts';
 
@@ -42,9 +43,9 @@ function doPart(a: IqAttempt, right: (i: number) => boolean, clock = { t: T0 }):
     const rng = makeRng(2);
     let i = 0;
     while (a.current?.part === 'memory') {
-      const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
+      const kind = currentSpanKind(a)!;
       const shown = nextSequence(a.spans[kind]!, rng);
-      a = answerSpan(a, bank, shown, right(i++) ? [...shown].reverse() : shown.map((v) => v + 20));
+      a = answerSpan(a, bank, shown, right(i++) ? expectedReply(kind, shown) : shown.map((v) => v + 20));
     }
     return a;
   }
@@ -117,14 +118,14 @@ test('a span round that was on screen when the app closed counts as missed, once
   for (let k = 0; k < 3; k++) a = doPart(a, () => true);
   assert.equal(a.current!.part, 'memory');
   // Between two rounds nothing is on screen, so nothing is lost.
-  assert.equal(resume(a, bank).spans.digitSpan!.trials.length, 0);
+  assert.equal(resume(a, bank).spans.digitForward!.trials.length, 0);
   a = JSON.parse(JSON.stringify(showSpan(a)));
   a = resume(a, bank);
-  assert.deepEqual(a.spans.digitSpan!.trials, [{ length: 3, correct: false }]);
-  assert.equal(resume(a, bank).spans.digitSpan!.trials.length, 1);
+  assert.deepEqual(a.spans.digitForward!.trials, [{ length: 4, correct: false }]);
+  assert.equal(resume(a, bank).spans.digitForward!.trials.length, 1);
   // An answered round is closed again.
-  a = answerSpan(showSpan(a), bank, [1, 2, 3], [3, 2, 1], T0);
-  assert.equal(resume(a, bank).spans.digitSpan!.trials.length, 2);
+  a = answerSpan(showSpan(a), bank, [1, 2, 3, 4], [1, 2, 3, 4], T0);
+  assert.equal(resume(a, bank).spans.digitForward!.trials.length, 2);
 });
 
 test('part results appear when a part is done, the overall one only at the end', () => {
@@ -153,8 +154,8 @@ test('under 16 there is no IQ, only right answers per part', () => {
   assert.equal(testResult(a, bank).overall, null);
   assert.equal(testResult(a, bank).parts.reasoning, undefined);
   const counts = rawCounts(a, bank, 'reasoning');
-  assert.equal(counts.total, 12);
-  assert.equal(counts.right, 6);
+  assert.equal(counts.total, 15);
+  assert.equal(counts.right, 8);
 });
 
 test('practice puzzles never reach the score', () => {
@@ -169,7 +170,7 @@ test('practice puzzles never reach the score', () => {
 test('word puzzles stay in the language the attempt started with', () => {
   const a = start('25-39', 'de');
   const done = finishAll(a);
-  assert.equal(done.form.parts.words.items.length, 12);
+  assert.equal(done.form.parts.words.items.length, 15);
   for (const id of done.form.parts.words.items) assert.equal(byId.get(id)!.lang, 'de');
   assert.ok(testResult(done, bank).parts.words);
 });
@@ -213,6 +214,19 @@ test('many tab switches or very fast hard answers add a warning', () => {
   }
   assert.ok(b.flags.fastCorrect >= 3);
   assert.equal(attemptWarning(b), true);
+});
+
+test('many wrong answers faster than anyone can read bring the warning, skips do not', () => {
+  const hurry = (skip: boolean) => {
+    let a = start();
+    while (a.current!.part === 'reasoning') {
+      const id = currentItemId(a)!;
+      a = answer(showItem(a, id, T0), bank, skip ? null : (rightChoice(id) + 1) % 4, T0 + 900);
+    }
+    return attemptWarning(a);
+  };
+  assert.equal(hurry(false), true);
+  assert.equal(hurry(true), false);
 });
 
 test('the hub finds the main result and the attempt still open', () => {

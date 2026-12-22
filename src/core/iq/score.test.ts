@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimateTest, pCorrect, standouts, type Answer, toDisplay, labelFor, rangeShape } from './score.ts';
-import type { IqPart, IrtParams } from './types.ts';
+import type { IqPart, IrtParams, ItemType } from './types.ts';
 
 const close = (actual: number, expected: number, tol: number) =>
   assert.ok(Math.abs(actual - expected) <= tol, `${actual} is not within ${tol} of ${expected}`);
 
+/** Puzzles take turns between three kinds, as in the test. */
+const KINDS: ItemType[] = ['grid', 'steps', 'overlay'];
+const kindOf = (i: number) => KINDS[i % 3]!;
+const ALL_KINDS: ItemType[] = ['grid', 'odd', 'series', 'balance', 'rotation', 'cubeNet', 'overlay', 'steps', 'numberGrid', 'fold', 'analogy', 'vocab', 'digitSpan', 'spatialSpan', 'letterNumber'];
 const item = (b: number, c = 0): IrtParams => ({ a: 1.3, b, c });
 /** One part on its own is a test of a single skill. */
 const estimateAbility = (reasoning: Answer[]) => estimateTest({ reasoning }).overall;
@@ -24,8 +28,8 @@ test('with no answers the estimate is the prior', () => {
 });
 
 test('all right or all wrong still gives a finite estimate', () => {
-  const right = estimateAbility(spread(11).map((b) => ({ irt: item(b), correct: true })));
-  const wrong = estimateAbility(spread(11).map((b) => ({ irt: item(b), correct: false })));
+  const right = estimateAbility(spread(11).map((b, i) => ({ kind: kindOf(i), irt: item(b), correct: true })));
+  const wrong = estimateAbility(spread(11).map((b, i) => ({ kind: kindOf(i), irt: item(b), correct: false })));
   assert.ok(Number.isFinite(right.theta) && right.theta > 1.5);
   assert.ok(Number.isFinite(wrong.theta) && wrong.theta < -1.5);
 });
@@ -33,14 +37,15 @@ test('all right or all wrong still gives a finite estimate', () => {
 test('flipping every answer on symmetric items mirrors the estimate', () => {
   const bs = spread(11);
   const pattern = bs.map((b) => b < 0.3);
-  const a = estimateAbility(bs.map((b, i) => ({ irt: item(b), correct: pattern[i] })));
-  const mirrored = estimateAbility(bs.map((b, i) => ({ irt: item(-b), correct: !pattern[i] })));
+  const a = estimateAbility(bs.map((b, i) => ({ kind: kindOf(i), irt: item(b), correct: pattern[i] })));
+  const mirrored = estimateAbility(bs.map((b, i) => ({ kind: kindOf(i), irt: item(-b), correct: !pattern[i] })));
   assert.ok(Math.abs(a.theta) < 2);
-  close(a.theta, -mirrored.theta, 0.01);
+  // Not exactly, because even an easy puzzle allows for a slip.
+  close(a.theta, -mirrored.theta, 0.1);
 });
 
 test('more answers give a smaller standard error', () => {
-  const answers = (n: number) => spread(n).map((b) => ({ irt: item(b, 0.2), correct: b < 0 }));
+  const answers = (n: number) => spread(n).map((b, i) => ({ kind: kindOf(i), irt: item(b, 0.2), correct: b < 0 }));
   assert.ok(estimateAbility(answers(55)).se < estimateAbility(answers(11)).se);
 });
 
@@ -87,7 +92,7 @@ test('the range names no number the test cannot measure', () => {
 });
 
 const PARTS: IqPart[] = ['reasoning', 'numbers', 'spatial', 'memory', 'words'];
-const same = (right: (b: number) => boolean): Answer[] => spread(12).map((b) => ({ irt: item(b, 0.2), correct: right(b) }));
+const same = (right: (b: number) => boolean): Answer[] => spread(12).map((b, i) => ({ kind: kindOf(i), irt: item(b, 0.2), correct: right(b) }));
 
 test('one part alone gives the same score as a part and as the whole test', () => {
   const est = estimateTest({ spatial: same((b) => b < 0.5) });
@@ -98,7 +103,7 @@ test('one part alone gives the same score as a part and as the whole test', () =
 test('five parts are not as sure as sixty answers to one skill would be', () => {
   const answers = same((b) => b < 0);
   const five = estimateTest(Object.fromEntries(PARTS.map((p) => [p, answers])));
-  const one = estimateAbility(PARTS.flatMap(() => answers));
+  const one = estimateAbility(PARTS.flatMap((_, p) => answers.map((x, i) => ({ ...x, kind: ALL_KINDS[p * 3 + (i % 3)]! }))));
   assert.ok(five.overall.se > one.se * 1.15, `${five.overall.se} ${one.se}`);
   for (const p of PARTS) assert.ok(five.parts[p]!.se > five.overall.se);
 });
@@ -113,4 +118,16 @@ test('a part leans on the others, and a clear gap stands out', () => {
   const even = estimateTest(Object.fromEntries(PARTS.map((p) => [p, same((b) => b < 0)])));
   assert.deepEqual(standouts(even), { stronger: [], weaker: [] });
   assert.deepEqual(standouts(estimateTest({ words: strong })), { stronger: [], weaker: [] });
+});
+
+test('answers of one kind prove less than the same answers across three kinds', () => {
+  const mixed = spread(12).map((b, i) => ({ kind: kindOf(i), irt: item(b, 0.2), correct: b < 0.5 }));
+  const single = mixed.map((x) => ({ ...x, kind: 'grid' as const }));
+  assert.ok(estimateAbility(single).se > estimateAbility(mixed).se * 1.05);
+});
+
+test('one slip on a very easy puzzle barely moves a high score', () => {
+  const good = spread(12).map((b, i) => ({ kind: kindOf(i), irt: item(b), correct: true }));
+  const slipped = good.map((x, i) => (i === 0 ? { ...x, correct: false } : x));
+  assert.ok(estimateAbility(good).theta - estimateAbility(slipped).theta < 0.4);
 });

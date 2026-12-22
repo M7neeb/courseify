@@ -21,6 +21,13 @@ export interface SpanState {
 }
 
 const START: Record<SpanKind, number> = { digitForward: 4, digitSpan: 3, spatialSpan: 2, letterNumber: 2 };
+/**
+ * The length an average adult gets right half the time; one digit more or less is about one SD.
+ * Digits: Woods and others 2011 (6.5 forward, 4.9 backward, SD 1.0 to 1.1, ages 18 to 65), backward a
+ * little higher because the digits are seen, not heard. Squares: Brunetti and others 2014 (longest row
+ * 5.0, which is about 0.3 more than this measure). The mixed rows are an estimate.
+ */
+const TYPICAL: Record<SpanKind, number> = { digitForward: 6.5, digitSpan: 5.1, spatialSpan: 4.8, letterNumber: 5 };
 const MAX: Record<SpanKind, number> = { digitForward: 11, digitSpan: 9, spatialSpan: 7, letterNumber: 8 };
 
 // Letters are the numbers from 10 up, so sorting a mixed row by number puts digits first, then letters.
@@ -83,6 +90,5 @@ export function recordSpan(state: SpanState, shown: number[], answer: number[]):
 }
 
 export function spanIrt(kind: SpanKind, length: number): IrtParams {
-  const b = -2.4 + 0.8 * (length - START[kind]);
-  return { a: 1.3, b: Math.round(b * 100) / 100, c: 0 };
+  return { a: 1.3, b: Math.round((length - TYPICAL[kind]) * 100) / 100, c: 0 };
 }
