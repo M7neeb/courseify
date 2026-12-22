@@ -6,7 +6,7 @@ import { moodleFetch, moodleToken, type MoodleLogin } from './moodle.ts';
 import { SchoolError, type SchoolData, type SchoolProblem } from './types.ts';
 import { oneTimeCode, type UntisLogin, type UntisSchool } from './untis.ts';
 
-export const SCHOOL_RELAY = 'https://courseify-school.muneebmussawer.workers.dev';
+export const SCHOOL_RELAY = 'https://courseify-school.vercel.app';
 
 /** A connection as it is kept on this device. It never goes into a backup or the sync file. */
 export type SchoolLogin = { id: string; name: string } & (

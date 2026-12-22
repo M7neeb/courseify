@@ -239,10 +239,10 @@ const ROUTES: Record<string, (go: Fetch, input: Obj) => Promise<unknown>> = {
   '/link': link
 };
 
-/** Whether this server gets through to WebUntis at all: from some networks it does not. Looked up every ten minutes. */
+/** Whether this server gets through to WebUntis at all: from some networks it does not. Looked up every ten minutes, a no every minute. */
 let untisSeen: { at: number; ok: boolean } | null = null;
 async function untisOpen(go: Fetch, now: number): Promise<boolean> {
-  if (!untisSeen || now - untisSeen.at > 600_000) {
+  if (!untisSeen || now - untisSeen.at > (untisSeen.ok ? 600_000 : 60_000)) {
     const ok = await untisSchools(go, { search: 'Berufskolleg' }).then(() => true, () => false);
     untisSeen = { at: now, ok };
   }

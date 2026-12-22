@@ -1,34 +1,32 @@
-// Puts the relay for WebUntis, IServ and calendar links on Cloudflare. It has no storage.
-// Needs CLOUDFLARE_API_TOKEN (Workers Scripts edit rights). Run: node scripts/deploy-school.mjs
+// Puts the relay for WebUntis, IServ and calendar links on Vercel. It has no storage.
+// Needs VERCEL_TOKEN. Run: node scripts/deploy-school.mjs
 
 import { build } from 'esbuild';
 
 const NAME = 'courseify-school';
-const API = 'https://api.cloudflare.com/client/v4';
-const token = process.env.CLOUDFLARE_API_TOKEN;
-if (!token) throw new Error('Set CLOUDFLARE_API_TOKEN first.');
+const token = process.env.VERCEL_TOKEN;
+if (!token) throw new Error('Set VERCEL_TOKEN first.');
 
-async function cf(path, init = {}) {
-  const res = await fetch(API + path, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) } });
+async function vercel(path, init = {}) {
+  const res = await fetch(`https://api.vercel.com${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
   const data = await res.json();
-  if (!data.success) throw new Error(`${path}: ${JSON.stringify(data.errors)}`);
-  return data.result;
+  if (!res.ok) throw new Error(`${path}: ${JSON.stringify(data.error ?? data)}`);
+  return data;
 }
 
-const [account] = await cf('/accounts');
-const base = `/accounts/${account.id}/workers`;
-const out = await build({ entryPoints: [new URL('../server/school/worker.ts', import.meta.url).pathname], bundle: true, format: 'esm', target: 'es2022', write: false, minify: true });
-const form = new FormData();
-const metadata = {
-  main_module: 'worker.js',
-  compatibility_date: '2025-01-01',
-  bindings: [{ type: 'ratelimit', name: 'LIMIT', namespace_id: '2612', simple: { limit: 20, period: 60 } }],
-  // Requests carry sign-ins, so nothing about them is kept.
-  observability: { enabled: false }
+const out = await build({ entryPoints: [new URL('../server/school/vercel.ts', import.meta.url).pathname], bundle: true, format: 'esm', platform: 'node', target: 'node22', write: false });
+const files = {
+  'api/index.mjs': out.outputFiles[0].text,
+  'vercel.json': JSON.stringify({ functions: { 'api/index.mjs': { maxDuration: 60 } }, rewrites: [{ source: '/(.*)', destination: '/api' }] })
 };
-form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-form.append('worker.js', new Blob([out.outputFiles[0].text], { type: 'application/javascript+module' }), 'worker.js');
-await cf(`${base}/scripts/${NAME}`, { method: 'PUT', body: form });
-await cf(`${base}/scripts/${NAME}/subdomain`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: true }) });
-const { subdomain } = await cf(`${base}/subdomain`);
-console.log(`Live at https://${NAME}.${subdomain}.workers.dev`);
+// Next door to the schools. Vercel only takes the region from the project, not from the files.
+await vercel(`/v9/projects/${NAME}`, { method: 'PATCH', body: JSON.stringify({ resourceConfig: { functionDefaultRegions: ['fra1'] } }) });
+let made = await vercel('/v13/deployments', {
+  method: 'POST',
+  body: JSON.stringify({ name: NAME, target: 'production', projectSettings: { framework: null }, files: Object.entries(files).map(([file, data]) => ({ file, data, encoding: 'utf-8' })) })
+});
+while (!['READY', 'ERROR', 'CANCELED'].includes(made.readyState)) {
+  await new Promise((r) => setTimeout(r, 2000));
+  made = await vercel(`/v13/deployments/${made.id}`);
+}
+console.log(made.readyState, made.alias?.map((a) => `https://${a}`).join(' ') || made.url, made.errorMessage ?? '');
