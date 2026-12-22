@@ -371,6 +371,23 @@ export interface OwnCard {
   review?: ReviewCard;
 }
 
+export type MarkScale = 'marks' | 'points' | 'percent';
+
+/** A mark from school. */
+export interface Mark {
+  id: string;
+  subject: string;
+  /** What it was for; may be empty. */
+  name: string;
+  value: number;
+  scale: MarkScale;
+  weight: number;
+  /** YYYY-MM-DD */
+  date: string;
+  createdAt: string;
+  changedAt: string;
+}
+
 export interface CourseProgress {
   courseId: string;
   courseVersion: number;
@@ -582,6 +599,8 @@ export interface Backup {
   iq?: IqRecord;
   /** Flashcards the learner wrote. Optional: older backups have none. */
   ownCards?: OwnCard[];
+  /** School marks. Optional: older backups have none. */
+  marks?: Mark[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -814,6 +833,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'trash' }
   | { name: 'notes' }
+  | { name: 'grades' }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
   | { name: 'gallery'; id?: string }

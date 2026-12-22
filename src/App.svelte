@@ -19,6 +19,7 @@
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
   import Focus from './features/focus/Focus.svelte';
+  import Grades from './features/grades/Grades.svelte';
   import MyCards from './features/my-cards/MyCards.svelte';
   import Notes from './features/notes/Notes.svelte';
   import Trash from './features/trash/Trash.svelte';
@@ -368,6 +369,8 @@
           <Profile />
         {:else if route.name === 'focus'}
           <Focus />
+        {:else if route.name === 'grades'}
+          <Grades />
         {:else if route.name === 'mycards'}
           {#key `${route.study}/${route.deck}`}<MyCards deck={route.deck} study={route.study} />{/key}
         {:else if route.name === 'notes'}

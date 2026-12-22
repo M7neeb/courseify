@@ -38,7 +38,8 @@ function empty(): SyncData {
     milestones: {},
     tombstones: {},
     iq: { attempts: [], seen: [] },
-    ownCards: []
+    ownCards: [],
+    marks: []
   };
 }
 
@@ -542,4 +543,21 @@ test('doing it again after taking it back counts, on whichever device it happene
   assert.deepEqual(merged.completedLessons, ['l1']);
   assert.deepEqual(merged.notes, { l1: 'new' });
   assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(merged)))?.changed, merged.changed);
+});
+
+test('school marks survive a sync file and a restored backup, and a deletion stays', () => {
+  const at = '2026-10-20T10:00:00.000Z';
+  const mark = { id: 'm1', subject: 'Maths', name: 'Test 1', value: 2.3, scale: 'marks' as const, weight: 2, date: '2026-10-19', createdAt: at, changedAt: at };
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ marks: [mark] }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(mergeSyncData(data({}), sync.file.data, NOW).marks, [mark]);
+  const deleted = data({ tombstones: { 'mark:m1': '2026-10-21T10:00:00.000Z' } });
+  assert.deepEqual(mergeSyncData(deleted, sync.file.data, NOW).marks, []);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], marks: [mark] }));
+  assert.ok(backup.kind === 'backup');
+  assert.deepEqual(backup.backup.marks, [mark]);
+  // Restored on purpose: it comes back although it was deleted.
+  const restored = syncDataFrom(asRestoredAt(backup.backup, NOW), {});
+  assert.equal(mergeSyncData(restored, deleted, NOW).marks.length, 1);
 });

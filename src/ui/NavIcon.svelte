@@ -52,6 +52,9 @@
   {:else if name === 'notes'}
     <path d="M6 3.5h8.5L19 8v12.5H6Z" />
     <path d="M14 3.5V8.5h5M9 12.5h7M9 16h5" />
+  {:else if name === 'grades'}
+    <circle cx="12" cy="9" r="5.5" />
+    <path d="M8.5 13.5 7 21l5-2.8L17 21l-1.5-7.5" />
   {:else if name === 'timer'}
     <circle cx="12" cy="13.5" r="7.5" />
     <path d="M12 9.5v4l2.5 1.5M9.5 3h5" />

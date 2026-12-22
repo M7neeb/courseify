@@ -1,0 +1,23 @@
+/* Grades: marks from school */
+.cf-gradeform { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-3); max-width: 32rem; width: 100%; }
+.cf-gradeform .cf-field { min-width: 0; }
+.cf-gradeform input, .cf-gradeform select { width: 100%; min-width: 0; font-weight: 400; }
+.cf-gradeform-wide { grid-column: 1 / -1; }
+.cf-gradeform p { margin: 0; }
+.cf-gradeform-wrong { color: var(--bad); }
+.cf-grades h2 { margin: 0 0 var(--space-3); }
+.cf-grades-overall { margin: 0; }
+.cf-grades-overall strong { font-size: 1.5rem; margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
+.cf-grades-subject { padding-top: var(--space-4); border-top: 1px solid var(--line); max-width: 44rem; }
+.cf-grades-subject header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.cf-grades-subject header h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.cf-grades-subject header p { margin: 0; white-space: nowrap; }
+.cf-grades-subject header strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cf-grades-subject ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.cf-grades-subject li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding: var(--space-1) 0; }
+.cf-grades-value { flex: none; min-width: 2.6rem; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.cf-grades-what { flex: 1 1 9rem; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.cf-grades-do { flex: none; margin-left: auto; display: flex; gap: var(--space-3); }
+.cf-grades-do .cf-link { min-height: 2.75rem; }
+.cf-grades-next > summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
+.cf-grades-next[open] { padding-bottom: var(--space-3); }

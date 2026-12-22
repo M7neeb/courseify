@@ -13,6 +13,7 @@ import type {
   MistakeLogEntry,
   QuestionReview,
   Reflection,
+  Mark,
   OwnCard,
   ReviewCard,
   SavedGame,
@@ -33,6 +34,7 @@ import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
 import { mergeAchievements } from './achievements.ts';
 import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, type SyncDrillStat } from './smallRecords.ts';
+import { mergeMarks, readMarks, touchMarks } from './grades.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -60,6 +62,7 @@ export interface SyncData {
   tombstones: Record<string, string>;
   iq: IqRecord;
   ownCards: OwnCard[];
+  marks: Mark[];
 }
 
 export interface SyncFile {
@@ -122,7 +125,8 @@ export function parseSyncFile(text: string): ParsedSync {
         milestones: readStringMap(data.milestones),
         tombstones: readStringMap(data.tombstones),
         iq: readIq(b.iq),
-        ownCards: readOwnCards(b.ownCards)
+        ownCards: readOwnCards(b.ownCards),
+        marks: readMarks(b.marks)
       }
     }
   };
@@ -139,6 +143,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
     ...backup,
     settings: { ...backup.settings, changedAt: at },
     ...(backup.ownCards ? { ownCards: touchCards(backup.ownCards, now) } : {}),
+    ...(backup.marks ? { marks: touchMarks(backup.marks, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -166,7 +171,8 @@ export function syncDataFrom(
     milestones: backup.milestones ?? {},
     tombstones: readStringMap(extra.tombstones),
     iq: readIq(backup.iq),
-    ownCards: readOwnCards(backup.ownCards)
+    ownCards: readOwnCards(backup.ownCards),
+    marks: readMarks(backup.marks)
   };
 }
 
@@ -189,7 +195,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     milestones: mergeMilestones(local.milestones, remote.milestones),
     tombstones,
     iq: mergeIq(local.iq, remote.iq),
-    ownCards: mergeOwnCards(local.ownCards, remote.ownCards, tombstones)
+    ownCards: mergeOwnCards(local.ownCards, remote.ownCards, tombstones),
+    marks: mergeMarks(local.marks, remote.marks, tombstones)
   };
   return canonical(out);
 }
