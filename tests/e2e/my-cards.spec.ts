@@ -75,6 +75,8 @@ test('paste a list, fix a card, delete and undo, rename and delete the deck', as
   await expect(page.getByText('30 cards', { exact: false })).toBeVisible();
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Delete deck' }).click();
+  // The message comes once the deletion is saved.
+  await expect(page.getByText('Deck Lektion 3 deleted.')).toBeVisible();
   await expect(page.getByTestId('own-deck')).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'New card' })).toBeVisible();
