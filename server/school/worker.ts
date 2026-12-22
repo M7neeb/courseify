@@ -365,13 +365,11 @@ async function iservFetch(go: Fetch, input: Obj): Promise<SchoolData> {
     };
     const found = await parts.take(
       'calendars',
-      async () => (await Promise.all(plugins.map((x) => ofPlugin(x).catch(() => null)))).filter((x) => x !== null),
+      async () => (await Promise.all(plugins.map((x) => ofPlugin(x).then((found) => (text(x.id) === 'holiday' ? (found?.map((e) => ({ ...e, holiday: true })) ?? null) : found), () => null)))).filter((x) => x !== null),
       (feeds) => feeds.flat()
     );
     const own = parts.list.find((x) => x.part === 'calendars');
     if (own && tried.length > 0) own.shape = `${plugins.map((x) => text(x.id)).join(' ')} | empty: ${tried.join(', ')}`;
-    // The exam plan has a page as well. Its form is not known yet, so for now only that is noted.
-    if (tried.some((x) => x.startsWith('exam-plan'))) await parts.take('examplan', async () => pageAt(`${base}/exam-plan`).then((body) => { if (body === null) throw new NotThere('no page'); return body; }), () => null, pageShape);
     return found;
   });
   const notices = parts.take('notices', async () => isLogin(await visit.part(`${base}/user/api/notifications`)), (raw) => readNotices(raw, origin), shape);
@@ -392,9 +390,10 @@ async function iservFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const told = new Map(detail);
   const tasks = new Map<string, SchoolTask>([...e, ...list].map((x) => [x.id, told.get(x.id) ? { ...x, detail: told.get(x.id)! } : x]));
   const dates = readIservCalendar([...a, ...b]);
-  // The calendar shows the exercises once more.
-  const known = new Set([...tasks.values()].map((x) => `${x.text} ${x.due}`));
-  return { lessons: [], events: dates.events.filter((x) => !known.has(`${x.title} ${x.end ?? x.day}`)), tasks: [...tasks.values(), ...dates.tasks.filter((x) => !known.has(`${x.text} ${x.due}`))], news: [...c, ...d], parts: parts.list };
+  // The calendar shows the exercises once more, sometimes with a word before the name.
+  const known = [...tasks.values()];
+  const again = (title: string, days: string[]) => known.some((x) => days.includes(x.due) && title.toLowerCase().includes(x.text.toLowerCase()));
+  return { lessons: [], events: dates.events.filter((x) => !again(x.title, [x.day, x.end ?? x.day])), tasks: [...tasks.values(), ...dates.tasks.filter((x) => !again(x.text, [x.due]))], news: [...c, ...d], parts: parts.list };
 }
 
 // ---------- calendar links ----------

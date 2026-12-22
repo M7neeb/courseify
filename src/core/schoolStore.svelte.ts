@@ -8,7 +8,7 @@ import { changeMarks } from './gradesStore.svelte.ts';
 import { dated } from './listRecords.ts';
 import { fetchSchool, type SchoolLogin } from './school/connect.ts';
 import { lessonsAt, readData, readPrivate, takeMarks, takeTasks, type PrivateData } from './school/merge.ts';
-import { joinLogins, lockLogins, newCode, readCode, readLocked, readLogins, readShared, unique, unlockLogins, type LockedLogins } from './school/share.ts';
+import { joinLogins, lockLogins, newCode, oneHoliday, readCode, readLocked, readLogins, readShared, unique, unlockLogins, type LockedLogins } from './school/share.ts';
 import { SchoolError, type SchoolAbsence, type SchoolApp, type SchoolCourse, type SchoolData, type SchoolEvent, type SchoolLesson, type SchoolNews, type SchoolProblem } from './school/types.ts';
 import { subjectsOf } from './subjects.ts';
 import { storage } from './storage.ts';
@@ -251,7 +251,8 @@ export const fetchedSubjects = (): { subject: string }[] => allLessons;
 
 /** The holidays a day is in, or undefined. */
 export const holidayOn = (day: string): SchoolEvent | undefined => holidays.find((h) => day >= h.day && day <= (h.end ?? h.day));
-const holidays = $derived(Object.values(school.state).flatMap((s) => s.data.events.filter((e) => e.free)));
+const dates = $derived(oneHoliday(unique(Object.values(school.state).flatMap((s) => s.data.events), (e) => e.id)));
+const holidays = $derived(dates.filter((e) => e.free));
 
 /** Which app a login is, also for one that is only connected on another device. */
 export const appOf = (id: string): SchoolApp | undefined => school.logins.find((l) => l.id === id)?.app;
@@ -272,7 +273,7 @@ export const isFetched = (event: Pick<CalendarEvent, 'id'>): boolean => event.id
 export const isHoliday = (event: Pick<CalendarEvent, 'id'>): boolean => holidays.some((h) => PREFIX + h.id === event.id);
 
 const fetched = $derived(
-  unique(Object.values(school.state).flatMap((s) => s.data.events), (e) => e.id).map((e): CalendarEvent => ({ id: PREFIX + e.id, title: e.title, date: e.day, ...(e.end ? { end: e.end } : {}), ...(e.start ? { start: e.start } : {}), ...(e.endTime ? { endTime: e.endTime } : {}), ...(e.note ? { note: e.note } : {}), createdAt: '', changedAt: '' })
+  dates.map((e): CalendarEvent => ({ id: PREFIX + e.id, title: e.title, date: e.day, ...(e.end ? { end: e.end } : {}), ...(e.start ? { start: e.start } : {}), ...(e.endTime ? { endTime: e.endTime } : {}), ...(e.note ? { note: e.note } : {}), createdAt: '', changedAt: '' })
   )
 );
 export const fetchedEvents = (): CalendarEvent[] => fetched;

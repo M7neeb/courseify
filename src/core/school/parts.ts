@@ -26,7 +26,7 @@ export function pageShape(html: string): string {
 }
 
 /** The order they are shown in, whichever answer came first. */
-export const PART_ORDER = ['timetable', 'homework', 'exercises', 'assignments', 'tests', 'marked', 'examplan', 'calendar', 'calendars', 'holidays', 'courses', 'materials', 'marks', 'absences', 'news', 'messages', 'notices', 'mail'];
+export const PART_ORDER = ['timetable', 'homework', 'exercises', 'assignments', 'tests', 'marked', 'calendar', 'calendars', 'holidays', 'courses', 'materials', 'marks', 'absences', 'news', 'messages', 'notices', 'mail'];
 export const inOrder = (parts: readonly SchoolPart[]): SchoolPart[] => [...parts].sort((a, b) => PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part));
 
 /** "Not there", with the server's own reason: a status or an error code. */

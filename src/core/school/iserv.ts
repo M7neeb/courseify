@@ -61,7 +61,7 @@ export function readIservCalendar(raw: unknown): { events: SchoolEvent[]; tasks:
     } else {
       const [from, to] = [CLOCK.exec(start)?.[1], CLOCK.exec(end)?.[1]];
       const note = [plain(e.location, 80), plain(e.description, 300)].filter(Boolean).join('. ');
-      events.push({ id, title, day, ...(last > day ? { end: last } : {}), ...(!whole && from ? { start: from, ...(to ? { endTime: to } : {}) } : {}), ...(note ? { note } : {}), ...(/\b(\w*ferien|feiertag|unterrichtsfrei|schulfrei)\b/i.test(title) ? { free: true } : {}) });
+      events.push({ id, title, day, ...(last > day ? { end: last } : {}), ...(!whole && from ? { start: from, ...(to ? { endTime: to } : {}) } : {}), ...(note ? { note } : {}), ...(e.holiday === true || /\b(\w*ferien|feiertag|unterrichtsfrei|schulfrei)\b/i.test(title) ? { free: true } : {}) });
     }
   }
   return { events, tasks };

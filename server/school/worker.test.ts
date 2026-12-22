@@ -88,9 +88,9 @@ function iservServer({ url, method, body, cookie }: Seen): { status?: number; bo
   }
   if (url.pathname === '/iserv/done') return { body: 'ok', headers: [['Set-Cookie', 'IServSession=in']] };
   if (!inside && !url.pathname.startsWith('/iserv/auth/')) return { status: 302, headers: [['Location', '/iserv/auth/login?next=2']] };
-  if (url.pathname === '/iserv/calendar/feed/calendar-multi') return { body: { '/max/home': [{ id: 'a', title: 'Elternabend', start: '2027-01-12T19:00:00+01:00' }], '/school': [{ uid: 'x', title: 'Essay', start: '2027-01-08' }] } };
+  if (url.pathname === '/iserv/calendar/feed/calendar-multi') return { body: { '/max/home': [{ id: 'a', title: 'Elternabend', start: '2027-01-12T19:00:00+01:00' }], '/school': [{ uid: 'x', title: 'Aufgabe: Essay', start: '2027-01-08' }] } };
   if (url.pathname === '/iserv/calendar/api/eventsources') return { body: [{ id: 'holiday', type: 'plugin' }, { id: '/max/home', type: 'cal' }] };
-  if (url.pathname === '/iserv/calendar/feed/plugin') return { body: [{ id: 'h', title: 'Winterferien', start: '2026-12-23', end: '2027-01-07', allDay: true }] };
+  if (url.pathname === '/iserv/calendar/feed/plugin') return { body: [{ id: 'h', title: 'Winterpause', start: '2026-12-23', end: '2027-01-07', allDay: true }] };
   if (url.pathname === '/iserv/exercise') return { body: url.search.includes('past') ? '<p>Keine Aufgaben</p>' : '<table id="crud-table"><tr><td><a href="/iserv/exercise/show/1">Essay</a></td><td>08.01.2027</td></tr></table>' };
   if (url.pathname === '/iserv/exercise/show/1') return { body: '<table><tr><th>Beschreibung:</th><td><p>Zwei Seiten &uuml;ber Berlin</p></td></tr></table>' };
   if (url.pathname === '/iserv/user/api/notifications') return { body: { status: 'success', data: { count: 1, notifications: [{ id: 3, title: 'Neue Aufgabe', content: 'Essay', date: '2026-12-20T10:00:00+01:00', url: '/iserv/exercise/show/1' }] } } };
@@ -103,7 +103,7 @@ test('IServ: signs in through its pages, reads calendar and exercises, and signs
   const input = { server: 'schule.de', user: 'max', password: 'right', from: '2026-12-15', to: '2027-03-01' };
   const r = relay(iservServer);
   const { body } = await r.call('/iserv/fetch', input);
-  assert.deepEqual(body.events?.map((e: any) => [e.title, e.day, e.end, e.free]), [['Elternabend', '2027-01-12', undefined, undefined], ['Winterferien', '2026-12-23', '2027-01-06', true]], JSON.stringify(body));
+  assert.deepEqual(body.events?.map((e: any) => [e.title, e.day, e.end, e.free]), [['Elternabend', '2027-01-12', undefined, undefined], ['Winterpause', '2026-12-23', '2027-01-06', true]], JSON.stringify(body));
   // Once, though the calendar has it too, and with what there is to do.
   assert.deepEqual(body.tasks?.map((x: any) => [x.text, x.detail, x.link]), [['Essay', 'Zwei Seiten über Berlin', 'https://schule.de/iserv/exercise/show/1']]);
   assert.deepEqual(body.news.map((n: any) => [n.kind, n.title, n.from ?? '', n.link]), [['notice', 'Neue Aufgabe', '', 'https://schule.de/iserv/exercise/show/1'], ['message', 'Hallo', 'Herr Klein', 'https://schule.de/iserv/mail']]);
@@ -195,5 +195,4 @@ test('IServ: a calendar of its own that stays silent is asked the way its page d
   const part = (name: string) => body.parts.find((p: any) => p.part === name);
   assert.equal(part('calendars').n, 1);
   assert.equal(part('calendars').shape, 'exam-plan exercise | empty: exercise no address');
-  assert.equal(part('examplan'), undefined);
 });

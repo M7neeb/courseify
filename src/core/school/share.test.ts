@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { SchoolLogin } from './connect.ts';
-import { joinLogins, lockLogins, mergeLocked, mergeShared, newCode, readCode, readLocked, readShared, unique, unlockLogins } from './share.ts';
+import { joinLogins, lockLogins, mergeLocked, mergeShared, newCode, oneHoliday, readCode, readLocked, readShared, unique, unlockLogins } from './share.ts';
 
 const now = new Date('2026-12-22T12:00:00.000Z');
 const untis: SchoolLogin = { id: 'a', app: 'untis', name: 'BK Nord', server: 'erato.webuntis.com', school: 'bk-nord', user: 'max', key: 'GEZDGNBVGY3TQOJQ' };
@@ -54,4 +54,11 @@ test('lessons: the last fetch counts, and a disconnected app does not come back'
 test('the same school connected on both devices is there once', () => {
   assert.deepEqual(joinLogins([{ ...untis, id: 'mine', user: 'Max' }, link], [untis]).map((l) => l.id), ['a', 'b']);
   assert.equal(unique([...data('d').lessons, ...data('d').lessons], (l) => l.day + l.start).length, 1);
+});
+
+test('holidays that two apps know are there once', () => {
+  const h = (id: string, title: string, day: string, end?: string) => ({ id, title, day, ...(end ? { end } : {}), free: true });
+  const all = [h('untis-1', 'Weihnachtsferien', '2026-12-23', '2027-01-06'), h('iserv-1', 'Weihnachtsferien NRW', '2026-12-23', '2027-01-06'), h('iserv-2', 'Neujahr', '2027-01-01'), h('untis-3', 'Rosenmontag', '2027-02-08'), h('iserv-3', 'Beweglicher Ferientag', '2027-02-08'), { id: 'x', title: 'Elternabend', day: '2027-01-01' }];
+  assert.deepEqual(oneHoliday(all).map((e) => e.id), ['untis-1', 'iserv-2', 'untis-3', 'x']);
+  assert.deepEqual(oneHoliday([h('iserv-1', 'Weihnachtsferien', '2026-12-24', '2027-01-06'), h('untis-1', 'Weihnachtsferien', '2026-12-23', '2027-01-06')]).map((e) => e.id), ['untis-1']);
 });

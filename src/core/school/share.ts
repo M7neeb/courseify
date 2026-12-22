@@ -4,7 +4,7 @@
 
 import { readData } from './merge.ts';
 import type { SchoolLogin } from './connect.ts';
-import type { SchoolData } from './types.ts';
+import type { SchoolData, SchoolEvent } from './types.ts';
 
 export interface LockedLogins {
   /** When it was locked, or taken back: the newer one counts. */
@@ -104,4 +104,19 @@ export function joinLogins(mine: readonly SchoolLogin[], boxed: readonly SchoolL
 /** Two devices that each connected the same school bring everything twice. */
 export function unique<T>(list: readonly T[], key: (item: T) => string): T[] {
   return [...new Map(list.map((x) => [key(x), x])).values()];
+}
+
+const firstWord = (title: string): string => /[\p{L}]{4,}/u.exec(title.toLocaleLowerCase('de'))?.[0] ?? title;
+
+/** Two of the school's apps both name the holidays: the longer one stays. Two holidays inside each other with names of their own both stay. */
+export function oneHoliday(events: readonly SchoolEvent[]): SchoolEvent[] {
+  const end = (e: SchoolEvent) => e.end ?? e.day;
+  const days = (e: SchoolEvent) => Date.parse(end(e)) - Date.parse(e.day);
+  const kept: SchoolEvent[] = [];
+  for (const e of [...events].sort((a, b) => days(b) - days(a) || (a.id < b.id ? 1 : -1))) {
+    const same = e.free && kept.some((k) => k.free && k.day <= e.day && end(k) >= end(e) && ((k.day === e.day && end(k) === end(e)) || firstWord(k.title) === firstWord(e.title)));
+    if (!same) kept.push(e);
+  }
+  const stay = new Set(kept);
+  return events.filter((e) => stay.has(e));
 }
