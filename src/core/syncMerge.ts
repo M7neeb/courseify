@@ -46,6 +46,7 @@ import { mergeEvents, readEvents } from './events.ts';
 import { mergeTimetable, readTimetable } from './timetable.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
+import { mergeLocked, mergeShared, readLocked, readShared, type LockedLogins, type SharedSchool } from './school/share.ts';
 
 /** Fired on window after a sync changed this device's data, so stores holding their own copy reload. */
 export const SYNCED_EVENT = 'courseify:synced';
@@ -76,6 +77,10 @@ export interface SyncData {
   timetable: ClassHour[];
   events: CalendarEvent[];
   subjectNotes: SubjectNote[];
+  /** Lessons and dates from the school's apps. */
+  school: SharedSchool;
+  /** The school sign-ins, locked with the learner's code. Never open. */
+  schoolLocked: LockedLogins | null;
 }
 
 export interface SyncFile {
@@ -143,7 +148,9 @@ export function parseSyncFile(text: string): ParsedSync {
         tasks: readTasks(b.tasks),
         timetable: readTimetable(b.timetable),
         events: readEvents(b.events),
-        subjectNotes: readSubjectNotes(b.subjectNotes)
+        subjectNotes: readSubjectNotes(b.subjectNotes),
+        school: readShared(data.school),
+        schoolLocked: readLocked(data.schoolLocked)
       }
     }
   };
@@ -175,7 +182,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
 /** The data part of a backup, for building the sync data from local storage. */
 export function syncDataFrom(
   backup: Backup,
-  extra: { tombstones?: unknown }
+  extra: { tombstones?: unknown; school?: unknown; schoolLocked?: unknown }
 ): SyncData {
   return {
     courses: backup.courses,
@@ -197,7 +204,9 @@ export function syncDataFrom(
     tasks: readTasks(backup.tasks),
     timetable: readTimetable(backup.timetable),
     events: readEvents(backup.events),
-    subjectNotes: readSubjectNotes(backup.subjectNotes)
+    subjectNotes: readSubjectNotes(backup.subjectNotes),
+    school: readShared(extra.school),
+    schoolLocked: readLocked(extra.schoolLocked)
   };
 }
 
@@ -225,7 +234,9 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     tasks: mergeTasks(local.tasks, remote.tasks, tombstones),
     timetable: mergeTimetable(local.timetable, remote.timetable, tombstones),
     events: mergeEvents(local.events, remote.events, tombstones),
-    subjectNotes: mergeSubjectNotes(local.subjectNotes, remote.subjectNotes, tombstones)
+    subjectNotes: mergeSubjectNotes(local.subjectNotes, remote.subjectNotes, tombstones),
+    school: mergeShared(local.school, remote.school, tombstones),
+    schoolLocked: mergeLocked(local.schoolLocked, remote.schoolLocked)
   };
   return canonical(out);
 }

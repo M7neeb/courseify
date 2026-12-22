@@ -9,6 +9,8 @@
   import { app, dismissToast, initApp, runToastAction, showToast } from './core/state.svelte.ts';
   import { PALETTES, isHeadBand, themeCss } from './core/themes.ts';
   import { startSync } from './ui/sync/sync.svelte.ts';
+  import FinishShared from './ui/sync/FinishShared.svelte';
+  import SharedBar from './ui/sync/SharedBar.svelte';
   import Library from './features/library/Library.svelte';
   import Player from './features/player/Player.svelte';
   import ImportPanel from './features/import-export/ImportPanel.svelte';
@@ -253,6 +255,7 @@
 <Shortcuts bind:open={app.shortcutsOpen} />
 
 <div class="cf-app" use:swipeBack class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
+  <SharedBar />
   {#if !app.focusMode}
     <header class="cf-header" class:scrolled>
       <div class="cf-header-inner">
@@ -279,6 +282,7 @@
         </div>
 
         <div class="cf-header-right">
+          <FinishShared />
           {#if focus.run && route.name !== 'focus'}
             <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href="#/focus" aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
           {/if}

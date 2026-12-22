@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isShared } from '../../core/shared.ts';
   import { shareCourse, shareCourseLink } from '../../ui/shareCourse.ts';
   import { saveApkg } from '../../ui/ankiFile.ts';
   import { entryModuleId, groupBySubject } from '../../core/home.ts';
@@ -163,7 +164,7 @@
     </div>
   </div>
 
-  {#if backup.stale && !app.settings.backupReminderDismissed && visible.length > 0 && hasProgress}
+  {#if backup.stale && !isShared() && !app.settings.backupReminderDismissed && visible.length > 0 && hasProgress}
     <div class="backup-inline" role="status"><span class="backup-mark" aria-hidden="true">!</span><span>{t('backup.warn')} <span class="muted">{backupText}</span></span><button type="button" class="backup-dismiss" aria-label={t('backup.dismiss')} title={t('backup.dismiss')} onclick={() => updateSettings({ backupReminderDismissed: true })}>×</button></div>
   {/if}
 

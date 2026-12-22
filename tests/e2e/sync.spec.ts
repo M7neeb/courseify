@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { CATALOG_INFO } from '../../src/core/catalogEntries.ts';
+import { handle } from '../../server/leaderboard/worker.ts';
+import { memoryDb } from '../../server/leaderboard/memoryDb.ts';
 
 // Sync between a PC and a phone through Google Drive. Google is replaced by a fake: the sign-in page
 // sends the app straight back with a code, a fake sign-in helper trades it for tokens, and a small
@@ -239,4 +241,266 @@ test('sync starts while the browser is still asking whether to keep the data', a
   await importFile(page, sampleCourse, 'Networking basics');
   await connect(page);
   expect(driveCourses(drive)).toEqual(['networking-basics']);
+});
+
+/** What the browser itself has kept, read from a page of the same address that runs no app. */
+async function keptBy(context: BrowserContext) {
+  const page = await context.newPage();
+  await page.route('**/bare', (route) => route.fulfill({ contentType: 'text/html', body: '<p>bare</p>' }));
+  await page.goto('./bare');
+  const kept = await page.evaluate(async () => {
+    const names = (await indexedDB.databases()).map((d) => d.name!);
+    const rows: string[] = [];
+    for (const name of names) {
+      const db = await new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+      for (const store of db.objectStoreNames) rows.push(...(await new Promise<unknown[]>((ok) => { const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => ok(r.result); })).map((x) => JSON.stringify(x)));
+      db.close();
+    }
+    return { rows: rows.join('\n'), notes: JSON.stringify({ ...localStorage }) };
+  });
+  await page.close();
+  return kept;
+}
+
+test('on a shared computer nothing is written down, and the work still reaches Drive', async ({ browser, context, page }) => {
+  test.setTimeout(90_000);
+  const drive = newDrive();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await fakeGoogle(context, drive);
+  await importFile(page, sampleCourse, 'Networking basics');
+  await connect(page);
+
+  const school = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block' });
+  await fakeGoogle(school, drive);
+  const pc = await school.newPage();
+  pc.on('pageerror', (e) => errors.push(e.message));
+  await pc.goto('./#/settings');
+  await pc.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
+  await expect(pc.getByText('Shared computer: nothing is saved here.')).toBeVisible();
+  await expect(pc.getByTestId('sync-last')).toContainText('Last synced');
+  await pc.goto('./#/library');
+  await expect(pc.getByRole('heading', { name: 'Networking basics' }).first()).toBeVisible();
+
+  // A backup file would stay behind on it.
+  await pc.goto('./#/settings');
+  await expect(pc.getByRole('button', { name: 'Open trash' })).toBeVisible();
+  await expect(pc.getByRole('button', { name: 'Download full backup' })).toHaveCount(0);
+
+  // The school sign-in is not even asked for.
+  await pc.goto('./#/school');
+  await expect(pc.getByText('Connect your school apps on your own phone or computer.')).toBeVisible();
+  await expect(pc.locator('input[type="password"]')).toHaveCount(0);
+
+  // A course added here goes up by itself.
+  await importFile(pc, kindsCourse, 'New question kinds');
+  await expect.poll(() => driveCourses(drive), { timeout: 30_000 }).toEqual(['networking-basics', 'new-kinds']);
+
+  const during = await keptBy(school);
+  for (const mine of ['networking-basics', 'new-kinds', 'learner@example.com', 'fake-token', 'refresh-code']) {
+    expect(during.rows).not.toContain(mine);
+    expect(during.notes).not.toContain(mine);
+  }
+
+  await pc.getByRole('button', { name: 'Finish' }).first().click();
+  await expect(pc.getByText('Your Courseify data is gone from this computer.')).toBeVisible();
+  await expect(pc.getByRole('link', { name: 'Sign out of Google' })).toBeVisible();
+  await pc.goto('./#/library');
+  await expect(pc.getByRole('main').getByRole('heading', { name: 'New question kinds' })).toHaveCount(0);
+  await pc.goto('./#/settings');
+  await expect(pc.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
+  const after = await keptBy(school);
+  for (const mine of ['networking-basics', 'new-kinds', 'learner@example.com', 'fake-token']) expect(after.rows + after.notes).not.toContain(mine);
+  await school.close();
+  expect(errors).toEqual([]);
+});
+
+test('a reload on a shared computer signs out, and an idle one empties itself', async ({ context, page }) => {
+  const drive = newDrive();
+  await fakeGoogle(context, drive);
+  await page.clock.install();
+  await page.goto('./#/settings');
+  const shared = async () => {
+    await page.goto('./#/settings');
+    await page.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
+    await expect(page.getByTestId('sync-last')).toContainText('Last synced');
+  };
+  page.on('dialog', (d) => void d.accept());
+  await shared();
+  await page.reload();
+  await expect(page.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
+
+  await shared();
+  await page.clock.runFor('19:00');
+  await expect(page.getByText('Shared computer: nothing is saved here.')).toBeVisible();
+  await page.clock.runFor('02:00');
+  await expect(page.getByText('Your Courseify data is gone from this computer.')).toBeVisible();
+});
+
+test('a computer used without thinking of it can be emptied later', async ({ context, page }) => {
+  const drive = newDrive();
+  await fakeGoogle(context, drive);
+  await importFile(page, sampleCourse, 'Networking basics');
+  await connect(page);
+  await page.evaluate(() => localStorage.setItem('other-page', 'stays'));
+  await importFile(page, kindsCourse, 'New question kinds');
+  await page.goto('./#/settings');
+  page.on('dialog', (d) => void d.accept());
+  await Promise.all([page.waitForEvent('load'), page.getByTestId('sync-card').getByRole('button', { name: 'Disconnect and delete everything here' }).click()]);
+  await expect(page).toHaveURL(/#\/home$/);
+  // The last course was saved to Drive first.
+  expect(driveCourses(drive)).toEqual(['networking-basics', 'new-kinds']);
+  await page.goto('./#/settings');
+  await expect(page.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
+  const kept = await keptBy(context);
+  for (const mine of ['networking-basics', 'new-kinds', 'learner@example.com', 'fake-token']) expect(kept.rows + kept.notes).not.toContain(mine);
+  expect(kept.notes).toContain('stays');
+});
+
+/** A pretend relay with one school. What was asked is noted. */
+async function fakeSchool(context: BrowserContext) {
+  const asked: string[] = [];
+  const day = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  await context.route('https://courseify-school.vercel.app/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === 'POST') asked.push(path);
+    const json = (body: unknown) => route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }, json: body });
+    if (path === '/untis/schools') return json({ schools: [{ server: 'erato.webuntis.com', school: 'bk-nord', name: 'BK Nord', address: 'Bonn' }], more: false });
+    if (path === '/untis/key') return json({ key: 'GEZDGNBVGY3TQOJQ' });
+    if (path === '/untis/fetch') return json({ lessons: [{ day, start: '07:45', end: '09:15', subject: 'Robotics', room: 'W12' }], tasks: [], events: [] });
+    return json({ ok: true });
+  });
+  return { asked, day };
+}
+
+test('a school connected on the PC works on the phone with the code, and Drive never holds the key', async ({ browser, context, page }) => {
+  test.setTimeout(90_000);
+  const drive = newDrive();
+  const inDrive = () => gunzipSync(drive.file!.bytes).toString('utf8');
+  await fakeGoogle(context, drive);
+  const { day } = await fakeSchool(context);
+  await connect(page);
+  await page.goto('./#/school');
+  await page.getByLabel('Name or town of your school').fill('BK Nord Bonn');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: /BK Nord/ }).click();
+  await page.getByLabel('User name').fill('max');
+  await page.getByLabel('Password').fill('geheim-1');
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByTestId('school-app')).toContainText('BK Nord');
+  await page.getByRole('button', { name: 'Use on my other devices' }).click();
+  const code = (await page.getByTestId('school-code').textContent())!;
+  await syncNow(page);
+  expect(inDrive()).toContain('"schoolLocked"');
+  for (const secret of ['GEZDGNBVGY3TQOJQ', 'geheim-1', code, code.replaceAll('-', ''), 'bk-nord']) expect(inDrive()).not.toContain(secret);
+
+  const other = async () => {
+    const c = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block' });
+    await fakeGoogle(c, drive);
+    return { c, p: await c.newPage(), relay: await fakeSchool(c) };
+  };
+
+  // The phone shows the timetable at once, and fetches by itself after the code.
+  const phone = await other();
+  await connect(phone.p);
+  await phone.p.goto(`./#/calendar/${day}`);
+  await expect(phone.p.getByText('Robotics').first()).toBeVisible();
+  await phone.p.goto('./#/school');
+  await phone.p.getByLabel('Code').fill('ABCD-EFGH-JKMN-PQRS');
+  await phone.p.getByRole('button', { name: 'Unlock' }).click();
+  await expect(phone.p.getByRole('alert')).toContainText('This code does not fit.');
+  expect(phone.relay.asked).toEqual([]);
+  await phone.p.getByLabel('Code').fill(code.toLowerCase().replaceAll('-', ' '));
+  await phone.p.getByRole('button', { name: 'Unlock' }).click();
+  await expect(phone.p.getByTestId('school-app')).toContainText('BK Nord');
+  await expect.poll(() => phone.relay.asked).toContain('/untis/fetch');
+  await phone.p.reload();
+  await expect(phone.p.getByTestId('school-app')).toHaveCount(1);
+  await expect(phone.p.getByTestId('school-code')).toHaveText(code);
+
+  // The school's computer shows the day, but neither the sign-in nor a place for the code.
+  const pc = await other();
+  await pc.p.goto('./#/settings');
+  await pc.p.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
+  await expect(pc.p.getByTestId('sync-last')).toContainText('Last synced');
+  await pc.p.goto(`./#/calendar/${day}`);
+  await expect(pc.p.getByText('Robotics').first()).toBeVisible();
+  await pc.p.goto('./#/school');
+  await expect(pc.p.getByText('Connect your school apps on your own phone or computer.')).toBeVisible();
+  await expect(pc.p.getByLabel('Code')).toHaveCount(0);
+  expect(pc.relay.asked).toEqual([]);
+  await pc.c.close();
+
+  // Disconnected on the phone, it is gone on the PC too.
+  await phone.p.getByRole('button', { name: /^Disconnect Untis/ }).click();
+  await syncNow(phone.p);
+  await syncNow(page);
+  await page.goto('./#/school');
+  await expect(page.getByLabel('Name or town of your school')).toBeVisible();
+  await expect(page.getByTestId('school-app')).toHaveCount(0);
+  await phone.c.close();
+});
+
+test('one person is one player on every device, also when both had joined before', async ({ browser, context, page }) => {
+  test.setTimeout(90_000);
+  const drive = newDrive();
+  const env = { DB: memoryDb() };
+  let ip = 0;
+  const board = (c: BrowserContext) =>
+    c.route('https://courseify-leaderboard.muneebmussawer.workers.dev/**', async (route) => {
+      const r = route.request();
+      const res = await handle(new Request(r.url(), { method: r.method(), headers: { ...r.headers(), 'CF-Connecting-IP': `10.1.1.${ip++ % 250}` }, body: r.postData() ?? undefined }), env);
+      await route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+    });
+  const players = async () => (await env.DB.prepare('SELECT tag FROM players').all<{ tag: string }>()).results.map((r) => r.tag);
+  const join = async (p: Page) => {
+    await p.goto('./#/profile');
+    await p.locator('.cf-lb-mine').getByTestId('lb-join').click();
+    const sheet = p.getByRole('dialog');
+    await sheet.getByLabel('Name on the leaderboard').fill('Muneeb');
+    await sheet.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(sheet).toBeHidden();
+  };
+  const device = async () => {
+    const c = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block' });
+    await fakeGoogle(c, drive);
+    await board(c);
+    return c.newPage();
+  };
+  await fakeGoogle(context, drive);
+  await board(context);
+
+  // Both joined before Drive was connected: two players.
+  const phone = await device();
+  await join(page);
+  await join(phone);
+  expect(await players()).toHaveLength(2);
+  await connect(page);
+  await connect(phone);
+  // Now one, and the PC follows.
+  await expect.poll(players).toHaveLength(1);
+  await syncNow(phone);
+  await syncNow(page);
+  const [tag] = await players();
+  for (const p of [page, phone]) {
+    await p.goto('./#/profile');
+    await expect(p.locator('.cf-lb-mine')).toContainText(`Muneeb#${tag}`);
+  }
+
+  // A tablet that said "Not now" before it was connected doesn't undo that, and finds the account by itself.
+  const tablet = await device();
+  await tablet.goto('./#/profile');
+  await tablet.locator('.cf-lb-mine').getByTestId('lb-join').click();
+  await expect(tablet.getByRole('dialog')).toContainText('Already on the leaderboard on another device?');
+  await tablet.getByRole('dialog').getByRole('button', { name: 'Not now' }).click();
+  await connect(tablet);
+  await tablet.goto('./#/profile');
+  await expect(tablet.locator('.cf-lb-mine')).toContainText(`Muneeb#${tag}`);
+  await syncNow(tablet);
+  await syncNow(page);
+  await page.goto('./#/profile');
+  await expect(page.locator('.cf-lb-mine')).toContainText(`Muneeb#${tag}`);
+  expect(await players()).toEqual([tag]);
+  await phone.context().close();
+  await tablet.context().close();
 });

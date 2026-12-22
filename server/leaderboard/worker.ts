@@ -315,6 +315,25 @@ async function profile(db: D1, id: string, now: Date) {
   };
 }
 
+/** Moves everything from one player to another. A result both have (the same game, or the old bests sent on joining) stays once. */
+export function mergePlayers(db: D1, to: string, from: string): D1Statement[] {
+  const run = (sql: string) => db.prepare(sql).bind(to, from);
+  return [
+    // Won words are counted, and the number sent on joining already holds the ones from before.
+    run(`DELETE FROM results WHERE player = ?2 AND board = 'five' AND id != 'seed-five' AND at < (SELECT joined FROM players WHERE id = ?1)
+         AND EXISTS (SELECT 1 FROM results WHERE player = ?1 AND id = 'seed-five')`),
+    run(`UPDATE results SET value = MAX(value, (SELECT o.value FROM results o WHERE o.player = ?2 AND o.id = 'seed-five'))
+         WHERE player = ?1 AND id = 'seed-five' AND EXISTS (SELECT 1 FROM results o WHERE o.player = ?2 AND o.id = 'seed-five')`),
+    // The newer rating and the better best of the two that share an id.
+    run(`DELETE FROM results WHERE player = ?1 AND id LIKE 'seed-%' AND EXISTS (SELECT 1 FROM results o WHERE o.player = ?2 AND o.id = results.id AND (o.at > results.at
+         OR (o.at = results.at AND ((o.board IN ('2048') OR o.board LIKE 'rush.%') AND o.value > results.value OR (o.board LIKE 'mines.%' OR o.board LIKE 'sudoku.%') AND o.value < results.value))))`),
+    run('UPDATE OR IGNORE results SET player = ?1 WHERE player = ?2'),
+    run('DELETE FROM results WHERE player = ?2 AND ?1 != ?2'),
+    run('UPDATE players SET joined = MIN(joined, (SELECT joined FROM players WHERE id = ?2)) WHERE id = ?1'),
+    run('DELETE FROM players WHERE id = ?2 AND ?1 != ?2')
+  ];
+}
+
 // ---------- requests ----------
 
 async function route(request: Request, env: Env, now: Date): Promise<unknown> {
@@ -406,6 +425,20 @@ async function route(request: Request, env: Env, now: Date): Promise<unknown> {
       .bind(player.id, next.name, next.tag, next.bio, next.color, next.hidden, next.stats, next.achievements, next.seen)
       .run();
     return publicPlayer(next);
+  }
+
+  // Someone who joined on two devices: the results of the other account come over, and it goes.
+  if (method === 'POST' && path === '/me/merge') {
+    const player = await signedIn(request, db);
+    await limit(db, 'w:' + player.id, 60, 60, ms);
+    const data = await body(request);
+    if (typeof data.id !== 'string' || typeof data.key !== 'string' || data.id === player.id) throw new Problem(400, 'bad_request');
+    const other = await db.prepare('SELECT * FROM players WHERE id = ?1').bind(data.id).first<PlayerRow>();
+    // Another device was quicker, or that account was left.
+    if (!other) return { merged: false };
+    if (other.key_hash !== (await sha256(data.key))) throw new Problem(403, 'wrong_key');
+    await db.batch(mergePlayers(db, player.id, other.id));
+    return { merged: true };
   }
 
   if (method === 'POST' && path === '/results') {

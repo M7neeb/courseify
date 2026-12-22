@@ -13,11 +13,37 @@ test('a saved account is read back, and broken ones are dropped', () => {
   assert.equal(readAccount({ ...joined, hidden: true })?.hidden, true);
 });
 
-test('in a sync the newer choice wins', () => {
+test('in a sync the newer choice wins, but "Not now" elsewhere does not undo joining', () => {
   const declined = { choice: 'declined' as const, at: '2026-12-15T10:00:00Z' };
-  assert.equal(mergeAccount(joined, declined), declined);
+  assert.deepEqual(mergeAccount(joined, declined), joined);
+  assert.deepEqual(mergeAccount(declined, joined), joined);
+  const left = { ...declined, left: [joined.id] };
+  assert.deepEqual(mergeAccount(joined, left), left);
+  assert.deepEqual(mergeAccount(left, joined), left);
   assert.equal(mergeAccount(declined, { ...joined, at: '2026-12-16T00:00:00Z' })?.choice, 'joined');
   assert.equal(mergeAccount(undefined, joined), joined);
+});
+
+test('joined on two devices: one account stays, the other is kept to be moved over', () => {
+  const phone = { ...joined, at: '2026-12-16T10:00:00Z', id: 'phone1234567', key: 'p'.repeat(43), tag: '7080' };
+  const tablet = { ...joined, at: '2026-12-15T10:00:00Z', id: 'tablet123456', key: 't'.repeat(43), tag: '4374' };
+  const both = mergeAccount(joined, phone)!;
+  assert.equal(both.tag, '7080');
+  assert.deepEqual(both.old, [{ id: joined.id, key: joined.key }]);
+  assert.deepEqual(mergeAccount(phone, joined), both);
+  assert.deepEqual(readAccount(both), both);
+  // Whatever the order, all devices end at the same account.
+  const all = mergeAccount(both, tablet)!;
+  assert.deepEqual(mergeAccount(tablet, both), all);
+  assert.deepEqual(mergeAccount(mergeAccount(tablet, joined), phone), all);
+  assert.deepEqual(mergeAccount(all, all), all);
+  assert.deepEqual(all.old?.map((o) => o.id), [joined.id, tablet.id]);
+});
+
+test('leaving and joining again: the account that was left does not come back', () => {
+  const again = { ...joined, at: '2026-12-17T10:00:00Z', id: 'again1234567', left: [joined.id] };
+  assert.deepEqual(mergeAccount(again, joined), again);
+  assert.deepEqual(mergeAccount(joined, again), again);
 });
 
 test('keys are long, random and fit what the server accepts', () => {

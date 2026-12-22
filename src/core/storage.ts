@@ -20,6 +20,7 @@ import { readEvents } from './events.ts';
 import { readSubjectNotes } from './subjectNotes.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
+import { isShared } from './shared.ts';
 
 interface CourseAppDB extends DBSchema {
   courses: { key: string; value: Course };
@@ -35,7 +36,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 5;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -48,7 +49,8 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
   // Existing databases keep their data and each new store is created only when the old database
   // predates it.
   // The database keeps its original name so existing progress survives the rename to Courseify.
-  dbPromise ??= openDB<CourseAppDB>('course-app', DB_VERSION, {
+  // On a shared computer the browser's database is swapped for one in memory before it is ever opened.
+  dbPromise ??= (isShared() ? import('fake-indexeddb/auto') : Promise.resolve()).then(() => openDB<CourseAppDB>('course-app', DB_VERSION, {
     upgrade(database, oldVersion) {
       if (oldVersion < 1) {
         database.createObjectStore('courses', { keyPath: 'id' });
@@ -79,7 +81,7 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
     terminated() {
       dbPromise = null;
     }
-  }).catch((error: unknown) => {
+  })).catch((error: unknown) => {
     dbPromise = null;
     throw error;
   });
@@ -348,11 +350,13 @@ export const storage = {
 
   /** Everything sync shares between devices, read in one go. */
   async exportSyncData(): Promise<SyncData> {
-    const [backup, tombstones] = await Promise.all([
+    const [backup, tombstones, school, schoolLocked] = await Promise.all([
       this.exportBackup(),
-      this.getRecord('tombstones')
+      this.getRecord('tombstones'),
+      this.getRecord('schoolData'),
+      this.getRecord('schoolLocked')
     ]);
-    return syncDataFrom(backup, { tombstones });
+    return syncDataFrom(backup, { tombstones, school, schoolLocked });
   },
 
   /**
@@ -397,11 +401,35 @@ export const storage = {
     jobs.push(kv.put(data.timetable, 'timetable'));
     jobs.push(kv.put(data.events, 'events'));
     jobs.push(kv.put(data.subjectNotes, 'subjectNotes'));
+    // What went wrong on this device stays noted here, or a refused sign-in would be tried again and again.
+    const own = ((await kv.get('schoolData')) ?? {}) as Record<string, { problem?: string }>;
+    jobs.push(kv.put(Object.fromEntries(Object.entries(data.school).map(([id, s]) => [id, { ...s, ...(own[id]?.problem ? { problem: own[id].problem } : {}) }])), 'schoolData'));
+    if (data.schoolLocked) jobs.push(kv.put(data.schoolLocked, 'schoolLocked'));
     await Promise.all(jobs);
+  },
+
+  /** Drops what a school app said and notes it, so the other devices drop it too. */
+  async forgetSchool(id: string): Promise<void> {
+    writes++;
+    const tx = (await db()).transaction('kv', 'readwrite');
+    const { [id]: _gone, ...rest } = ((await tx.store.get('schoolData')) ?? {}) as Record<string, unknown>;
+    await tx.store.put(rest, 'schoolData');
+    await tx.store.put({ ...((await tx.store.get('tombstones')) as Record<string, string> | undefined), [`school:${id}`]: new Date().toISOString() }, 'tombstones');
+    await tx.done;
+  },
+
+  /** Deletes everything this app has saved in this browser. */
+  async eraseAll(): Promise<void> {
+    writes++;
+    const d = await db();
+    const stores = [...d.objectStoreNames];
+    const tx = d.transaction(stores, 'readwrite');
+    await Promise.all([...stores.map((name) => tx.objectStore(name).clear()), tx.done]);
   },
 
   /** Asks the browser not to evict this site's data when the device is low on space. */
   async requestPersistence(): Promise<boolean> {
+    if (isShared()) return false;
     try {
       if (navigator.storage?.persisted && (await navigator.storage.persisted())) return true;
       if (navigator.storage?.persist) return await navigator.storage.persist();

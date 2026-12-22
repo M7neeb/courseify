@@ -4,10 +4,12 @@
   import { moodleSite } from '../../core/school/moodle.ts';
   import { SchoolError, type SchoolApp, type SchoolProblem } from '../../core/school/types.ts';
   import { keyBytes, readUntisCode, type UntisSchool } from '../../core/school/untis.ts';
-  import { connectSchool, disconnectSchool, loadSchool, refreshSchool, school, type NewSchoolLogin } from '../../core/schoolStore.svelte.ts';
+  import { connectSchool, disconnectSchool, loadSchool, openSchool, refreshSchool, school, shareSchool, stopSharingSchool, type NewSchoolLogin } from '../../core/schoolStore.svelte.ts';
   import { app, showToast } from '../../core/state.svelte.ts';
+  import { isShared } from '../../core/shared.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
+  import { sync, syncNow } from '../../ui/sync/sync.svelte.ts';
 
   let blocked = $state(false);
   void loadSchool().catch(() => (blocked = true));
@@ -109,6 +111,30 @@
     showToast(t('school.disconnected'));
   }
 
+  // ---------- the other devices ----------
+
+  let typed = $state('');
+  let wrong = $state(false);
+
+  async function share() {
+    busy = true;
+    await shareSchool().finally(() => (busy = false));
+    void syncNow({ reason: 'hide' });
+  }
+  async function stopSharing() {
+    await stopSharingSchool();
+    void syncNow({ reason: 'hide' });
+  }
+  async function open(event: SubmitEvent) {
+    event.preventDefault();
+    busy = true;
+    wrong = !(await openSchool(typed).finally(() => (busy = false)));
+    if (wrong) return;
+    typed = '';
+    showToast(t('share.opened'));
+    void refreshSchool(true);
+  }
+
   function ago(at: string | undefined): string {
     if (!at) return '';
     const minutes = Math.max(0, Math.round((clock.now - Date.parse(at)) / 60_000));
@@ -132,7 +158,9 @@
     </div>
   </div>
 
-  {#if blocked}
+  {#if isShared()}
+    <p>{t('shared.noSchool')}</p>
+  {:else if blocked}
     <p role="alert">{t('school.blocked')}</p>
   {:else if school.loaded}
     {#if school.logins.length > 0}
@@ -156,6 +184,38 @@
           {#if !adding}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => (adding = true)}>{t('school.another')}</button>{/if}
         </div>
         <p class="cf-muted cf-small">{t('school.where')} <a href="#/calendar">{t('calendar.title')}</a>, <a href="#/homework">{t('homework.title')}</a></p>
+      </section>
+    {/if}
+
+    {#if school.code}
+      <section class="cf-homework-day" aria-labelledby="school-share">
+        <h2 id="school-share">{t('share.title')}</h2>
+        <p>{t('share.on')}</p>
+        <p class="cf-school-code" data-testid="school-code">{school.code.code.replace(/-/g, '').replace(/(.{4})(?=.)/g, '$1-')}</p>
+        <p class="cf-muted cf-small">{t('share.keep')}</p>
+        <div class="cf-actions"><button type="button" class="cf-btn cf-btn-ghost" onclick={stopSharing}>{t('share.stop')}</button></div>
+      </section>
+    {:else if school.locked?.box}
+      <section class="cf-homework-day" aria-labelledby="school-share">
+        <h2 id="school-share">{t('share.title')}</h2>
+        <p>{t('share.waiting')}</p>
+        <form class="cf-gradeform" onsubmit={open}>
+          <label class="cf-field cf-gradeform-wide"><span>{t('share.code')}</span><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN-PQRS" bind:value={typed} /></label>
+          {#if wrong}<p class="cf-gradeform-wide cf-gradeform-wrong" role="alert">{t('share.wrong')}</p>{/if}
+          <div class="cf-actions cf-gradeform-wide">
+            <button type="submit" class="cf-btn cf-btn-primary" disabled={busy || typed.trim() === ''}>{t('share.open')}</button>
+            {#if school.logins.length > 0}<button type="button" class="cf-btn cf-btn-ghost" disabled={busy} onclick={share}>{t('share.renew')}</button>{/if}
+          </div>
+        </form>
+        <p class="cf-muted cf-small">{t('share.lost')}</p>
+      </section>
+    {:else if school.logins.length > 0}
+      <section class="cf-homework-day" aria-labelledby="school-share">
+        <h2 id="school-share">{t('share.title')}</h2>
+        <p>{t('share.about')}</p>
+        {#if sync.account.connected}
+          <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" disabled={busy} onclick={share}>{t('share.start')}</button></div>
+        {:else}<p class="cf-muted cf-small">{t('share.needsSync')} <a href="#/settings">{t('nav.settings')}</a></p>{/if}
       </section>
     {/if}
 

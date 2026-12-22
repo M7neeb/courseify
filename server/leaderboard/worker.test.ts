@@ -174,3 +174,35 @@ test('a player without a chosen colour gets one from the set, picked by id; a ch
   const r = await call('POST', '/players', { name: 'Picked', key: 'p'.repeat(40), color: '#AA1122' });
   assert.equal(r.body.color, '#aa1122');
 });
+
+test('two accounts of one person become one: every result once, the other name gone', async () => {
+  const s = server();
+  const pc = await s.join('Muneeb');
+  const phone = await s.join('Muneeb', 'p'.repeat(40));
+  const other = await s.join('Ngg', 'o'.repeat(40));
+  await s.send(pc.auth, [res('seed-2048', '2048', 6124, '2026-10-01T00:00:00Z'), res('g1', '2048', 6616, '2026-12-15T10:00:00Z'), res('seed-mines.easy', 'mines.easy', 90_000, '2026-10-01T00:00:00Z')]);
+  await s.send(phone.auth, [res('seed-2048', '2048', 7000, '2026-10-01T00:00:00Z'), res('g1', '2048', 6616, '2026-12-15T10:00:00Z'), res('g2', 'mines.easy', 60_000, '2026-12-15T11:00:00Z'), res('seed-mines.easy', 'mines.easy', 95_000, '2026-10-01T00:00:00Z')]);
+  await s.send(other.auth, [res('x', '2048', 1304, '2026-12-15T10:00:00Z')]);
+  const merge = (auth: string, id: string, key: string) => s.call('POST', '/me/merge', { id, key }, auth);
+  // Nobody can take over an account without its key.
+  assert.equal((await merge(pc.auth, other.id, 'p'.repeat(40))).status, 403);
+  assert.equal((await merge(pc.auth, pc.id, KEY)).status, 400);
+  assert.deepEqual((await merge(pc.auth, phone.id, 'p'.repeat(40))).body, { merged: true });
+  const board = (await s.call('GET', '/boards/2048')).body;
+  assert.deepEqual(board.entries.map((e: any) => [e.name, e.tag, e.value]), [['Muneeb', pc.tag, 7000], ['Ngg', other.tag, 1304]]);
+  assert.equal((await s.call('GET', '/boards/mines.easy')).body.entries[0].value, 60_000);
+  assert.equal((await s.call('GET', `/players/${phone.id}`)).status, 404);
+  // The second device asks for the same thing a little later.
+  assert.deepEqual((await merge(pc.auth, phone.id, 'p'.repeat(40))).body, { merged: false });
+  assert.equal((await s.send(phone.auth, [])).status, 401);
+});
+
+test('won words are not counted twice when two accounts become one', async () => {
+  const s = server();
+  const a = await s.join('Ada');
+  const b = await s.join('Ada', 'b'.repeat(40));
+  await s.send(a.auth, [res('seed-five', 'five', 5, '2026-10-01T00:00:00Z'), res('w9', 'five', 1, '2026-12-16T12:05:00Z')]);
+  await s.send(b.auth, [res('seed-five', 'five', 3, '2026-10-01T00:00:00Z'), res('w4', 'five', 1, '2026-12-15T10:00:00Z'), res('w5', 'five', 1, '2026-12-15T11:00:00Z')]);
+  await s.call('POST', '/me/merge', { id: b.id, key: 'b'.repeat(40) }, a.auth);
+  assert.equal((await s.call('GET', '/boards/five')).body.entries[0].value, 6);
+});

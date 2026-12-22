@@ -43,7 +43,9 @@ function empty(): SyncData {
     tasks: [],
     timetable: [],
     events: [],
-    subjectNotes: []
+    subjectNotes: [],
+    school: {},
+    schoolLocked: null
   };
 }
 
@@ -638,4 +640,20 @@ test('the timetable survives a sync file and a restored backup, and a deletion s
   assert.deepEqual(backup.backup.timetable, [hour]);
   const restored = syncDataFrom(asRestoredAt(backup.backup, NOW), {});
   assert.equal(mergeSyncData(restored, deleted, NOW).timetable.length, 1);
+});
+
+test('school lessons and the locked sign-ins survive the way through Drive; backups carry neither', () => {
+  const school = { a: { at: '2026-10-22T10:00:00.000Z', data: { lessons: [{ day: '2026-10-23', start: '07:45', end: '09:15', subject: 'ET', room: '1' }], tasks: [], events: [] } } };
+  const schoolLocked = { at: '2026-10-22T10:00:00.000Z', salt: 's', iv: 'i', box: 'b' };
+  const local = data({ school, schoolLocked });
+  const file = parseSyncFile(JSON.stringify({ kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: '', data: local }));
+  assert.ok(file.ok);
+  assert.deepEqual([file.file.data.school, file.file.data.schoolLocked], [school, schoolLocked]);
+  const merged = mergeSyncData(empty(), file.file.data, NOW);
+  assert.deepEqual([merged.school, merged.schoolLocked], [school, schoolLocked]);
+  // A device with an older app drops them from Drive; the others put them back.
+  assert.deepEqual(mergeSyncData(local, empty(), NOW).schoolLocked, schoolLocked);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: 'x', ...local }));
+  assert.ok(backup.kind === 'backup');
+  assert.ok(!JSON.stringify(backup.backup).includes('schoolLocked'));
 });

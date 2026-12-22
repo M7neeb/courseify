@@ -1,4 +1,5 @@
-// The connections to the school's own apps: kept on this device, refreshed while the app is open.
+// The connections to the school's own apps, refreshed while the app is open. The sign-ins stay on this
+// device unless the learner locks them with a code for the others (school/share.ts).
 
 import { dayKey } from './activity.ts';
 import type { CalendarEvent } from './events.ts';
@@ -6,48 +7,129 @@ import { changeTasks } from './homeworkStore.svelte.ts';
 import { changeMarks } from './gradesStore.svelte.ts';
 import { dated } from './listRecords.ts';
 import { fetchSchool, type SchoolLogin } from './school/connect.ts';
-import { lessonsAt, readData, takeMarks, takeTasks } from './school/merge.ts';
+import { lessonsAt, takeMarks, takeTasks } from './school/merge.ts';
+import { joinLogins, lockLogins, newCode, readCode, readLocked, readLogins, readShared, unique, unlockLogins, type LockedLogins } from './school/share.ts';
 import { SchoolError, type SchoolData, type SchoolLesson, type SchoolProblem } from './school/types.ts';
 import { storage } from './storage.ts';
+import { SYNCED_EVENT } from './syncMerge.ts';
 
 /** How old the data may get while someone is looking. */
 const FRESH_MS = 20 * 60_000;
 
 export interface SchoolState {
-  at?: string;
+  at: string;
   problem?: SchoolProblem;
   data: SchoolData;
 }
 
-export const school = $state({ loaded: false, busy: false, logins: [] as SchoolLogin[], state: {} as Record<string, SchoolState> });
+/** The code for the locked sign-ins, and which box it last opened. Never leaves the device. */
+interface Code {
+  code: string;
+  at: string;
+}
 
-const APPS = ['untis', 'moodle', 'iserv', 'link'];
+export const school = $state({
+  loaded: false,
+  busy: false,
+  logins: [] as SchoolLogin[],
+  /** By app, also from those that are only connected on another device. */
+  state: {} as Record<string, SchoolState>,
+  locked: null as LockedLogins | null,
+  code: null as Code | null
+});
+
 type Omitted<T> = T extends unknown ? Omit<T, 'id'> : never;
 export type NewSchoolLogin = Omitted<SchoolLogin>;
 
 let loading: Promise<void> | null = null;
 export function loadSchool(): Promise<void> {
-  loading ??= (async () => {
-    const [logins, saved] = await Promise.all([storage.getRecord('schoolLogins'), storage.getRecord('schoolData')]);
-    school.logins = (Array.isArray(logins) ? (logins as SchoolLogin[]) : []).filter((l) => l && typeof l.id === 'string' && APPS.includes(l.app));
-    const states = (saved ?? {}) as Record<string, Partial<SchoolState>>;
-    school.state = Object.fromEntries(school.logins.flatMap((l) => {
-      const data = readData(states[l.id]?.data);
-      return data ? [[l.id, { at: states[l.id]?.at, problem: states[l.id]?.problem, data }]] : [];
-    }));
-    school.loaded = true;
-    watch();
-  })().catch((error: unknown) => {
+  loading ??= read().catch((error: unknown) => {
     loading = null;
     throw error;
   });
   return loading;
 }
 
+async function read(): Promise<void> {
+  const [logins, saved, locked, code] = await Promise.all([storage.getRecord('schoolLogins'), storage.getRecord('schoolData'), storage.getRecord('schoolLocked'), storage.getRecord<Code>('schoolCode')]);
+  const problems = (saved ?? {}) as Record<string, Partial<SchoolState> | undefined>;
+  school.logins = readLogins(logins);
+  school.state = Object.fromEntries(Object.entries(readShared(saved)).map(([id, s]) => [id, { ...s, problem: problems[id]?.problem }]));
+  school.locked = readLocked(locked);
+  school.code = typeof code?.code === 'string' ? code : null;
+  await followBox();
+  school.loaded = true;
+  watch();
+}
+
+// A sync brought news from another device. One that is running here has its own copy and saves it after.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SYNCED_EVENT, () => {
+    if (loading) void loading.then(read).catch(() => {});
+  });
+}
+
 const save = async () => {
   await storage.saveRecord('schoolLogins', $state.snapshot(school.logins));
   await storage.saveRecord('schoolData', $state.snapshot(school.state));
 };
+
+// ---------- the learner's other devices ----------
+
+/** Takes over what another device changed in the box. */
+async function followBox(): Promise<void> {
+  const { code, locked } = school;
+  if (!code || !locked || locked.at === code.at) return;
+  const logins = locked.box ? await unlockLogins($state.snapshot(locked), code.code) : null;
+  // Taken back, or locked with a new code: the sign-ins stay here, but no longer follow.
+  school.code = logins ? { code: code.code, at: locked.at } : null;
+  if (logins) school.logins = logins;
+  await storage.saveRecord('schoolCode', $state.snapshot(school.code));
+  await save();
+}
+
+/** Now, but always after the last change, also when this device's clock is slow. */
+const afterBox = (): Date => new Date(Math.max(Date.now(), Date.parse(school.locked?.at ?? '1970-01-01T00:00:00Z') + 1));
+
+async function lock(code: string): Promise<void> {
+  school.locked = await lockLogins($state.snapshot(school.logins) as SchoolLogin[], code, afterBox());
+  school.code = { code, at: school.locked.at };
+  await storage.saveRecord('schoolLocked', $state.snapshot(school.locked));
+  await storage.saveRecord('schoolCode', $state.snapshot(school.code));
+}
+
+/** Puts the sign-ins into Drive, locked with a new code. */
+export const shareSchool = (): Promise<void> => lock(newCode());
+
+export async function stopSharingSchool(): Promise<void> {
+  school.locked = { at: afterBox().toISOString(), salt: '', iv: '', box: '' };
+  school.code = null;
+  await storage.saveRecord('schoolLocked', $state.snapshot(school.locked));
+  await storage.saveRecord('schoolCode', null);
+}
+
+/** Opens the box from another device. False when the code is wrong. */
+export async function openSchool(typed: string): Promise<boolean> {
+  const code = readCode(typed);
+  const locked = $state.snapshot(school.locked);
+  const boxed = code && locked?.box ? await unlockLogins(locked, code) : null;
+  if (!code || !locked || !boxed) return false;
+  const mine = $state.snapshot(school.logins) as SchoolLogin[];
+  school.logins = joinLogins(mine, boxed);
+  // The same account connected here before: the one from the box takes its place.
+  for (const l of mine) if (!school.logins.some((x) => x.id === l.id)) await forgetState(l.id);
+  school.code = { code, at: locked.at };
+  await storage.saveRecord('schoolCode', $state.snapshot(school.code));
+  await save();
+  if (school.logins.length > boxed.length) await lock(code);
+  watch();
+  return true;
+}
+
+async function forgetState(id: string): Promise<void> {
+  delete school.state[id];
+  await storage.forgetSchool(id);
+}
 
 async function take(login: SchoolLogin, data: SchoolData): Promise<void> {
   const before = school.state[login.id]?.data.tasks ?? [];
@@ -67,6 +149,7 @@ export async function connectSchool(login: NewSchoolLogin): Promise<SchoolData> 
   school.logins.push(full);
   await take(full, data);
   await save();
+  if (school.code) await lock(school.code.code);
   watch();
   return data;
 }
@@ -74,8 +157,9 @@ export async function connectSchool(login: NewSchoolLogin): Promise<SchoolData> 
 /** Forgets the sign-in, the lessons and the dates. Homework and tests stay: they may be planned or ticked. */
 export async function disconnectSchool(id: string): Promise<void> {
   school.logins = school.logins.filter((l) => l.id !== id);
-  delete school.state[id];
+  await forgetState(id);
   await save();
+  if (school.code) await lock(school.code.code);
 }
 
 export async function refreshSchool(force = false): Promise<void> {
@@ -118,7 +202,7 @@ function watch(): void {
   setInterval(look, 5 * 60_000);
 }
 
-const allLessons = $derived(Object.values(school.state).flatMap((s) => s.data.lessons));
+const allLessons = $derived(unique(Object.values(school.state).flatMap((s) => s.data.lessons), (l) => `${l.day} ${l.start} ${l.subject} ${l.room}`));
 
 /** The lessons the school app gives for a day, or null when it says nothing about that day. */
 export const fetchedLessons = (day: string): SchoolLesson[] | null => lessonsAt(allLessons, day);
@@ -129,8 +213,7 @@ const PREFIX = 'school:';
 export const isFetched = (event: Pick<CalendarEvent, 'id'>): boolean => event.id.startsWith(PREFIX);
 
 const fetched = $derived(
-  Object.values(school.state).flatMap((s) =>
-    s.data.events.map((e): CalendarEvent => ({ id: PREFIX + e.id, title: e.title, date: e.day, ...(e.end ? { end: e.end } : {}), ...(e.start ? { start: e.start } : {}), ...(e.endTime ? { endTime: e.endTime } : {}), ...(e.note ? { note: e.note } : {}), createdAt: '', changedAt: '' }))
+  unique(Object.values(school.state).flatMap((s) => s.data.events), (e) => e.id).map((e): CalendarEvent => ({ id: PREFIX + e.id, title: e.title, date: e.day, ...(e.end ? { end: e.end } : {}), ...(e.start ? { start: e.start } : {}), ...(e.endTime ? { endTime: e.endTime } : {}), ...(e.note ? { note: e.note } : {}), createdAt: '', changedAt: '' })
   )
 );
 export const fetchedEvents = (): CalendarEvent[] => fetched;

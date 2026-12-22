@@ -4,6 +4,7 @@
 // device and the app renews the access token by itself for months. No password ever reaches the app,
 // and the tokens only open the app's own hidden Drive folder.
 
+import { becomeShared, expectShared, isShared, tabStore, takeExpected } from '../../core/shared.ts';
 import { DRIVE_SCOPE, GOOGLE_CLIENT_ID, TOKEN_HELPER_URL } from './config.ts';
 
 const TOKEN_KEY = 'course-app:syncToken';
@@ -49,8 +50,10 @@ export function takeRedirect(): void {
   if (typeof location === 'undefined' || !/[?&](code|error)=/.test(location.search)) return;
   const params = new URLSearchParams(location.search);
   if (!params.has('state')) return;
-  const pending = readJson<Pending>(localStorage, PENDING_KEY);
-  remove(localStorage, PENDING_KEY);
+  const shared = takeExpected();
+  const notes = shared ? tabStore() : localStorage;
+  const pending = readJson<Pending>(notes, PENDING_KEY);
+  remove(notes, PENDING_KEY);
   const back = pending?.returnHash && pending.returnHash.startsWith('#/') ? pending.returnHash : '#/settings';
   history.replaceState(null, '', location.pathname + back);
   // Only an answer to a request this app made counts.
@@ -60,6 +63,7 @@ export function takeRedirect(): void {
     outcome = Promise.resolve('refused');
     return;
   }
+  if (shared) becomeShared();
   outcome = callHelper('/token', { code, code_verifier: pending.verifier, redirect_uri: redirectUri() }).then(
     () => {
       saveAccount({ ...loadAccount(), connected: true, needsSignIn: false });
@@ -70,11 +74,12 @@ export function takeRedirect(): void {
 }
 
 /** Goes to Google, which shows its account and permission screens. */
-export async function signIn(): Promise<void> {
+export async function signIn(shared = isShared()): Promise<void> {
   const nonce = randomId();
   const verifier = randomId() + randomId();
   const returnHash = location.hash.startsWith('#/') ? location.hash : '#/home';
-  writeJson<Pending>(localStorage, PENDING_KEY, { nonce, verifier, returnHash });
+  expectShared(shared);
+  writeJson<Pending>(shared ? tabStore() : localStorage, PENDING_KEY, { nonce, verifier, returnHash });
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri(),

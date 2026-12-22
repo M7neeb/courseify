@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.67.3';
+export const VERSION = '1.68.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.68.0',
+    date: '2026-12-22',
+    changes: [
+      'Sync: on a school or shared computer, choose "Connect on a school or shared computer". Everything then stays in the open tab only, goes to your Google Drive by itself, and nothing of yours is left when you finish, close the tab or walk away.',
+      'Settings: delete everything Courseify keeps on a device, also after you used it on a computer that isn\'t yours.',
+      'School apps: connect once and use it on all your devices. The sign-in goes to your Google Drive locked with a code that only you see. Lessons and dates from school sync too.',
+      'Leaderboard: with Google Drive connected you are the same player on every device, with one name and one number. Accounts made twice by mistake are joined into one with all their results.'
+    ]
+  },
   {
     version: '1.67.3',
     date: '2026-12-22',

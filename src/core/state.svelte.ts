@@ -2,6 +2,7 @@
 // only these functions write to storage.
 
 import { SYNCED_EVENT, asRestoredAt } from './syncMerge.ts';
+import { isShared } from './shared.ts';
 import { storage } from './storage.ts';
 import { DEVICE_SETTINGS, defaultSettings, patchOverrides, settingsFor } from './settings.ts';
 import { formatHash, parseHash } from './router.ts';
@@ -169,7 +170,8 @@ export async function initApp(): Promise<void> {
     await loadAll();
     // Drop anything that has sat in the trash past the grace period.
     await purgeTrash();
-    await installCatalog();
+    // A shared computer shows what is in Drive. Its memory is new each time, so removed courses would come back.
+    if (!isShared()) await installCatalog();
   } catch {
     // Storage can be blocked (for example in some private browsing modes). The app still opens, empty.
     app.storageFailed = true;

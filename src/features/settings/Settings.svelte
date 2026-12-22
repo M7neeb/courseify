@@ -28,6 +28,7 @@
   import CourseTools from './CourseTools.svelte';
   import ThemePicker from './ThemePicker.svelte';
   import SyncCard from '../../ui/sync/SyncCard.svelte';
+  import { eraseDevice, sync } from '../../ui/sync/sync.svelte.ts';
 
   let { courseId }: { courseId?: string } = $props();
 
@@ -532,20 +533,26 @@
 
     <fieldset id="settings-data" class="cf-settings-section">
       <legend tabindex="-1">{t('settings.data')}</legend>
-      <p class="muted">{t('settings.backupHint')}</p>
-      <p class="backup-note" class:warn={backup.stale}>{backupText}</p>
-      {#if backup.stale}<p class="muted small">{t('backup.warn')}</p>{/if}
+      {#if !sync.shared}
+        <p class="muted">{t('settings.backupHint')}</p>
+        <p class="backup-note" class:warn={backup.stale}>{backupText}</p>
+        {#if backup.stale}<p class="muted small">{t('backup.warn')}</p>{/if}
+      {/if}
       <div class="row">
-        <button type="button" class="btn primary" onclick={backupData}>{t('settings.backup')}</button>
+        {#if !sync.shared}<button type="button" class="btn primary" onclick={backupData}>{t('settings.backup')}</button>{/if}
         <button type="button" class="btn" onclick={() => navigate({ name: 'trash' })}>
           {t('settings.trashLink')}{#if trashCount > 0} ({trashCount}){/if}
         </button>
       </div>
-      <label class="check">
-        <input type="checkbox" checked={!app.settings.backupReminderDismissed} onchange={(e) => updateSettings({ backupReminderDismissed: !e.currentTarget.checked })} />
-        {t('settings.backupReminder')}
-      </label>
-      <p class="muted small">{app.persisted ? t('settings.persisted.yes') : t('settings.persisted.no')}</p>
+      {#if !sync.shared}
+        <label class="check">
+          <input type="checkbox" checked={!app.settings.backupReminderDismissed} onchange={(e) => updateSettings({ backupReminderDismissed: !e.currentTarget.checked })} />
+          {t('settings.backupReminder')}
+        </label>
+        <p class="muted small">{app.persisted ? t('settings.persisted.yes') : t('settings.persisted.no')}</p>
+        <p class="muted">{t('erase.hint')}</p>
+        <div class="row"><button type="button" class="btn" onclick={eraseDevice}>{t('erase.button')}</button></div>
+      {/if}
     </fieldset>
 
     <fieldset id="settings-whats-new" class="cf-settings-section">

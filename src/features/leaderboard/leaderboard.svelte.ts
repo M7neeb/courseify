@@ -7,6 +7,8 @@ import { storage } from '../../core/storage.ts';
 import { app } from '../../core/state.svelte.ts';
 import { botById } from '../../core/bots.ts';
 import type { ChessRecord } from '../../core/types.ts';
+import { sync, syncNow } from '../../ui/sync/sync.svelte.ts';
+import { SYNCED_EVENT } from '../../core/syncMerge.ts';
 import { chess, loadChess } from '../play/chessStore.svelte.ts';
 import { newKey, type LbAccount } from '../../core/leaderboard/account.ts';
 import { chessResult, enqueue, publicStats, resultId, seedResults, sent, type Detail, type LbResult } from '../../core/leaderboard/queue.ts';
@@ -20,6 +22,8 @@ interface Saved {
   results: LbResult[];
   /** The profile as last sent, so it is only sent again when something changed. */
   profile?: string;
+  /** Accounts whose results the server has already moved. */
+  merged?: string[];
 }
 
 export const lb = $state({
@@ -35,6 +39,7 @@ export const lb = $state({
 });
 
 let profileSent: string | undefined;
+let merged: string[] = [];
 
 export function account(): LbAccount | undefined {
   return chess.record.leaderboard;
@@ -75,7 +80,8 @@ async function saveQueue(): Promise<void> {
   try {
     await storage.saveRecord('lbQueue', {
       results: $state.snapshot(lb.queue),
-      ...(profileSent ? { profile: profileSent } : {})
+      ...(profileSent ? { profile: profileSent } : {}),
+      ...(merged.length > 0 ? { merged } : {})
     } satisfies Saved);
   } catch {
     /* kept in memory until the next save */
@@ -100,6 +106,7 @@ export function loadLeaderboard(): Promise<void> {
       const saved = await storage.getRecord<Saved>('lbQueue');
       lb.queue = Array.isArray(saved?.results) ? saved.results : [];
       profileSent = saved?.profile;
+      merged = Array.isArray(saved?.merged) ? saved.merged : [];
     } catch {
       lb.queue = [];
     }
@@ -118,6 +125,18 @@ function soon(ms = 1500): void {
 }
 
 if (typeof window !== 'undefined') {
+  // A sync may have brought the account from another device, or a second one to move over.
+  window.addEventListener(SYNCED_EVENT, () => {
+    const before = account()?.id;
+    void loadChess().then(() => {
+      if (account()?.id !== before) {
+        lb.signedOut = false;
+        profileSent = undefined;
+      }
+      if (isJoined()) lb.ask = false;
+      soon();
+    });
+  });
   window.addEventListener('online', () => soon(0));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') soon(0);
@@ -131,8 +150,16 @@ export async function report(board: string, value: number, detail?: Detail, at =
   lb.queue = enqueue(lb.queue, { id, board, value, at, ...(detail ? { detail } : {}) }, isJoined());
   if (lb.queue.length === before && !lb.queue.some((q) => q.id === id)) return;
   await saveQueue();
+  if (!isJoined() && !account()) await lookInDrive();
   if (isJoined()) soon();
   else if (!account()) lb.ask = true;
+}
+
+/** Someone who joined on another device is the same player here: look before asking or making a new one. */
+async function lookInDrive(): Promise<void> {
+  if (!sync.account.connected || sync.account.needsSignIn) return;
+  await syncNow({ reason: 'hide', force: true });
+  await loadChess();
 }
 
 /** A rated game against a bot. */
@@ -171,6 +198,7 @@ async function send(): Promise<void> {
   try {
     if (!lb.loaded || !isJoined() || lb.signedOut) return;
     lb.sending = true;
+    await moveOld();
     while (lb.queue.length > 0) {
       const batch = lb.queue.slice(0, 100);
       const r = await api<{ saved: string[]; refused: string[] }>('/results', { method: 'POST', body: JSON.stringify({ results: batch }) }, true);
@@ -199,9 +227,31 @@ async function send(): Promise<void> {
   }
 }
 
+/** Brings the results of accounts made by mistake on other devices to this one. */
+async function moveOld(): Promise<void> {
+  for (const old of account()?.old ?? []) {
+    if (merged.includes(old.id)) continue;
+    try {
+      const r = await api<{ merged: boolean }>('/me/merge', { method: 'POST', body: JSON.stringify({ id: old.id, key: old.key }) }, true);
+      if (r.merged) lb.sent++;
+    } catch (e) {
+      if (!(e instanceof LbError) || e.code !== 'wrong_key') throw e;
+    }
+    merged = [...merged, old.id];
+    await saveQueue();
+  }
+}
+
 /** Joins with a name. Brings the ratings and bests already kept on this device along. */
 export async function join(name: string): Promise<void> {
   await loadLeaderboard();
+  await lookInDrive();
+  if (isJoined()) {
+    lb.ask = false;
+    await flush();
+    return;
+  }
+  const before = account();
   const key = newKey();
   const me = await api<{ id: string; name: string; tag: string }>('/players', {
     method: 'POST',
@@ -217,10 +267,12 @@ export async function join(name: string): Promise<void> {
     id: me.id,
     key,
     name: me.name,
-    tag: me.tag
+    tag: me.tag,
+    ...(before?.left ? { left: before.left } : {})
   });
   lb.signedOut = false;
   lb.ask = false;
+  void syncNow({ reason: 'hide' });
   profileSent = undefined;
   for (const r of seedResults(chess.record, chess.games, (id) => botById(id))) lb.queue = enqueue(lb.queue, r, true);
   await saveQueue();
@@ -234,11 +286,14 @@ export async function decline(): Promise<void> {
 
 /** Leaves: everything on the server is deleted. Results on the device stay, for joining again. */
 export async function leave(): Promise<void> {
+  // Accounts still waiting to be moved here have to go too.
+  await moveOld();
   await api('/me', { method: 'DELETE' }, true).catch((e: unknown) => {
     // Already gone on the server (left on the other device): just forget it here too.
     if (!(e instanceof LbError && e.code === 'not_signed_in')) throw e;
   });
-  await saveAccount({ choice: 'declined', at: new Date().toISOString() });
+  const a = account();
+  await saveAccount({ choice: 'declined', at: new Date().toISOString(), left: [...(a?.left ?? []), ...(a?.id ? [a.id] : []), ...(a?.old ?? []).map((o) => o.id)].slice(-20) });
   lb.signedOut = false;
   profileSent = undefined;
   await saveQueue();

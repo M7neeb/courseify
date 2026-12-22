@@ -5,6 +5,7 @@
   import { app } from '../../core/state.svelte.ts';
   import { nameProblem, tidyName, NAME_MAX } from '../../core/leaderboard/names.ts';
   import { trapTab } from '../../ui/focusTrap.ts';
+  import { sync } from '../../ui/sync/sync.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
   import { decline, join, lb, LbError } from './leaderboard.svelte.ts';
 
@@ -105,6 +106,7 @@
         <button type="submit" class="btn primary" disabled={busy}>{busy ? t('lb.join.busy') : t('lb.join.yes')}</button>
       </div>
     </form>
+    {#if sync.configured && !sync.account.connected}<p class="cf-join-later">{t('lb.join.elsewhere')}</p>{/if}
     <p class="cf-join-later">{t('lb.join.later')}</p>
   </div>
 {/if}
