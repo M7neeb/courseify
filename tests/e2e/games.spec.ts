@@ -99,9 +99,17 @@ test('moves are listed with piece pictures', async ({ page }) => {
 test('a part that is gone after an update brings the new version instead of an empty page', async ({ page }) => {
   await page.goto('./#/home');
   await expect(page.getByRole('main')).toBeVisible();
-  let missing = true;
-  await page.route(/assets\/Arcade-.*\.js/, (route) => (missing ? route.fulfill({ status: 404, body: '' }) : route.continue()));
-  page.on('load', () => (missing = false));
+  // Gone for the page that is open, there for the page after it. Told by the page itself: a "load" event
+  // reaches the test only after the new page has already asked for the file.
+  const open = await page.evaluate(() => performance.timeOrigin);
+  let asked = 0;
+  await page.route(/assets\/Arcade-.*\.js/, async (route) => {
+    const now = await page.evaluate(() => performance.timeOrigin);
+    if (now !== open) return route.continue();
+    asked += 1;
+    return route.fulfill({ status: 404, body: '' });
+  });
   await page.goto('./#/games/2048');
   await expect(page.getByRole('heading', { name: '2048' })).toBeVisible();
+  expect(asked).toBeGreaterThan(0);
 });
