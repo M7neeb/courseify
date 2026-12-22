@@ -4,7 +4,7 @@ import type { SchoolLogin } from './connect.ts';
 import { joinLogins, lockLogins, mergeLocked, mergeShared, newCode, oneHoliday, readCode, readLocked, readShared, unique, unlockLogins } from './share.ts';
 
 const now = new Date('2026-12-22T12:00:00.000Z');
-const untis: SchoolLogin = { id: 'a', app: 'untis', name: 'BK Nord', server: 'erato.webuntis.com', school: 'bk-nord', user: 'max', key: 'GEZDGNBVGY3TQOJQ' };
+const untis: SchoolLogin = { id: 'a', app: 'untis', name: 'BK Nord', server: 'erato.webuntis.com', school: 'bk-nord', user: 'max.mustermann', key: 'GEZDGNBVGY3TQOJQ' };
 const link: SchoolLogin = { id: 'b', app: 'link', name: 'x', url: 'https://x.de/a.ics', lessons: true };
 const data = (day: string) => ({ lessons: [{ day, start: '07:45', end: '09:15', subject: 'ET', room: '1' }], tasks: [], events: [] });
 
@@ -20,7 +20,7 @@ test('only the right code opens the box, and nothing in it can be read or change
   const code = newCode();
   const box = await lockLogins([untis, link], code, now);
   const seen = JSON.stringify(box) + atob(box.box);
-  for (const secret of [untis.key, 'max', 'bk-nord', 'x.de', code, readCode(code)!]) assert.ok(!seen.includes(secret as string));
+  for (const secret of [untis.key, 'max.mustermann', 'bk-nord', 'x.de/a.ics', code, readCode(code)!]) assert.ok(!seen.includes(secret as string));
   assert.deepEqual(await unlockLogins(box, code.toLowerCase()), [untis, link]);
   assert.equal(await unlockLogins(box, newCode()), null);
   assert.equal(await unlockLogins(box, 'nonsense'), null);
@@ -52,7 +52,7 @@ test('lessons: the last fetch counts, and a disconnected app does not come back'
 });
 
 test('the same school connected on both devices is there once', () => {
-  assert.deepEqual(joinLogins([{ ...untis, id: 'mine', user: 'Max' }, link], [untis]).map((l) => l.id), ['a', 'b']);
+  assert.deepEqual(joinLogins([{ ...untis, id: 'mine', user: 'Max.Mustermann' }, link], [untis]).map((l) => l.id), ['a', 'b']);
   assert.equal(unique([...data('d').lessons, ...data('d').lessons], (l) => l.day + l.start).length, 1);
 });
 
