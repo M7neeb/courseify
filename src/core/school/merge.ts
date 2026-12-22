@@ -8,10 +8,13 @@ import type { CourseItem, SchoolAbsence, SchoolApp, SchoolCourse, SchoolData, Sc
 
 const same = (a: SchoolTask | undefined, b: SchoolTask) => a?.subject === b.subject && a.text === b.text && a.due === b.due && a.detail === b.detail && a.link === b.link;
 
-/** The same test in two of the school's apps: one day, one subject. */
+/** Untis tells of tests in the timetable and in its list of exams. */
+const marked = (id: string): boolean => id.startsWith('untis-t');
+
+/** The same test told twice, by two of the school's apps or in two places of one: one day, one subject. */
 function told(tasks: Iterable<Task>, x: SchoolTask, subject: string, app: SchoolApp): boolean {
   if (x.kind !== 'test') return false;
-  for (const t of tasks) if (t.kind === 'test' && t.due === x.due && t.from !== app && subject && subjectKey(t.subject) === subjectKey(subject)) return true;
+  for (const t of tasks) if (t.kind === 'test' && t.due === x.due && (t.from !== app || marked(t.id) !== marked(x.id)) && subject && subjectKey(t.subject) === subjectKey(subject)) return true;
   return false;
 }
 

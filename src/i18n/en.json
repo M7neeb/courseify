@@ -2256,6 +2256,7 @@
   "timetable.ownHint": "Your school app fills the timetable. These only show for weeks it knows nothing about.",
   "school.part.timetable": "Lessons",
   "school.part.homework": "Homework",
+  "school.part.marked": "More tests in the timetable",
   "school.part.tests": "Tests",
   "school.part.holidays": "Holidays",
   "school.part.news": "News",

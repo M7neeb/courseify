@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readIcs } from './ics.ts';
 import { readExercises, readIservCalendar } from './iserv.ts';
-import { moodleFetch, moodleSite, moodleToken, readContents, readGrades, readMoodle } from './moodle.ts';
+import { moodleFetch, moodleSite, moodleToken, readContents, readGrades, readMoodle, readSubmission } from './moodle.ts';
 import { pageShape, shapeOf } from './parts.ts';
 import { plain, soundsLikeTest } from './text.ts';
 import { SchoolError } from './types.ts';
-import { joinLessons, oneTimeCode, readExams, readHomework, readRpcLessons, readUntisCode, readWeek } from './untis.ts';
+import { joinLessons, oneTimeCode, readExams, readHomework, readRpcLessons, readUntisCode, readWeek, readWeekTests, oneOff } from './untis.ts';
 
 test('the one-time code follows the standard (RFC 6238)', async () => {
   // The secret "12345678901234567890" of the RFC, written the way Untis writes a key.
@@ -164,4 +164,24 @@ test('the form of an unknown answer is told without anything that stands in it',
   assert.equal(shape, '{#:{mail:string},name:string,marks:[{value:number}],none:null}');
   const page = pageShape('<main id="content" class="page-content"><table class="table my-table"><tr><th>Aufgabe</th><th>max@schule.de</th></tr><tr><td>Geheim</td></tr></table></main>');
   assert.equal(page, 'main#content.page-content table.table.my-table th: Aufgabe');
+});
+
+test('tests the timetable knows of: marked ones and those a teacher wrote on the lesson', () => {
+  const p = (date: number, startTime: number, endTime: number, more: object) => ({ lessonId: 5, date, startTime, endTime, elements: [{ type: 3, id: 7 }, { type: 4, id: 1 }], ...more });
+  const raw = { data: { result: { data: { elements: week.data.result.data.elements, elementPeriods: { 42: [
+    p(20270112, 730, 815, { is: { exam: true }, exam: { name: 'KA 1' } }), p(20270112, 815, 900, { is: { exam: true }, exam: { name: 'KA 1' } }),
+    p(20270113, 730, 815, { periodText: 'Klausur Funktionen' }), p(20270114, 730, 815, { periodText: 'Klausurbesprechung' }), p(20270115, 730, 815, { periodText: 'Klausur', cellState: 'CANCEL' }), p(20270118, 730, 815, { periodText: 'Buch mitbringen' })
+  ] } } } } };
+  assert.deepEqual(readWeekTests(raw, 42), [
+    { id: 'untis-t5-20270112', kind: 'test', subject: 'Mathematik', text: 'KA 1', due: '2027-01-12', detail: '07:30–09:00, B12' },
+    { id: 'untis-t5-20270113', kind: 'test', subject: 'Mathematik', text: 'Klausur Funktionen', due: '2027-01-13', detail: '07:30–08:15, B12' }
+  ]);
+  const label = [1, 2, 3].map((n) => ({ id: `${n}`, kind: 'test' as const, subject: 'M', text: 'Klausurkurs', due: `2027-01-0${n}` }));
+  assert.deepEqual(oneOff([...label, { id: '4', kind: 'test', subject: 'M', text: 'Klausur 1', due: '2027-01-04' }]).map((x) => x.id), ['4']);
+});
+
+test('Moodle says what was handed in and what it was worth', () => {
+  assert.deepEqual(readSubmission({ lastattempt: { submission: { status: 'submitted' }, graded: true }, feedback: { gradefordisplay: '<i title="-10.00"></i>70.50&nbsp;/&nbsp;100.00' } }), { done: true, mark: '70.5 / 100' });
+  assert.deepEqual(readSubmission({ lastattempt: { teamsubmission: { status: 'submitted' } }, feedback: { gradefordisplay: '-' } }), { done: true, mark: '' });
+  assert.deepEqual(readSubmission({ lastattempt: { submission: { status: 'new' } } }), { done: false, mark: '' });
 });

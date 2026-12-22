@@ -3,9 +3,10 @@
 // nothing is stored or logged. Moodle answers the app directly and never comes through here.
 
 import { feedEntries, formFields, readExercise, readExercises, readIservCalendar, readMails, readNotices } from '../../src/core/school/iserv.ts';
-import { pageShape, Parts, shapeOf } from '../../src/core/school/parts.ts';
+import { NotThere, pageShape, Parts, shapeOf } from '../../src/core/school/parts.ts';
+import { subjectKey } from '../../src/core/subjects.ts';
 import { SchoolError, type SchoolData, type SchoolEvent, type SchoolProblem, type SchoolTask } from '../../src/core/school/types.ts';
-import { isUntisServer, joinLessons, readAbsences, readDayNews, readExams, readHolidays, readHomework, readMaster, readMessages, readRpcLessons, readSchools, readWeek } from '../../src/core/school/untis.ts';
+import { isUntisServer, joinLessons, oneOff, readAbsences, readDayNews, readExams, readHolidays, readHomework, readMaster, readMessages, readRpcLessons, readSchools, readWeek, readWeekTests } from '../../src/core/school/untis.ts';
 
 const ORIGINS = ['https://m7neeb.github.io', 'http://localhost:5173', 'http://localhost:4173'];
 const MAX_BODY = 4_000;
@@ -83,10 +84,10 @@ class Visit {
     }
     throw new SchoolError('unreachable');
   }
-  /** An answer that should be data. Null when it isn't there for this account; the text itself when it is no data. */
+  /** An answer that should be data; the text itself when it is none. */
   async part(address: string, headers?: Record<string, string>): Promise<unknown> {
     const { body, status } = await this.open(address, { headers });
-    if (status >= 400) return null;
+    if (status >= 400) throw new NotThere(String(status));
     try {
       return JSON.parse(body);
     } catch {
@@ -168,12 +169,26 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const range = `startDate=${plain(input.from)}&endDate=${plain(input.to)}`;
   // Schools switch single parts off; what is there still counts.
   const quiet = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
+  /** The first of several ways to ask that gives an answer; their codes when none does. */
+  const firstOf = async (ways: (() => Promise<unknown>)[], good: (raw: unknown) => boolean): Promise<unknown> => {
+    const codes: string[] = [];
+    let answer: unknown = null;
+    for (const way of ways) {
+      const raw = await way().catch((e: unknown) => (codes.push(e instanceof NotThere ? e.message : 'x'), null));
+      if (raw !== null && good(raw)) return raw;
+      answer ??= raw;
+    }
+    if (answer === null) throw new NotThere(codes.join(' '));
+    return answer;
+  };
   const call = (method: string, params: unknown) => visit.json(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc(method, params) });
   const master = readMaster(answer);
   const parts = new Parts();
 
   // Last week for looking back, and six ahead: that reaches over any holidays.
   const weeks = [-7, 0, 7, 14, 21, 28, 35, 42].map((n) => later(today, n));
+  // The timetable marks tests as well, also at schools that keep the list of exams to themselves.
+  let marked: SchoolTask[] = [];
   const lessons = parts.take(
     'timetable',
     async () => {
@@ -187,19 +202,17 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
     ({ weeks: all, old }) => {
       if (old) return joinLessons(readRpcLessons(old));
       const read = all.map((w) => readWeek(w, personId, master.teachers));
+      marked = oneOff(all.flatMap((w) => readWeekTests(w, personId, master.teachers)));
       return read.some((w) => w !== null) ? joinLessons(read.flatMap((w) => w ?? [])) : null;
     },
     ({ weeks: all }) => shapeOf(all[0], 7)
   );
   const homework = parts.take('homework', () => visit.part(`${base}/api/homeworks/lessons?${range}`), (raw) => (Array.isArray(obj(obj(raw).data).homeworks) ? readHomework(raw) : null));
   // Marks are only there where the school shows them to pupils; asking for them must not cost the dates.
+  const exams = `${base}/api/exams?${range}`;
   const tests = parts.take(
     'tests',
-    async () => {
-      const ask = (marks: boolean) => quiet(visit.part(`${base}/api/exams?${range}&studentId=${personId}&klasseId=-1&withGrades=${marks}`));
-      const first = await ask(true);
-      return readExams(first).length > 0 ? first : ((await ask(false)) ?? first);
-    },
+    () => firstOf([`${exams}&klasseId=-1&withGrades=true`, `${exams}&withGrades=true`, `${exams}&klasseId=-1&withGrades=false`, `${exams}&studentId=${personId}&klasseId=-1&withGrades=true`].map((address) => () => visit.part(address)), (raw) => readExams(raw).length > 0),
     (raw) => (Array.isArray(obj(obj(raw).data).exams) ? readExams(raw) : null)
   );
   const holidays = parts.take('holidays', async () => (master.holidays.length > 0 ? master.holidays : quiet(call('getHolidays', {})).then((h) => (Array.isArray(obj(h).result) ? readHolidays(obj(h).result) : null))), (h: SchoolEvent[]) => h);
@@ -229,7 +242,14 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const absences = parts.take('absences', () => visit.part(`${base}/api/classreg/absences/students?startDate=${year}&endDate=${plain(today)}&studentId=${personId}&excuseStatusId=-1`), readAbsences);
   const [l, h, t, f, n, m, a] = await Promise.all([lessons, homework, tests, holidays, news, messages, absences]);
   await quiet(visit.open(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc('logout', {}) }));
-  return { lessons: l, tasks: [...h, ...t], events: f, news: [...n, ...m], absences: a, parts: parts.list };
+  const listed = new Set(t.map((x) => `${x.due} ${subjectKey(x.subject)}`));
+  const more = marked.filter((x) => !listed.has(`${x.due} ${subjectKey(x.subject)}`));
+  if (marked.length > 0) parts.list.push({ part: 'marked', state: 'ok', n: more.length });
+  // Untis hands out the holidays of every school year it knows.
+  const near = f.filter((x) => (x.end ?? x.day) >= later(today, -60) && x.day <= later(today, 400));
+  const own = parts.list.find((x) => x.part === 'holidays');
+  if (own) own.n = near.length;
+  return { lessons: l, tasks: [...h, ...t, ...more], events: near, news: [...n, ...m], absences: a, parts: parts.list };
 }
 
 // ---------- IServ ----------
@@ -279,17 +299,50 @@ async function iservFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const span = `start=${from}&end=${input.to}`;
   const isLogin = (raw: unknown) => (typeof raw === 'string' && '_password' in formFields(raw) ? null : raw);
   const shape = (raw: unknown) => (typeof raw === 'string' ? pageShape(raw) : shapeOf(raw));
-  const calendar = parts.take('calendar', async () => isLogin(await visit.part(`${base}/calendar/feed/calendar-multi?${span}`)), feedEntries, shape);
+  const ajax = { Accept: 'application/json, text/javascript, */*', 'X-Requested-With': 'XMLHttpRequest' };
+  const [since, until] = [`${from}T00:00:00.000Z`, `${input.to}T00:00:00.000Z`].map(encodeURIComponent);
+  const codes: string[] = [];
+  /** Each calendar takes the days in one of two ways, depending on the version. */
+  const feed = async (address: string): Promise<unknown> => {
+    const and = address.includes('?') ? '&' : '?';
+    for (const days of [span, `start=${since}&end=${until}`]) {
+      const raw = await visit.part(`${address}${and}${days}`, ajax).then(isLogin, (e: unknown) => (codes.push(e instanceof NotThere ? e.message : 'x'), null));
+      if ((feedEntries(raw)?.length ?? 0) > 0) return raw;
+      if (raw !== null && days !== span) return raw;
+    }
+    return null;
+  };
+  const sources = quiet(visit.part(`${base}/calendar/api/eventsources`, ajax)).then((raw) => feedEntries(raw) ?? []);
+  const calendar = parts.take(
+    'calendar',
+    async () => {
+      const all = await feed(`${base}/calendar/feed/calendar-multi`);
+      if ((feedEntries(all)?.length ?? 0) > 0) return all;
+      // One by one, by the address each calendar gives for itself.
+      const own = (await sources).filter((x) => x.type !== 'plugin').flatMap((x) => (URL.canParse(text(x.url, 600), `${base}/`) ? [new URL(text(x.url, 600), `${base}/`)] : [])).filter((u) => u.origin === origin && u.pathname.startsWith('/iserv/calendar/')).slice(0, 12);
+      const each = (await Promise.all(own.map((u) => feed(u.href)))).filter((x) => x !== null);
+      if (each.length > 0) return each.flatMap((x) => feedEntries(x) ?? []);
+      const next = all ?? (await visit.part(`${base}/calendar/api/upcoming?includeSubscriptions=true&limit=100`, ajax).then(isLogin, (e: unknown) => (codes.push(e instanceof NotThere ? e.message : 'x'), null)));
+      if (next === null) throw new NotThere(`${codes.join(' ')} own ${own.length}`);
+      return next;
+    },
+    feedEntries,
+    shape
+  );
   // Holidays, exam plans and the like are calendars of their own.
-  const extra = quiet(visit.part(`${base}/calendar/api/eventsources`)).then(async (raw) => {
-    const plugins = (feedEntries(raw) ?? []).filter((x) => x.type === 'plugin' && /^[\w-]{1,60}$/.test(text(x.id))).slice(0, 8);
+  const extra = sources.then(async (list) => {
+    const plugins = list.filter((x) => x.type === 'plugin' && /^[\w-]{1,60}$/.test(text(x.id))).slice(0, 10);
     if (plugins.length === 0) return [];
-    return parts.take(
+    const found = await parts.take(
       'calendars',
-      async () => (await Promise.all(plugins.map((x) => quiet(visit.part(`${base}/calendar/feed/plugin?plugin=${text(x.id)}&start=${input.from}T00:00:00&end=${input.to}T00:00:00`))))).filter((x) => x !== null),
+      async () => (await Promise.all(plugins.map((x) => feed(`${base}/calendar/feed/plugin?plugin=${text(x.id)}`)))).filter((x) => x !== null),
       (feeds) => (feeds.length > 0 && feeds.every((x) => feedEntries(x) === null) ? null : feeds.flatMap((x) => feedEntries(x) ?? [])),
       (feeds) => shape(feeds[0])
     );
+    const own = parts.list.find((x) => x.part === 'calendars');
+    // The names of IServ's own parts ("holiday", "exam"), the same at every school.
+    if (own && own.n === 0) own.shape = plugins.map((x) => text(x.id)).join(' ');
+    return found;
   });
   const notices = parts.take('notices', async () => isLogin(await visit.part(`${base}/user/api/notifications`)), (raw) => readNotices(raw, origin), shape);
   const mails = parts.take(

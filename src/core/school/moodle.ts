@@ -1,7 +1,7 @@
 // Moodle lets its own phone app in with a token and answers any web page, so the app asks the
 // school's Moodle directly. The password is used once, for the token, and not kept.
 
-import { Parts } from './parts.ts';
+import { NotThere, Parts } from './parts.ts';
 import { dayOf, plain, soundsLikeTest, timeOf } from './text.ts';
 import { SchoolError, type CourseItem, type SchoolCourse, type SchoolData, type SchoolEvent, type SchoolNews, type SchoolTask } from './types.ts';
 
@@ -133,10 +133,18 @@ export function readGrades(raw: unknown): { course: string; by: Map<number, stri
 const cmid = (link: string): number => Number(/[?&]id=(\d+)/.exec(link)?.[1] ?? 0);
 
 /** mod_assign_get_assignments: the ones with a day the calendar leaves out, and what each is about. */
-export function readAssignments(raw: unknown): { cm: number; course: string; name: string; due: number; about: string }[] | null {
+export function readAssignments(raw: unknown): { id: number; cm: number; course: string; name: string; due: number; about: string }[] | null {
   const courses = field(raw, 'courses');
   if (!Array.isArray(courses)) return null;
-  return list(courses).flatMap((c) => list(c.assignments).flatMap((a) => (plain(a.name) ? [{ cm: Number(a.cmid), course: plain(c.shortname || c.fullname, 60), name: plain(a.name, 160), due: Number(a.duedate) || 0, about: plain(a.intro, 600) }] : [])));
+  return list(courses).flatMap((c) => list(c.assignments).flatMap((a) => (plain(a.name) ? [{ id: Number(a.id), cm: Number(a.cmid), course: plain(c.shortname || c.fullname, 60), name: plain(a.name, 160), due: Number(a.duedate) || 0, about: plain(a.intro, 600) }] : [])));
+}
+
+/** mod_assign_get_submission_status: whether it was handed in, and the mark it got. */
+export function readSubmission(raw: unknown): { done: boolean; mark: string } {
+  const attempt = field(raw, 'lastattempt');
+  const sent = [field(field(attempt, 'submission'), 'status'), field(field(attempt, 'teamsubmission'), 'status')].includes('submitted');
+  const shown = plain(field(field(raw, 'feedback'), 'gradefordisplay'), 40).replace(/([.,]\d*?)0+(?=\D|$)/g, '$1').replace(/[.,](?=\s|$)/g, '');
+  return { done: sent || field(attempt, 'graded') === true, mark: /^-?$/.test(shown) ? '' : shown };
 }
 
 /** message_popup_get_popup_notifications */
@@ -167,6 +175,8 @@ async function each<T, R>(items: readonly T[], run: (item: T) => Promise<R>, at 
 }
 
 const ROOMS = 40;
+/** Asked one by one, so only the ones that matter now: the latest and those still to come. */
+const SUBMISSIONS = 60;
 
 export async function moodleFetch(login: MoodleLogin, now: Date, go: Fetch = fetch): Promise<SchoolData> {
   const site = await call(go, login, 'core_webservice_get_site_info', {});
@@ -181,6 +191,11 @@ export async function moodleFetch(login: MoodleLogin, now: Date, go: Fetch = fet
     });
     return field(answer, 'errorcode') ? null : answer;
   };
+  const must = async (fn: string, fields: Record<string, string>): Promise<unknown> => {
+    const answer = await ask(fn, fields);
+    if (answer === null) throw new NotThere(can.size > 0 && !can.has(fn) ? 'not offered' : 'refused');
+    return answer;
+  };
   const parts = new Parts();
 
   const month = (n: number) => {
@@ -194,22 +209,33 @@ export async function moodleFetch(login: MoodleLogin, now: Date, go: Fetch = fet
   const dated = readMoodle(...days, due);
   parts.list.push({ part: 'calendar', state: 'ok', n: dated.tasks.length + dated.events.length });
 
-  const rooms = (await parts.take('courses', () => ask('core_enrol_get_users_courses', { userid: me }), (raw) => (Array.isArray(raw) ? list(raw) : null))).filter((c) => c.hidden !== true && c.visible !== 0 && c.visible !== false).slice(0, ROOMS);
+  const rooms = (await parts.take('courses', () => must('core_enrol_get_users_courses', { userid: me }), (raw) => (Array.isArray(raw) ? list(raw) : null))).filter((c) => c.hidden !== true && c.visible !== 0 && c.visible !== false).slice(0, ROOMS);
   let forums: number[] = [];
+  let reports = 0;
   const read = await each(rooms, async (c): Promise<SchoolCourse> => {
     const id = String(c.id);
     const [contents, report] = await Promise.all([ask('core_course_get_contents', { courseid: id }), ask('gradereport_user_get_grade_items', { courseid: id, userid: me })]);
     const inside = readContents(contents) ?? { items: [], news: [] };
     forums = [...forums, ...inside.news];
+    if (report) reports += 1;
     const marks = readGrades(report);
     return { id: `moodle-c${id}`, name: plain(c.fullname || c.shortname, 120), link: `${login.site}/course/view.php?id=${id}`, ...(marks.course ? { mark: marks.course } : {}), items: inside.items.map((x) => (marks.by.has(cmid(x.link)) ? { ...x, mark: marks.by.get(cmid(x.link))! } : x)) };
   });
   parts.list.push({ part: 'materials', state: 'ok', n: read.reduce((n, c) => n + c.items.length, 0) });
-  parts.list.push({ part: 'marks', state: 'ok', n: read.reduce((n, c) => n + c.items.filter((x) => x.mark).length, 0) });
 
   const ids = Object.fromEntries(rooms.map((c, i) => [`courseids[${i}]`, String(c.id)]));
-  const assignments = rooms.length === 0 ? [] : await parts.take('assignments', () => ask('mod_assign_get_assignments', ids), readAssignments);
-  const news = await parts.take('notices', () => ask('message_popup_get_popup_notifications', { useridto: me, newestfirst: '1', limit: '25', offset: '0' }), readPopups);
+  const assignments = rooms.length === 0 ? [] : await parts.take('assignments', () => must('mod_assign_get_assignments', ids), readAssignments);
+  const latest = [...assignments].filter((a) => a.id > 0).sort((a, b) => (b.due || 1e12) - (a.due || 1e12)).slice(0, SUBMISSIONS);
+  const states = new Map((await each(latest, async (a) => [a.cm, await ask('mod_assign_get_submission_status', { assignid: String(a.id) })] as const, 6)).flatMap(([cm, raw]) => (raw ? [[cm, readSubmission(raw)] as const] : [])));
+  for (const c of read) {
+    c.items = c.items.map((x) => {
+      const s = x.kind === 'task' ? states.get(cmid(x.link)) : undefined;
+      return s ? { ...x, ...(s.done ? { done: true } : {}), ...(s.mark && !x.mark ? { mark: s.mark } : {}) } : x;
+    });
+  }
+  const marks = read.reduce((n, c) => n + c.items.filter((x) => x.mark).length + (c.mark ? 1 : 0), 0);
+  parts.list.push({ part: 'marks', state: 'ok', n: marks, ...(marks === 0 ? { shape: `reports ${reports} submissions ${states.size} sent ${[...states.values()].filter((x) => x.done).length}` } : {}) });
+  const news = await parts.take('notices', () => must('message_popup_get_popup_notifications', { useridto: me, newestfirst: '1', limit: '25', offset: '0' }), readPopups);
   const posts = await parts.take(
     'news',
     async () => {
@@ -231,12 +257,17 @@ export async function moodleFetch(login: MoodleLogin, now: Date, go: Fetch = fet
   const from = Number(since);
   const extra = assignments.filter((a) => a.due > from && !seen.has(a.cm)).map((a): SchoolTask => {
     const at = new Date(a.due * 1000 - 60_000);
-    const done = read.some((c) => c.items.some((x) => x.done && cmid(x.link) === a.cm));
+    const done = states.get(a.cm)?.done || read.some((c) => c.items.some((x) => x.done && cmid(x.link) === a.cm));
     return { id: `moodle-a${a.cm}`, kind: soundsLikeTest(a.name) ? 'test' : 'homework', subject: a.course, text: a.name, due: dayOf(at), link: `${login.site}/mod/assign/view.php?id=${a.cm}`, ...(a.about ? { detail: a.about } : {}), ...(done ? { done: true } : {}) };
+  });
+  const known = dated.tasks.map((x): SchoolTask => {
+    const cm = cmid(x.link ?? '');
+    const more = x.detail ? '' : about.get(cm);
+    return { ...x, ...(more ? { detail: more } : {}), ...(states.get(cm)?.done ? { done: true } : {}) };
   });
   return {
     lessons: [],
-    tasks: [...dated.tasks.map((x) => { const more = x.detail ? '' : about.get(cmid(x.link ?? '')); return more ? { ...x, detail: more } : x; }), ...extra],
+    tasks: [...known, ...extra],
     events: dated.events,
     courses: read,
     news: [...news, ...posts],

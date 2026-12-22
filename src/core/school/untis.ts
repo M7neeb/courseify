@@ -4,7 +4,7 @@
 // six-digit code from it that is good for half a minute, so that code is all the relay sees.
 
 import type { SchoolAbsence, SchoolEvent, SchoolLesson, SchoolNews, SchoolTask } from './types.ts';
-import { plain } from './text.ts';
+import { plain, soundsLikeTest } from './text.ts';
 
 export interface UntisLogin {
   /** "schoolname.webuntis.com" */
@@ -120,6 +120,37 @@ export function readWeek(raw: unknown, personId: number, teachers: ReadonlyMap<s
     const note = [plain(p.substText, 120), plain(p.periodText, 120), plain(p.periodInfo, 200)].filter((x, i, all) => x && x !== subject && all.indexOf(x) === i).join('. ');
     return [{ day, start, end, subject, ...(short && short !== subject ? { short } : {}), ...(teacher ? { teacher } : {}), room: list(p.elements).filter((e) => e.type === 4).map((e) => str(named.get(`4:${e.id}`)?.name)).filter(Boolean).join(', '), ...(cancelled ? { state: 'cancelled' as const } : changed ? { state: 'changed' as const } : {}), ...(note ? { note } : {}) }];
   });
+}
+
+/** Not a test itself, though the word is in there. */
+const AROUND = /(rückgabe|besprechung|berichtigung|verbesserung|korrektur|vorbereitung|wiederholung|review|preparation)/i;
+
+/** Tests the timetable knows of: marked as an exam, or named in what the teacher wrote about the lesson. */
+export function readWeekTests(raw: unknown, personId: number, teachers: ReadonlyMap<string, string> = new Map()): SchoolTask[] {
+  const data = obj(obj(obj(obj(raw).data).result).data);
+  const out = new Map<string, SchoolTask>();
+  for (const p of list(obj(data.elementPeriods)[String(personId)])) {
+    const said = [plain(obj(p.exam).name, 120), plain(p.periodText, 160), plain(p.periodInfo, 160), plain(p.substText, 120)].filter(Boolean);
+    const named = said.find((x) => soundsLikeTest(x) && !AROUND.test(x));
+    const isExam = obj(p.is).exam === true || p.cellState === 'EXAM';
+    if ((!isExam && !named) || obj(p.is).cancelled === true || p.cellState === 'CANCEL') continue;
+    // The period itself says the rest: its subject, time, room and teacher.
+    const [l] = readWeek({ data: { result: { data: { elements: data.elements, elementPeriods: { [personId]: [{ ...p, substText: '', periodText: '', periodInfo: '' }] } } } } }, personId, teachers) ?? [];
+    if (!l) continue;
+    const id = `untis-t${p.lessonId ?? p.id}-${p.date}`;
+    const text = named ?? said[0] ?? '';
+    // Two periods in a row are one test.
+    const before = out.get(id);
+    const start = before?.detail?.slice(0, 5) ?? l.start;
+    out.set(id, { id, kind: 'test', subject: l.subject, text: text === l.subject ? '' : text, due: l.day, detail: [`${start}–${l.end}`, l.room, l.teacher ?? ''].filter(Boolean).join(', ') });
+  }
+  return [...out.values()];
+}
+
+/** What stands on a lesson week after week ("Klausurkurs") is its name and no test. */
+export function oneOff(tests: readonly SchoolTask[]): SchoolTask[] {
+  const times = (x: SchoolTask) => tests.filter((y) => y.subject === x.subject && y.text === x.text).length;
+  return tests.filter((x) => !x.text || times(x) < 3);
 }
 
 /** The older answer to getTimetable, which schools without the web timetable still give. */

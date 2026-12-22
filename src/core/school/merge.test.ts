@@ -114,3 +114,9 @@ test('letters and absences stay on the device, the rest may travel', () => {
   assert.deepEqual(readPrivate(null), { news: [], absences: [], parts: [] });
   assert.ok(!JSON.stringify(readShared({ a: { at: TODAY, data } })).includes('news'));
 });
+
+test('a test found in the timetable first is not taken again from the list of exams', () => {
+  const first = takeTasks([], [hw('untis-t5-20270110', { kind: 'test', subject: 'Mathe', text: 'KA 1', due: '2027-01-10' })], [], 'untis', {}, TODAY, now);
+  assert.equal(takeTasks(first, [hw('untis-e9', { kind: 'test', subject: 'Mathematik', text: 'Klausur', due: '2027-01-10' })], [], 'untis', {}, TODAY, now).length, 1);
+  assert.equal(takeTasks(first, [hw('untis-e9', { kind: 'test', subject: 'Deutsch', text: 'Klausur', due: '2027-01-10' })], [], 'untis', {}, TODAY, now).length, 2);
+});

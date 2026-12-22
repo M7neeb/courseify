@@ -26,16 +26,23 @@ export function pageShape(html: string): string {
 }
 
 /** The order they are shown in, whichever answer came first. */
-export const PART_ORDER = ['timetable', 'homework', 'exercises', 'assignments', 'tests', 'calendar', 'calendars', 'holidays', 'courses', 'materials', 'marks', 'absences', 'news', 'messages', 'notices', 'mail'];
+export const PART_ORDER = ['timetable', 'homework', 'exercises', 'assignments', 'tests', 'marked', 'calendar', 'calendars', 'holidays', 'courses', 'materials', 'marks', 'absences', 'news', 'messages', 'notices', 'mail'];
 export const inOrder = (parts: readonly SchoolPart[]): SchoolPart[] => [...parts].sort((a, b) => PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part));
+
+/** "Not there", with the server's own reason: a status or an error code. */
+export class NotThere extends Error {}
 
 export class Parts {
   readonly list: SchoolPart[] = [];
   /** `load` gives null for "not there"; `read` gives null for "not a form I know". */
   async take<R, T>(part: string, load: () => Promise<R | null>, read: (raw: R) => T[] | null, shape: (raw: R) => string = shapeOf): Promise<T[]> {
-    const raw = await load().catch(() => null);
+    let why = '';
+    const raw = await load().catch((e: unknown) => {
+      if (e instanceof NotThere) why = e.message;
+      return null;
+    });
     const found = raw === null ? null : read(raw);
-    this.list.push(raw === null ? { part, state: 'off', n: 0 } : found ? { part, state: 'ok', n: found.length } : { part, state: 'odd', n: 0, shape: shape(raw).slice(0, 900) });
+    this.list.push(raw === null ? { part, state: 'off', n: 0, ...(why ? { shape: why.slice(0, 200) } : {}) } : found ? { part, state: 'ok', n: found.length } : { part, state: 'odd', n: 0, shape: shape(raw).slice(0, 900) });
     return found ?? [];
   }
 }

@@ -91,7 +91,7 @@ export interface SchoolPart {
   /** Read; not there for this account; or there, but not in a form this app knows. */
   state: 'ok' | 'off' | 'odd';
   n: number;
-  /** For "odd": what the answer was built like. Names of fields only, never what is in them. */
+  /** What the answer was built like, or why there was none. Names of fields and codes only, never what is in them. */
   shape?: string;
 }
 

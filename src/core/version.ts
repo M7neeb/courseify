@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.71.0';
+export const VERSION = '1.71.1';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,13 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.71.1',
+    date: '2026-12-22',
+    changes: [
+      'School apps: tests from Untis are looked for in more ways, also in the timetable itself. IServ calendars are read one by one where the school has no common one. Only this and next year\'s holidays come in. Moodle assignments show whether you handed them in and the mark you got.'
+    ]
+  },
   {
     version: '1.71.0',
     date: '2026-12-22',

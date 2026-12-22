@@ -141,3 +141,38 @@ test('only the app may ask, only so often, and errors give nothing away', async 
   const down = await handle(new Request('https://school.test/link', { method: 'POST', headers: { Origin: APP }, body: '{"url":"https://schule.de/x"}' }), {}, (async () => { throw new TypeError('secret detail'); }) as unknown as typeof fetch);
   assert.deepEqual([down.status, await down.json()], [502, { error: 'unreachable' }]);
 });
+
+test('Untis: exams are asked for in several ways, the timetable helps out, and only near holidays come along', async () => {
+  const server = (closed: boolean) => (seen: Seen) => {
+    const { url, body } = seen;
+    if (body.includes('getUserData2017')) return { body: { result: { userData: { elemType: 'STUDENT', elemId: 42 }, masterData: { holidays: [2019, 2026, 2040].map((y) => ({ id: y, longName: 'Ferien', startDate: `${y}-12-23`, endDate: `${y}-12-31` })) } } }, headers: [['Set-Cookie', 'JSESSIONID=abc']] as [string, string][] };
+    if (url.pathname.endsWith('/exams')) return closed || url.searchParams.has('klasseId') ? { status: 403, body: 'no' } : { body: { data: { exams: [{ id: 3, examDate: 20270110, startTime: 800, endTime: 900, subject: 'Mathematik', name: 'KA 1' }] } } };
+    if (url.pathname.endsWith('/weekly/data')) return { body: { data: { result: { data: { elements: [{ type: 3, id: 7, longName: 'Mathematik' }], elementPeriods: { 42: url.searchParams.get('date') === '2027-01-05' ? [{ lessonId: 1, date: 20270110, startTime: 800, endTime: 900, elements: [{ type: 3, id: 7 }], is: { exam: true } }] : [] } } } } } };
+    return { body: {} };
+  };
+  const open = (await relay(server(false)).call('/untis/fetch', untis)).body;
+  assert.deepEqual(open.tasks.map((x: any) => x.id), ['untis-e3']);
+  assert.deepEqual(open.events.map((x: any) => x.day), ['2026-12-23']);
+  const closed = (await relay(server(true)).call('/untis/fetch', untis)).body;
+  assert.deepEqual(closed.tasks.map((x: any) => x.id), ['untis-t1-20270110']);
+  const part = (name: string) => closed.parts.find((p: any) => p.part === name);
+  assert.deepEqual(part('tests'), { part: 'tests', state: 'off', n: 0, shape: '403 403 403 403' });
+  assert.deepEqual([part('marked').n, part('holidays').n], [1, 1]);
+});
+
+test('IServ: without the common feed each calendar is asked by its own address, never outside the school', async () => {
+  const asked: string[] = [];
+  const server = (seen: Seen) => {
+    asked.push(seen.url.href);
+    if (seen.url.pathname === '/iserv/calendar/feed/calendar-multi') return { status: 404 };
+    if (seen.url.pathname === '/iserv/calendar/api/eventsources') return { body: [{ id: '/max/home', type: 'cal', url: '/iserv/calendar/feed/calendar?cal=home' }, { id: 'x', type: 'cal', url: 'https://evil.example/iserv/calendar/feed' }, { id: 'holiday', type: 'plugin' }] };
+    // This version wants the full time.
+    if (seen.url.pathname === '/iserv/calendar/feed/calendar') return { body: seen.url.searchParams.get('start')!.includes('T') ? [{ id: 'a', title: 'Elternabend', start: '2027-01-12T19:00:00+01:00' }] : [] };
+    if (seen.url.pathname === '/iserv/calendar/feed/plugin') return { body: [] };
+    return iservServer(seen);
+  };
+  const { body } = await relay(server).call('/iserv/fetch', { server: 'schule.de', user: 'max', password: 'right', from: '2026-12-15', to: '2027-03-01' });
+  assert.deepEqual(body.events.map((e: any) => e.title), ['Elternabend']);
+  assert.ok(asked.every((x) => x.startsWith('https://schule.de/')));
+  assert.equal(body.parts.find((p: any) => p.part === 'calendars').shape, 'holiday');
+});
