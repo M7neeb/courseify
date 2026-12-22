@@ -1142,3 +1142,56 @@ html:root[data-area='games'][data-area] {
 @media (prefers-reduced-motion: reduce) { .cf-duel-side { transition: none; } }
 .cf-duel-verdict { margin: 0; font-weight: 800; color: var(--g-bad); }
 .cf-duel-verdict.r { color: var(--g-go); }
+
+/* ---------- the shelf ---------- */
+/* Every game is a tile with its picture on its own ground. The whole tile starts it: the button lies
+   over all of it, and the one extra link (Daily Sudoku) lies above that. */
+.cf-arcade-cards, .cf-study-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cf-arcade-card { position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; border-radius: 10px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+.cf-arcade-card:hover { background: var(--g-raised); transform: translateY(-2px); }
+.cf-arcade-card:active { transform: translateY(1px); }
+.cf-arcade-card:has(.btn.primary:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cf-arcade-card-art, .cf-arcade-card-wide .cf-arcade-card-art { height: auto; }
+.cf-arcade-card-art { width: 100%; padding: 18px 0; background: var(--ground, #3a4530); }
+.cf-arcade-card-art svg, .cf-arcade-card-wide .cf-arcade-card-art svg { width: 104px; height: 104px; margin: 0 auto; }
+.cf-arcade-card-text { flex: 1; padding: 12px 14px 18px; }
+.cf-arcade-card-text h2 { font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.cf-arcade-card-text p { font-size: 0.88rem; line-height: 1.35; }
+.cf-arcade-card .btn.primary { position: absolute; inset: 0; z-index: 1; min-height: 0; border-radius: inherit; opacity: 0; }
+.cf-arcade-card-actions { padding: 0 14px 16px; }
+.cf-arcade-card-actions .btn:not(.primary) { position: relative; z-index: 2; min-height: 2.5rem; padding-inline: 8px; font-size: 0.88rem; }
+.cf-card-wait { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 5px; background: var(--g-go); color: #152209; font-size: 0.78rem; font-weight: 800; }
+[data-testid='card-minesweeper'] { --ground: #46543a; }
+[data-testid='card-sudoku'] { --ground: #3d5a73; }
+[data-testid='card-2048'] { --ground: #6b4f2a; }
+[data-testid='card-five'] { --ground: #2f4f4a; }
+[data-testid='card-blocky'] { --ground: #6fa3c7; }
+[data-testid='card-course'] { --ground: #4a4066; }
+[data-testid='card-boss'] { --ground: #5e2f33; }
+[data-testid='card-duel'] { --ground: #30466b; }
+[data-testid='card-memory'] { --ground: #5b3d5a; }
+[data-testid='card-wordsearch'] { --ground: #3f5a45; }
+[data-testid='card-wordguess'] { --ground: #554a2c; }
+[data-testid='card-hangman'] { --ground: #4b4742; }
+.cf-arcade-card-wide { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: stretch; column-gap: 0; }
+.cf-arcade-card-wide .cf-arcade-card-art { display: grid; place-items: center; width: auto; }
+.cf-arcade-card-wide .cf-arcade-card-text { align-content: center; padding: 16px 20px 20px; }
+.cf-arcade-card-wide .cf-arcade-card-text h2 { font-size: 1.35rem; }
+.cf-study-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .cf-arcade-cards, .cf-arcade-cards:not(.cf-study-cards), .cf-study-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .cf-arcade-card { display: flex; align-items: stretch; }
+  .cf-arcade-card-art, .cf-arcade-card-wide .cf-arcade-card-art { width: 100%; height: auto; padding: 14px 0; }
+  .cf-arcade-card-art svg, .cf-arcade-card-wide .cf-arcade-card-art svg { width: 88px; height: 88px; }
+  .cf-arcade-card-wide { display: grid; grid-template-columns: 128px minmax(0, 1fr); }
+  .cf-arcade-card-actions { display: block; }
+  .cf-arcade-card-actions .btn:not(.primary) { width: 100%; }
+  .cf-game-card-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .cf-game-card-actions .btn:not(.primary) { padding-inline: 4px; font-size: 0.85rem; line-height: 1.15; }
+}
+@media (prefers-reduced-motion: reduce) { .cf-arcade-card, .cf-arcade-card:hover, .cf-arcade-card:active { transition: none; transform: none; } }
+@media (max-width: 560px) {
+  .cf-daily-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .cf-daily-card .btn { grid-column: 3; grid-row: 1; width: auto; }
+  .cf-daily-card .cf-daily-card-streak { grid-column: 2; }
+}

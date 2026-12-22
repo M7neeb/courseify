@@ -128,7 +128,8 @@
       <a class="cf-arcade-card-art" href="#/games/minesweeper" tabindex="-1" aria-hidden="true">
         <svg viewBox="0 0 60 60"><g class="cf-art-mines">{#each [0, 1, 2, 3] as r (r)}{#each [0, 1, 2, 3] as c (c)}<rect x={4 + c * 13.5} y={4 + r * 13.5} width="12" height="12" rx="2" class:open={(r + c) % 3 !== 0 || r === 3} />{/each}{/each}<path class="cf-art-flag" d="M21 21V9l7 3.2-7 3.2" /><text x="10" y="56">1</text><text x="37" y="29">2</text></g></svg>
       </a>
-      <div class="cf-arcade-card-text">
+      {#if minesWaiting}<span class="cf-card-wait" aria-hidden="true">{t('arcade.continue')}</span>{/if}
+        <div class="cf-arcade-card-text">
         <h2 id="cf-card-mines">{t('mines.title')}</h2>
         <p>{minesBest && arc ? t('arcade.bestAt', { level: t('mines.level.' + minesBest), time: formatTime(arc.mines.best[minesBest]!) }) : t('mines.text')}</p>
       </div>
@@ -139,7 +140,8 @@
       <a class="cf-arcade-card-art" href="#/games/sudoku" tabindex="-1" aria-hidden="true">
         <svg viewBox="0 0 60 60"><g class="cf-art-sudoku"><rect x="4" y="4" width="52" height="52" rx="3" /><path d="M21.3 4v52M38.6 4v52M4 21.3h52M4 38.6h52" /><text x="8" y="18">5</text><text x="43" y="18">3</text><text x="26" y="35">9</text><text x="8" y="52">7</text><text x="43" y="52">1</text></g></svg>
       </a>
-      <div class="cf-arcade-card-text">
+      {#if arc?.sudoku.current}<span class="cf-card-wait" aria-hidden="true">{t('arcade.continue')}</span>{/if}
+        <div class="cf-arcade-card-text">
         <h2 id="cf-card-sudoku">{t('sudoku.title')}</h2>
         <p>{sudokuBest && arc ? t('arcade.bestAt', { level: t('sudoku.level.' + sudokuBest), time: formatTime(arc.sudoku.best[sudokuBest]!) }) : t('sudoku.text')}</p>
       </div>
@@ -153,7 +155,8 @@
       <a class="cf-arcade-card-art" href="#/games/2048" tabindex="-1" aria-hidden="true">
         <svg viewBox="0 0 60 60"><g class="cf-art-2048"><rect class="t2" x="4" y="4" width="24" height="24" rx="3" /><rect class="t8" x="32" y="4" width="24" height="24" rx="3" /><rect class="t64" x="4" y="32" width="24" height="24" rx="3" /><rect class="t2048" x="32" y="32" width="24" height="24" rx="3" /><text x="16" y="21">2</text><text x="44" y="21">8</text><text x="16" y="49">64</text><text x="44" y="48" class="small">2048</text></g></svg>
       </a>
-      <div class="cf-arcade-card-text">
+      {#if g2048Waiting}<span class="cf-card-wait" aria-hidden="true">{t('arcade.continue')}</span>{/if}
+        <div class="cf-arcade-card-text">
         <h2 id="cf-card-2048">{t('g2048.title')}</h2>
         <p>{arc?.g2048.best ? t('g2048.bestLine', { score: arc.g2048.best, tile: arc.g2048.bestTile }) : t('g2048.text')}</p>
       </div>
@@ -230,6 +233,7 @@
             <svg viewBox="0 0 60 60"><g class="cf-art-hangman"><path d="M8 54h30M16 54V7h26M16 17l10-10M42 7v8" /><circle cx="42" cy="21" r="6" /><path d="M42 27v14M42 31l-7 6M42 31l7 6" /><path class="line" d="M6 46h8M18 46h8M30 46h8" /></g></svg>
           {/if}
         </a>
+        {#if g.waiting}<span class="cf-card-wait" aria-hidden="true">{t('arcade.continue')}</span>{/if}
         <div class="cf-arcade-card-text">
           <h2 id={'cf-card-' + g.id}>{t(titleKey[g.id])}</h2>
           <p>{g.line}</p>
