@@ -94,12 +94,13 @@ function fold(line: string): string {
   return [...parts, part].join('\r\n');
 }
 
-/** Open tasks as whole-day events, with a reminder at 17:00 the day before. Null when there are none. */
-export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Task) => string, now: Date = new Date()): string | null {
+export const icsFile = (lines: readonly string[]): string => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courseify//Homework//EN', 'CALSCALE:GREGORIAN', ...lines, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+
+/** Open tasks as whole-day events, with a reminder at 17:00 the day before. */
+export function taskLines(tasks: readonly Task[], today: string, title: (task: Task) => string, now: Date = new Date()): string[] {
   const open = tasks.filter((t) => !t.done && t.due >= today).sort(byDue);
-  if (open.length === 0) return null;
   const alarm = (before: string, text: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text}`, `TRIGGER:-${before}`, 'END:VALARM'];
-  const events = open.flatMap((task) => {
+  return open.flatMap((task) => {
     const text = escapeText(title(task));
     return [
       'BEGIN:VEVENT',
@@ -115,7 +116,12 @@ export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Ta
       'END:VEVENT'
     ];
   });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courseify//Homework//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+}
+
+/** The open tasks as a calendar file, or null when there are none. */
+export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Task) => string, now: Date = new Date()): string | null {
+  const lines = taskLines(tasks, today, title, now);
+  return lines.length > 0 ? icsFile(lines) : null;
 }
 
 // ---------- reading and merging ----------

@@ -405,6 +405,31 @@ export interface Task {
   changedAt: string;
 }
 
+export type EventRepeat = 'week' | '2weeks' | 'month' | 'year';
+
+/** Something the learner put into the calendar. */
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  /** The first day, YYYY-MM-DD. */
+  date: string;
+  /** The last day, when it goes on for longer than one. */
+  end?: string;
+  /** HH:MM; none for a whole day. */
+  start?: string;
+  endTime?: string;
+  note?: string;
+  repeat?: EventRepeat;
+  /** The last day it can start again on. */
+  until?: string;
+  /** Start days that were deleted from an entry that repeats. */
+  skip?: string[];
+  /** No studying on these days. */
+  free?: boolean;
+  createdAt: string;
+  changedAt: string;
+}
+
 /** One lesson in the weekly timetable. */
 export interface ClassHour {
   id: string;
@@ -581,6 +606,9 @@ export interface Settings {
   habitTime: string;
   /** Weekdays (0 = Sunday) that never break the streak. */
   restDays: number[];
+  /** Minutes to study for tests on each weekday, Sunday first. */
+  studyTime: number[];
+  calendarView: 'month' | 'week';
   /** Reading font: the app font, or Atkinson Hyperlegible (designed for easy reading). */
   readingFont: 'default' | 'hyperlegible';
   /** Line spacing for lesson text. */
@@ -656,6 +684,8 @@ export interface Backup {
   tasks?: Task[];
   /** The weekly timetable. Optional: older backups have none. */
   timetable?: ClassHour[];
+  /** Calendar entries. Optional: older backups have none. */
+  events?: CalendarEvent[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -893,6 +923,7 @@ export type Route =
   | { name: 'grades' }
   | { name: 'homework'; plan?: string }
   | { name: 'timetable' }
+  | { name: 'calendar'; day?: string }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
   | { name: 'gallery'; id?: string }

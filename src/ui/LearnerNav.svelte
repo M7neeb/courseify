@@ -22,6 +22,7 @@
     {
       key: 'home.nav.school',
       links: [
+        { route: 'calendar', href: '#/calendar', icon: 'calendar', key: 'calendar.title' },
         { route: 'timetable', href: '#/timetable', icon: 'timetable', key: 'timetable.title' },
         { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },

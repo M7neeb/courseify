@@ -39,6 +39,7 @@ import './styles/my-cards.css';
 import './styles/resistor.css';
 import './styles/grades.css';
 import './styles/homework.css';
+import './styles/calendar.css';
 import './styles/focus.css';
 import './blocks/index.ts';
 import App from './App.svelte';

@@ -1,6 +1,7 @@
 // The way to a school test: the lessons, practice and trial tests of the units it covers, spread
 // over the days that are left. Worked out new each day from what was done before that day, so a
 // missed day moves on by itself and today's list stays the same while it is worked through.
+// studyPlan.ts puts the plans of several tests next to each other.
 
 import { dayKey } from './activity.ts';
 import { daysBetween, readiness } from './goals.ts';
@@ -15,7 +16,7 @@ const TRIAL_GAP = 7;
 /** Answers in a day that count as having practised a lesson. */
 const PRACTICE_ANSWERS = 3;
 
-export type PlanStep = { kind: 'learn' | 'practise'; lessonId: string; title: string; done: boolean } | { kind: 'trial'; done: boolean };
+export type PlanStep = { kind: 'learn' | 'practise'; lessonId: string; title: string; done: boolean; minutes: number } | { kind: 'trial'; done: boolean; minutes: number };
 
 export interface PlanDay {
   day: string;
@@ -29,6 +30,8 @@ export interface TestPlan {
   ready: number;
   lessonsDone: number;
   lessonsTotal: number;
+  /** Lessons that a nearer test has already put on its own list. */
+  shared: number;
   /** Today first, also when there is nothing to do; later days only when they have steps. */
   days: PlanDay[];
 }
@@ -55,6 +58,9 @@ interface LessonState {
   id: string;
   title: string;
   hasQuestions: boolean;
+  minutes: number;
+  /** The day a nearer test has it down for. */
+  ahead: string;
   learned: boolean;
   /** The last day it was worked on, before the day being planned. */
   last: string | null;
@@ -71,10 +77,29 @@ export interface PlanInput {
   mastery?: CourseMastery;
   /** Weekdays off, 0 for Sunday. */
   restDays?: readonly number[];
+  /** Single days off. */
+  freeDays?: ReadonlySet<string>;
+  /** Minutes each lesson takes; without it all count the same. */
+  minutesOf?: (lessonId: string) => number;
+  trialMinutes?: number;
+  /** Minutes left on a day next to everything else that is planned; without it every day is alike. */
+  room?: (day: string) => number;
+  /** What nearer tests in the same course have planned already. */
+  taken?: Taken;
 }
 
+export interface Taken {
+  /** Lesson id -> the day it will be learned. */
+  learn: ReadonlyMap<string, string>;
+  /** "day:lessonId" of everything that is learned or practised. */
+  days: ReadonlySet<string>;
+}
+
+/** Minutes to go over a lesson again. */
+export const PRACTISE_MINUTES = 8;
+
 /** Null when the units are gone or the test is over. */
-export function testPlan({ course, scope, due, today, progress, mastery, restDays = [] }: PlanInput): TestPlan | null {
+export function testPlan({ course, scope, due, today, progress, mastery, restDays = [], freeDays, minutesOf = () => 1, trialMinutes = 20, room: roomOn = () => 1, taken }: PlanInput): TestPlan | null {
   const part = testCourse(course, scope);
   const daysLeft = daysBetween(today, due);
   if (!part || daysLeft < 0) return null;
@@ -101,6 +126,8 @@ export function testPlan({ course, scope, due, today, progress, mastery, restDay
         id: l.id,
         title: l.title,
         hasQuestions: skills.has(l.id),
+        minutes: Math.max(1, minutesOf(l.id)),
+        ahead: completed.has(l.id) ? '' : (taken?.learn.get(l.id) ?? ''),
         learned: completed.has(l.id) && !doneToday.has(l.id),
         last: last || null,
         points: skillPoints(mastery, l.id, now),
@@ -113,11 +140,12 @@ export function testPlan({ course, scope, due, today, progress, mastery, restDay
     ready: readiness(part, progress, mastery, now),
     lessonsDone: lessons.filter((l) => completed.has(l.id)).length,
     lessonsTotal: lessons.length,
+    shared: lessons.filter((l) => l.ahead).length,
     days: []
   };
 
   const all = Array.from({ length: daysLeft }, (_, i) => dayAfter(today, i));
-  const working = all.filter((d) => !restDays.includes(new Date(`${d}T12:00:00`).getDay()));
+  const working = all.filter((d) => !freeDays?.has(d) && !restDays.includes(new Date(`${d}T12:00:00`).getDay()));
   const days = working.length > 0 ? working : all;
   const trialDays = (scope.trials ?? []).map((x) => dayOf(x.at));
   const trialToday = trialDays.includes(today);
@@ -127,28 +155,43 @@ export function testPlan({ course, scope, due, today, progress, mastery, restDay
     const isToday = day === today;
     const lastDay = index === days.length - 1;
     const steps: PlanStep[] = [];
+    for (const l of lessons) if (!l.learned && l.ahead && l.ahead < day) Object.assign(l, { learned: true, last: l.ahead, points: Math.max(l.points, MASTERY.points.familiar) });
+    const free = (l: LessonState) => !taken?.days.has(`${day}:${l.id}`);
     const known = lessons.filter((l) => l.learned && l.hasQuestions);
 
-    const open = lessons.filter((l) => !l.learned);
+    const open = lessons.filter((l) => !l.learned && !l.ahead);
     // The last day stays free of new lessons, and with more time so do the days before it.
     const learnDays = days.length >= 5 ? Math.ceil((days.length - 1) * 0.75) : Math.max(1, days.length - 1);
-    const quota = index < learnDays ? Math.ceil(open.length / (learnDays - index)) : 0;
     const finished = isToday ? open.filter((l) => doneToday.has(l.id)) : [];
-    const learn = [...finished, ...open.filter((l) => !finished.includes(l)).slice(0, Math.max(0, quota - finished.length))];
-    for (const l of learn) steps.push({ kind: 'learn', lessonId: l.id, title: l.title, done: isToday && doneToday.has(l.id) });
+    const learn = [...finished];
+    if (index < learnDays) {
+      // Each day takes its share of the minutes that are left, by how much room it has.
+      const rooms = days.slice(index, learnDays).map((d) => Math.max(0, roomOn(d)));
+      const sum = rooms.reduce((a, b) => a + b, 0);
+      const total = open.reduce((n, l) => n + l.minutes, 0);
+      const share = sum > 0 ? (total * rooms[0]!) / sum : total / rooms.length;
+      let minutes = learn.reduce((n, l) => n + l.minutes, 0);
+      for (const l of open) {
+        if (minutes >= share - 1e-9) break;
+        if (learn.includes(l)) continue;
+        learn.push(l);
+        minutes += l.minutes;
+      }
+    }
+    for (const l of learn) if (!isToday || free(l)) steps.push({ kind: 'learn', lessonId: l.id, title: l.title, done: isToday && doneToday.has(l.id), minutes: l.minutes });
 
-    const trialDue = skills.size > 0 && (lastDay || (open.length === 0 && index <= days.length - 4 && (!lastTrial || daysBetween(lastTrial, day) >= TRIAL_GAP)));
+    const trialDue = skills.size > 0 && (lastDay || (open.length === 0 && lessons.every((l) => l.learned) && index <= days.length - 4 && (!lastTrial || daysBetween(lastTrial, day) >= TRIAL_GAP)));
     const trial = trialDue || (isToday && trialToday);
 
     const room = Math.max(1, STEPS - learn.length - (trial ? 1 : 0));
-    const practised = isToday ? known.filter((l) => l.answersToday >= PRACTICE_ANSWERS).slice(0, room) : [];
+    const practised = isToday ? known.filter((l) => free(l) && l.answersToday >= PRACTICE_ANSWERS).slice(0, room) : [];
     const ripe = known
-      .filter((l) => (!isToday || l.answersToday < PRACTICE_ANSWERS) && (!l.last || daysBetween(l.last, day) >= gapFor(l.points)))
+      .filter((l) => free(l) && (!isToday || l.answersToday < PRACTICE_ANSWERS) && (!l.last || daysBetween(l.last, day) >= gapFor(l.points)))
       // One that was begun today keeps its place, although its points have moved.
       .sort((a, b) => (isToday ? Math.sign(b.answersToday) - Math.sign(a.answersToday) : 0) || a.points - b.points || (a.last ?? '').localeCompare(b.last ?? ''));
     const practise = [...practised, ...ripe.slice(0, room - practised.length)];
-    for (const l of practise) steps.push({ kind: 'practise', lessonId: l.id, title: l.title, done: practised.includes(l) });
-    if (trial) steps.push({ kind: 'trial', done: isToday && trialToday });
+    for (const l of practise) steps.push({ kind: 'practise', lessonId: l.id, title: l.title, done: practised.includes(l), minutes: PRACTISE_MINUTES });
+    if (trial) steps.push({ kind: 'trial', done: isToday && trialToday, minutes: trialMinutes });
 
     for (const l of learn) Object.assign(l, { learned: true, last: day, points: Math.max(l.points, MASTERY.points.familiar) });
     for (const l of practise) Object.assign(l, { last: day, points: raised(l.points) });
@@ -159,8 +202,8 @@ export function testPlan({ course, scope, due, today, progress, mastery, restDay
 
   // On a day off, or the day of the test, what was done anyway still shows.
   if (days[0] !== today) {
-    const extra = lessons.filter((l) => doneToday.has(l.id));
-    plan.days.push({ day: today, steps: extra.map((l) => ({ kind: 'learn', lessonId: l.id, title: l.title, done: true })) });
+    const extra = lessons.filter((l) => doneToday.has(l.id) && !taken?.days.has(`${today}:${l.id}`));
+    plan.days.push({ day: today, steps: extra.map((l) => ({ kind: 'learn', lessonId: l.id, title: l.title, done: true, minutes: l.minutes })) });
     for (const l of extra) Object.assign(l, { learned: true, last: today });
   }
   days.forEach((day, index) => {

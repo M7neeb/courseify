@@ -20,6 +20,7 @@
   import Review from './features/review/Review.svelte';
   import Focus from './features/focus/Focus.svelte';
   import Timetable from './features/timetable/Timetable.svelte';
+  import Calendar from './features/calendar/Calendar.svelte';
   import Homework from './features/homework/Homework.svelte';
   import TestPlan from './features/homework/TestPlan.svelte';
   import Grades from './features/grades/Grades.svelte';
@@ -289,6 +290,7 @@
               <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
               <a href="#/my-cards" onclick={closeProfileMenu}>{t('mycards.title')}</a>
               <a href="#/notes" onclick={closeProfileMenu}>{t('mynotes.title')}</a>
+              <a href="#/calendar" onclick={closeProfileMenu}>{t('calendar.title')}</a>
               <a href="#/timetable" onclick={closeProfileMenu}>{t('timetable.title')}</a>
               <a href="#/homework" onclick={closeProfileMenu}>{t('homework.title')}</a>
               <a href="#/grades" onclick={closeProfileMenu}>{t('grades.title')}</a>
@@ -382,6 +384,8 @@
           <Profile />
         {:else if route.name === 'focus'}
           <Focus />
+        {:else if route.name === 'calendar'}
+          <Calendar day={route.day} />
         {:else if route.name === 'timetable'}
           <Timetable />
         {:else if route.name === 'homework'}

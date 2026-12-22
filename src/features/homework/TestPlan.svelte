@@ -1,6 +1,7 @@
 <script lang="ts">
   // The way to one test, day by day.
   import { dayKey } from '../../core/activity.ts';
+  import { loadEvents } from '../../core/eventsStore.svelte.ts';
   import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { app, displayTitle, getCourse, updateCourseSettings } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -13,7 +14,9 @@
   let { id }: { id: string } = $props();
 
   let blocked = $state(false);
+  // The days off come from the calendar.
   void loadTasks().catch(() => (blocked = true));
+  void loadEvents().catch(() => {});
 
   const today = $derived(dayKey(new Date(clock.now)));
   const task = $derived(homework.tasks.find((x) => x.id === id && x.kind === 'test'));
@@ -77,7 +80,7 @@
           <PlanSteps steps={day.steps} courseId={found.course.id} taskId={task.id} />
         </section>
       {/each}
-      {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}
+      {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if found.plan.shared > 0}{' '}{t('testplan.shared', { n: found.plan.shared })}{/if}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}
     {/if}
 
     {#if trials.length > 0}

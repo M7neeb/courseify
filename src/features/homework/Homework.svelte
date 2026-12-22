@@ -10,7 +10,7 @@
   import TaskLine from '../../ui/homework/TaskLine.svelte';
   import { taskName } from '../../ui/homework/plan.ts';
   import { enterMark } from '../../ui/homework/tick.ts';
-  import TaskForm from './TaskForm.svelte';
+  import TaskForm from '../../ui/homework/TaskForm.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let blocked = $state(false);

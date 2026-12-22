@@ -1,0 +1,84 @@
+<script lang="ts">
+  // One day in full: tests, entries, school, homework and what to learn, with the forms to change them.
+  import type { EventOn } from '../../core/events.ts';
+  import type { Task } from '../../core/homework.ts';
+  import { app } from '../../core/state.svelte.ts';
+  import { minutesFor } from '../../core/studyPlan.ts';
+  import { dateText } from '../../ui/homework/days.ts';
+  import { taskName, whenText } from '../../ui/homework/plan.ts';
+  import PlanSteps from '../../ui/homework/PlanSteps.svelte';
+  import TaskLine from '../../ui/homework/TaskLine.svelte';
+  import { duration, eventTime, isEmpty, longDay, plannedName, type DayInfo } from '../../ui/calendar/day.ts';
+  import { t } from '../../i18n/i18n.ts';
+
+  let { info, today, onEvent, onTask }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void } = $props();
+  const now = $derived(info.day === today);
+  const past = $derived(info.day < today ? app.activity[info.day] : undefined);
+  const editLabel = (name: string) => t('mycards.editLabel', { card: name });
+</script>
+
+{#snippet row(time: string, text: string, note: string, edit?: () => void)}
+  <div class="cf-cal-row">
+    <span class="cf-cal-when">{time}</span>
+    <span class="cf-task-text"><span>{text}</span>{#if note}<span class="cf-muted cf-small">{note}</span>{/if}</span>
+    {#if edit}<span class="cf-grades-do"><button type="button" class="cf-link" aria-label={editLabel(text)} onclick={edit}>{t('mycards.edit')}</button></span>{/if}
+  </div>
+{/snippet}
+
+{#each info.tests as task (task.id)}
+  <div class="cf-cal-test" data-testid="calendar-test">
+    <TaskLine {task}>
+      <span class="cf-grades-do">
+        {#if task.study && !task.done}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
+        <button type="button" class="cf-link" aria-label={editLabel(taskName(task))} onclick={() => onTask(task)}>{t('mycards.edit')}</button>
+      </span>
+    </TaskLine>
+  </div>
+{/each}
+{#each info.exams as exam (exam.key)}
+  <div class="cf-cal-test"><p><strong>{t('calendar.exam')}: <a href="#/course/{encodeURIComponent(exam.course.id)}">{plannedName(exam)}</a></strong></p></div>
+{/each}
+
+{#if info.events.length > 0 || info.school.length > 0}
+  <ul>
+    {#each info.events.filter((x) => !eventTime(x, info.day)) as x (x.event.id)}
+      <li data-testid="calendar-event">{@render row(t('calendar.allDay'), x.event.title, [x.first === x.last ? '' : `${dateText(x.first)} – ${dateText(x.last)}`, x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), () => onEvent(x))}</li>
+    {/each}
+    {#each [...info.school.map((hour) => ({ at: hour.start, hour, x: null })), ...info.events.filter((x) => eventTime(x, info.day)).map((x) => ({ at: x.first === info.day ? (x.event.start ?? '') : '', x, hour: null }))].sort((a, b) => a.at.localeCompare(b.at)) as item (item.x?.event.id ?? item.hour?.id)}
+      {#if item.x}
+        {@const x = item.x}
+        <li data-testid="calendar-event">{@render row(eventTime(x, info.day), x.event.title, [x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), () => onEvent(x))}</li>
+      {:else if item.hour}
+        <li>{@render row(`${item.hour.start}–${item.hour.end}`, item.hour.subject, item.hour.room ? t('timetable.inRoom', { room: item.hour.room }) : '')}</li>
+      {/if}
+    {/each}
+  </ul>
+{/if}
+
+{#if info.homework.length > 0}
+  <section class="cf-cal-part" aria-labelledby="cal-homework">
+    <h3 id="cal-homework">{t('homework.title')}</h3>
+    <ul>
+      {#each info.homework as task (task.id)}
+        <li><TaskLine {task}><span class="cf-grades-do"><button type="button" class="cf-link" aria-label={editLabel(taskName(task))} onclick={() => onTask(task)}>{t('mycards.edit')}</button></span></TaskLine></li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
+{#if info.study.length > 0}
+  <section class="cf-cal-part" aria-labelledby="cal-study" data-testid="calendar-study">
+    <h3 id="cal-study">{t('calendar.toLearn')} <span>{t('calendar.about', { time: duration(info.minutes) })}</span></h3>
+    {#if info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day)) })}</p>{/if}
+    {#each info.study as s (s.planned.key)}
+      <div class="cf-cal-for">
+        <p><strong>{plannedName(s.planned)}</strong> <span class="cf-muted">{whenText(s.planned.due, info.day)}, {duration(s.minutes)}</span></p>
+        <PlanSteps steps={s.steps} courseId={s.planned.course.id} taskId={s.planned.task?.id} linked={now} />
+      </div>
+    {/each}
+  </section>
+{/if}
+
+{#if past && past.lessons + past.correct > 0}<p class="cf-muted">{t('calendar.past', { lessons: past.lessons, correct: past.correct })}</p>
+{:else if isEmpty(info)}<p class="cf-muted">{t('calendar.nothing')}</p>{/if}
+<span class="sr-only">{longDay(info.day)}</span>

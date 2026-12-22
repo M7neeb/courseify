@@ -10,13 +10,13 @@
   import { homework } from '../../core/homeworkStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { task, onSave, onCancel, onDelete }: { task?: NewTask; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
+  let { task, day, onSave, onCancel, onDelete }: { task?: NewTask; day?: string; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
 
   const uid = $props.id();
   void loadMarks().catch(() => {});
   void loadTimetable().catch(() => {});
   const tomorrow = () => dayAfter(dayKey(new Date()));
-  let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? tomorrow() })));
+  let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? tomorrow() })));
   let courseId = $state(untrack(() => task?.study?.courseId ?? ''));
   let units = $state<string[]>(untrack(() => [...(task?.study?.moduleIds ?? [])]));
   // A test planned with a course that is archived now keeps it.
@@ -26,7 +26,7 @@
   let textField = $state<HTMLInputElement>();
   const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
-  let picked = $state(untrack(() => task !== undefined));
+  let picked = $state(untrack(() => task !== undefined || day !== undefined));
   const next = $derived(nextLessonDay(timetable.hours, draft.subject, dayKey(new Date()), app.settings.schoolBack));
   function suggestDay() {
     if (!picked && draft.kind === 'homework') draft.due = next ?? tomorrow();

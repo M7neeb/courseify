@@ -120,5 +120,5 @@ test('units that are gone are left out; with none left there is no plan', () => 
 test('lessons without questions are learned but never practised, and need no trial test', () => {
   const reading = { id: 'c', title: 'C', modules: [{ id: 'a', title: 'a', lessons: [{ id: 'a1', title: 'Read', blocks: [{ id: 'b', type: 'text' }] }, { id: 'a2', title: 'Empty', blocks: [] }] }] } as unknown as Course;
   const p = plan({ course: reading, scope: { courseId: 'c', moduleIds: ['a'] } });
-  assert.deepEqual(p.days.flatMap((d) => d.steps), [{ kind: 'learn', lessonId: 'a1', title: 'Read', done: false }]);
+  assert.deepEqual(p.days.flatMap((d) => d.steps), [{ kind: 'learn', lessonId: 'a1', title: 'Read', done: false, minutes: 1 }]);
 });

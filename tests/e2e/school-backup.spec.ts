@@ -11,6 +11,12 @@ test('a backup file carries marks, homework, the timetable and own cards to a ne
   await page.getByLabel('What do you have to do?').fill('Page 43');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByTestId('task')).toHaveCount(1);
+  await page.goto('./#/calendar');
+  await page.getByRole('button', { name: 'Add a date' }).click();
+  await page.getByLabel('What is it?').fill('Class trip');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByTestId('calendar-event')).toBeVisible();
+
   await page.goto('./#/timetable');
   await page.getByRole('combobox', { name: 'Subject' }).fill('Physics');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -33,7 +39,7 @@ test('a backup file carries marks, homework, the timetable and own cards to a ne
   fresh.once('dialog', (d) => void d.accept());
   await fresh.getByRole('button', { name: 'Restore backup' }).click();
   await expect(fresh.getByRole('main').getByText('Backup restored.')).toBeVisible();
-  for (const [route, id, text] of [['grades', 'grade-subject', 'Maths'], ['homework', 'task', 'Page 43'], ['timetable', 'school-day', 'Physics'], ['my-cards', 'own-deck', 'General']] as const) {
+  for (const [route, id, text] of [['grades', 'grade-subject', 'Maths'], ['homework', 'task', 'Page 43'], ['timetable', 'school-day', 'Physics'], ['calendar', 'calendar-event', 'Class trip'], ['my-cards', 'own-deck', 'General']] as const) {
     await fresh.goto(`${base}#/${route}`);
     await fresh.reload();
     await expect(fresh.getByTestId(id)).toContainText(text);

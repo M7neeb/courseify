@@ -41,7 +41,8 @@ function empty(): SyncData {
     ownCards: [],
     marks: [],
     tasks: [],
-    timetable: []
+    timetable: [],
+    events: []
   };
 }
 
@@ -590,6 +591,22 @@ test('"How sure are you?" runs survive a sync file and a backup, and both device
   const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], iq: iq('a') }));
   assert.ok(backup.kind === 'backup');
   assert.deepEqual(syncDataFrom(asRestoredAt(backup.backup, NOW), {}).iq?.sure, [run('a')]);
+});
+
+test('calendar entries survive a sync file and a restored backup, and a deletion stays', () => {
+  const at = '2026-10-20T10:00:00.000Z';
+  const event = { id: 'e1', title: 'Training', date: '2026-10-22', start: '16:00', endTime: '17:30', repeat: 'week' as const, until: '2027-01-01', skip: ['2026-10-29'], free: true, createdAt: at, changedAt: at };
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ events: [event] }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(mergeSyncData(data({}), sync.file.data, NOW).events, [event]);
+  const deleted = data({ tombstones: { 'event:e1': '2026-10-21T10:00:00.000Z' } });
+  assert.deepEqual(mergeSyncData(deleted, sync.file.data, NOW).events, []);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], events: [event] }));
+  assert.ok(backup.kind === 'backup');
+  assert.deepEqual(backup.backup.events, [event]);
+  const restored = syncDataFrom(asRestoredAt(backup.backup, NOW), {});
+  assert.equal(mergeSyncData(restored, deleted, NOW).events.length, 1);
 });
 
 test('the timetable survives a sync file and a restored backup, and a deletion stays', () => {

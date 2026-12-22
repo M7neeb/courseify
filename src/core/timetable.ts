@@ -23,6 +23,8 @@ export function weekPlan(all: readonly ClassHour[]): { day: number; lessons: Cla
   return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, lessons: all.filter((l) => l.day === day).sort(byTime) })).filter((d) => d.lessons.length > 0);
 }
 
+export const lessonsOn = (all: readonly ClassHour[], day: string): ClassHour[] => all.filter((l) => l.day === weekday(day)).sort(byTime);
+
 /** `back` is the first day after the holidays, or empty. */
 const firstDay = (day: string, back: string) => (back > day ? back : day);
 
@@ -41,7 +43,7 @@ export function schoolDay(all: readonly ClassHour[], now: Date, back = ''): { da
   const from = firstDay(today, back);
   for (let i = 0; i <= 7; i++) {
     const date = dayAfter(from, i);
-    const lessons = all.filter((l) => l.day === weekday(date)).sort(byTime);
+    const lessons = lessonsOn(all, date);
     if (lessons.length > 0 && (date > today || lessons.some((l) => l.end > time))) return { date, lessons };
   }
   return null;

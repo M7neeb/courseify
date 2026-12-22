@@ -46,6 +46,8 @@ export function defaultSettings(): Settings {
     habitCue: '',
     habitTime: '',
     restDays: [],
+    studyTime: [45, 45, 45, 45, 45, 45, 45],
+    calendarView: 'month',
     readingFont: 'default',
     lineSpacing: 'normal',
     layout: 'standard',
@@ -128,6 +130,8 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.habitCue === 'string') out.habitCue = s.habitCue.slice(0, 80);
   if (typeof s.habitTime === 'string' && (s.habitTime === '' || /^([01]?\d|2[0-3]):[0-5]\d$/.test(s.habitTime))) out.habitTime = s.habitTime;
   if (Array.isArray(s.restDays)) out.restDays = [...new Set(s.restDays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort().slice(0, 6);
+  if (s.calendarView === 'month' || s.calendarView === 'week') out.calendarView = s.calendarView;
+  if (Array.isArray(s.studyTime) && s.studyTime.length === 7) out.studyTime = s.studyTime.map((n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(300, Math.max(0, Math.round(n))) : 45));
   if (typeof s.dailyGoal === 'number' && [0, 30, 50, 100, 200].includes(s.dailyGoal)) out.dailyGoal = s.dailyGoal;
   if (s.readingFont === 'default' || s.readingFont === 'hyperlegible') out.readingFont = s.readingFont;
   if (s.lineSpacing === 'normal' || s.lineSpacing === 'relaxed' || s.lineSpacing === 'loose') out.lineSpacing = s.lineSpacing;

@@ -15,6 +15,8 @@ test('profile, motion, and backup reminder preferences are safely normalized', (
   const s = mergeSettings({ profileName: 'Ada', profileColor: '#aabbcc', reduceMotion: true, backupReminderDismissed: true, schoolBack: '2027-01-07' });
   assert.equal(s.schoolBack, '2027-01-07');
   assert.equal(mergeSettings({ schoolBack: 'soon' }).schoolBack, '');
+  assert.deepEqual(mergeSettings({ studyTime: [0, 30, 'x', 999, -5, 60, 45] as unknown as number[] }).studyTime, [0, 30, 45, 300, 0, 60, 45]);
+  assert.deepEqual(mergeSettings({ studyTime: [1] }).studyTime, [45, 45, 45, 45, 45, 45, 45]);
   assert.equal(s.profileName, 'Ada');
   assert.equal(s.profileColor, '#aabbcc');
   assert.equal(s.reduceMotion, true);

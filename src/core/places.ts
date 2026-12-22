@@ -50,6 +50,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/library', key: 'home.nav.library' },
   { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
+  { href: '#/calendar', key: 'calendar.title', words: 'calendar dates events appointments month week plan study time kalender termine monat woche lernplan lernzeit' },
   { href: '#/timetable', key: 'timetable.title', words: 'timetable schedule lessons school week stundenplan schule woche fächer' },
   { href: '#/homework', key: 'homework.title', words: 'homework tasks to do todo exam test due study plan lernplan hausaufgaben aufgaben arbeit klausur klassenarbeit' },
   { href: '#/grades', key: 'grades.title', words: 'marks average school noten durchschnitt schule zeugnis' },
