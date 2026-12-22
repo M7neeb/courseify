@@ -78,3 +78,18 @@ test('a finished test leads to its mark, with subject, topic and day filled in',
   await page.goto('./#/grades');
   await expect(page.getByRole('button', { name: 'New mark' })).toBeVisible();
 });
+
+test('a message that follows right after another one can still be tapped', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 15));
+  await page.goto('./#/homework');
+  await add(page, 'Page 43', 'Maths', '2026-12-15');
+  await add(page, 'Page 44', 'Maths', '2026-12-15');
+  // The second message comes up while the first one is still fading out.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('.toast-close')!.click();
+    setTimeout(() => document.querySelector<HTMLElement>('[data-testid="task"] input')!.click(), 40);
+  });
+  await page.getByRole('button', { name: 'Undo' }).click({ timeout: 4000 });
+  await expect(page.getByTestId('task')).toHaveCount(2);
+  await expect(page.getByText('Finished (1)')).toHaveCount(0);
+});

@@ -4,7 +4,7 @@
   import { dayKey } from '../../core/activity.ts';
   import { grades, loadMarks } from '../../core/gradesStore.svelte.ts';
   import { dayAfter, type NewTask } from '../../core/homework.ts';
-  import { app } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle, getCourse } from '../../core/state.svelte.ts';
   import { nextLessonDay } from '../../core/timetable.ts';
   import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { homework } from '../../core/homeworkStore.svelte.ts';
@@ -17,6 +17,12 @@
   void loadTimetable().catch(() => {});
   const tomorrow = () => dayAfter(dayKey(new Date()));
   let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? tomorrow() })));
+  let courseId = $state(untrack(() => task?.study?.courseId ?? ''));
+  let units = $state<string[]>(untrack(() => [...(task?.study?.moduleIds ?? [])]));
+  // A test planned with a course that is archived now keeps it.
+  const courses = $derived([...activeCourses(), ...[getCourse(courseId)].flatMap((c) => (c && app.meta[c.id]?.archived ? [c] : []))].filter((c) => c.modules.length > 0));
+  const course = $derived(courses.find((c) => c.id === courseId));
+  const allUnits = $derived(!!course && course.modules.every((m) => units.includes(m.id)));
   let textField = $state<HTMLInputElement>();
   const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
@@ -30,9 +36,13 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (!ready) return;
-    await onSave({ ...draft });
+    // The course may only be missing for now (in the trash): what was picked stays.
+    const study = courseId && units.length > 0 ? { courseId, moduleIds: $state.snapshot(units) } : undefined;
+    await onSave({ ...draft, ...(study ? { study } : {}) });
     if (task) return;
     draft.text = '';
+    units = [];
+    courseId = '';
     picked = false;
     textField?.focus();
   }
@@ -50,6 +60,22 @@
   <datalist id="{uid}-subjects">{#each subjects as s (s)}<option value={s}></option>{/each}</datalist>
   <label class="cf-field"><span>{t(draft.kind === 'test' ? 'homework.on' : 'homework.due')}</span><input type="date" required bind:value={draft.due} oninput={() => (picked = true)} /></label>
   {#if draft.kind === 'homework' && next && next === draft.due}<p class="cf-gradeform-wide cf-muted cf-small">{t('homework.nextLesson', { subject: draft.subject.trim() })}</p>{/if}
+  {#if draft.kind === 'test' && courses.length > 0}
+    <label class="cf-field cf-gradeform-wide"><span>{t('testplan.pickCourse')}</span>
+      <select bind:value={courseId} onchange={() => (units = [])}>
+        <option value="">{t('testplan.noCourse')}</option>
+        {#each courses as c (c.id)}<option value={c.id}>{displayTitle(c)}</option>{/each}
+      </select>
+    </label>
+    {#if course}
+      <fieldset class="cf-gradeform-wide cf-task-units">
+        <legend>{t('testplan.pickUnits')}</legend>
+        {#if course.modules.length > 1}<label class="check"><input type="checkbox" checked={allUnits} onchange={(e) => (units = e.currentTarget.checked ? course.modules.map((m) => m.id) : [])} />{t('testplan.allUnits')}</label>{/if}
+        {#each course.modules as m (m.id)}<label class="check"><input type="checkbox" value={m.id} bind:group={units} />{m.title}</label>{/each}
+      </fieldset>
+    {/if}
+    <p class="cf-gradeform-wide cf-muted cf-small">{t(course && units.length === 0 ? 'testplan.pickHint' : 'testplan.hint')}</p>
+  {/if}
   <div class="cf-actions cf-gradeform-wide">
     <button type="submit" class="cf-btn cf-btn-primary" disabled={!ready}>{task ? t('common.save') : t('homework.add')}</button>
     {#if onCancel}<button type="button" class="cf-btn cf-btn-ghost" onclick={onCancel}>{t('common.cancel')}</button>{/if}

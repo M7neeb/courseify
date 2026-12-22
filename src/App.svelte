@@ -21,6 +21,7 @@
   import Focus from './features/focus/Focus.svelte';
   import Timetable from './features/timetable/Timetable.svelte';
   import Homework from './features/homework/Homework.svelte';
+  import TestPlan from './features/homework/TestPlan.svelte';
   import Grades from './features/grades/Grades.svelte';
   import MyCards from './features/my-cards/MyCards.svelte';
   import Notes from './features/notes/Notes.svelte';
@@ -233,6 +234,12 @@
     drawerOpen = false;
     document.querySelector<HTMLElement>('.cf-menu-btn')?.focus({ preventScroll: true });
   }
+
+  // A new message can take over the box while the last one is leaving, and leaving boxes let taps through.
+  let toastBox = $state<HTMLElement>();
+  $effect(() => {
+    if (app.toast && toastBox) toastBox.style.pointerEvents = '';
+  });
 </script>
 
 <svelte:window onkeydown={onKeydown} />
@@ -352,7 +359,7 @@
   {:else if route.name === 'challenge'}
     <main class="cf-page cf-page-narrow"><Challenge courseId={route.courseId} /></main>
   {:else if route.name === 'exam'}
-    <main class="cf-page cf-page-narrow"><MockExam courseId={route.courseId} /></main>
+    <main class="cf-page cf-page-narrow">{#key route.taskId}<MockExam courseId={route.courseId} taskId={route.taskId} />{/key}</main>
   {:else}
     <div class="cf-page cf-with-nav">
       <LearnerNav />
@@ -378,7 +385,7 @@
         {:else if route.name === 'timetable'}
           <Timetable />
         {:else if route.name === 'homework'}
-          <Homework />
+          {#if route.plan}{#key route.plan}<TestPlan id={route.plan} />{/key}{:else}<Homework />{/if}
         {:else if route.name === 'grades'}
           <Grades />
         {:else if route.name === 'mycards'}
@@ -424,7 +431,7 @@
 {/if}
 
 {#if app.toast}
-  <div class="toast" role="status" out:sink={{ duration: motionMs(200) }}>
+  <div class="toast" role="status" bind:this={toastBox} out:sink={{ duration: motionMs(200) }}>
     <span>{app.toast.message}</span>
     {#if app.toast.actionLabel}
       <button type="button" class="toast-action" onclick={runToastAction}>{app.toast.actionLabel}</button>

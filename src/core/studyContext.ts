@@ -37,6 +37,8 @@ export interface StudyOptions {
   freshRun?: boolean;
   /** A timed mock exam: when it ends (ms since 1970). No hints, no feedback until the end. */
   examDeadline?: number;
+  /** Called once when the mock exam is handed in. */
+  onExamDone?: (right: number, total: number) => void;
 }
 
 export function studyContext(courseId: string, item: StudyItem, options: StudyOptions = {}): BlockContext {
@@ -125,6 +127,7 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
     getModuleMasteryPercent: (mid) => unitMasteryFor(courseId, mid),
     onSetContinue: options.onSetContinue,
     freshRun: options.freshRun === true,
+    onExamDone: options.onExamDone,
     ...(options.examDeadline ? { examDeadline: options.examDeadline } : {})
   };
 }

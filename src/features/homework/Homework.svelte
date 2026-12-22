@@ -4,10 +4,11 @@
   import { addTask, editTask, groupTasks, tasksIcs, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
   import { bringBackTask, changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { downloadFile } from '../../core/download.ts';
-  import { showToast } from '../../core/state.svelte.ts';
+  import { navigate, showToast } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dateText, dayName } from '../../ui/homework/days.ts';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
+  import { taskName } from '../../ui/homework/plan.ts';
   import { enterMark } from '../../ui/homework/tick.ts';
   import TaskForm from './TaskForm.svelte';
   import { t } from '../../i18n/i18n.ts';
@@ -24,8 +25,15 @@
   async function add(task: NewTask) {
     // First, or the form closes with the first task and forgets the subject.
     adding = true;
-    await changeTasks((all) => addTask(all, task));
-    showToast(t('homework.added', { day: dayName(task.due, today) }));
+    let id = '';
+    await changeTasks((all) => {
+      const next = addTask(all, task);
+      id = next.at(-1)?.id ?? '';
+      return next;
+    });
+    const text = t('homework.added', { day: dayName(task.due, today) });
+    if (id && task.study) showToast(text, { actionLabel: t('testplan.open'), onAction: () => navigate({ name: 'homework', plan: id }) });
+    else showToast(text);
   }
   async function save(id: string, task: NewTask) {
     await changeTasks((all) => editTask(all, id, task));
@@ -53,6 +61,7 @@
     {:else}
       <TaskLine {task} {when}>
         <span class="cf-grades-do">
+          {#if task.study && !task.done}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
           {#if task.done && task.kind === 'test'}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
           {:else}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)}>{t('mycards.edit')}</button>{/if}
         </span>

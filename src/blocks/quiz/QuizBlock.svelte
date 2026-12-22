@@ -73,6 +73,12 @@
   $effect(() => {
     if (exam && secondsLeft === 0 && !finished) untrack(() => handIn());
   });
+  let handedIn = false;
+  $effect(() => {
+    if (!exam || !finished || handedIn) return;
+    handedIn = true;
+    untrack(() => ctx.onExamDone?.(solvedFirstTry, active.length));
+  });
   const hintsAllowed = $derived(ctx.allowHints !== false);
   function needsRecall(q: Question): boolean {
     return ctx.recallFirst === true && !pretest && (q.kind === 'multiple-choice' || q.kind === 'multi-select') && revealed[q.id] !== true;

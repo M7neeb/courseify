@@ -18,6 +18,6 @@
 .cf-grades-value { flex: none; min-width: 2.6rem; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .cf-grades-what { flex: 1 1 9rem; min-width: 0; display: grid; overflow-wrap: anywhere; }
 .cf-grades-do { flex: none; margin-left: auto; display: flex; gap: var(--space-3); }
-.cf-grades-do .cf-link { min-height: 2.75rem; }
+.cf-grades-do .cf-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .cf-grades-next > summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
 .cf-grades-next[open] { padding-bottom: var(--space-3); }

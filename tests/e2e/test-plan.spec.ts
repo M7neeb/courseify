@@ -1,0 +1,132 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const question = (id: string) => ({ id, kind: 'multiple-choice', prompt: `Question ${id}`, options: ['Right', 'Wrong'], answer: 0, hint: 'h', explanation: 'e' });
+const lesson = (id: string) => ({ id, title: `Lesson ${id}`, blocks: [{ id: `${id}-t`, type: 'text', markdown: 'Read this.' }, { id: `${id}-q`, type: 'quiz', questions: [1, 2, 3, 4].map((n) => question(`${id}-${n}`)) }] });
+const course = {
+  schemaVersion: 2, kind: 'course', id: 'physics-10', title: 'Physics 10', description: 'd', subject: 'Physics', language: 'en', version: '1.0',
+  modules: ['a', 'b', 'c'].map((m) => ({ id: m, title: `Unit ${m.toUpperCase()}`, lessons: [1, 2].map((n) => lesson(`${m}${n}`)) }))
+};
+
+async function start(page: Page) {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 15));
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(course)) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported “Physics 10”.')).toBeVisible();
+}
+
+async function addTest(page: Page, units: string[], day = '2026-12-28') {
+  await page.goto('./#/homework');
+  await page.getByRole('radio', { name: 'Test' }).check();
+  await page.getByLabel('What is it about?', { exact: false }).fill('Circuits');
+  await page.getByRole('combobox', { name: 'Subject' }).fill('Physics');
+  await page.getByLabel('On', { exact: true }).fill(day);
+  await page.getByLabel('Learn for it from a course').selectOption('Physics 10');
+  await expect(page.getByText('Tick at least one unit')).toBeVisible();
+  for (const unit of units) await page.getByRole('checkbox', { name: unit }).check();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+}
+
+const steps = (page: Page, region: string | RegExp) => page.getByRole('region', { name: region }).getByTestId('plan-step');
+
+test('a test with units gets a plan: the lesson is ticked on Home and in the plan, and tomorrow moves on', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page);
+  await addTest(page, ['Unit A', 'Unit B']);
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Physics: Circuits');
+  await expect(page.getByText('0 of 4 lessons done')).toBeVisible();
+  await expect(steps(page, 'Today')).toHaveCount(1);
+  await expect(page.getByText('Lesson c1')).toHaveCount(0);
+  // The day before the test has the mock exam.
+  await expect(steps(page, 'Sun 27 Dec').filter({ hasText: 'Mock exam' })).toHaveCount(1);
+
+  await page.goto('./#/home');
+  const home = page.getByRole('region', { name: 'Today for Physics: Circuits' });
+  await expect(home).toContainText('Test in 6 days');
+  await home.getByRole('link', { name: 'Lesson a1' }).click();
+  await page.getByRole('button', { name: 'Mark done and continue' }).click();
+  await page.goto('./#/home');
+  await expect(home.getByTestId('plan-step')).toHaveCount(1);
+  await expect(home).toContainText('All done for today.');
+  await page.reload();
+  await expect(home).toContainText('All done for today.');
+
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 15));
+  await page.reload();
+  await expect(home.getByRole('link', { name: 'Lesson a2' })).toBeVisible();
+  await expect(home.getByRole('link', { name: 'Lesson a1' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the mock exam asks only about the units of the test and its result stays in the plan', async ({ page }) => {
+  await start(page);
+  await addTest(page, ['Unit B'], '2026-12-23');
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await steps(page, 'Today').getByRole('link', { name: 'Mock exam' }).click();
+  await expect(page.getByText('Questions from the units of your test')).toBeVisible();
+  await page.getByRole('radio', { name: '8 questions' }).check();
+  await page.getByRole('button', { name: 'Start the exam' }).click();
+  for (let i = 0; i < 8; i++) {
+    await expect(page.locator('.quiz-progress')).toContainText(`Question ${i + 1} of 8`);
+    await expect(page.locator('.question')).toContainText(/Question b[12]-/);
+    await page.locator('.options .option').filter({ hasText: i < 6 ? 'Right' : 'Wrong' }).click();
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+  }
+  await expect(page.locator('.exam-grade')).toHaveText('Grade 3');
+  await page.getByRole('button', { name: 'Back to the plan' }).click();
+  await expect(page.getByTestId('trial')).toHaveText(/6 of 8 right.*75%/);
+  await expect(steps(page, 'Today').filter({ hasText: 'Mock exam' })).toContainText('done');
+  await page.reload();
+  await expect(page.getByTestId('trial')).toHaveCount(1);
+  // Changing the day of the test keeps the result.
+  await page.getByRole('link', { name: 'All homework' }).click();
+  await page.getByRole('button', { name: 'Edit Circuits' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Unit B' })).toBeChecked();
+  await page.locator('form').last().getByLabel('On', { exact: true }).fill('2026-12-29');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Plan for Physics: Circuits' }).click();
+  await expect(page.getByTestId('trial')).toHaveCount(1);
+});
+
+test('a locked unit can be opened from the plan', async ({ page }) => {
+  await start(page);
+  await addTest(page, ['Unit C']);
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await page.getByRole('button', { name: 'Unlock this course' }).click();
+  await expect(page.getByRole('button', { name: 'Unlock this course' })).toHaveCount(0);
+  await steps(page, 'Today').getByRole('link', { name: 'Lesson c1' }).click();
+  await expect(page.getByText('Read this.')).toBeVisible();
+});
+
+test('without its course, or after its day, the plan says so', async ({ page }) => {
+  await start(page);
+  await addTest(page, ['Unit A']);
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await expect(steps(page, 'Today')).toHaveCount(1);
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 8));
+  await page.reload();
+  await expect(page.getByText('Good luck!')).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 8));
+  await page.reload();
+  await expect(page.getByText('This test is over.')).toBeVisible();
+  await page.goto('./#/home');
+  await expect(page.getByRole('region', { name: /Today for/ })).toHaveCount(0);
+  await page.goto('./#/homework/plan/nothing');
+  await expect(page.getByRole('heading', { name: 'Test not found' })).toBeVisible();
+});
+
+test('the plan and the form fit a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await start(page);
+  await addTest(page, ['All units']);
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(await sideways()).toBe(false);
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await expect(steps(page, 'Today').first()).toBeVisible();
+  expect(await sideways()).toBe(false);
+  await page.goto('./#/home');
+  await expect(page.getByRole('region', { name: /Today for/ })).toBeVisible();
+  expect(await sideways()).toBe(false);
+});

@@ -28,3 +28,24 @@
 .cf-timetable-time { flex: none; width: 3.2rem; display: grid; line-height: 1.3; font-variant-numeric: tabular-nums; font-weight: 700; }
 .cf-timetable-time > span:last-child { color: var(--muted); font-weight: 400; }
 .cf-coming-school { margin: 0; padding: var(--space-1) 0; overflow-wrap: anywhere; }
+
+/* Plan for a test */
+.cf-task-units { display: grid; gap: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.cf-task-units legend { padding: 0; font-weight: 700; }
+.cf-task-units .check { min-height: 2.75rem; overflow-wrap: anywhere; }
+.cf-steps { margin: 0; padding: 0; list-style: none; }
+.cf-steps li { display: flex; align-items: center; gap: var(--space-3); min-height: 2.75rem; padding: var(--space-1) 0; }
+.cf-step-mark { flex: none; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border: 1px solid var(--muted); border-radius: 50%; }
+.cf-steps .done .cf-step-mark { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.cf-step-text { min-width: 0; display: grid; overflow-wrap: anywhere; line-height: 1.35; }
+.cf-steps a { padding: 0.15rem 0; }
+.cf-steps .done a { color: var(--muted); }
+.cf-testplan-back { margin: 0; }
+.cf-testplan-back a, .cf-study-today p a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.cf-testplan-ready { display: grid; gap: var(--space-2); max-width: 44rem; }
+.cf-testplan-ready p, .cf-testplan-locked p { margin: 0; }
+.cf-testplan-note { max-width: 44rem; margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.cf-testplan-locked { display: grid; justify-items: start; gap: var(--space-3); max-width: 44rem; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
+.cf-testplan .cf-homework-day > p { margin: var(--space-1) 0 0; }
+.cf-trials li { display: flex; gap: var(--space-4); min-height: 2.5rem; align-items: center; font-variant-numeric: tabular-nums; }
+.cf-trials li > span:first-child { min-width: 7rem; }

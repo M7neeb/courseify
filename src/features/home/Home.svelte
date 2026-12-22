@@ -24,6 +24,7 @@
   import { dueCards, examBoost, reviewedToday, todayQueue, type ExamFocus } from '../../core/srs.ts';
   import type { Course, Module } from '../../core/types.ts';
   import ComingUp from '../../ui/homework/ComingUp.svelte';
+  import StudyToday from '../../ui/homework/StudyToday.svelte';
   import LearnerNav from '../../ui/LearnerNav.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
@@ -290,6 +291,7 @@
     {#if !shows(layout, 'streakBar')}
       <p class="cf-simple-greeting">{t(greeting.key, greeting.vars)}{#if stats.streak > 0}<span class="cf-simple-streak"><NavIcon name="flame" size={18} />{t('home.simpleStreak', { n: stats.streak })}</span>{/if}</p>
     {/if}
+    <StudyToday />
     <ComingUp />
     <div class="cf-section-head">
       <h1>{t('home.myCourses')}</h1>

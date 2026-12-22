@@ -3,6 +3,10 @@
   // until the end, then a score, a grade and every mistake with its explanation.
   import { untrack } from 'svelte';
   import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
+  import { addTrial } from '../../core/homework.ts';
+  import { changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import { testCourse } from '../../core/testPlan.ts';
+  import { taskName } from '../../ui/homework/plan.ts';
   import { buildMockExam, EXAM_SIZES, examMinutes } from '../../core/exercise.ts';
   import { courseSkills } from '../../core/mastery.ts';
   import { entryModuleId } from '../../core/home.ts';
@@ -13,17 +17,23 @@
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { courseId }: { courseId: string } = $props();
+  let { courseId, taskId }: { courseId: string; taskId?: string } = $props();
+
+  // For a school test, only the units it covers.
+  let waiting = $state(untrack(() => taskId !== undefined));
+  if (untrack(() => taskId)) void loadTasks().catch(() => {}).finally(() => (waiting = false));
+  const task = $derived(taskId ? homework.tasks.find((x) => x.id === taskId && x.study?.courseId === courseId) : undefined);
 
   const course = $derived(getCourse(courseId));
-  const pool = $derived(course ? courseSkills(course).filter((s) => s.lessonId !== null).reduce((n, s) => n + s.questionIds.length, 0) : 0);
+  const part = $derived(course && task?.study ? (testCourse(course, task.study) ?? course) : course);
+  const pool = $derived(part ? courseSkills(part).filter((s) => s.lessonId !== null).reduce((n, s) => n + s.questionIds.length, 0) : 0);
   const sizes = $derived(EXAM_SIZES.filter((n, i) => i === 0 || n <= pool));
   let size = $state<number>(EXAM_SIZES[1]);
   let seed = $state(Math.floor(Math.random() * 2 ** 31));
   let deadline = $state<number | null>(null);
 
   const questions = $derived.by<Question[]>(() => {
-    const c = course;
+    const c = part;
     const n = Math.min(size, Math.max(1, pool));
     const s = seed;
     if (!c) return [];
@@ -34,10 +44,20 @@
 
   const ctx = $derived.by<BlockContext | undefined>(() => {
     if (!course || deadline === null) return undefined;
-    return studyContext(courseId, { lessonId: 'exam', itemKind: 'test', moduleId: null }, { inTest: true, onSetContinue: backToCourse, freshRun: true, examDeadline: deadline });
+    return studyContext(courseId, { lessonId: 'exam', itemKind: 'test', moduleId: null }, { inTest: true, onSetContinue: backToCourse, freshRun: true, examDeadline: deadline, onExamDone: keepResult });
   });
 
+  function keepResult(right: number, total: number) {
+    const id = task?.id;
+    if (id && total > 0) void changeTasks((all) => addTrial(all, id, right, total)).catch(() => {});
+  }
+
   function backToCourse() {
+    if (task) {
+      navigate({ name: 'homework', plan: task.id });
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const c = course;
     if (!c) {
       navigate({ name: 'home' });
@@ -71,7 +91,7 @@
     <nav class="cf-breadcrumb" aria-label={t('unit.breadcrumb')}>
       <a href="#/home" aria-label={t('unit.home')}><NavIcon name="home" size={16} /></a>
       <span aria-hidden="true">•</span>
-      <button type="button" class="cf-link" onclick={backToCourse}>{displayTitle(course)}</button>
+      <button type="button" class="cf-link" onclick={backToCourse}>{task ? taskName(task) : displayTitle(course)}</button>
     </nav>
 
     <header class="cf-exercise-head">
@@ -82,14 +102,16 @@
       </div>
     </header>
 
-    {#if questions.length === 0}
+    {#if waiting}
+      <p role="status">{t('app.loading')}</p>
+    {:else if questions.length === 0}
       <div class="cf-card">
         <p>{t('challenge.empty')}</p>
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={backToCourse}>{t('challenge.back')}</button>
+        <button type="button" class="cf-btn cf-btn-secondary" onclick={backToCourse}>{t(task ? 'testplan.back' : 'challenge.back')}</button>
       </div>
     {:else if deadline === null}
       <div class="cf-card cf-challenge-intro">
-        <p>{t('exam.intro')}</p>
+        <p>{t(task ? 'testplan.trialIntro' : 'exam.intro')}</p>
         <fieldset class="cf-exam-size">
           <legend>{t('exam.length')}</legend>
           {#each sizes as n (n)}
@@ -103,7 +125,7 @@
         </ul>
         <div class="cf-actions">
           <button type="button" class="cf-btn cf-btn-primary" onclick={start}>{t('exam.start')}</button>
-          <button type="button" class="cf-btn cf-btn-ghost" onclick={backToCourse}>{t('challenge.back')}</button>
+          <button type="button" class="cf-btn cf-btn-ghost" onclick={backToCourse}>{t(task ? 'testplan.back' : 'challenge.back')}</button>
         </div>
       </div>
     {:else if ctx}
@@ -113,7 +135,7 @@
       {/key}
       <div class="cf-actions">
         <button type="button" class="cf-btn cf-btn-secondary" onclick={again}>{t('exam.again')}</button>
-        <button type="button" class="cf-btn cf-btn-ghost" onclick={backToCourse}>{t('challenge.back')}</button>
+        <button type="button" class="cf-btn cf-btn-ghost" onclick={backToCourse}>{t(task ? 'testplan.back' : 'challenge.back')}</button>
       </div>
     {/if}
   {/if}
