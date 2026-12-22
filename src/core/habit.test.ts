@@ -44,8 +44,8 @@ test('the reminder file repeats on study days only', () => {
   const now = new Date(2026, 9, 24, 8, 0, 0);
   const ics = buildReminderIcs({ cue: 'After breakfast, on the bus', time: '18:30', restDays: [0, 6], now, title: 'Study; with Courseify' })!;
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
-  assert.ok(ics.includes('DTSTART:20261024T183000'));
-  assert.ok(ics.includes('DTEND:20261024T184500'));
+  assert.ok(ics.includes('DTSTART:20261026T183000'));
+  assert.ok(ics.includes('DTEND:20261026T184500'));
   assert.ok(ics.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'));
   assert.ok(ics.includes('SUMMARY:Study\\; with Courseify'));
   assert.ok(ics.includes('DESCRIPTION:After breakfast\\, on the bus'));
@@ -57,4 +57,13 @@ test('times are read as 24-hour HH:MM', () => {
   assert.deepEqual(parseTime('7:05'), { h: 7, m: 5 });
   assert.equal(parseTime('24:00'), null);
   assert.equal(parseTime('abc'), null);
+});
+
+test('a late reminder ends the next day, and the first one falls on a study day', () => {
+  const late = buildReminderIcs({ cue: '', time: '23:50', restDays: [], now: new Date(2026, 11, 31, 8), title: 'Study' })!;
+  assert.ok(late.includes('DTSTART:20261231T235000'));
+  assert.ok(late.includes('DTEND:20270101T000500'));
+  // 24 October 2026 is a Saturday.
+  const weekend = buildReminderIcs({ cue: '', time: '18:30', restDays: [0, 6], now: new Date(2026, 9, 24, 8), title: 'Study' })!;
+  assert.ok(weekend.includes('DTSTART:20261026T183000'));
 });

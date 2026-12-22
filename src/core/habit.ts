@@ -69,7 +69,11 @@ export function streakInfo(days: Record<string, ActivityDay> | string[] | Set<st
 
 const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
-const escapeText = (s: string): string => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const pad = (n: number) => String(n).padStart(2, '0');
+const icsLocal = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+export const icsStamp = (d: Date): string => d.toISOString().replace(/[-:]|\.\d+/g, '');
+
+export const escapeText = (s: string): string => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 /** "HH:MM" as 24-hour digits, or null when it is not a time. */
 export function parseTime(time: string): { h: number; m: number } | null {
@@ -87,11 +91,12 @@ export function buildReminderIcs(options: { cue: string; time: string; restDays:
   const studyDays = [0, 1, 2, 3, 4, 5, 6].filter((d) => !options.restDays.includes(d));
   if (studyDays.length === 0) return null;
   const now = options.now ?? new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-  const start = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}T${pad(time.h)}${pad(time.m)}00`;
-  const endTotal = time.h * 60 + time.m + 15;
-  const end = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}T${pad(Math.floor(endTotal / 60) % 24)}${pad(endTotal % 60)}00`;
+  const stamp = icsStamp(now);
+  // Calendars take the first event as it is, also on a day the rule leaves out.
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate(), time.h, time.m);
+  while (!studyDays.includes(first.getDay())) first.setDate(first.getDate() + 1);
+  const start = icsLocal(first);
+  const end = icsLocal(new Date(first.getTime() + 15 * 60_000));
   const description = options.cue.trim() ? escapeText(options.cue.trim()) : escapeText(options.title);
   return [
     'BEGIN:VCALENDAR',
