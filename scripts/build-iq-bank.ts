@@ -14,13 +14,16 @@ import { generateRotation } from '../src/core/iq/gen/rotation.ts';
 import { generateFold } from '../src/core/iq/gen/fold.ts';
 import { generateOverlay } from '../src/core/iq/gen/overlay.ts';
 import { generateCubeNet } from '../src/core/iq/gen/cubeNet.ts';
+import { generateSteps } from '../src/core/iq/gen/steps.ts';
+import { generateNumberGrid } from '../src/core/iq/gen/numberGrid.ts';
 import type { BankItem, IqPart, ItemType } from '../src/core/iq/types.ts';
 
 const SEED = 20261221;
 const A = 1.3;
 
 type Made = { spec: unknown; options: unknown[]; answer: number; template: string; b: number };
-type Gen = (rng: () => number, level: 1 | 2 | 3 | 4 | 5) => Made;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
+type Gen = (rng: () => number, level: Level) => Made;
 
 const PLAN: { type: ItemType; part: IqPart; gen: Gen; count: number; prefix: string }[] = [
   { type: 'grid', part: 'reasoning', gen: generateGrid as Gen, count: 30, prefix: 'grid' },
@@ -114,13 +117,13 @@ const MORE: { type: ItemType; part: IqPart; gen: Gen; count: number; prefix: str
   { type: 'cubeNet', part: 'spatial', gen: generateCubeNet as Gen, count: 12, prefix: 'net', first: 19 },
   { type: 'fold', part: 'spatial', gen: generateFold as Gen, count: 25, prefix: 'fold', first: 1 }
 ];
-const more = makeRng(SEED + 1);
 const specs = new Set(bank.map((i) => JSON.stringify(i.spec)));
 const practiceTemplates = new Set(bank.filter((i) => i.practice).map((i) => i.template));
-for (const { type, part, gen, count, prefix, first } of MORE) {
+type Batch = (typeof MORE)[number];
+function addBatch({ type, part, gen, count, prefix, first }: Batch, rng: () => number, levels: Level[]) {
   for (let n = 0, tries = 0; n < count; tries++) {
     if (tries > count * 200) throw new Error(`gave up on ${type}`);
-    const made = gen(more, ((n % 5) + 1) as 1 | 2 | 3 | 4 | 5);
+    const made = gen(rng, levels[n % levels.length]);
     const key = JSON.stringify(made.spec);
     if (specs.has(key) || practiceTemplates.has(made.template)) continue;
     specs.add(key);
@@ -128,6 +131,23 @@ for (const { type, part, gen, count, prefix, first } of MORE) {
     n++;
   }
 }
+const more = makeRng(SEED + 1);
+for (const batch of MORE) addBatch(batch, more, [1, 2, 3, 4, 5]);
+
+// The third round: two new kinds, and more hard puzzles for the test that adapts to the person.
+const ROUND3: (Batch & { levels: Level[] })[] = [
+  { type: 'steps', part: 'reasoning', gen: generateSteps as Gen, count: 60, prefix: 'step', first: 1, levels: [1, 2, 3, 4, 5, 6] },
+  { type: 'grid', part: 'reasoning', gen: generateGrid as Gen, count: 25, prefix: 'grid', first: 51, levels: [3, 4, 5, 5, 4] },
+  { type: 'overlay', part: 'reasoning', gen: generateOverlay as Gen, count: 30, prefix: 'ovl', first: 26, levels: [6, 3, 5, 6, 1, 4] },
+  { type: 'numberGrid', part: 'numbers', gen: generateNumberGrid as Gen, count: 60, prefix: 'num', first: 1, levels: [1, 2, 3, 4, 5, 6] },
+  { type: 'series', part: 'numbers', gen: generateSeries as Gen, count: 36, prefix: 'ser', first: 23, levels: [6, 3, 5, 6, 4, 2] },
+  { type: 'balance', part: 'numbers', gen: generateBalance as Gen, count: 36, prefix: 'bal', first: 19, levels: [6, 4, 5, 6, 3, 2] },
+  { type: 'rotation', part: 'spatial', gen: generateRotation as Gen, count: 24, prefix: 'rot', first: 33, levels: [6, 5, 4, 6] },
+  { type: 'cubeNet', part: 'spatial', gen: generateCubeNet as Gen, count: 24, prefix: 'net', first: 31, levels: [6, 5, 4, 6] },
+  { type: 'fold', part: 'spatial', gen: generateFold as Gen, count: 20, prefix: 'fold', first: 26, levels: [1, 3, 4, 5] }
+];
+const third = makeRng(SEED + 2);
+for (const { levels, ...batch } of ROUND3) addBatch(batch, third, levels);
 
 const out = fileURLToPath(new URL('../src/assets/iq/bank.json', import.meta.url));
 writeFileSync(out, JSON.stringify(bank) + '\n');

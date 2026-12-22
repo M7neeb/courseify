@@ -7,6 +7,8 @@ import { solveBalance, type BalanceSpec } from './gen/balance.ts';
 import { solveRotation, type RotationOption, type RotationSpec } from './gen/rotation.ts';
 import { solveFold, type FoldSpec } from './gen/fold.ts';
 import { solveOverlay, type OverlaySpec } from './gen/overlay.ts';
+import { solveSteps, type Frame, type StepsSpec } from './gen/steps.ts';
+import { solveNumberGrid, type NumberGridSpec } from './gen/numberGrid.ts';
 import { solveCubeNet, type CubeView, type NetFace } from './gen/cubeNet.ts';
 
 export function solveItem(item: BankItem): number[] {
@@ -27,6 +29,10 @@ export function solveItem(item: BankItem): number[] {
       return solveOverlay(item.spec as OverlaySpec, item.options as number[]);
     case 'fold':
       return solveFold(item.spec as FoldSpec, item.options as number[]);
+    case 'steps':
+      return solveSteps(item.spec as StepsSpec, item.options as Frame[]);
+    case 'numberGrid':
+      return solveNumberGrid(item.spec as NumberGridSpec, item.options as number[]);
     default:
       throw new Error(`${item.type} puzzles have no solver`);
   }

@@ -14,7 +14,7 @@ export interface BalanceSpec {
   ask: Partial<Record<Shape, number>>;
 }
 
-type Level = 1 | 2 | 3 | 4 | 5;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
 const UNKNOWN: Shape[] = ['square', 'triangle', 'star', 'hexagon'];
 
 const weigh = (side: Partial<Record<Shape, number>>, w: Record<string, number>) =>
@@ -80,10 +80,38 @@ function sideWeighing(rng: () => number, target: number, shapes: Shape[], w: Rec
   return null;
 }
 
+type Made = { spec: BalanceSpec; options: number[]; answer: number; template: string; b: number };
+
+/** Three shapes that only ever appear in pairs, so no weight can be read off a single scale. */
+function generateTangled(rng: () => number): Made {
+  for (let attempt = 0; attempt < 3000; attempt++) {
+    const names = shuffle(rng, UNKNOWN).slice(0, 3);
+    const w: Record<string, number> = {};
+    shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3).forEach((v, i) => (w[names[i]] = v));
+    const pairs = [[0, 1], [1, 2], [0, 2]].map(([i, j]) => [names[i], names[j]]);
+    const counts = pairs.map(() => [1, pick(rng, [1, 1, 2])]);
+    const given: Pan[] = pairs.map(([s, t], i) => ({ left: { [s]: counts[i][0], [t]: counts[i][1] }, right: { circle: counts[i][0] * w[s] + counts[i][1] * w[t] } }));
+    if (given.some((p) => p.right.circle! > 15)) continue;
+    const solved = solveWeights(given);
+    if (!solved || names.some((s) => solved[s] !== w[s])) continue;
+    const [x, y] = shuffle(rng, names);
+    const ask: Partial<Record<Shape, number>> = rng() < 0.5 ? { [x]: 1 } : { [x]: 2, [y]: 1 };
+    if (given.some((p) => Object.entries(ask).every(([s, n]) => p.left[s as Shape] === n) && Object.keys(ask).length === 2)) continue;
+    const right = weigh(ask, w);
+    const wrong = shuffle(rng, [right + 1, right - 1, right + 2, right - 2, right + 3]).filter((v) => v > 0).slice(0, 4);
+    if (wrong.length < 4) continue;
+    const options = shuffle(rng, [right, ...wrong]);
+    const asked = Object.keys(ask).length;
+    return { spec: { given, ask }, options, answer: options.indexOf(right), template: `balance-tangled-a${asked}`, b: asked === 1 ? 2.1 : 2.5 };
+  }
+  throw new Error('could not make a tangled balance puzzle');
+}
+
 export function generateBalance(
   rng: () => number,
   level: Level
 ): { spec: BalanceSpec; options: number[]; answer: number; template: string; b: number } {
+  if (level === 6) return generateTangled(rng);
   const unknowns = level === 1 ? 1 : level <= 3 ? 2 : level === 4 ? 3 : 4;
   const chain = level <= 2;
   for (let attempt = 0; attempt < 3000; attempt++) {

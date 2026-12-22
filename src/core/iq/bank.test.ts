@@ -4,6 +4,7 @@ import { loadBank, validateBank } from './bank.ts';
 import { decodeKey } from './key.ts';
 import { solveItem } from './solve.ts';
 import { visibleShares, type Block } from './gen/rotation.ts';
+import { PLANS } from './plans.ts';
 import type { BankItem, IqPart } from './types.ts';
 
 const bank = loadBank();
@@ -66,4 +67,16 @@ test('the bank passes its own checks', () => {
 test('validation refuses unreviewed word puzzles when asked to', () => {
   const unreviewed = bank.map((i) => (i.id === 'en-a01' ? { ...i, reviewed: undefined } : i));
   assert.deepEqual(validateBank(unreviewed, { requireReviewed: true }), ['en-a01: not reviewed yet']);
+});
+
+test('every kind of puzzle in a test has enough for three tests, hard ones included', () => {
+  for (const [id, plan] of Object.entries(PLANS)) {
+    for (const counts of Object.values(plan.counts)) {
+      for (const [type, n] of Object.entries(counts)) {
+        const pool = bank.filter((i) => i.type === type && !i.practice && (i.lang ?? 'en') === 'en');
+        assert.ok(pool.length >= n * 3, `${id} ${type}: ${pool.length}`);
+        if (id === 'iq') assert.ok(pool.filter((i) => i.irt.b >= 1.5).length >= 5, `${type} hard`);
+      }
+    }
+  }
 });

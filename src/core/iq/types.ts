@@ -10,6 +10,8 @@ export type ItemType =
   | 'rotation'
   | 'cubeNet'
   | 'overlay'
+  | 'steps'
+  | 'numberGrid'
   | 'fold'
   | 'analogy'
   | 'vocab'

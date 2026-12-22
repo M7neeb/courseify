@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../rng.ts';
 import { generateOverlay, solveOverlay } from './overlay.ts';
 
-const LEVELS = [1, 2, 3, 4, 5] as const;
+const LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 test('overlay: every puzzle has eight different answers and exactly one that fits', () => {
   const rng = makeRng(5);
@@ -26,4 +26,12 @@ test('overlay: the four rules, worked by hand', () => {
   assert.deepEqual(solveOverlay(grid((a, b) => a & ~b), options), [1]);
   assert.deepEqual(solveOverlay(grid((a, b) => a & b), options), [2]);
   assert.deepEqual(solveOverlay(grid((a, b) => a ^ b), options), [3]);
+});
+
+test('overlay: a result can also be turned by a quarter', () => {
+  // Top edge and right edge added give both; a quarter turn makes that right and bottom.
+  const add = (a: number, b: number) => a | b;
+  const turned: Record<number, number> = { [add(1, 2)]: 6, [add(4, 8)]: 9 };
+  const spec = { cells: [1, 2, turned[3], 4, 8, turned[12], 2, 4, null] };
+  assert.deepEqual(solveOverlay(spec, [6, 12]), [1]);
 });

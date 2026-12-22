@@ -4,7 +4,7 @@
 
 import { pick, shuffle } from '../rng.ts';
 
-type Level = 1 | 2 | 3 | 4 | 5;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
 type Op = { kind: '+' | '*'; k: number };
 
 const SHOWN = 6;
@@ -36,7 +36,7 @@ function constantDiffs(t: number[], order: number): number | null {
 /** Every value a sensible rule would put next. */
 function predictions(t: number[]): Set<number> {
   const out = new Set<number>();
-  for (const order of [1, 2]) {
+  for (const order of [1, 2, 3]) {
     const next = constantDiffs(t, order);
     if (next !== null) out.add(next);
   }
@@ -62,8 +62,14 @@ function predictions(t: number[]): Set<number> {
       if (t.every((v, i) => i === 0 || v === apply(ops[(i - 1) % 2], t[i - 1]))) out.add(apply(ops[(t.length - 1) % 2], t[t.length - 1]));
     }
   }
-  // Each term the sum of the two before it.
-  if (t.every((v, i) => i < 2 || v === t[i - 1] + t[i - 2])) out.add(t[t.length - 1] + t[t.length - 2]);
+  // Each term the sum of the two before it, with or without a fixed extra.
+  const extra = t[2] - t[1] - t[0];
+  if (t.every((v, i) => i < 2 || v === t[i - 1] + t[i - 2] + extra)) out.add(t[t.length - 1] + t[t.length - 2] + extra);
+  // Times 2, times 3, times 4 and so on, or the same with a fixed extra.
+  for (const first of [1, 2]) {
+    const c = t[1] - first * t[0];
+    if (t.every((v, i) => i === 0 || v === (first + i - 1) * t[i - 1] + c)) out.add((first + t.length - 1) * t[t.length - 1] + c);
+  }
   return out;
 }
 
@@ -154,6 +160,31 @@ function makeTerms(rng: () => number, level: Level): Made {
       for (let i = 1; i < n; i++) t.push(-2 * t[i - 1] + c);
       return { terms: t, b: 2.1, family: 'affine-negative' };
     }
+    case 6: {
+      const r = rng();
+      if (r < 0.4) {
+        const k = pick(rng, [-3, -2, -1, 1, 2, 3]);
+        const t = [int(rng, 2, 7), int(rng, 2, 9)];
+        for (let i = 2; i < n; i++) t.push(t[i - 1] + t[i - 2] + k);
+        return { terms: t, b: 2.4, family: 'sum-of-two-shift' };
+      }
+      if (r < 0.8) {
+        let step = int(rng, 1, 6);
+        let growth = int(rng, 1, 4);
+        const more = int(rng, 1, 3);
+        const t = [int(rng, 1, 12)];
+        for (let i = 1; i < n; i++) {
+          t.push(t[i - 1] + step);
+          step += growth;
+          growth += more;
+        }
+        return { terms: t, b: 2.2, family: 'third-diff' };
+      }
+      const c = pick(rng, [-1, 1]);
+      const t = [int(rng, 1, 4)];
+      for (let i = 1; i < n; i++) t.push(i * t[i - 1] + c);
+      return { terms: t, b: 2.6, family: 'growing-times' };
+    }
   }
 }
 
@@ -164,7 +195,7 @@ export function generateSeries(
   for (let attempt = 0; attempt < 1000; attempt++) {
     const made = makeTerms(rng, level);
     const all = made.terms;
-    if (made.letters ? all.some((v) => v < 0 || v > 25) : all.some((v) => Math.abs(v) > 999)) continue;
+    if (made.letters ? all.some((v) => v < 0 || v > 25) : all.some((v) => Math.abs(v) > (level === 6 ? 9999 : 999))) continue;
     const shown = all.slice(0, SHOWN);
     const answerValue = all[SHOWN];
     const p = predictions(shown);
@@ -175,7 +206,7 @@ export function generateSeries(
     const candidates = made.letters
       ? shuffle(rng, [answerValue + 1, answerValue - 1, answerValue + 2, answerValue - 2, answerValue + 3, answerValue - 3, answerValue + lastStep, answerValue - lastStep])
       : shuffle(rng, [answerValue + 1, answerValue - 1, answerValue + 2, answerValue - 2, last + lastStep, answerValue + lastStep, answerValue - lastStep, last * 2, answerValue + 10, answerValue - 10]);
-    const ok = (v: number) => v !== answerValue && !p.has(v) && (made.letters ? v >= 0 && v <= 25 : Math.abs(v) <= 999);
+    const ok = (v: number) => v !== answerValue && !p.has(v) && (made.letters ? v >= 0 && v <= 25 : Math.abs(v) <= (level === 6 ? 9999 : 999));
     const distractors: number[] = [];
     for (const v of candidates) if (ok(v) && !distractors.includes(v)) distractors.push(v);
     if (distractors.length < 4) continue;

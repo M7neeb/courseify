@@ -5,7 +5,7 @@
 import { pick, shuffle } from '../rng.ts';
 
 export type Block = [number, number, number];
-type Level = 1 | 2 | 3 | 4 | 5;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
 type Matrix = number[][];
 
 function det(m: Matrix): number {
@@ -147,8 +147,8 @@ function nearShape(rng: () => number, blocks: Block[], flat: boolean): Block[] |
 
 export function generateRotation(rng: () => number, level: Level): { spec: RotationSpec; options: RotationOption[]; answer: number; template: string; b: number } {
   const flat = level <= 2;
-  const sizes = { 1: [4, 5], 2: [5, 5], 3: [5, 6], 4: [6, 7], 5: [7, 8] } as const;
-  const bByLevel = { 1: -2, 2: -1.3, 3: -0.4, 4: 0.5, 5: 1.4 } as const;
+  const sizes = { 1: [4, 5], 2: [5, 5], 3: [5, 6], 4: [6, 7], 5: [7, 8], 6: [8, 9] } as const;
+  const bByLevel = { 1: -2, 2: -1.3, 3: -0.4, 4: 0.5, 5: 1.4, 6: 2.2 } as const;
   const group = flat ? FLAT_ROTATIONS : ROTATIONS;
   for (let attempt = 0; attempt < 3000; attempt++) {
     const n = pick(rng, sizes[level]);
@@ -169,7 +169,7 @@ export function generateRotation(rng: () => number, level: Level): { spec: Rotat
     if (keyOf(right.blocks) === keyOf(target.blocks)) continue;
     // Flat shapes stay face up: a 3D view of the target is always shown with z going up.
     if (!flat && (isFlat(target.blocks) || isFlat(right.blocks))) continue;
-    const wrong = level === 5 ? [turned(mirror(arm)), turned(near), turned(mirror(near))] : [turned(mirror(arm)), turned(mirror(arm)), turned(near)];
+    const wrong = level >= 5 ? [turned(mirror(arm)), turned(near), turned(mirror(near))] : [turned(mirror(arm)), turned(mirror(arm)), turned(near)];
     const options = shuffle(rng, [right, ...wrong]);
     const keys = new Set(options.map((o) => keyOf(o.blocks)));
     if (keys.size !== 4) continue;

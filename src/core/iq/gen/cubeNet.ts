@@ -24,7 +24,7 @@ export interface CubeView {
   right: Face;
 }
 
-type Level = 1 | 2 | 3 | 4 | 5;
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
 interface Folded {
   normal: Block;
   up: Block;
@@ -138,9 +138,10 @@ export function generateCubeNet(rng: () => number, level: Level): { spec: { net:
     2: ['replace', 'swap'],
     3: ['swap', 'turn'],
     4: ['turn', 'turn', 'swap'],
-    5: ['turn']
+    5: ['turn'],
+    6: ['turn']
   };
-  const bByLevel = { 1: -1.6, 2: -0.9, 3: -0.1, 4: 0.7, 5: 1.5 } as const;
+  const bByLevel = { 1: -1.6, 2: -0.9, 3: -0.1, 4: 0.7, 5: 1.5, 6: 2.3 } as const;
   for (let attempt = 0; attempt < 500; attempt++) {
     const marks = shuffle(rng, MARKS);
     const net: NetFace[] = randomNet(rng).map((at, i) => ({ at, mark: marks[i], turn: pick(rng, TURNS) }));
@@ -166,6 +167,21 @@ export function generateCubeNet(rng: () => number, level: Level): { spec: { net:
       if (possible.has(k) || used.has(k)) continue;
       used.add(k);
       wrong.push(v);
+    }
+    if (level === 6) {
+      // Two faces, one in two positions and one in three, in every mix: no option is most like the rest.
+      const [s1, s2] = shuffle(rng, SIDE_NAMES);
+      const other = (side: (typeof SIDE_NAMES)[number]) => shuffle(rng, TURNS.filter((t) => t !== right[side].turn));
+      const [a] = other(s1);
+      const [b, c] = other(s2);
+      wrong.length = 0;
+      for (const t1 of [right[s1].turn, a]) {
+        for (const t2 of [right[s2].turn, b, c]) {
+          const v: CubeView = { ...right, [s1]: { ...right[s1], turn: t1 }, [s2]: { ...right[s2], turn: t2 } };
+          if (viewKey(v) !== viewKey(right) && !possible.has(viewKey(v))) wrong.push(v);
+        }
+      }
+      if (wrong.length < 5) continue;
     }
     if (wrong.length < 3) continue;
     const options = shuffle(rng, [right, ...wrong]);
