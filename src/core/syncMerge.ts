@@ -14,6 +14,7 @@ import type {
   QuestionReview,
   Reflection,
   Mark,
+  Task,
   OwnCard,
   ReviewCard,
   SavedGame,
@@ -35,6 +36,7 @@ import { mergePuzzles } from './puzzles.ts';
 import { mergeAchievements } from './achievements.ts';
 import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, type SyncDrillStat } from './smallRecords.ts';
 import { mergeMarks, readMarks, touchMarks } from './grades.ts';
+import { mergeTasks, readTasks, touchTasks } from './homework.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -63,6 +65,7 @@ export interface SyncData {
   iq: IqRecord;
   ownCards: OwnCard[];
   marks: Mark[];
+  tasks: Task[];
 }
 
 export interface SyncFile {
@@ -126,7 +129,8 @@ export function parseSyncFile(text: string): ParsedSync {
         tombstones: readStringMap(data.tombstones),
         iq: readIq(b.iq),
         ownCards: readOwnCards(b.ownCards),
-        marks: readMarks(b.marks)
+        marks: readMarks(b.marks),
+        tasks: readTasks(b.tasks)
       }
     }
   };
@@ -144,6 +148,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
     settings: { ...backup.settings, changedAt: at },
     ...(backup.ownCards ? { ownCards: touchCards(backup.ownCards, now) } : {}),
     ...(backup.marks ? { marks: touchMarks(backup.marks, now) } : {}),
+    ...(backup.tasks ? { tasks: touchTasks(backup.tasks, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -172,7 +177,8 @@ export function syncDataFrom(
     tombstones: readStringMap(extra.tombstones),
     iq: readIq(backup.iq),
     ownCards: readOwnCards(backup.ownCards),
-    marks: readMarks(backup.marks)
+    marks: readMarks(backup.marks),
+    tasks: readTasks(backup.tasks)
   };
 }
 
@@ -196,7 +202,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     tombstones,
     iq: mergeIq(local.iq, remote.iq),
     ownCards: mergeOwnCards(local.ownCards, remote.ownCards, tombstones),
-    marks: mergeMarks(local.marks, remote.marks, tombstones)
+    marks: mergeMarks(local.marks, remote.marks, tombstones),
+    tasks: mergeTasks(local.tasks, remote.tasks, tombstones)
   };
   return canonical(out);
 }

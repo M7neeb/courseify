@@ -371,6 +371,22 @@ export interface OwnCard {
   review?: ReviewCard;
 }
 
+/** Homework or a test, with the day it is due. */
+export interface Task {
+  id: string;
+  /** May be empty. */
+  subject: string;
+  /** What to do or learn; may be empty for a test. */
+  text: string;
+  kind: 'homework' | 'test';
+  /** YYYY-MM-DD */
+  due: string;
+  /** When it was ticked off. */
+  done?: string;
+  createdAt: string;
+  changedAt: string;
+}
+
 export type MarkScale = 'marks' | 'points' | 'percent';
 
 /** A mark from school. */
@@ -601,6 +617,8 @@ export interface Backup {
   ownCards?: OwnCard[];
   /** School marks. Optional: older backups have none. */
   marks?: Mark[];
+  /** Homework and tests. Optional: older backups have none. */
+  tasks?: Task[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -834,6 +852,7 @@ export type Route =
   | { name: 'trash' }
   | { name: 'notes' }
   | { name: 'grades' }
+  | { name: 'homework' }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
   | { name: 'gallery'; id?: string }

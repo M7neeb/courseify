@@ -1,0 +1,76 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+async function add(page: Page, text: string, subject: string, due: string, kind: 'Homework' | 'Test' = 'Homework') {
+  await page.getByRole('radio', { name: kind }).check();
+  await page.getByLabel(kind === 'Test' ? 'What is it about?' : 'What do you have to do?', { exact: false }).fill(text);
+  await page.getByRole('combobox', { name: 'Subject' }).fill(subject);
+  await page.getByLabel(kind === 'Test' ? 'On' : 'Due', { exact: true }).fill(due);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByTestId('task').filter({ hasText: text })).toBeVisible();
+}
+
+test('homework: sorted by day, late after its day, ticked off from Home, still there after reopening', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 15));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/homework');
+  // Tomorrow is filled in.
+  await expect(page.getByLabel('Due', { exact: true })).toHaveValue('2026-12-15');
+  await add(page, 'Read chapter 4', 'English', '2026-12-18');
+  await add(page, 'Page 43', 'Maths', '2026-12-15');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Tomorrow', 'Fri 18 Dec']);
+  expect(await sideways(page)).toBe(false);
+
+  await page.goto('./#/home');
+  const soon = page.getByRole('region', { name: 'Coming up' });
+  await expect(soon.getByTestId('task')).toHaveCount(1);
+  await expect(soon).toContainText('Maths, Tomorrow');
+
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 8));
+  await page.reload();
+  await expect(soon.getByTestId('task')).toHaveCount(2);
+  await expect(soon).toContainText('since Tue 15 Dec');
+  await soon.getByRole('checkbox', { name: /Page 43/ }).click();
+  await expect(soon.getByTestId('task')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(soon.getByTestId('task')).toHaveCount(2);
+  await soon.getByRole('checkbox', { name: /Page 43/ }).click();
+
+  await page.goto('./#/homework');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Late' })).toHaveCount(0);
+  await page.getByText('Finished (1)').click();
+  await page.getByRole('checkbox', { name: /Page 43/ }).click();
+  await expect(page.getByRole('heading', { name: 'Late' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit Page 43' }).click();
+  const form = page.locator('form').last();
+  await form.getByLabel('Due', { exact: true }).fill('2026-12-21');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Tomorrow', 'Mon 21 Dec']);
+  await page.getByRole('button', { name: 'Edit Page 43' }).click();
+  await form.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByTestId('task')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByTestId('task')).toHaveCount(2);
+});
+
+test('a finished test leads to its mark, with subject, topic and day filled in', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 15));
+  await page.goto('./#/homework');
+  await add(page, 'Circuits', 'Physics', '2026-12-16', 'Test');
+  await page.goto('./#/home');
+  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('Test, Physics, Wed 16 Dec');
+  await page.getByRole('checkbox', { name: /Circuits/ }).click();
+  await page.getByRole('button', { name: 'Enter mark' }).click();
+  await expect(page.getByRole('combobox', { name: 'Subject' })).toHaveValue('Physics');
+  await expect(page.getByLabel('Date')).toHaveValue('2026-12-16');
+  await page.getByRole('textbox', { name: 'Mark', exact: true }).fill('2');
+  await page.getByRole('button', { name: 'Add mark' }).click();
+  await expect(page.getByTestId('grade-subject')).toContainText('Circuits');
+  // Only once: the page opens empty the next time.
+  await page.goto('./#/homework');
+  await page.goto('./#/grades');
+  await expect(page.getByRole('button', { name: 'New mark' })).toBeVisible();
+});

@@ -2,24 +2,24 @@
   // One mark, new or being changed.
   import { untrack } from 'svelte';
   import { app } from '../../core/state.svelte.ts';
-  import { grades } from '../../core/gradesStore.svelte.ts';
+  import { grades, type MarkStart } from '../../core/gradesStore.svelte.ts';
   import { parseMark, SCALES, WEIGHTS, type MarkScale, type NewMark } from '../../core/grades.ts';
   import { dayKey } from '../../core/activity.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { mark, subject = '', onSave, onCancel }: { mark?: NewMark; subject?: string; onSave: (mark: NewMark) => Promise<void>; onCancel?: () => void } = $props();
+  let { mark, start, onSave, onCancel }: { mark?: NewMark; start?: MarkStart | null; onSave: (mark: NewMark) => Promise<void>; onCancel?: () => void } = $props();
 
   const uid = $props.id();
   const number = (n: number) => n.toLocaleString(app.settings.uiLanguage, { maximumFractionDigits: 2, useGrouping: false });
   // The newest mark's scale and weight are the best guess for the next one.
   const last = untrack(() => [...grades.marks].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]);
   let draft = $state(untrack(() => ({
-    subject: mark?.subject ?? subject,
-    name: mark?.name ?? '',
+    subject: mark?.subject ?? start?.subject ?? '',
+    name: mark?.name ?? start?.name ?? '',
     value: mark ? number(mark.value) : '',
     scale: (mark?.scale ?? last?.scale ?? 'marks') as MarkScale,
     weight: mark?.weight ?? 1,
-    date: mark?.date ?? dayKey(new Date())
+    date: mark?.date ?? start?.date ?? dayKey(new Date())
   })));
   let wrong = $state(false);
   let valueField = $state<HTMLInputElement>();

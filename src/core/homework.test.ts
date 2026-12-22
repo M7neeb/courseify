@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addTask, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, touchTasks } from './homework.ts';
+import type { Task } from './types.ts';
+
+const at = '2026-12-01T10:00:00.000Z';
+const task = (id: string, due: string, more: Partial<Task> = {}): Task => ({ id, subject: 'Maths', text: `Task ${id}`, kind: 'homework', due, createdAt: at, changedAt: at, ...more });
+
+test('open tasks are grouped by day, late ones first, and done ones sit apart', () => {
+  const list = [task('a', '2026-12-24'), task('b', '2026-12-20'), task('c', '2026-12-22'), task('d', '2026-12-22', { done: '2026-12-21T09:00:00.000Z' }), task('e', '2026-12-18'), task('f', '2026-12-10', { done: '2026-12-22T09:00:00.000Z' })];
+  const groups = groupTasks(list, '2026-12-22');
+  assert.deepEqual(groups.late.map((t) => t.id), ['e', 'b']);
+  assert.deepEqual(groups.days.map((d) => [d.due, d.tasks.map((t) => t.id)]), [['2026-12-22', ['c']], ['2026-12-24', ['a']]]);
+  assert.deepEqual(groups.done.map((t) => t.id), ['f', 'd']);
+});
+
+test('Home gets late tasks, what is due by tomorrow and tests of the coming week', () => {
+  const list = [task('late', '2026-12-30'), task('today', '2026-12-31'), task('tomorrow', '2027-01-01'), task('later', '2027-01-02'), task('test', '2027-01-07', { kind: 'test' }), task('far', '2027-01-08', { kind: 'test' }), task('done', '2026-12-31', { done: at })];
+  assert.deepEqual(comingUp(list, '2026-12-31').map((t) => t.id), ['late', 'today', 'tomorrow', 'test']);
+});
+
+test('adding, changing and ticking off keep the rest and move the change date', () => {
+  const now = new Date('2026-12-22T12:00:00.000Z');
+  let list = addTask([task('a', '2026-12-24')], { subject: ' Physics ', text: ' Page 43 ', kind: 'homework', due: '2026-12-23' }, now);
+  assert.deepEqual([list[1]!.subject, list[1]!.text, list[1]!.changedAt], ['Physics', 'Page 43', now.toISOString()]);
+  list = setDone(list, 'a', true, now);
+  assert.equal(list[0]!.done, now.toISOString());
+  list = editTask(list, 'a', { subject: 'Maths', text: 'New', kind: 'test', due: '2026-12-25' }, now);
+  assert.deepEqual([list[0]!.text, list[0]!.kind, list[0]!.done], ['New', 'test', now.toISOString()]);
+  list = setDone(list, 'a', false, now);
+  assert.ok(!('done' in list[0]!));
+});
+
+test('broken entries are dropped and the newer change wins', () => {
+  assert.deepEqual(readTasks([null, 3, { id: 'x' }, { ...task('y', 'soon') }, { ...task('z', '2026-12-24'), text: ' ' }, { ...task('k', '2026-12-24'), kind: 'party' }]), []);
+  assert.deepEqual(readTasks([{ ...task('a', '2026-12-24'), done: 'nonsense', extra: 1 }]), [task('a', '2026-12-24')]);
+  const newer = { ...task('a', '2026-12-26'), changedAt: '2026-12-05T10:00:00.000Z' };
+  assert.deepEqual(mergeTasks([task('a', '2026-12-24')], [newer], {}), [newer]);
+  assert.deepEqual(mergeTasks([newer], [task('a', '2026-12-24')], {}), [newer]);
+  const tomb = { 'task:a': '2026-12-06T10:00:00.000Z' };
+  assert.deepEqual(mergeTasks([newer], [], tomb), []);
+  assert.equal(mergeTasks(touchTasks([newer], new Date('2026-12-07T10:00:00.000Z')), [], tomb).length, 1);
+});

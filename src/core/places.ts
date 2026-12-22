@@ -44,6 +44,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/library', key: 'home.nav.library' },
   { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
+  { href: '#/homework', key: 'homework.title', words: 'homework tasks to do todo exam test due hausaufgaben aufgaben arbeit klausur klassenarbeit' },
   { href: '#/grades', key: 'grades.title', words: 'marks average school noten durchschnitt schule zeugnis' },
   { href: '#/focus', key: 'focus.title', words: 'pomodoro break pause' },
   { href: '#/drills', key: 'drills.nav', words: 'practice training üben' },

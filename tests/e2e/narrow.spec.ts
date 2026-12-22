@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // the side of the screen there: a page that scrolls sideways or a tab you cannot see is a bug.
 test.use({ viewport: { width: 360, height: 740 } });
 
-for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/puzzles', 'play/rush', 'play/daily', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile', 'my-cards', 'grades', 'notes', 'focus', 'tests', 'drills/nback', 'drills/sprint', 'drills/resistor']) {
+for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/puzzles', 'play/rush', 'play/daily', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile', 'my-cards', 'homework', 'grades', 'notes', 'focus', 'tests', 'drills/nback', 'drills/sprint', 'drills/resistor']) {
   test(`#/${route} does not scroll sideways on a 360 px phone`, async ({ page }) => {
     await page.goto(`./#/${route}`);
     await expect(page.locator('main')).toBeVisible();

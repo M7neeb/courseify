@@ -7,7 +7,7 @@ import { COLOR_THEMES } from '../../src/core/themes.ts';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const PAGES = ['home', 'library', 'prompt', 'settings', 'my-cards', 'grades', 'drills/resistor', 'tests', 'tests/typing', 'unit/linux-kommandozeile/m1', 'course/linux-kommandozeile'];
+const PAGES = ['home', 'library', 'prompt', 'settings', 'my-cards', 'homework', 'grades', 'drills/resistor', 'tests', 'tests/typing', 'unit/linux-kommandozeile/m1', 'course/linux-kommandozeile'];
 
 /** Text that fails, as "page: text (ratio)" lines. Runs in the page. */
 function scan(): string[] {

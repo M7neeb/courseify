@@ -4,7 +4,7 @@
   // units on a timeline with the unit's mastery line, and the unit the learner is in gets Resume.
   // The data model calls units `modules`; the UI says units.
   import { today as clock } from '../../core/today.svelte.ts';
-  import { app, courseMasteryFor, displayTitle, navigate, unitMasteryFor } from '../../core/state.svelte.ts';
+  import { activeCourses, app, courseMasteryFor, displayTitle, navigate, unitMasteryFor } from '../../core/state.svelte.ts';
   import { computeStats, dayKey } from '../../core/activity.ts';
   import { tierForPoints } from '../../core/mastery.ts';
   import {
@@ -23,6 +23,7 @@
   import { shows } from '../../core/layout.ts';
   import { dueCards, examBoost, reviewedToday, todayQueue, type ExamFocus } from '../../core/srs.ts';
   import type { Course, Module } from '../../core/types.ts';
+  import ComingUp from '../../ui/homework/ComingUp.svelte';
   import LearnerNav from '../../ui/LearnerNav.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
@@ -60,21 +61,21 @@
   const username = $derived((app.settings.username ?? '').trim());
   const bio = $derived((app.settings.bio ?? '').trim());
 
-  const activeCourses = $derived(app.courses.filter((course) => !app.meta[course.id]?.archived));
+  const active = $derived(activeCourses());
   const courses = $derived.by(() =>
-    [...activeCourses].sort(
+    [...active].sort(
       (a, b) =>
         (app.progress[b.id]?.lastOpened ?? '').localeCompare(app.progress[a.id]?.lastOpened ?? '') ||
         displayTitle(a).localeCompare(displayTitle(b), app.settings.uiLanguage)
     )
   );
-  const skills = $derived(skillsProgress(activeCourses, app.mastery));
+  const skills = $derived(skillsProgress(active, app.mastery));
   const badges = $derived(
     homeBadges({
       streak: stats.streak,
       level: stats.level,
       activeDays: stats.activeDays,
-      courses: activeCourses,
+      courses: active,
       mastery: app.mastery
     })
   );
@@ -83,7 +84,7 @@
 
   // Exam plans for courses with an exam date, soonest first.
   const plans = $derived(
-    activeCourses
+    active
       .map((course) => ({ course, plan: examPlan(course, app.progress[course.id], app.meta[course.id]?.examDate, today, app.mastery[course.id]) }))
       .filter((p): p is { course: Course; plan: NonNullable<typeof p.plan> } => p.plan !== null)
       .sort((a, b) => a.plan.daysLeft - b.plan.daysLeft)
@@ -91,8 +92,8 @@
   // Today: the reviews that are due (capped per day) and the course to carry on with.
   const today_ = $derived.by(() => {
     const now = new Date(clock.now);
-    const indexes = new Map(activeCourses.map((course) => [course.id, indexQuestions(course)]));
-    const due = dueCards(activeCourses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
+    const indexes = new Map(active.map((course) => [course.id, indexQuestions(course)]));
+    const due = dueCards(active, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
   const ownReady = $derived.by(() => {
@@ -289,6 +290,7 @@
     {#if !shows(layout, 'streakBar')}
       <p class="cf-simple-greeting">{t(greeting.key, greeting.vars)}{#if stats.streak > 0}<span class="cf-simple-streak"><NavIcon name="flame" size={18} />{t('home.simpleStreak', { n: stats.streak })}</span>{/if}</p>
     {/if}
+    <ComingUp />
     <div class="cf-section-head">
       <h1>{t('home.myCourses')}</h1>
       {#if courses.length > 0}

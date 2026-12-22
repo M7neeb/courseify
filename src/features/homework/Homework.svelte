@@ -1,0 +1,100 @@
+<script lang="ts">
+  // Homework and tests, sorted by the day they are due.
+  import { dayKey } from '../../core/activity.ts';
+  import { addTask, editTask, groupTasks, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
+  import { bringBackTask, changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import { showToast } from '../../core/state.svelte.ts';
+  import { today as clock } from '../../core/today.svelte.ts';
+  import { dateText, dayName } from '../../ui/homework/days.ts';
+  import TaskLine from '../../ui/homework/TaskLine.svelte';
+  import { enterMark } from '../../ui/homework/tick.ts';
+  import TaskForm from './TaskForm.svelte';
+  import { t } from '../../i18n/i18n.ts';
+
+  let blocked = $state(false);
+  void loadTasks().catch(() => (blocked = true));
+
+  const today = $derived(dayKey(new Date(clock.now)));
+  const groups = $derived(groupTasks(homework.tasks, today));
+  const open = $derived(groups.late.length + groups.days.length);
+  let adding = $state(false);
+  let editing = $state('');
+
+  async function add(task: NewTask) {
+    // First, or the form closes with the first task and forgets the subject.
+    adding = true;
+    await changeTasks((all) => addTask(all, task));
+    showToast(t('homework.added', { day: dayName(task.due, today) }));
+  }
+  async function save(id: string, task: NewTask) {
+    await changeTasks((all) => editTask(all, id, task));
+    editing = '';
+  }
+  async function remove(task: Task) {
+    const copy = $state.snapshot(task) as Task;
+    editing = '';
+    await changeTasks((all) => all.filter((x) => x.id !== copy.id));
+    showToast(t('homework.deleted'), { actionLabel: t('common.undo'), onAction: () => void bringBackTask(copy) });
+  }
+  async function clearDone() {
+    const copies = $state.snapshot(groups.done) as Task[];
+    await changeTasks((all) => all.filter((x) => !x.done));
+    showToast(t('homework.cleared'), { actionLabel: t('common.undo'), onAction: () => void changeTasks((all) => [...all, ...touchTasks(copies)]) });
+  }
+</script>
+
+{#snippet line(task: Task, when?: string)}
+  <li>
+    {#if editing === task.id}
+      <TaskForm {task} onSave={(next) => save(task.id, next)} onCancel={() => (editing = '')} onDelete={() => remove(task)} />
+    {:else}
+      <TaskLine {task} {when}>
+        <span class="cf-grades-do">
+          {#if task.done && task.kind === 'test'}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
+          {:else}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)}>{t('mycards.edit')}</button>{/if}
+        </span>
+      </TaskLine>
+    {/if}
+  </li>
+{/snippet}
+
+<section class="stack cf-homework">
+  <div class="page-head">
+    <div class="page-title-group">
+      <h1>{t('homework.title')}</h1>
+      <p class="muted page-intro">{t('homework.intro')}</p>
+    </div>
+  </div>
+
+  {#if blocked}
+    <p role="alert">{t('homework.blocked')}</p>
+  {:else if homework.loaded}
+    {#if homework.tasks.length > 0 && !adding}
+      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => (adding = true)}>{t('homework.new')}</button></div>
+    {:else}
+      <TaskForm onSave={add} onCancel={homework.tasks.length > 0 ? () => (adding = false) : undefined} />
+    {/if}
+
+    {#if groups.late.length > 0}
+      <section class="cf-homework-day" aria-labelledby="homework-late">
+        <h2 id="homework-late" class="late">{t('homework.late')}</h2>
+        <ul>{#each groups.late as task (task.id)}{@render line(task, dayName(task.due, today))}{/each}</ul>
+      </section>
+    {/if}
+    {#each groups.days as day (day.due)}
+      <section class="cf-homework-day" aria-labelledby="homework-{day.due}">
+        <h2 id="homework-{day.due}">{dayName(day.due, today)}</h2>
+        <ul>{#each day.tasks as task (task.id)}{@render line(task)}{/each}</ul>
+      </section>
+    {/each}
+    {#if open === 0 && groups.done.length > 0}<p class="muted">{t('homework.nothing')}</p>{/if}
+
+    {#if groups.done.length > 0}
+      <details class="cf-grades-next cf-homework-done">
+        <summary>{t('homework.done', { n: groups.done.length })}</summary>
+        <ul>{#each groups.done as task (task.id)}{@render line(task, dateText(task.due))}{/each}</ul>
+        <button type="button" class="cf-link" onclick={clearDone}>{t('homework.clear')}</button>
+      </details>
+    {/if}
+  {/if}
+</section>

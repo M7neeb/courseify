@@ -4,7 +4,14 @@ import { storage } from './storage.ts';
 import { SYNCED_EVENT } from './syncMerge.ts';
 import { readMarks, touchMarks, type Mark } from './grades.ts';
 
-export const grades = $state({ loaded: false, marks: [] as Mark[] });
+/** What a new mark is for, handed over by a finished test. */
+export type MarkStart = Pick<Mark, 'subject' | 'name' | 'date'>;
+
+export const grades = $state({ loaded: false, marks: [] as Mark[], start: null as MarkStart | null });
+
+export function startMark(start: MarkStart): void {
+  grades.start = start;
+}
 
 export async function loadMarks(force = false): Promise<void> {
   if (grades.loaded && !force) return;

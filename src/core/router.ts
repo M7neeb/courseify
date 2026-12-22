@@ -36,6 +36,8 @@ export function formatHash(route: Route): string {
       return route.id ? `#/gallery/${encodeURIComponent(route.id)}` : '#/gallery';
     case 'focus':
       return '#/focus';
+    case 'homework':
+      return '#/homework';
     case 'grades':
       return '#/grades';
     case 'mycards':
@@ -83,6 +85,7 @@ export function parseHash(hash: string): Route {
   if (first === 'stats') return { name: 'stats' };
   if (first === 'review') return { name: 'review' };
   if (first === 'focus') return { name: 'focus' };
+  if (first === 'homework') return { name: 'homework' };
   if (first === 'grades') return { name: 'grades' };
   if (first === 'my-cards') {
     const deck = third ? { deck: decodeURIComponent(third) } : {};

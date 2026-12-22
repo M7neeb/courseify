@@ -1,0 +1,19 @@
+/* Homework: tasks with a due day, here and on Home */
+.cf-task { display: flex; align-items: center; gap: var(--space-3); width: 100%; }
+.cf-task label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 2.75rem; padding: var(--space-1) 0; font-weight: 400; cursor: pointer; }
+.cf-task input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--accent); }
+.cf-task-text { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.cf-task.done .cf-task-text > :first-child { text-decoration: line-through; color: var(--muted); }
+.cf-task-kind { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.cf-task-kind .check { min-height: 2.75rem; }
+.cf-task-delete { min-height: 2.75rem; margin-left: auto; }
+.cf-homework-day { max-width: 44rem; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.cf-homework-day h2 { margin: 0 0 var(--space-1); font-size: 1.1rem; }
+.cf-homework-day h2.late { color: var(--bad); }
+.cf-homework ul, .cf-coming ul { margin: 0; padding: 0; list-style: none; }
+.cf-homework-done { max-width: 44rem; border-top: 1px solid var(--line); }
+.cf-homework .cf-gradeform { margin-bottom: var(--space-2); }
+.cf-coming { margin-bottom: var(--space-6); }
+.cf-coming h2 { margin: 0; font-size: 1.1rem; }
+.cf-coming p { margin: 0; }
+.cf-coming p a { display: inline-flex; align-items: center; min-height: 2.75rem; }

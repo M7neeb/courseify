@@ -1,13 +1,13 @@
 <script lang="ts">
   // The learner sidebar: "My stuff" and "My account" groups with the
   // current page highlighted. Shared by every learner screen so the navigation never moves.
-  import { app } from '../core/state.svelte.ts';
+  import { activeCourses, app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
   import { isGamesRoute } from '../core/gamesArea.ts';
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
-  const reviewCount = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage).length);
+  const reviewCount = $derived(listMistakes(activeCourses(), app.progress, app.settings.questionLanguage).length);
 
   const groups = [
     {
@@ -18,6 +18,7 @@
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
         { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' },
+        { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },
         { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },

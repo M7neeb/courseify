@@ -1,5 +1,6 @@
 <script lang="ts">
   // Grades: the learner's marks from school, with an average per subject.
+  import { onMount } from 'svelte';
   import { app, showToast } from '../../core/state.svelte.ts';
   import { addMark, editMark, overallAverages, subjectList, type Mark, type MarkScale, type NewMark } from '../../core/grades.ts';
   import { bringBackMark, changeMarks, grades, loadMarks } from '../../core/gradesStore.svelte.ts';
@@ -12,7 +13,10 @@
 
   const subjects = $derived(subjectList(grades.marks));
   const overall = $derived(overallAverages(subjects));
-  let adding = $state(false);
+  // A finished test on the Homework page opens the form with its subject and day filled in.
+  const start = grades.start;
+  let adding = $state(start !== null);
+  onMount(() => (grades.start = null));
   let editing = $state('');
 
   const number = (n: number) => n.toLocaleString(app.settings.uiLanguage, { maximumFractionDigits: 2 });
@@ -57,7 +61,7 @@
     {:else}
       <section aria-labelledby="grade-new">
         <h2 id="grade-new">{t('grades.new')}</h2>
-        <MarkForm onSave={add} onCancel={subjects.length > 0 ? () => (adding = false) : undefined} />
+        <MarkForm {start} onSave={add} onCancel={subjects.length > 0 ? () => (adding = false) : undefined} />
       </section>
     {/if}
 
