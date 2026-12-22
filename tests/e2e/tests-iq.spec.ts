@@ -32,7 +32,7 @@ test('About this test opens from the intro and names its sources', async ({ page
   await expect(page.getByText(/Carpenter, Just and Shell/)).toBeVisible();
   // The precision measured by scripts/simulate-iq.ts.
   await expect(page.getByRole('heading', { name: 'How precise it is' })).toBeVisible();
-  await expect(page.getByText(/about ±8 points/)).toBeVisible();
+  await expect(page.getByText(/about ±9 points/)).toBeVisible();
 });
 
 test('the Tests pages fit a 320 px phone without sideways scrolling', async ({ page }) => {
@@ -144,9 +144,9 @@ test('a part starts with an explained practice puzzle, then real puzzles with no
   await doPractice(page);
   const puzzle = page.getByTestId('iq-puzzle');
   await expect(puzzle).toHaveAttribute('data-practice', 'false');
-  await expect(counter(page)).toHaveText('Puzzle 1 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 1 of 12');
   await puzzle.getByTestId('iq-option').first().click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
   await expect(page.getByTestId('iq-explain')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /back/i })).toHaveCount(0);
   // The tab bar steps aside while the test runs.
@@ -156,30 +156,30 @@ test('a part starts with an explained practice puzzle, then real puzzles with no
 test('a countdown shows near the end and a puzzle left to run out moves on', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
-  await expect(counter(page)).toHaveText('Puzzle 1 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 1 of 12');
   await expect(page.getByTestId('iq-countdown')).toBeVisible({ timeout: 5000 });
-  await expect(counter(page)).toHaveText('Puzzle 2 of 11', { timeout: 5000 });
+  await expect(counter(page)).toHaveText('Puzzle 2 of 12', { timeout: 5000 });
 });
 
 test('Skip moves on', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
 });
 
 test('after a reload the test continues at the next puzzle', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
   await page.getByTestId('iq-option').first().click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
   await page.reload();
   // Puzzle 2 was on screen when the page closed: it counts as skipped and isn't shown again.
-  await expect(counter(page)).toHaveText('Puzzle 3 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 3 of 12');
   await page.goto('./#/tests/iq');
   await expect(page.getByText('You can continue at part 1 of 5')).toBeVisible();
   await page.getByRole('link', { name: 'Continue the test' }).click();
-  await expect(counter(page)).toHaveText('Puzzle 4 of 11');
+  await expect(counter(page)).toHaveText('Puzzle 4 of 12');
 });
 
 test('the pause between parts names the next part', async ({ page }) => {
@@ -285,7 +285,7 @@ test('every puzzle type fits a 320 px phone with options big enough to tap', asy
     }
     if (part < 4) await page.getByRole('button', { name: /Go on to part/ }).click();
   }
-  expect([...seen].sort()).toEqual(['analogy', 'balance', 'cubeNet', 'grid', 'odd', 'rotation', 'series', 'vocab']);
+  expect([...seen].sort()).toEqual(['analogy', 'balance', 'cubeNet', 'fold', 'grid', 'numberGrid', 'overlay', 'rotation', 'series', 'steps', 'vocab']);
 });
 
 // ---------- Results ----------
@@ -293,7 +293,7 @@ test('every puzzle type fits a 320 px phone with options big enough to tap', asy
 // case (under 16, a warning, a retake, a test stopped early) is exact.
 
 import { readFileSync } from 'node:fs';
-import { answer, answerSpan, finishPractice, noteTabSwitch, showItem, startAttempt, type AgeBand, type IqAttempt } from '../../src/core/iq/attempt.ts';
+import { answer, answerSpan, currentItemId, finishPractice, noteTabSwitch, showItem, startAttempt, type AgeBand, type IqAttempt } from '../../src/core/iq/attempt.ts';
 import { decodeKey } from '../../src/core/iq/key.ts';
 import { makeRng } from '../../src/core/iq/rng.ts';
 import type { BankItem } from '../../src/core/iq/types.ts';
@@ -302,10 +302,10 @@ const bank: BankItem[] = JSON.parse(readFileSync(new URL('../../src/assets/iq/ba
 const DAY = 86_400_000;
 
 /** Plays an attempt: every third puzzle wrong, span rounds right until length 5, through `parts` parts. A perfect run gets everything right. */
-function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: number; tabSwitches?: number; perfect?: boolean } = {}): IqAttempt {
-  const { age = '25-39', parts = 5, seed = 1, start = Date.UTC(2026, 11, 1), tabSwitches = 0, perfect = false } = opts;
+function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: number; tabSwitches?: number; perfect?: boolean; lang?: 'en' | 'de' } = {}): IqAttempt {
+  const { age = '25-39', parts = 5, seed = 1, start = Date.UTC(2026, 11, 1), tabSwitches = 0, perfect = false, lang = 'en' } = opts;
   let t = start;
-  let a = startAttempt(bank, 'en', age, new Set(), makeRng(seed), new Date(t));
+  let a = startAttempt(bank, lang, age, new Set(), makeRng(seed), new Date(t));
   let n = 0;
   while (a.current && a.partOrder.indexOf(a.current.part) < parts) {
     const part = a.current.part;
@@ -314,10 +314,10 @@ function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: nu
       const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
       const span = a.spans[kind]!;
       const shown = Array.from({ length: span.length }, (_, i) => i);
-      a = answerSpan(a, shown, perfect || span.length < 5 ? [...shown].reverse() : [], (t += 5000));
+      a = answerSpan(a, bank, shown, perfect || span.length < 5 ? [...shown].reverse() : [], (t += 5000));
       continue;
     }
-    const id = a.form.parts[part as 'reasoning'].items[a.current.index];
+    const id = currentItemId(a)!;
     const item = bank.find((i) => i.id === id)!;
     a = showItem(a, id, (t += 1000));
     const right = decodeKey(id, item.key);
@@ -367,6 +367,8 @@ test('a finished test opens its result: IQ with range, percentile, curve, label 
   await expect(r.getByTestId('iq-part')).toHaveCount(5);
   for (const row of await r.getByTestId('iq-part').all()) await expect(row).toContainText(/\d+/);
   await expect(r).toContainText('not a clinical result');
+  await expect(r.getByTestId('iq-standouts')).not.toBeEmpty();
+  await expect(r).toContainText('about two out of three right is normal');
   // Nothing on the page gives away a puzzle or its answer.
   await expect(page.getByTestId('iq-puzzle')).toHaveCount(0);
   await expect(page.getByTestId('iq-option')).toHaveCount(0);
@@ -375,7 +377,8 @@ test('a finished test opens its result: IQ with range, percentile, curve, label 
 test('finishing the last part leads to the result', async ({ page }) => {
   const a = played({ parts: 4 });
   // Leave the words part with one puzzle to go.
-  const last = { ...a, current: { part: 'words' as const, index: 10 }, practiceDone: [...a.practiceDone, 'words' as const] };
+  let last = finishPractice(a, 'words');
+  while (last.current!.index < 11) last = answer(last, bank, 0, 0);
   await seed(page, [last]);
   await page.addInitScript(() => ((window as unknown as { __iqFast: boolean }).__iqFast = true));
   await page.goto('./#/tests/iq/run');
@@ -403,13 +406,39 @@ test('a top score on the Tests page gives its range only as far as the test meas
   await expect(card).not.toContainText('between');
 });
 
+test('a part that is clearly weaker than the rest is named', async ({ page }) => {
+  let a = played({ parts: 4, perfect: true });
+  while (a.current) {
+    const item = bank.find((i) => i.id === currentItemId(a))!;
+    a = answer(a, bank, (decodeKey(item.id, item.key) + 1) % item.options.length, 0);
+  }
+  await seed(page, [a]);
+  await page.goto(`./#/tests/iq/result/${a.id}`);
+  await expect(result(page).getByTestId('iq-standouts')).toContainText('Weaker than your own average: Words.');
+});
+
+test('a test begun before puzzles adjusted goes on with its own puzzles', async ({ page }) => {
+  const a = startAttempt(bank, 'en', '25-39', new Set(), makeRng(1), new Date(Date.UTC(2026, 11, 1)));
+  const old = Object.fromEntries(
+    (['reasoning', 'numbers', 'spatial', 'words'] as const).map((part) => [
+      part,
+      { practice: a.form.parts[part].practice, items: bank.filter((i) => i.part === part && !i.practice && (i.lang ?? 'en') === 'en').slice(0, 11).map((i) => i.id) }
+    ])
+  ) as IqAttempt['form']['parts'];
+  await seed(page, [finishPractice({ ...a, form: { parts: old } }, 'reasoning')]);
+  await page.goto('./#/tests/iq/run');
+  await expect(counter(page)).toHaveText('Puzzle 1 of 11');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(counter(page)).toHaveText('Puzzle 2 of 11');
+});
+
 test('under 16 the result shows right answers per part and no IQ', async ({ page }) => {
   const a = played({ age: 'under16' });
   await seed(page, [a]);
   await page.goto(`./#/tests/iq/result/${a.id}`);
   const r = result(page);
   await expect(r.getByTestId('iq-part')).toHaveCount(5);
-  await expect(r.getByTestId('iq-part').first()).toContainText(/\d+ of \d+ right/);
+  await expect(r.getByTestId('iq-part').first()).toContainText(/\d+ of 12 right, (mostly|medium)/);
   await expect(r.getByTestId('iq-overall')).toHaveCount(0);
   await expect(r.getByTestId('iq-curve')).toHaveCount(0);
   await expect(r).not.toContainText('IQ ');
@@ -483,7 +512,7 @@ test('a result that sync brings in shows up at once and is not written over', as
 });
 
 test('a test started in German asks its word puzzles in German, whatever the app language', async ({ page }) => {
-  const open = finishPractice({ ...played({ parts: 4, seed: 5 }), lang: 'de' }, 'words');
+  const open = finishPractice(played({ parts: 4, seed: 5, lang: 'de' }), 'words');
   await seed(page, [open]);
   await page.goto('./#/tests/iq/run');
   await expect(page.getByTestId('iq-puzzle').getByRole('heading')).toHaveText(/^Welches Wort/);

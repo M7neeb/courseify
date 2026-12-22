@@ -1,42 +1,140 @@
-import type { AbilityEstimate, IqDisplay, IqLabel, IrtParams } from './types.ts';
+import type { AbilityEstimate, IqDisplay, IqLabel, IqPart, IrtParams } from './types.ts';
 
 export const IQ_MEAN = 100;
 export const IQ_SD = 15;
 export const IQ_CEILING = 140;
 export const IQ_FLOOR = 70;
 
-const GRID_MIN = -4;
-const GRID_MAX = 4;
-const GRID_POINTS = 161;
-const GRID = Array.from({ length: GRID_POINTS }, (_, i) => GRID_MIN + ((GRID_MAX - GRID_MIN) * i) / (GRID_POINTS - 1));
+const GRID = Array.from({ length: 81 }, (_, i) => -4 + i / 10);
+
+/**
+ * How closely each part goes along with general ability (its correlation with it). Rounded from
+ * published factor studies of adult test batteries, where these run from about 0.7 to 0.9.
+ */
+const LOADING: Record<IqPart, number> = { reasoning: 0.85, numbers: 0.82, spatial: 0.76, memory: 0.74, words: 0.74 };
+
+/** Puzzle difficulties are set by rule, not measured, so each may be off by about this much. */
+const DIFFICULTY_SD = 0.6;
 
 export function pCorrect(theta: number, irt: IrtParams): number {
   return irt.c + (1 - irt.c) / (1 + Math.exp(-irt.a * (theta - irt.b)));
 }
 
-/**
- * Expected a posteriori estimate with a standard normal prior. EAP stays finite when every answer is
- * right or wrong, and pulls thin evidence toward the middle instead of overclaiming.
- */
-export function estimateAbility(items: { irt: IrtParams; correct: boolean }[]): AbilityEstimate {
-  const logPost = GRID.map((theta) => {
-    let sum = -0.5 * theta * theta;
-    for (const it of items) {
-      const p = Math.min(Math.max(pCorrect(theta, it.irt), 1e-12), 1 - 1e-12);
-      sum += it.correct ? Math.log(p) : Math.log(1 - p);
+export interface Answer {
+  irt: IrtParams;
+  correct: boolean;
+}
+export type PartAnswers = Partial<Record<IqPart, Answer[]>>;
+
+export interface TestEstimate {
+  /** The parts taken together. */
+  overall: AbilityEstimate;
+  parts: Partial<Record<IqPart, AbilityEstimate>>;
+  /** Each part minus the person's own average over the parts. */
+  gaps: Partial<Record<IqPart, AbilityEstimate>>;
+}
+
+/** How well each ability level explains the answers, scaled so the best level has 1. */
+function likelihood(answers: Answer[]): number[] {
+  const logs = GRID.map((theta) => {
+    let sum = 0;
+    for (const { irt, correct } of answers) {
+      // Doubt about the difficulty flattens the curve: a miss on an "easy" puzzle proves less.
+      const a = irt.a / Math.sqrt(1 + ((irt.a * DIFFICULTY_SD) / 1.7) ** 2);
+      const p = Math.min(Math.max(pCorrect(theta, { ...irt, a }), 1e-12), 1 - 1e-12);
+      sum += Math.log(correct ? p : 1 - p);
     }
     return sum;
   });
-  const max = Math.max(...logPost);
-  const weights = logPost.map((v) => Math.exp(v - max));
-  const total = weights.reduce((a, b) => a + b, 0);
-  let mean = 0;
-  for (let i = 0; i < GRID.length; i++) mean += GRID[i] * weights[i];
-  mean /= total;
-  let variance = 0;
-  for (let i = 0; i < GRID.length; i++) variance += (GRID[i] - mean) ** 2 * weights[i];
-  variance /= total;
-  return { theta: mean, se: Math.sqrt(variance) };
+  const max = Math.max(...logs);
+  return logs.map((v) => Math.exp(v - max));
+}
+
+/** For each level of general ability, how likely each level of a part is. */
+const SPREAD = Object.fromEntries(
+  (Object.entries(LOADING) as [IqPart, number][]).map(([part, r]) => [
+    part,
+    GRID.map((g) => {
+      const row = GRID.map((theta) => Math.exp(-((theta - r * g) ** 2) / (2 * (1 - r * r))));
+      const total = row.reduce((x, y) => x + y, 0);
+      return row.map((v) => v / total);
+    })
+  ])
+) as Record<IqPart, number[][]>;
+
+/** A running average of estimates that each hold for one level of general ability. */
+function mixer() {
+  let weight = 0;
+  let first = 0;
+  let second = 0;
+  return {
+    add(w: number, mean: number, variance: number) {
+      weight += w;
+      first += w * mean;
+      second += w * (variance + mean * mean);
+    },
+    result(scale = 1): AbilityEstimate {
+      const theta = first / weight;
+      return { theta: theta / scale, se: Math.sqrt(Math.max(0, second / weight - theta * theta)) / scale };
+    }
+  };
+}
+
+/**
+ * Scores a test whose parts are different but related skills. Each part is normally distributed and
+ * leans on one general ability; the overall score is the sum of the parts, set back to an SD of 1.
+ * Treating all answers as one skill would promise a far narrower range than the test can keep.
+ * The estimate is the average of what fits the answers (EAP), so it stays finite when every answer
+ * is right or wrong and thin evidence is pulled toward the middle.
+ */
+export function estimateTest(answers: PartAnswers): TestEstimate {
+  const parts = Object.keys(answers) as IqPart[];
+  const n = parts.length;
+  const fits = parts.map((p) => likelihood(answers[p]!));
+  const overall = mixer();
+  const part = parts.map(mixer);
+  const gap = parts.map(mixer);
+  GRID.forEach((g, gi) => {
+    let weight = Math.exp((-g * g) / 2);
+    const means: number[] = [];
+    const variances: number[] = [];
+    parts.forEach((p, k) => {
+      const spread = SPREAD[p][gi];
+      let total = 0;
+      let mean = 0;
+      let square = 0;
+      for (let i = 0; i < GRID.length; i++) {
+        const w = spread[i] * fits[k][i];
+        total += w;
+        mean += w * GRID[i];
+        square += w * GRID[i] * GRID[i];
+      }
+      mean /= total;
+      weight *= total;
+      means.push(mean);
+      variances.push(Math.max(0, square / total - mean * mean));
+    });
+    // At one level of general ability the parts are independent, so their variances add up.
+    const sum = means.reduce((x, y) => x + y, 0);
+    const sumVar = variances.reduce((x, y) => x + y, 0);
+    overall.add(weight, sum, sumVar);
+    parts.forEach((_, k) => {
+      part[k].add(weight, means[k], variances[k]);
+      gap[k].add(weight, means[k] - sum / n, variances[k] * (1 - 2 / n) + sumVar / (n * n));
+    });
+  });
+  let sumSquare = 0;
+  for (const p of parts) for (const q of parts) sumSquare += p === q ? 1 : LOADING[p] * LOADING[q];
+  const each = (list: ReturnType<typeof mixer>[]) => Object.fromEntries(parts.map((p, k) => [p, list[k].result()]));
+  return { overall: overall.result(Math.sqrt(sumSquare)), parts: each(part), gaps: each(gap) };
+}
+
+/** Parts that very likely (95%) sit above or below the person's own average. */
+export function standouts(est: TestEstimate): { stronger: IqPart[]; weaker: IqPart[] } {
+  const parts = Object.keys(est.gaps) as IqPart[];
+  if (parts.length < 2) return { stronger: [], weaker: [] };
+  const z = (p: IqPart) => est.gaps[p]!.theta / est.gaps[p]!.se;
+  return { stronger: parts.filter((p) => z(p) > 1.645), weaker: parts.filter((p) => z(p) < -1.645) };
 }
 
 export function labelFor(iq: number): IqLabel {

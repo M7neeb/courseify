@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { t } from '../../i18n/i18n.ts';
   import { iq, loadIq } from '../../core/iq/iqStore.svelte.ts';
-  import { isMain, overallResult, rawCounts, testOf } from '../../core/iq/attempt.ts';
+  import { isMain, rawCounts, testOf, testResult } from '../../core/iq/attempt.ts';
   import { loadBank } from '../../core/iq/bank.ts';
   import { TEST_LIST } from '../../core/iq/plans.ts';
   import { bestSpeed, speedScore } from '../../core/tests/speed.ts';
@@ -78,7 +78,7 @@
     <h2>{t('tests.hub.historyTitle')}</h2>
     <ul class="cf-tests-history" data-testid="iq-history">
       {#each finished as a (a.id)}
-        {@const d = overallResult(a, bank)}
+        {@const d = testResult(a, bank).overall}
         <li>
           <a href="#/tests/{testOf(a)}/result/{encodeURIComponent(a.id)}">{dateText(a.finishedAt!)}</a>
           <span>{t(`tests.${testOf(a)}.title`)}</span>

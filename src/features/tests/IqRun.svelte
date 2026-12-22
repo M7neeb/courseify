@@ -12,6 +12,7 @@
     currentSpanKind,
     finishPractice,
     noteTabSwitch,
+    partLength,
     partNumber,
     resume,
     showItem,
@@ -37,6 +38,8 @@
   const fast = ['localhost', '127.0.0.1'].includes(location.hostname) && !!(window as unknown as { __iqFast?: boolean }).__iqFast;
 
   const bank = loadBank();
+  // The next puzzle prefers ones this device hasn't shown.
+  const seen = () => new Set(iq.record.seen);
   const byId = new Map(bank.map((i) => [i.id, i]));
 
   let a = $state<IqAttempt>();
@@ -54,7 +57,7 @@
       location.hash = `#/tests/${test}`;
       return;
     }
-    await commit(resume(open));
+    await commit(resume(open, bank, seen()));
     stage = a!.current && a!.practiceDone.includes(a!.current.part) ? 'run' : 'intro';
   });
 
@@ -118,12 +121,12 @@
 
   async function onAnswer(id: string, choice: number | null, timedOut: boolean) {
     if (!a || id !== currentItemId(a)) return;
-    await step(answer(a, bank, choice, Date.now(), timedOut));
+    await step(answer(a, bank, choice, Date.now(), timedOut, seen()));
   }
 
   async function onSpan(shown: number[], reply: number[]) {
     if (!a) return;
-    await step(answerSpan(a, shown, reply, Date.now()));
+    await step(answerSpan(a, bank, shown, reply, Date.now(), seen()));
   }
 
   async function endPractice() {
@@ -149,7 +152,7 @@
       {#if stage === 'practice'}
         <span>{t('tests.run.practice')}</span>
       {:else if stage === 'run' && itemId}
-        <span data-testid="iq-counter">{t('tests.run.counter', { n: a.current!.index + 1, total: a.form.parts[part as FormPart].items.length })}</span>
+        <span data-testid="iq-counter">{t('tests.run.counter', { n: a.current!.index + 1, total: partLength(a, part as FormPart) })}</span>
       {/if}
       <a class="cf-iq-leave" href="#/tests/{test}">{t('tests.run.leave')}</a>
     </header>

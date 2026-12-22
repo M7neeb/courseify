@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateAbility, pCorrect, toDisplay, labelFor, rangeShape } from './score.ts';
-import type { IrtParams } from './types.ts';
+import { estimateTest, pCorrect, standouts, type Answer, toDisplay, labelFor, rangeShape } from './score.ts';
+import type { IqPart, IrtParams } from './types.ts';
 
 const close = (actual: number, expected: number, tol: number) =>
   assert.ok(Math.abs(actual - expected) <= tol, `${actual} is not within ${tol} of ${expected}`);
 
 const item = (b: number, c = 0): IrtParams => ({ a: 1.3, b, c });
+/** One part on its own is a test of a single skill. */
+const estimateAbility = (reasoning: Answer[]) => estimateTest({ reasoning }).overall;
 const spread = (n: number) => Array.from({ length: n }, (_, i) => -2 + (4 * i) / (n - 1));
 
 test('the chance of a right answer follows the 3PL curve', () => {
@@ -82,4 +84,33 @@ test('the range names no number the test cannot measure', () => {
   assert.deepEqual(rangeShape(d(52, 74)), { key: 'rangeDown', high: 74 });
   assert.deepEqual(rangeShape(d(44, 66)), { key: 'rangeDown', high: 70 });
   assert.deepEqual(rangeShape(d(66, 143)), { key: 'range', low: 70, high: 140 });
+});
+
+const PARTS: IqPart[] = ['reasoning', 'numbers', 'spatial', 'memory', 'words'];
+const same = (right: (b: number) => boolean): Answer[] => spread(12).map((b) => ({ irt: item(b, 0.2), correct: right(b) }));
+
+test('one part alone gives the same score as a part and as the whole test', () => {
+  const est = estimateTest({ spatial: same((b) => b < 0.5) });
+  close(est.overall.theta, est.parts.spatial!.theta, 1e-9);
+  close(est.overall.se, est.parts.spatial!.se, 1e-9);
+});
+
+test('five parts are not as sure as sixty answers to one skill would be', () => {
+  const answers = same((b) => b < 0);
+  const five = estimateTest(Object.fromEntries(PARTS.map((p) => [p, answers])));
+  const one = estimateAbility(PARTS.flatMap(() => answers));
+  assert.ok(five.overall.se > one.se * 1.15, `${five.overall.se} ${one.se}`);
+  for (const p of PARTS) assert.ok(five.parts[p]!.se > five.overall.se);
+});
+
+test('a part leans on the others, and a clear gap stands out', () => {
+  const strong = same(() => true);
+  const weak = same((b) => b < -1.5);
+  const est = estimateTest({ reasoning: strong, numbers: strong, spatial: strong, memory: strong, words: weak });
+  assert.ok(est.parts.words!.theta > estimateTest({ words: weak }).parts.words!.theta);
+  assert.deepEqual(standouts(est).weaker, ['words']);
+  close(PARTS.reduce((s, p) => s + est.gaps[p]!.theta, 0), 0, 1e-9);
+  const even = estimateTest(Object.fromEntries(PARTS.map((p) => [p, same((b) => b < 0)])));
+  assert.deepEqual(standouts(even), { stronger: [], weaker: [] });
+  assert.deepEqual(standouts(estimateTest({ words: strong })), { stronger: [], weaker: [] });
 });

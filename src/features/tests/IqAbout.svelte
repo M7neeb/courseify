@@ -32,6 +32,8 @@
 
   <h2>{t('tests.about.scoreTitle')}</h2>
   <p>{t('tests.about.score1')}</p>
+  <p>{t('tests.about.score4')}</p>
+  <p>{t('tests.about.score5')}</p>
   <p>{t('tests.about.score2')}</p>
   <p>{t('tests.about.score3')}</p>
 

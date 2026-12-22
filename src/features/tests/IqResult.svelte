@@ -4,8 +4,10 @@
   import { onMount } from 'svelte';
   import { t } from '../../i18n/i18n.ts';
   import { iq, loadIq } from '../../core/iq/iqStore.svelte.ts';
-  import { attemptWarning, isMain, longestSpans, mainAttempt, overallResult, partResult, rawCounts, testOf, typeCounts } from '../../core/iq/attempt.ts';
+  import { attemptWarning, isMain, longestSpans, mainAttempt, rawCounts, testOf, testResult, typeCounts, type Tally } from '../../core/iq/attempt.ts';
+  import { app } from '../../core/state.svelte.ts';
   import type { TestId } from '../../core/iq/plans.ts';
+  import type { IqPart } from '../../core/iq/types.ts';
   import { loadBank } from '../../core/iq/bank.ts';
   import { IQ_CEILING, IQ_FLOOR } from '../../core/iq/score.ts';
   import { shareText } from '../../ui/shareText.ts';
@@ -21,11 +23,15 @@
   const name = $derived(t(`tests.${test}.title`));
   const main = $derived(a ? isMain(a, iq.record.attempts) : false);
   const first = $derived(mainAttempt(iq.record.attempts, test));
-  const overall = $derived(a ? overallResult(a, bank) : null);
+  const result = $derived(a ? testResult(a, bank) : null);
+  const overall = $derived(result?.overall ?? null);
   const child = $derived(a?.age === 'under16');
   const parts = $derived(
-    a ? a.partOrder.map((part) => ({ part, d: partResult(a, bank, part), raw: rawCounts(a, bank, part) })) : []
+    a ? a.partOrder.map((part) => ({ part, d: result?.parts[part], raw: rawCounts(a, bank, part) })) : []
   );
+  const adapted = $derived(!!a && Object.values(a.form.parts).some((p) => p.kinds));
+  const names = (list: IqPart[]) => new Intl.ListFormat(app.settings.uiLanguage).format(list.map((p) => t('tests.part.' + p)));
+  const tallyText = (r: Tally) => `${t('tests.result.rightOf', { right: r.right, total: r.total })}, ${t('tests.level.' + r.level)}`;
 
   let shared = $state('');
   async function share() {
@@ -87,7 +93,7 @@
           {/each}
         {:else}
           {#each typeCounts(a, bank) as row (row.type)}
-            <li data-testid="iq-kind"><span class="cf-iq-part-name">{t('tests.kind.' + row.type)}</span><span class="cf-iq-part-score">{t('tests.result.rightOf', row)}</span></li>
+            <li data-testid="iq-kind"><span class="cf-iq-part-name">{t('tests.kind.' + row.type)}</span><span class="cf-iq-part-score">{tallyText(row)}</span></li>
           {/each}
         {/if}
       </ul>
@@ -99,7 +105,7 @@
         <li data-testid="iq-part">
           <span class="cf-iq-part-name">{t('tests.part.' + row.part)}</span>
           {#if child || !row.d}
-            <span class="cf-iq-part-score">{t('tests.result.rightOf', row.raw)}</span>
+            <span class="cf-iq-part-score">{row.part === 'memory' ? t('tests.result.rightOf', { right: row.raw.right, total: row.raw.total }) : tallyText(row.raw)}</span>
           {:else}
             <span class="cf-iq-part-score">{scoreText(row.d)}</span>
             <span class="cf-iq-part-bar" aria-hidden="true">
@@ -111,11 +117,20 @@
         </li>
       {/each}
     </ul>
+    {#if overall && result}
+      <h3>{t('tests.result.standoutTitle')}</h3>
+      <div data-testid="iq-standouts">
+        {#if result.stronger.length}<p>{t('tests.result.stronger', { parts: names(result.stronger) })}</p>{/if}
+        {#if result.weaker.length}<p>{t('tests.result.weaker', { parts: names(result.weaker) })}</p>{/if}
+        <p class="cf-tests-note">{t(result.stronger.length || result.weaker.length ? 'tests.result.restEven' : 'tests.result.even')}</p>
+      </div>
+    {/if}
     {/if}
 
     <h2>{t('tests.result.readTitle')}</h2>
     <ul class="cf-tests-rules">
       {#if test !== 'iq'}<li>{t(test === 'short' ? 'tests.result.readShort' : 'tests.result.readOne')}</li>{/if}
+      {#if adapted}<li>{t('tests.result.readAdapted')}</li>{/if}
       <li>{t('tests.result.read1')}</li>
       <li>{t('tests.result.read2')}</li>
       <li>{t('tests.result.read3')}</li>

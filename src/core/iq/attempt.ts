@@ -1,12 +1,12 @@
 // One sitting of the IQ test as plain data plus pure steps, so it can be saved after every answer and
 // picked up again exactly where it stopped.
 
-import { pickForm, type Form, type FormPart } from './form.ts';
+import { emptyForm, pickNext, type Form, type FormPart } from './form.ts';
 import { decodeKey } from './key.ts';
 import { recordSpan, SPAN_ORDER, spanIrt, startSpan, type SpanKind, type SpanState } from './memory.ts';
-import { estimateAbility, toDisplay } from './score.ts';
+import { estimateTest, standouts, toDisplay, type Answer, type PartAnswers, type TestEstimate } from './score.ts';
 import { PLANS, type TestId } from './plans.ts';
-import type { BankItem, IqDisplay, IqPart, IrtParams, ItemType, Response } from './types.ts';
+import type { BankItem, IqDisplay, IqPart, ItemType, Response } from './types.ts';
 
 export type AgeBand = 'under16' | '16-24' | '25-39' | '40-59' | '60+';
 
@@ -34,16 +34,19 @@ export interface IqAttempt {
 
 const FAST_MS = 3000;
 const HARD_B = 1;
+const VERY_HARD_B = 2;
+const SLOW_KINDS: ItemType[] = ['balance', 'cubeNet', 'fold', 'numberGrid', 'series', 'steps'];
+const NONE: ReadonlySet<string> = new Set();
 
-export function startAttempt(bank: BankItem[], lang: 'en' | 'de', age: AgeBand, seen: Set<string>, rng: () => number, now: Date, test: TestId = 'iq'): IqAttempt {
+export function startAttempt(bank: BankItem[], lang: 'en' | 'de', age: AgeBand, seen: ReadonlySet<string>, rng: () => number, now: Date, test: TestId = 'iq'): IqAttempt {
   const plan = PLANS[test];
-  return {
+  const a: IqAttempt = {
     id: `iq-${now.getTime().toString(36)}-${Math.floor(rng() * 36 ** 4).toString(36)}`,
     ...(test === 'iq' ? {} : { test }),
     startedAt: now.toISOString(),
     lang,
     age,
-    form: pickForm(bank, lang, seen, rng, plan.counts),
+    form: emptyForm(bank, lang, plan.counts),
     partOrder: [...plan.order],
     current: { part: plan.order[0], index: 0 },
     responses: [],
@@ -51,12 +54,32 @@ export function startAttempt(bank: BankItem[], lang: 'en' | 'de', age: AgeBand, 
     practiceDone: [],
     flags: { tabSwitches: 0, fastCorrect: 0 }
   };
+  return withPuzzle(a, bank, seen);
+}
+
+/** Picks the puzzle that is due, if the attempt is at a place without one. */
+function withPuzzle(a: IqAttempt, bank: BankItem[], seen: ReadonlySet<string>): IqAttempt {
+  if (!a.current || a.current.part === 'memory') return a;
+  const part = a.current.part as FormPart;
+  const form = a.form.parts[part];
+  const type = form.kinds?.[a.current.index];
+  if (!type || form.items.length > a.current.index) return a;
+  const used = new Set(Object.values(a.form.parts).flatMap((p) => p.items));
+  const id = pickNext(bank, { type, part, lang: a.lang, first: a.current.index === 0, seed: a.id }, answersByPart(a, bank), used, seen);
+  return { ...a, form: { parts: { ...a.form.parts, [part]: { ...form, items: [...form.items, id] } } } };
+}
+
+/** How many puzzles a part has in all. */
+export function partLength(a: IqAttempt, part: FormPart): number {
+  const { kinds, items } = a.form.parts[part];
+  return kinds?.length ?? items.length;
 }
 
 export const testOf = (a: IqAttempt): TestId => a.test ?? 'iq';
 
 export function timeLimitMs(item: BankItem): number {
-  return (item.type === 'balance' || item.type === 'cubeNet' || item.type === 'fold') && item.irt.b >= HARD_B ? 60_000 : 45_000;
+  if (!SLOW_KINDS.includes(item.type) || item.irt.b < HARD_B) return 45_000;
+  return item.irt.b >= VERY_HARD_B ? 75_000 : 60_000;
 }
 
 /** The puzzle id due now, or null in the memory part and once the test is over. */
@@ -80,8 +103,7 @@ function nextPart(a: IqAttempt, nowMs: number): IqAttempt {
 
 function advance(a: IqAttempt, nowMs: number): IqAttempt {
   const { part, index } = a.current!;
-  const items = a.form.parts[part as FormPart].items;
-  if (index + 1 < items.length) return { ...a, current: { part, index: index + 1 } };
+  if (index + 1 < partLength(a, part as FormPart)) return { ...a, current: { part, index: index + 1 } };
   return nextPart(a, nowMs);
 }
 
@@ -90,7 +112,7 @@ export function showItem(a: IqAttempt, itemId: string, nowMs: number): IqAttempt
 }
 
 /** Records the answer to the current puzzle; `choice` null means Skip. */
-export function answer(a: IqAttempt, bank: BankItem[], choice: number | null, nowMs: number, timedOut = false): IqAttempt {
+export function answer(a: IqAttempt, bank: BankItem[], choice: number | null, nowMs: number, timedOut = false, seen = NONE): IqAttempt {
   const id = currentItemId(a);
   if (!id) return a;
   const item = bank.find((i) => i.id === id)!;
@@ -103,7 +125,7 @@ export function answer(a: IqAttempt, bank: BankItem[], choice: number | null, no
   const flags = { ...a.flags };
   if (response.correct && ms < FAST_MS && item.irt.b >= HARD_B) flags.fastCorrect++;
   const { openItem: _open, ...rest } = a;
-  return advance({ ...rest, responses: [...a.responses, response], flags }, nowMs);
+  return withPuzzle(advance({ ...rest, responses: [...a.responses, response], flags }, nowMs), bank, seen);
 }
 
 /** Notes that a span round is on screen, so closing the app can't buy a fresh one. */
@@ -112,25 +134,25 @@ export function showSpan(a: IqAttempt): IqAttempt {
 }
 
 /** Records one span trial; when all span tasks are over the test moves on. */
-export function answerSpan(a: IqAttempt, shown: number[], reply: number[], nowMs = Date.now()): IqAttempt {
+export function answerSpan(a: IqAttempt, bank: BankItem[], shown: number[], reply: number[], nowMs = Date.now(), seen = NONE): IqAttempt {
   const kind = currentSpanKind(a);
   if (!kind) return a;
   const spans = { ...a.spans, [kind]: recordSpan(a.spans[kind]!, shown, reply) };
   const { openSpan: _open, ...rest } = a;
   const next = { ...rest, spans };
-  return currentSpanKind(next) ? next : nextPart(next, nowMs);
+  return currentSpanKind(next) ? next : withPuzzle(nextPart(next, nowMs), bank, seen);
 }
 
 /** On reopening: a puzzle or span round that was on screen when the app closed counts as missed. */
-export function resume(a: IqAttempt): IqAttempt {
-  if (a.openSpan) return answerSpan(a, [0], []);
+export function resume(a: IqAttempt, bank: BankItem[], seen = NONE): IqAttempt {
+  if (a.openSpan) return answerSpan(a, bank, [0], [], Date.now(), seen);
   const id = currentItemId(a);
   if (!a.openItem || a.openItem.id !== id) {
     const { openItem: _open, ...rest } = a;
     return rest;
   }
   const { openItem: _open, ...rest } = a;
-  return advance({ ...rest, responses: [...a.responses, { itemId: id!, correct: false, ms: 0, skipped: true }] }, Date.now());
+  return withPuzzle(advance({ ...rest, responses: [...a.responses, { itemId: id!, correct: false, ms: 0, skipped: true }] }, Date.now()), bank, seen);
 }
 
 export function finishPractice(a: IqAttempt, part: IqPart): IqAttempt {
@@ -150,7 +172,7 @@ export function partDone(a: IqAttempt, part: IqPart): boolean {
   return a.partOrder.indexOf(part) < a.partOrder.indexOf(a.current.part);
 }
 
-function scoredAnswers(a: IqAttempt, bank: BankItem[], part: IqPart): { irt: IrtParams; correct: boolean }[] {
+function scoredAnswers(a: IqAttempt, bank: BankItem[], part: IqPart): Answer[] {
   if (part === 'memory') {
     return SPAN_ORDER.flatMap((kind) => (a.spans[kind]?.trials ?? []).map((t) => ({ irt: spanIrt(kind, t.length), correct: t.correct })));
   }
@@ -159,32 +181,52 @@ function scoredAnswers(a: IqAttempt, bank: BankItem[], part: IqPart): { irt: Irt
   return a.responses.filter((r) => ids.has(r.itemId) && byId.has(r.itemId)).map((r) => ({ irt: byId.get(r.itemId)!.irt, correct: r.correct }));
 }
 
-export function partResult(a: IqAttempt, bank: BankItem[], part: IqPart): IqDisplay | null {
-  if (a.age === 'under16' || !partDone(a, part)) return null;
-  return toDisplay(estimateAbility(scoredAnswers(a, bank, part)));
+const answersByPart = (a: IqAttempt, bank: BankItem[], parts = a.partOrder): PartAnswers =>
+  Object.fromEntries(parts.map((p) => [p, scoredAnswers(a, bank, p)]));
+
+export interface TestResult {
+  /** Null until every part is done. */
+  overall: IqDisplay | null;
+  parts: Partial<Record<IqPart, IqDisplay>>;
+  stronger: IqPart[];
+  weaker: IqPart[];
 }
 
-export function overallResult(a: IqAttempt, bank: BankItem[]): IqDisplay | null {
-  if (a.age === 'under16' || !a.finishedAt) return null;
-  return toDisplay(estimateAbility(a.partOrder.flatMap((p) => scoredAnswers(a, bank, p))));
+/** The scores of the parts that are done. Under 16 there are none, because the scale is for adults. */
+export function testResult(a: IqAttempt, bank: BankItem[]): TestResult {
+  const done = a.partOrder.filter((p) => partDone(a, p));
+  if (a.age === 'under16' || !done.length) return { overall: null, parts: {}, stronger: [], weaker: [] };
+  const est: TestEstimate = estimateTest(answersByPart(a, bank, done));
+  return {
+    overall: a.finishedAt ? toDisplay(est.overall) : null,
+    parts: Object.fromEntries(done.map((p) => [p, toDisplay(est.parts[p]!)])),
+    ...(a.finishedAt ? standouts(est) : { stronger: [], weaker: [] })
+  };
 }
 
-export function rawCounts(a: IqAttempt, bank: BankItem[], part: IqPart): { right: number; total: number } {
-  const answers = scoredAnswers(a, bank, part);
-  return { right: answers.filter((x) => x.correct).length, total: answers.length };
+/** Right answers, and how hard the puzzles were on average. */
+export interface Tally {
+  right: number;
+  total: number;
+  level: 'easy' | 'medium' | 'hard';
 }
 
-/** Right answers per kind of puzzle, in the order the bank lists them. */
-export function typeCounts(a: IqAttempt, bank: BankItem[]): { type: ItemType; right: number; total: number }[] {
+function tally(answers: Answer[]): Tally {
+  const mean = answers.reduce((sum, x) => sum + x.irt.b, 0) / Math.max(1, answers.length);
+  return { right: answers.filter((x) => x.correct).length, total: answers.length, level: mean < -0.7 ? 'easy' : mean > 0.7 ? 'hard' : 'medium' };
+}
+
+export const rawCounts = (a: IqAttempt, bank: BankItem[], part: IqPart): Tally => tally(scoredAnswers(a, bank, part));
+
+/** The same per kind of puzzle, in the order the bank lists them. */
+export function typeCounts(a: IqAttempt, bank: BankItem[]): (Tally & { type: ItemType })[] {
   const byId = new Map(bank.map((i) => [i.id, i]));
-  const out = new Map<ItemType, { right: number; total: number }>();
+  const out = new Map<ItemType, Answer[]>();
   for (const r of a.responses) {
-    const type = byId.get(r.itemId)?.type;
-    if (!type) continue;
-    const row = out.get(type) ?? { right: 0, total: 0 };
-    out.set(type, { right: row.right + (r.correct ? 1 : 0), total: row.total + 1 });
+    const item = byId.get(r.itemId);
+    if (item) out.set(item.type, [...(out.get(item.type) ?? []), { irt: item.irt, correct: r.correct }]);
   }
-  return [...new Set(bank.map((i) => i.type))].filter((type) => out.has(type)).map((type) => ({ type, ...out.get(type)! }));
+  return [...new Set(bank.map((i) => i.type))].filter((type) => out.has(type)).map((type) => ({ type, ...tally(out.get(type)!) }));
 }
 
 /** The longest row given back right in each span task (0 when none was). */

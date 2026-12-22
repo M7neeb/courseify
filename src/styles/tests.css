@@ -337,3 +337,23 @@
 .cf-sure-known { margin: var(--space-4) 0; }
 .cf-sure-known summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; }
 @media (max-width: 26rem) { .cf-sure-levels li { grid-template-columns: 4rem minmax(0, 1fr) 4.6rem; gap: var(--space-2); } }
+
+/* What comes next, and number grids */
+.cf-iq-frames { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.cf-iq-frames .next { display: grid; place-items: center; border: 1px dashed var(--iq-muted); aspect-ratio: 1; }
+@media (max-width: 560px) {
+  .cf-iq-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 19rem); margin: 0 auto; }
+}
+.cf-iq-frame { display: block; width: 100%; height: auto; }
+.cf-iq-frame .edge { fill: var(--iq-paper); stroke: var(--iq-muted); stroke-width: 2; }
+.cf-iq-frame :is(.dark, .light, .grey) { stroke: var(--iq-ink); stroke-width: 3; stroke-linejoin: round; }
+.cf-iq-frame .dark { fill: var(--iq-ink); }
+.cf-iq-frame .light { fill: none; }
+.cf-iq-frame .grey { fill: var(--iq-muted); }
+.cf-iq-frame .arrow { fill: none; stroke: var(--iq-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.cf-iq-options.figure .cf-iq-option:has(.cf-iq-frame) { padding: 1rem 0.4rem 0.4rem; place-items: center; }
+.cf-iq-option .cf-iq-frame { width: min(100%, 7rem); }
+.cf-iq-numbers { margin: 0 auto; border-collapse: collapse; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cf-iq-numbers td { min-width: 4.2rem; padding: var(--space-2) var(--space-3); text-align: center; border: 1px solid var(--tests-rule); background: var(--iq-paper); }
+.cf-iq-numbers td.cf-iq-missing { font-size: inherit; }
+.cf-iq-numbers td:last-child { border-left: 2px solid var(--iq-ink); font-weight: 600; }

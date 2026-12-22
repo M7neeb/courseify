@@ -46,7 +46,7 @@
   </svg>
 </div>
 
-<Options count={options.length} cols={4} narrowCols={2} figure {picked} {correct} {disabled} {onpick}>
+<Options count={options.length} cols={options.length === 6 ? 3 : 4} narrowCols={2} figure {picked} {correct} {disabled} {onpick}>
   {#snippet option(i)}
     <svg class="cf-iq-cube" viewBox={cubeView} aria-hidden="true">
       {#each cubeFaces as f (f.side)}

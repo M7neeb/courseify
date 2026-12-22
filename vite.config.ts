@@ -9,8 +9,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // The interface texts get a file of their own: the main file stays under the 2 MB that the
-        // offline cache takes per file, and a release that only changes code doesn't reload them.
-        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : undefined)
+        // offline cache takes per file, and a release that only changes code doesn't reload them. The same goes
+        // for the IQ puzzles.
+        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : id.endsWith('/assets/iq/bank.json') ? 'iq-puzzles' : undefined)
       }
     }
   },

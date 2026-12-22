@@ -50,17 +50,17 @@ test('the Tests page lists all five tests, each with its own page', async ({ pag
   }
 });
 
-test('figure reasoning: 18 puzzles of three kinds, then a result by kind', async ({ page }) => {
+test('figure reasoning: 18 puzzles of four kinds, then a result by kind', async ({ page }) => {
   await start(page, 'figures');
   await expect(page.getByRole('heading', { name: 'Figure reasoning' })).toBeVisible();
   await expect(page.getByText(/Part 1 of/)).toHaveCount(0);
   await practice(page);
   await expect(page.getByTestId('iq-counter')).toHaveText('Puzzle 1 of 18');
-  expect([...(await skipAll(page))].sort()).toEqual(['grid', 'odd', 'overlay']);
+  expect([...(await skipAll(page))].sort()).toEqual(['grid', 'odd', 'overlay', 'steps']);
   await page.getByRole('link', { name: 'See your result' }).click();
   await expect(page).toHaveURL(/#\/tests\/figures\/result\//);
   await expect(page.getByText('On the IQ scale')).toBeVisible();
-  await expect(page.getByTestId('iq-kind')).toHaveText([/Pattern grids.*0 of 8/, /Odd one out.*0 of 4/, /Line overlays.*0 of 6/]);
+  await expect(page.getByTestId('iq-kind')).toHaveText([/Pattern grids.*0 of 6/, /Odd one out.*0 of 2/, /Line overlays.*0 of 5/, /Moving shapes.*0 of 5/]);
   await page.goto('./#/tests');
   await expect(page.getByTestId('figures-card')).toContainText('Your result from');
   await expect(page.getByTestId('iq-card')).not.toContainText('Your result from');

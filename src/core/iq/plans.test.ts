@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer, answerSpan, currentItemId, currentSpanKind, isMain, longestSpans, mainAttempt, overallResult, resume, showItem, startAttempt, testOf, typeCounts, unfinishedAttempt, type IqAttempt } from './attempt.ts';
+import { answer, answerSpan, currentItemId, currentSpanKind, isMain, longestSpans, mainAttempt, resume, showItem, startAttempt, testOf, testResult, typeCounts, unfinishedAttempt, type IqAttempt } from './attempt.ts';
 import { loadBank } from './bank.ts';
 import { decodeKey } from './key.ts';
 import { expectedReply, nextSequence } from './memory.ts';
@@ -20,7 +20,7 @@ function take(id: TestId, right: (n: number) => boolean, seed = 1, start = Date.
     const kind = currentSpanKind(a);
     if (kind) {
       const shown = nextSequence(a.spans[kind]!, rng);
-      a = answerSpan(a, shown, right(n) ? expectedReply(kind, shown) : [], (t += 5000));
+      a = answerSpan(a, bank, shown, right(n) ? expectedReply(kind, shown) : [], (t += 5000));
       continue;
     }
     const item = byId.get(currentItemId(a)!)!;
@@ -33,9 +33,9 @@ function take(id: TestId, right: (n: number) => boolean, seed = 1, start = Date.
 
 test('every test runs to its end and scores between floor and ceiling in the right order', () => {
   for (const id of TEST_LIST) {
-    const none = overallResult(take(id, () => false), bank)!;
-    const half = overallResult(take(id, (n) => n % 2 === 0), bank)!;
-    const all = overallResult(take(id, () => true), bank)!;
+    const none = testResult(take(id, () => false), bank).overall!;
+    const half = testResult(take(id, (n) => n % 2 === 0), bank).overall!;
+    const all = testResult(take(id, () => true), bank).overall!;
     assert.ok(none.iq < half.iq && half.iq < all.iq, `${id}: ${none.iq} ${half.iq} ${all.iq}`);
   }
 });
@@ -74,6 +74,6 @@ test('each test has its own main result and its own open attempt', () => {
 test('a single-part test left on its last puzzle ends when it is opened again', () => {
   let a = startAttempt(bank, 'en', '25-39', new Set(), makeRng(4), new Date(), 'spatial');
   while (a.current!.index < 17) a = answer(a, bank, null, 0);
-  a = resume(showItem(a, currentItemId(a)!, 0));
+  a = resume(showItem(a, currentItemId(a)!, 0), bank);
   assert.ok(a.finishedAt);
 });

@@ -42,6 +42,7 @@
       <li>{t('tests.memory.how3')}</li>
     {:else}
       <li>{t('tests.iq.how1')}</li>
+      <li>{t('tests.iq.how6')}</li>
       <li>{t('tests.iq.how2')}</li>
       <li>{t('tests.iq.how3')}</li>
       <li>{t('tests.iq.how4')}</li>
