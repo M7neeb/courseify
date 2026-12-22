@@ -1,6 +1,5 @@
 <script lang="ts">
-  // The learner sidebar: "My stuff" and "My account" groups with the
-  // current page highlighted. Shared by every learner screen so the navigation never moves.
+  // The learner sidebar: links in groups with the current page highlighted. Shared by every learner screen so the navigation never moves.
   import { activeCourses, app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
   import { isGamesRoute } from '../core/gamesArea.ts';
@@ -17,11 +16,21 @@
         { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
         { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
-        { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' },
+        { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' }
+      ]
+    },
+    {
+      key: 'home.nav.school',
+      links: [
         { route: 'timetable', href: '#/timetable', icon: 'timetable', key: 'timetable.title' },
         { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },
-        { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
+        { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' }
+      ]
+    },
+    {
+      key: 'home.nav.practice',
+      links: [
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
         { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
         { route: 'tests', href: '#/tests', icon: 'tests', key: 'tests.nav' }
