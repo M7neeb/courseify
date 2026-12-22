@@ -7,6 +7,7 @@
   import { today as clock } from '../../core/today.svelte.ts';
   import { dateText, dayName } from '../../ui/homework/days.ts';
   import { isBlocked, planOf, taskName, whenText } from '../../ui/homework/plan.ts';
+  import PickCourse from './PickCourse.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { enterMark } from '../../ui/homework/tick.ts';
@@ -52,7 +53,7 @@
       <p>{t('testplan.over')}</p>
       <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button></div>
     {:else if !task.study}
-      <p>{t('testplan.noUnits')}</p>
+      <PickCourse {task} />
     {:else if !found}
       <p>{course ? t('testplan.unitsGone') : t('testplan.courseGone')}</p>
     {:else}

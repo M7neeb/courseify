@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { courseFor } from './courseMatch.ts';
+import { courseFor, coursesFor } from './courseMatch.ts';
 
 const courses = [{ title: 'Physics 10', subject: 'Physics' }, { title: 'Netzwerke für IT', subject: 'IT-Systeme' }, { title: 'Wirtschaft', subject: 'WiSo' }, { title: 'Chess', subject: 'Chess' }];
 
@@ -14,4 +14,14 @@ test('a subject finds its course by subject, title or a whole word, and only whe
   assert.equal(courseFor('', courses), null);
   assert.equal(courseFor('IT', [...courses, { title: 'IT 2', subject: 'IT 2' }]), null);
   assert.equal(courseFor('IT', [...courses, { title: 'Second', subject: 'IT' }])?.title, 'Second');
+});
+
+test('courses that could help with a test, the best first', () => {
+  const c = (title: string, subject: string, ...units: string[]) => ({ title, subject, modules: units.map((u, i) => ({ id: String(i), title: u, lessons: [] })) }) as never;
+  const list = [c('Elektrotechnik kompakt', 'Elektrotechnik', 'Sinus'), c('Schaltungen', 'Technik', 'Reihenschaltung', 'Parallelschaltung'), c('Netze', 'Elektrotechnik', 'Reihenschaltung'), c('Chess', 'Chess', 'Klausur')] as { title: string; subject: string; modules: never[] }[];
+  const titles = (subject: string, text: string) => coursesFor({ subject, text }, list).map((x) => x.title);
+  assert.deepEqual(titles('Elektrotechnik', 'Klausur Reihenschaltung'), ['Netze', 'Elektrotechnik kompakt', 'Schaltungen']);
+  assert.deepEqual(titles('Mathematik', 'Quadratische Reihenschaltung'), []);
+  assert.deepEqual(titles('', 'Klausur'), []);
+  assert.deepEqual(titles('Sport', 'Weitsprung'), []);
 });

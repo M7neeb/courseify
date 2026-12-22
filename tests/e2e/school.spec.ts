@@ -71,6 +71,8 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await letter.locator('summary').click();
   await expect(letter).toContainText('By Thursday, please.');
   await expect(page.getByText('2 entries this school year. Not excused: 1.')).toBeVisible();
+  await page.goto('./#/home');
+  await expect(page.getByTestId('school-changes')).toContainText(/Today\s*Ends at 14:30 instead of 16:10\.\s*Cancelled: Sport \(14:40\)\./);
 
   // The timetable is the school's, with the teacher, what is cancelled, and the holidays.
   await page.goto('./#/timetable');

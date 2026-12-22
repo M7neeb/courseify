@@ -438,6 +438,34 @@ test('a school connected on the PC works on the phone with the code, and Drive n
   await page.goto('./#/school');
   await expect(page.getByLabel('Name or town of your school')).toBeVisible();
   await expect(page.getByTestId('school-app')).toHaveCount(0);
+
+  // Connected and shared again, then taken out of Drive: from now on each device decides for itself.
+  await page.getByLabel('Name or town of your school').fill('BK Nord Bonn');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: /BK Nord/ }).click();
+  await page.getByLabel('User name').fill('max');
+  await page.getByLabel('Password').fill('geheim-1');
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByTestId('school-app')).toContainText('BK Nord');
+  await syncNow(page);
+  await syncNow(phone.p);
+  await phone.p.goto('./#/school');
+  await expect(phone.p.getByTestId('school-app')).toContainText('BK Nord');
+  await page.goto('./#/school');
+  await page.getByRole('button', { name: 'Take it out of Google Drive' }).click();
+  await syncNow(page);
+  await syncNow(phone.p);
+  await phone.p.goto('./#/school');
+  await expect(phone.p.getByTestId('school-code')).toHaveCount(0);
+  await phone.p.getByRole('button', { name: /^Disconnect Untis/ }).click();
+  await expect(phone.p.getByTestId('school-app')).toHaveCount(0);
+  await syncNow(phone.p);
+  await syncNow(page);
+  await syncNow(page);
+  await page.goto('./#/school');
+  await expect(page.getByTestId('school-app')).toContainText('BK Nord');
+  await page.goto(`./#/calendar/${day}`);
+  await expect(page.getByText('Robotics').first()).toBeVisible();
   await phone.c.close();
 });
 

@@ -23,9 +23,9 @@
       {#each tests as x (x.id)}
         {@const days = daysBetween(today, x.due)}
         <li>
-          <a href={x.study ? `#/homework/plan/${encodeURIComponent(x.id)}` : `#/calendar/${x.due}`} style={subjectColor(x.subject || x.text)} data-testid="test-ahead">
+          <a href="#/homework/plan/{encodeURIComponent(x.id)}" style={subjectColor(x.subject || x.text)} data-testid="test-ahead">
             <span class="cf-ahead-days">{#if days <= 1}<strong>{t(days === 0 ? 'homework.today' : 'homework.tomorrow')}</strong>{:else}<strong>{days}</strong><span>{t('tests.days')}</span>{/if}</span>
-            <span class="cf-task-text"><strong>{x.subject || x.text}</strong><span class="cf-small">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span><span class="cf-small">{ready.has(x.id) ? t('testplan.ready', { n: ready.get(x.id)! }) : t('tests.noPlan')}</span></span>
+            <span class="cf-task-text"><strong>{x.subject || x.text}</strong><span class="cf-small">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span><span class="cf-small">{ready.has(x.id) ? t('testplan.ready', { n: ready.get(x.id)! }) : t('tests.makePlan')}</span></span>
           </a>
         </li>
       {/each}

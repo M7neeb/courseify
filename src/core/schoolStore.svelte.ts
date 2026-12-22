@@ -59,6 +59,7 @@ async function read(): Promise<void> {
   school.locked = readLocked(locked);
   school.code = typeof code?.code === 'string' ? code : null;
   await followBox();
+  await followDisconnects();
   school.loaded = true;
   watch();
 }
@@ -78,6 +79,23 @@ const save = async () => {
   await storage.saveRecord('schoolPrivate', each((s) => readPrivate(s.data)));
 };
 
+// Locking takes about a second. A sync that starts meanwhile waits, or it would send the box from before.
+let open = 0;
+let done: (() => void)[] = [];
+async function whole<T>(change: () => Promise<T>): Promise<T> {
+  open += 1;
+  try {
+    return await change();
+  } finally {
+    open -= 1;
+    if (open === 0) {
+      for (const go of done) go();
+      done = [];
+    }
+  }
+}
+export const schoolSettled = (): Promise<void> => (open === 0 ? Promise.resolve() : new Promise((go) => done.push(go)));
+
 // ---------- the learner's other devices ----------
 
 /** Takes over what another device changed in the box. */
@@ -92,6 +110,19 @@ async function followBox(): Promise<void> {
   await save();
 }
 
+/**
+ * An app that was disconnected on another device goes here too, even when the box from before that is still in
+ * Drive. A device that no longer shares keeps its sign-in, under a new id: the old one stays struck off everywhere.
+ */
+async function followDisconnects(): Promise<void> {
+  const deleted = (await storage.getRecord<Record<string, string>>('tombstones')) ?? {};
+  const isGone = (l: SchoolLogin) => !!deleted[`school:${l.id}`];
+  if (!school.logins.some(isGone)) return;
+  school.logins = school.code ? school.logins.filter((l) => !isGone(l)) : school.logins.map((l) => (isGone(l) ? { ...l, id: dated(new Date()).id } : l));
+  for (const id of Object.keys(school.state)) if (deleted[`school:${id}`]) delete school.state[id];
+  await save();
+}
+
 /** Now, but always after the last change, also when this device's clock is slow. */
 const afterBox = (): Date => new Date(Math.max(Date.now(), Date.parse(school.locked?.at ?? '1970-01-01T00:00:00Z') + 1));
 
@@ -103,7 +134,7 @@ async function lock(code: string): Promise<void> {
 }
 
 /** Puts the sign-ins into Drive, locked with a new code. */
-export const shareSchool = (): Promise<void> => lock(newCode());
+export const shareSchool = (): Promise<void> => whole(() => lock(newCode()));
 
 export async function stopSharingSchool(): Promise<void> {
   school.locked = { at: afterBox().toISOString(), salt: '', iv: '', box: '' };
@@ -125,7 +156,7 @@ export async function openSchool(typed: string): Promise<boolean> {
   school.code = { code, at: locked.at };
   await storage.saveRecord('schoolCode', $state.snapshot(school.code));
   await save();
-  if (school.logins.length > boxed.length) await lock(code);
+  if (school.logins.length > boxed.length) await whole(() => lock(code));
   watch();
   return true;
 }
@@ -150,20 +181,24 @@ export async function connectSchool(login: NewSchoolLogin): Promise<SchoolData> 
   const now = new Date();
   const full = { ...login, id: dated(now).id } as SchoolLogin;
   const data = await fetchSchool(full, now, dayKey(now));
-  school.logins.push(full);
-  await take(full, data);
-  await save();
-  if (school.code) await lock(school.code.code);
+  await whole(async () => {
+    school.logins.push(full);
+    await take(full, data);
+    await save();
+    if (school.code) await lock(school.code.code);
+  });
   watch();
   return data;
 }
 
 /** Forgets the sign-in, the lessons and the dates. Homework and tests stay: they may be planned or ticked. */
 export async function disconnectSchool(id: string): Promise<void> {
-  school.logins = school.logins.filter((l) => l.id !== id);
-  await forgetState(id);
-  await save();
-  if (school.code) await lock(school.code.code);
+  await whole(async () => {
+    school.logins = school.logins.filter((l) => l.id !== id);
+    await forgetState(id);
+    await save();
+    if (school.code) await lock(school.code.code);
+  });
 }
 
 export async function refreshSchool(force = false): Promise<void> {

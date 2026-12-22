@@ -11,6 +11,7 @@
   import { weekStart } from '../../core/goals.ts';
   import { dayAfter } from '../../core/homework.ts';
   import { dayInfo, shortDate } from '../../ui/calendar/day.ts';
+  import Changes from '../../ui/school/Changes.svelte';
   import SchoolNow from '../../ui/school/SchoolNow.svelte';
   import WeekGrid from '../../ui/school/WeekGrid.svelte';
   import HourForm from './HourForm.svelte';
@@ -70,6 +71,7 @@
   {:else if timetable.loaded}
     {#if has}
       <SchoolNow />
+      <Changes />
       <div>
         <header class="cf-cal-bar">
           <h2 aria-live="polite">{shortDate(first)} – {shortDate(dayAfter(first, 6))}</h2>

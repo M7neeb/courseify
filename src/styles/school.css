@@ -153,3 +153,11 @@ button.cf-week-head:hover { background: var(--accent-soft); }
 .cf-cal-turn { margin-left: 0; }
 .cf-week-head { justify-content: center; text-align: center; }
 .cf-week .cf-block, .cf-week-whole li { white-space: normal; hyphens: auto; }
+
+.cf-changes { margin: 0 0 var(--space-4); }
+.cf-changes h3 { margin: 0 0 var(--space-1); font-size: 1rem; }
+.cf-changes ul, .cf-homework .cf-changes ul { margin: 0; padding: 0; list-style: none; }
+.cf-changes li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-1) 0; overflow-wrap: anywhere; }
+.cf-changes a { padding: 0.2rem 0; }
+.cf-fits li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 3.5rem; padding: var(--space-2) 0; }
+.cf-fits .cf-task-text { flex: 1 1 12rem; }

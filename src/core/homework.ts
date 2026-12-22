@@ -44,6 +44,9 @@ export function addTrial(tasks: readonly Task[], id: string, right: number, tota
   return tasks.map((t) => (t.id === id && t.study ? { ...t, study: { ...t.study, trials: [...(t.study.trials ?? []), { at, right, total }] }, changedAt: at } : t));
 }
 
+/** Gives a test a course to learn from. */
+export const setStudy = (tasks: readonly Task[], id: string, study: TestScope, now: Date = new Date()): Task[] => tasks.map((t) => (t.id === id && t.kind === 'test' ? { ...t, study, changedAt: now.toISOString() } : t));
+
 export function setDone(tasks: readonly Task[], id: string, done: boolean, now: Date = new Date()): Task[] {
   return tasks.map((t) => {
     if (t.id !== id) return t;

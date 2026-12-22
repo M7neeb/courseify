@@ -27,6 +27,7 @@
     type PromptSettings
   } from '../../core/promptBuilder.ts';
   import { CREATE_STEPS, blockingOn, canCopy, createIssues, stepsWithErrors, type CreateIssue, type CreateStep } from '../../core/createCheck.ts';
+  import { takeOver } from '../../core/createHandoff.ts';
   import { copyText } from '../../ui/clipboard.ts';
   import { motionMs } from '../../ui/motion.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
@@ -63,7 +64,10 @@
 
   let mode = $state<Mode>('new');
   let step = $state<Step>('goal');
-  let s = $state<PromptSettings>(load(STORE_KEY) ?? defaultSettings());
+  // Coming from a test: its topic and what is known about it are filled in. Pasted notes of an older form stay, unused.
+  const start = takeOver();
+  const remembered = load(STORE_KEY) ?? defaultSettings();
+  let s = $state<PromptSettings>(start ? { ...applyPreset(remembered, 'exam'), ...start, sourceMode: 'none' } : remembered);
   let copiedKey = $state('');
   // Copying can be refused by the browser; then the prompt is shown selected for copying by hand.
   let copyFailed = $state(false);

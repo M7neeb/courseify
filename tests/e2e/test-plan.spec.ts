@@ -130,3 +130,39 @@ test('the plan and the form fit a narrow phone', async ({ page }) => {
   await expect(page.getByRole('region', { name: /Today for/ })).toBeVisible();
   expect(await sideways()).toBe(false);
 });
+
+test('from the days left on Home to a plan in two taps, or to a new course with everything filled in', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 15));
+  await page.goto('./#/import');
+  const lesson = (id: string) => ({ id, title: `Lesson ${id}`, blocks: [{ id: `${id}-t`, type: 'text', markdown: 'Read this.' }] });
+  const course = { schemaVersion: 2, kind: 'course', id: 'circuits', title: 'Circuits', description: 'd', subject: 'Technology', language: 'en', version: '1.0', modules: [{ id: 'm', title: 'Kirchhoff', lessons: [lesson('a'), lesson('b')] }] };
+  await page.locator('input[type="file"]').setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(course)) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported “Circuits”.')).toBeVisible();
+  for (const [topic, subject] of [['Kirchhoff', 'Physics'], ['The Weimar Republic', 'History']] as const) {
+    await page.goto('./#/calendar/2026-12-21');
+    await page.getByRole('button', { name: 'Add homework or a test' }).click();
+    await page.getByRole('radio', { name: 'Test' }).check();
+    await page.getByLabel('What is it about?', { exact: false }).fill(topic);
+    await page.getByRole('combobox', { name: 'Subject' }).fill(subject);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByTestId('calendar-test').filter({ hasText: topic })).toBeVisible();
+  }
+
+  await page.goto('./#/home');
+  await page.getByTestId('test-ahead').filter({ hasText: 'Kirchhoff' }).click();
+  await page.getByRole('button', { name: 'Learn with Circuits' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Lesson a' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Lesson a' })).toBeVisible();
+
+  // Nothing fits this one: the form for a new course knows topic, subject and day.
+  await page.goto('./#/home');
+  await page.getByTestId('test-ahead').filter({ hasText: 'Weimar' }).click();
+  await expect(page.getByRole('button', { name: /Learn with/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Create the course' }).click();
+  await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('The Weimar Republic');
+  await expect(page.locator('main')).toContainText('Subject');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('course-app:create')!).examDetails)).toBe('The test is on Mon 21 Dec.');
+});

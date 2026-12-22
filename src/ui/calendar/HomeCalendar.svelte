@@ -13,6 +13,7 @@
   import DayMarks from './DayMarks.svelte';
   import { fetchedSubjects, holidayOn, school } from '../../core/schoolStore.svelte.ts';
   import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
+  import Changes from '../school/Changes.svelte';
   import DayTrack from '../school/DayTrack.svelte';
   import SchoolNow from '../school/SchoolNow.svelte';
   import { blocksOf } from '../school/blocks.ts';
@@ -38,7 +39,7 @@
     <h2 id="home-calendar">{longDay(shown.day)}</h2>
     <a class="cf-link" href="#/calendar{shown.day === today ? '' : `/${shown.day}`}">{t('calendar.title')}</a>
   </header>
-  {#if hasSchool}<SchoolNow />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
+  {#if hasSchool}<SchoolNow /><Changes />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
   <div class="cf-cal-strip" role="group" aria-label={t('calendar.week')}>
     {#each week as info (info.day)}
       <button type="button" class:test={info.tests.length + info.exams.length > 0} class:today={info.day === today} aria-pressed={info.day === shown.day} aria-label={dayLabel(info, today)} onclick={() => (picked = info.day)}>

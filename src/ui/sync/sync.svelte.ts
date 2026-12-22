@@ -5,6 +5,7 @@
 import { storage } from '../../core/storage.ts';
 import { canonical, mergeSyncData, parseSyncFile, sameData, SYNC_FORMAT_VERSION, SYNCED_EVENT, type SyncData, type SyncFile } from '../../core/syncMerge.ts';
 import { USERDATA_SCHEMA_VERSION } from '../../core/types.ts';
+import { schoolSettled } from '../../core/schoolStore.svelte.ts';
 import { reloadAll, showToast } from '../../core/state.svelte.ts';
 import { forgetNotes, isShared, leaveShared } from '../../core/shared.ts';
 import { t } from '../../i18n/i18n.ts';
@@ -167,6 +168,7 @@ async function run(reason: Reason): Promise<void> {
   }
   sync.status = 'syncing';
   try {
+    await schoolSettled();
     let token = await getAccessToken();
     if (!token) {
       askToSignIn(reason);
