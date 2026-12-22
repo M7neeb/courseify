@@ -57,6 +57,14 @@ test('bold and code are cut out, lone stars stay', () => {
   assert.deepEqual(lineParts('`a**b**`').map((p) => [p.text, p.code]), [['a**b**', true]]);
 });
 
+test('formulas in a line are found, prices are not', () => {
+  const parts = (text: string) => lineParts(text).map((p) => [p.text, p.tex ?? (p.bold ? 'bold' : p.code ? 'code' : '')]);
+  assert.deepEqual(parts('**Merke:** $U = R \\cdot I$, also $$\\frac{4}{3}$$'), [['Merke:', 'bold'], [' ', ''], ['U = R \\cdot I', 'inline'], [', also ', ''], ['\\frac{4}{3}', 'display']]);
+  assert.deepEqual(parts('**Das $U$**'), [['Das ', 'bold'], ['U', 'inline']]);
+  assert.deepEqual(parts('It costs $5 and then $10.'), [['It costs $5 and then $10.', '']]);
+  assert.deepEqual(parts('`$x$` and \\(y\\)'), [['$x$', 'code'], [' and ', ''], ['y', 'inline']]);
+});
+
 test('a real voice comes before the novelty ones, and the better recording first', () => {
   const voices = [
     { name: 'Eddy (German (Germany))', lang: 'de-DE', localService: true },

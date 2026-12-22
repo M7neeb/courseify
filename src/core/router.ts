@@ -47,6 +47,7 @@ export function formatHash(route: Route): string {
     case 'timetable':
       return '#/timetable';
     case 'homework':
+      if (route.paper) return `#/homework/test/${encodeURIComponent(route.paper)}`;
       return route.plan ? `#/homework/plan/${encodeURIComponent(route.plan)}` : '#/homework';
     case 'grades':
       return '#/grades';
@@ -100,6 +101,7 @@ export function parseHash(hash: string): Route {
   if (first === 'subjects') return second ? { name: 'subjects', key: decodeURIComponent(second) } : { name: 'subjects' };
   if (first === 'school') return { name: 'school' };
   if (first === 'timetable') return { name: 'timetable' };
+  if (first === 'homework' && second === 'test' && third) return { name: 'homework', paper: decodeURIComponent(third) };
   if (first === 'homework') return second === 'plan' && third ? { name: 'homework', plan: decodeURIComponent(third) } : { name: 'homework' };
   if (first === 'grades') return { name: 'grades' };
   if (first === 'my-cards') {

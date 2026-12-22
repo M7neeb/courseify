@@ -103,9 +103,20 @@ export function rightSentence(q: Question): string {
   return '';
 }
 
-/** A text cut at its **bold** and `code`, for places that show one line without full Markdown. */
-export function lineParts(text: string): { text: string; bold: boolean; code: boolean }[] {
-  const out: { text: string; bold: boolean; code: boolean }[] = [];
+export interface LinePart {
+  text: string;
+  bold: boolean;
+  code: boolean;
+  /** A formula; its source is the text. Set when it stands on a line of its own. */
+  tex?: 'inline' | 'display';
+}
+
+// The same formulas full Markdown knows (markdown.ts): "$5 and $10" stays text.
+const FORMULA = /\$\$(?!\s)([^$]+?)(?<!\s)\$\$|\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?!\d)|\\\(([\s\S]+?)\\\)/g;
+
+/** A text cut at its **bold**, `code` and $formulas$, for places that show one line without full Markdown. */
+export function lineParts(text: string): LinePart[] {
+  const out: LinePart[] = [];
   text.split('`').forEach((piece, i) => {
     // An odd piece is code only when its closing backtick exists.
     if (i % 2 === 1) {
@@ -114,12 +125,23 @@ export function lineParts(text: string): { text: string; bold: boolean; code: bo
     }
     let last = 0;
     for (const m of piece.matchAll(/\*\*(?=\S)([^*]+?)(?<=\S)\*\*/g)) {
-      if (m.index > last) out.push({ text: piece.slice(last, m.index), bold: false, code: false });
-      out.push({ text: m[1]!, bold: true, code: false });
+      out.push(...formulas(piece.slice(last, m.index), false), ...formulas(m[1]!, true));
       last = m.index + m[0].length;
     }
-    if (last < piece.length) out.push({ text: piece.slice(last), bold: false, code: false });
+    out.push(...formulas(piece.slice(last), false));
   });
+  return out;
+}
+
+function formulas(piece: string, bold: boolean): LinePart[] {
+  const out: LinePart[] = [];
+  let last = 0;
+  for (const m of piece.matchAll(FORMULA)) {
+    if (m.index > last) out.push({ text: piece.slice(last, m.index), bold, code: false });
+    out.push({ text: (m[1] ?? m[2] ?? m[3])!, bold, code: false, tex: m[1] === undefined ? 'inline' : 'display' });
+    last = m.index + m[0].length;
+  }
+  if (last < piece.length) out.push({ text: piece.slice(last), bold, code: false });
   return out;
 }
 

@@ -42,7 +42,7 @@
   const tight = $derived(found?.plan.days.some((d) => dayMinutes(d) > Math.max(15, minutesFor(app.settings.studyTime, d.day) * 1.25)) ?? false);
   // A course that fits teaches more than a list of topics, so it is offered until topics were chosen.
   const fits = $derived(!!task && !task.study && !task.topics && coursesFor(task, activeCourses().filter((c) => c.modules.length > 0)).length > 0);
-  const trials = $derived([...(task?.study?.trials ?? [])].reverse());
+  const trials = $derived([...(task?.study?.trials ?? []), ...(task?.papers ?? [])].sort((a, b) => b.at.localeCompare(a.at)));
   const locked = $derived(!!found?.course && isBlocked(now, found.course));
 </script>
 
@@ -88,6 +88,8 @@
         </div>
       {/if}
 
+      {#if !found.course}<div class="cf-actions"><a class="cf-btn cf-btn-secondary" href="#/homework/test/{encodeURIComponent(task.id)}">{t('paper.take')}</a></div>{/if}
+
       <section class="cf-homework-day" aria-labelledby="plan-today">
         <h2 id="plan-today">{t('homework.today')}</h2>
         {#if now.length > 0}<PlanSteps steps={now} courseId={found.course?.id} taskId={task.id} linked />{/if}
@@ -127,7 +129,7 @@
         <h2 id="plan-trials">{t('testplan.trials')}</h2>
         <ul class="cf-trials">
           {#each trials as trial (trial.at)}
-            <li data-testid="trial"><span>{dateText(dayKey(new Date(trial.at)))}</span><span>{t('testplan.score', { right: trial.right, total: trial.total })}</span><strong>{Math.round((trial.right / trial.total) * 100)}%</strong></li>
+            <li data-testid="trial"><span>{dateText(dayKey(new Date(trial.at)))}</span><span>{t('testplan.score', { right: trial.right.toLocaleString(app.settings.uiLanguage === 'de' ? 'de-DE' : 'en-GB'), total: trial.total })}</span><strong>{Math.round((trial.right / trial.total) * 100)}%</strong></li>
           {/each}
         </ul>
       </section>

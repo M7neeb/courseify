@@ -82,3 +82,26 @@
 .cf-step-material a { display: inline-flex; align-items: center; min-height: 2rem; }
 .cf-step-start { min-height: 2.25rem; }
 .cf-focus-step { display: grid; gap: var(--space-1); }
+
+/* ---------- practice test ---------- */
+.cf-sources { display: inline-flex; flex-wrap: wrap; gap: 2px var(--space-3); }
+.cf-sources a { overflow-wrap: anywhere; }
+.cf-homework .cf-paper-topics, .cf-paper .cf-exam-size { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cf-paper-topics legend { padding: 0; font-weight: 700; }
+.cf-paper-topics > div { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.cf-paper-topics p { margin: 2px 0 0 1.85rem; }
+.cf-paper-topics .cf-choice { font-weight: 600; max-width: 100%; }
+.cf-paper-topics .cf-choice span, .cf-paper-part-head strong, .cf-paper h1 { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.cf-paper-mark { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.cf-paper-mark li { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+.cf-paper-mark p { margin: 0; }
+.cf-paper-given, .cf-paper-back { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cf-paper-given > span:last-child { white-space: pre-wrap; }
+.cf-paper-mark .cf-segmented { justify-self: start; }
+.cf-paper-score { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) 0; border-block: 1px solid var(--line); }
+.cf-paper-score strong { font-family: var(--display); font-size: clamp(4rem, 18vw, 6.5rem); font-weight: var(--head-weight, 700); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.cf-paper-score p { display: grid; gap: 4px; margin: 0; }
+.cf-paper-parts { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-paper-parts li { display: grid; gap: 6px; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.cf-paper-parts p { margin: 0; }
+.cf-paper-part-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--space-4); font-variant-numeric: tabular-nums; }

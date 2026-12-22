@@ -1,5 +1,6 @@
 <script lang="ts">
   // A study session without a course: ticked off with how it went, which is what the next days are planned by.
+  import { untrack } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
   import { logStudy, unlogStudy } from '../../core/homework.ts';
   import { changeTasks, homework } from '../../core/homeworkStore.svelte.ts';
@@ -10,6 +11,10 @@
   import HowWasIt from './HowWasIt.svelte';
   import { duration } from '../calendar/day.ts';
   import NavIcon from '../NavIcon.svelte';
+  import { sourcesFor } from '../../core/practiceTest.ts';
+  import { activeCourses } from '../../core/state.svelte.ts';
+  import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
+  import SourceLinks from './SourceLinks.svelte';
   import { materialFor } from './plan.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -19,6 +24,9 @@
   const kind = $derived(t(step.kind === 'check' ? 'topics.kind.check' : step.repeat ? 'topics.kind.repeat' : 'topics.kind.learn'));
   const task = $derived(homework.tasks.find((x) => x.id === taskId));
   const material = $derived(linked && !step.done && step.kind === 'topic' && task ? materialFor(task.subject, step.title) : []);
+  // What Courseify itself has on it.
+  if (untrack(() => linked)) void loadOwnCards().catch(() => {});
+  const sources = $derived(linked && !step.done && step.kind === 'topic' && task ? sourcesFor({ name: step.title }, task.subject, { courses: activeCourses(), cards: own.cards }) : []);
   let asked = $state(false);
   /** Its timer has run out, here or on the timer page. */
   const timed = $derived(focus.ended?.step?.task === taskId && focus.ended.step.topic === topic);
@@ -45,11 +53,12 @@
   <button type="button" class="cf-step-mark cf-step-tick" aria-expanded={step.done ? undefined : asking} aria-label={t(step.done ? 'topics.undo' : 'topics.tick', { topic: title })} onclick={press}><span>{#if step.done}<NavIcon name="check" size={14} />{/if}</span></button>
 {/if}
 <div class="cf-step-text">
-  <span class="cf-step-title">{title}</span>
+  <span class="cf-step-title">{#if linked && step.kind === 'check' && !step.done}<a href="#/homework/test/{encodeURIComponent(taskId)}">{t('paper.title')}</a>{:else}{title}{/if}</span>
   <span class="cf-muted cf-small">{kind}, {duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
   {#if asking && !step.done}
     <HowWasIt onpick={done} />
   {/if}
   {#if linked && !step.done && !asking && !focus.run}<span><button type="button" class="cf-link cf-step-start" aria-label={t('topics.timerFor', { topic: title })} onclick={start}>{t('topics.timer')}</button></span>{/if}
+  {#if sources.length > 0}<span class="cf-small"><SourceLinks {sources} max={3} /></span>{/if}
   {#if material.length > 0}<span class="cf-small cf-step-material">{#each material as m (m.link)}<a href={m.link} target="_blank" rel="noreferrer">{m.name}</a>{/each}</span>{/if}
 </div>

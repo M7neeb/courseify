@@ -20,6 +20,8 @@
   import ChessPuzzle from '../../ui/chess/ChessPuzzle.svelte';
   import SayLine from '../../ui/SayLine.svelte';
   import SayButton from '../../ui/SayButton.svelte';
+  import { localDecimals } from '../../core/drills.ts';
+  import { markOf } from '../../core/practiceTest.ts';
   import { canSpeak, hush, inlineVoice, NORMAL_RATE, speak, voiceLang } from '../../ui/voice.svelte.ts';
   import { isAllTaught, rightSentence, spoken } from '../../core/say.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -159,16 +161,7 @@
   const solutionShown = $derived(hintStep > hintSteps.length);
 
   const solvedFirstTry = $derived(active.filter((q) => answerOf(q.id)?.solvedOnFirstTry === true).length);
-  const unanswered = $derived(active.filter((q) => answerOf(q.id) === undefined));
-  /** German grade (1 best, 6 worst) for an exam score, on the common 100-point key. */
-  function gradeOf(percent: number): number {
-    if (percent >= 92) return 1;
-    if (percent >= 81) return 2;
-    if (percent >= 67) return 3;
-    if (percent >= 50) return 4;
-    if (percent >= 30) return 5;
-    return 6;
-  }
+  const unanswered = $derived(active.filter((q) => answerOf(q.id) === undefined && !ctx.markedOutside?.has(q.id)));
   const accuracy = $derived(active.length === 0 ? 0 : Math.round((solvedFirstTry / active.length) * 100));
   const deltas = $derived(
     runSkills.map((id) => ({
@@ -196,7 +189,7 @@
   const mistakeList = $derived(
     misses
       .map((m) => ({ question: active.find((q) => q.id === m.questionId), given: m.given }))
-      .filter((m): m is { question: Question; given: unknown } => m.question !== undefined)
+      .filter((m): m is { question: Question; given: unknown } => m.question !== undefined && !ctx.markedOutside?.has(m.question.id))
   );
 
   function pointsOf(skillId: string): number {
@@ -381,6 +374,7 @@
     if (q.kind === 'sql') return typeof q.answer === 'string' ? q.answer : '';
     if (q.kind === 'trace') return (q.blanks ?? []).map(([r, c]) => q.rows?.[r]?.[c] ?? '').join(', ');
     if (q.kind === 'shell') return typeof q.answer === 'string' ? q.answer : '';
+    if (q.kind === 'numeric') return localDecimals(String(q.answer ?? ''), ctx.questionLanguage);
     if (Array.isArray(q.answer)) return String(q.answer[0] ?? '');
     return String(q.answer ?? '');
   }
@@ -425,8 +419,8 @@
     } else {
       ctx.recordAnswer(q.id, record);
     }
-    if (ctx.sounds) (correct ? playCorrect : playWrong)();
     if (!exam) {
+      if (ctx.sounds) (correct ? playCorrect : playWrong)();
       buzz(correct ? 'right' : 'wrong');
       if (!correct && card) shake(card);
     }
@@ -604,9 +598,11 @@
         {@const top = levelUps[0]}
         <Celebrate message={levelUps.length === 1 && top ? t('results.levelUp', { skill: top.title, tier: t('mastery.tier.' + tierForPoints(top.after)) }) : t('results.levelUps', { n: levelUps.length })} />
       {/if}
-      <p class="results-kicker">{t('results.title')}</p>
-      <p class="results-score">{t('results.firstTry', { correct: solvedFirstTry, total: active.length })}</p>
-      <p class="results-accuracy muted">{t('results.accuracy', { percent: accuracy })}</p>
+      {#if !ctx.markedOutside}
+        <p class="results-kicker">{t('results.title')}</p>
+        <p class="results-score">{t('results.firstTry', { correct: solvedFirstTry, total: active.length })}</p>
+        <p class="results-accuracy muted">{t('results.accuracy', { percent: accuracy })}</p>
+      {/if}
 
       {#if modulePercent !== null}
         <div
@@ -622,7 +618,7 @@
         <p class="muted small">{t('mastery.moduleBar')}: {modulePercent}%</p>
       {/if}
 
-      {#if deltas.length > 0}
+      {#if deltas.length > 0 && !ctx.markedOutside}
         <h3>{t('results.masteryChange')}</h3>
         <ul class="skill-deltas">
           {#each deltas as d (d.skillId)}
@@ -642,9 +638,9 @@
         </ul>
       {/if}
 
-      {#if exam}
+      {#if exam && !ctx.markedOutside}
         <div class="exam-result">
-          <p class="exam-grade">{t('exam.grade', { grade: gradeOf(accuracy) })}</p>
+          <p class="exam-grade">{t('exam.grade', { grade: markOf(accuracy) })}</p>
           <p class="muted small">{t('exam.gradeKey')}</p>
           {#if unanswered.length > 0}<p>{t('exam.unanswered', { n: unanswered.length })}</p>{/if}
         </div>
@@ -677,12 +673,12 @@
         </ol>
       {/if}
 
-      <div class="row results-actions">
+      {#if !ctx.markedOutside}<div class="row results-actions">
         {#if mistakeList.length > 0 && !exam}
           <button type="button" class="btn" onclick={practiseMistakes}>{t('results.practiseMistakes')}</button>
         {/if}
         <button type="button" class="btn primary" onclick={continueOn}>{t('results.continue')}</button>
-      </div>
+      </div>{/if}
     </div>
   {:else if current}
     {#if pretest}

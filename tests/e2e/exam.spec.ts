@@ -7,6 +7,26 @@ const sampleCourse = fileURLToPath(new URL('../../examples/sample-course.json', 
 
 test('a mock exam saves answers without feedback and grades at the end', async ({ page }) => {
   const errors: string[] = [];
+  // A sound for right and one for wrong would give the answer away.
+  await page.addInitScript(() => {
+    const make = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      document.documentElement.dataset.sound = 'played';
+      return make.call(this);
+    };
+  });
+  await page.goto('./#/home');
+  await expect(page.getByRole('main')).toBeVisible();
+  await page.evaluate(() => new Promise<void>((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('kv', 'readwrite');
+      const get = tx.objectStore('kv').get('settings');
+      get.onsuccess = () => tx.objectStore('kv').put({ ...get.result, sounds: true }, 'settings');
+      tx.oncomplete = () => (open.result.close(), done());
+    };
+  }));
+  await page.reload();
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto('./#/import');
   await page.locator('input[type="file"]').setInputFiles(sampleCourse);
@@ -36,6 +56,8 @@ test('a mock exam saves answers without feedback and grades at the end', async (
   else await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await expect(progress).toContainText('Question 2 of');
   await expect(page.locator('.question[data-state="wrong"], .question[data-state="right"]')).toHaveCount(0);
+
+  expect(await page.evaluate(() => document.documentElement.dataset.sound)).toBeUndefined();
 
   await page.getByRole('button', { name: 'Hand in' }).click();
   await expect(page.locator('.exam-grade')).toHaveText(/^Grade [1-6]$/);

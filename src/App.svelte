@@ -29,6 +29,7 @@
   import SubjectPage from './features/subjects/SubjectPage.svelte';
   import School from './features/school/School.svelte';
   import Homework from './features/homework/Homework.svelte';
+  import PracticeTest from './features/homework/PracticeTest.svelte';
   import TestPlan from './features/homework/TestPlan.svelte';
   import Grades from './features/grades/Grades.svelte';
   import MyCards from './features/my-cards/MyCards.svelte';
@@ -402,7 +403,7 @@
         {:else if route.name === 'timetable'}
           <Timetable />
         {:else if route.name === 'homework'}
-          {#if route.plan}{#key route.plan}<TestPlan id={route.plan} />{/key}{:else}<Homework />{/if}
+          {#if route.paper}{#key route.paper}<PracticeTest id={route.paper} />{/key}{:else if route.plan}{#key route.plan}<TestPlan id={route.plan} />{/key}{:else}<Homework />{/if}
         {:else if route.name === 'grades'}
           <Grades />
         {:else if route.name === 'mycards'}

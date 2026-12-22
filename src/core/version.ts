@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.77.0';
+export const VERSION = '1.78.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.78.0',
+    date: '2026-12-22',
+    changes: [
+      'Practice tests for every test at school: questions on exactly its topics, from your courses, the drills and your own cards, against the clock and with a mark at the end.',
+      'The result changes the study plan. What went badly comes up more often, and you see what to go over.',
+      'Today\'s study steps link to the lessons, drills and cards on their topic.',
+      'Formulas are set properly in hints, answers and the list of mistakes, and German answers are written with a comma.',
+      'An exam with sounds on no longer gives away whether an answer was right.'
+    ]
+  },
   {
     version: '1.77.0',
     date: '2026-12-22',

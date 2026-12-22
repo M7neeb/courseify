@@ -419,6 +419,19 @@ export interface StudyLog {
   went: 'bad' | 'ok' | 'good';
 }
 
+/** How a practice test went, by topic. Half points are possible. */
+export interface PaperPart {
+  topic: string;
+  right: number;
+  total: number;
+}
+export interface Paper {
+  at: string;
+  right: number;
+  total: number;
+  parts: PaperPart[];
+}
+
 /** Homework or a test, with the day it is due. */
 export interface Task {
   id: string;
@@ -443,6 +456,8 @@ export interface Task {
   /** Tests without a course: what they cover. Empty when nothing is to be planned; missing when nobody said yet. */
   topics?: Topic[];
   log?: StudyLog[];
+  /** Practice tests on those topics, oldest first. */
+  papers?: Paper[];
   /** Times of sessions that were ticked by mistake. */
   unlogged?: string[];
   /** A test that never gets a mark. */
@@ -952,6 +967,8 @@ export interface BlockContext {
   examDeadline?: number;
   /** Called once when a mock exam is handed in. */
   onExamDone?(right: number, total: number): void;
+  /** The screen around it shows the score, and these questions are marked there. */
+  markedOutside?: ReadonlySet<string>;
 }
 
 // ---------- Routing ----------
@@ -991,7 +1008,7 @@ export type Route =
   | { name: 'trash' }
   | { name: 'notes' }
   | { name: 'grades' }
-  | { name: 'homework'; plan?: string }
+  | { name: 'homework'; plan?: string; paper?: string }
   | { name: 'timetable' }
   | { name: 'school' }
   | { name: 'subjects'; key?: string }

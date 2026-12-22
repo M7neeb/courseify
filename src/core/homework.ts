@@ -3,7 +3,7 @@
 import { dayKey } from './activity.ts';
 import { escapeText, icsStamp } from './habit.ts';
 import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
-import type { Hard, Known, Rating, StudyLog, Task, TestScope, Topic, TrialResult } from './types.ts';
+import type { Hard, Known, Paper, Rating, StudyLog, Task, TestScope, Topic, TrialResult } from './types.ts';
 export type { Task } from './types.ts';
 
 export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study' | 'hard'>;
@@ -177,11 +177,20 @@ const readTopics = (raw: unknown[]): Topic[] =>
 const readLog = (raw: unknown): StudyLog[] =>
   (Array.isArray(raw) ? (raw as (Partial<StudyLog> | null)[]) : []).flatMap((x) => (x && typeof x.topic === 'string' && isTime(x.at) && (x.went === 'bad' || x.went === 'ok' || x.went === 'good') ? [{ topic: x.topic, at: x.at, went: x.went }] : []));
 
+const half = (v: unknown): v is number => typeof v === 'number' && v >= 0 && Number.isInteger(v * 2);
+const isScore = (x: { right?: unknown; total?: unknown }): boolean => half(x.right) && count(x.total) && x.total > 0 && x.right <= x.total;
+const readPapers = (raw: unknown): Paper[] =>
+  (Array.isArray(raw) ? (raw as (Partial<Paper> | null)[]) : []).flatMap((x) =>
+    x && isTime(x.at) && isScore(x)
+      ? [{ at: x.at, right: x.right!, total: x.total!, parts: (Array.isArray(x.parts) ? x.parts : []).filter((p) => p && typeof p.topic === 'string' && isScore(p)).map(({ topic, right, total }) => ({ topic, right, total })) }]
+      : []);
+
 function readPlanning(item: Partial<Task>): Partial<Task> {
   if (item.kind === 'homework') return isHard(item.hard) ? { hard: item.hard } : {};
   const log = readLog(item.log);
+  const papers = readPapers(item.papers);
   const unlogged = Array.isArray(item.unlogged) ? item.unlogged.filter(isTime) : [];
-  return { ...(Array.isArray(item.topics) ? { topics: readTopics(item.topics) } : {}), ...(log.length > 0 ? { log } : {}), ...(unlogged.length > 0 ? { unlogged } : {}) };
+  return { ...(Array.isArray(item.topics) ? { topics: readTopics(item.topics) } : {}), ...(log.length > 0 ? { log } : {}), ...(papers.length > 0 ? { papers } : {}), ...(unlogged.length > 0 ? { unlogged } : {}) };
 }
 
 export function readTasks(raw: unknown): Task[] {
@@ -219,8 +228,9 @@ function withLogs(task: Task, all: readonly Task[]): Task {
   const same = all.filter((x) => x.id === task.id);
   const gone = [...new Set(same.flatMap((x) => x.unlogged ?? []))].sort();
   const log = [...new Map(same.flatMap((x) => x.log ?? []).filter((x) => !gone.includes(x.at)).map((x) => [`${x.at} ${x.topic}`, x])).values()].sort((a, b) => a.at.localeCompare(b.at));
-  const { log: _, unlogged: __, ...rest } = task;
-  return { ...rest, ...(log.length > 0 ? { log } : {}), ...(gone.length > 0 ? { unlogged: gone } : {}) };
+  const papers = [...new Map(same.flatMap((x) => x.papers ?? []).map((x) => [x.at, x])).values()].sort((a, b) => a.at.localeCompare(b.at));
+  const { log: _, unlogged: __, papers: ___, ...rest } = task;
+  return { ...rest, ...(log.length > 0 ? { log } : {}), ...(papers.length > 0 ? { papers } : {}), ...(gone.length > 0 ? { unlogged: gone } : {}) };
 }
 
 export const touchTasks: (tasks: readonly Task[], now?: Date) => Task[] = touch;

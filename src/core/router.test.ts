@@ -96,7 +96,7 @@ test('the Tests pages have their own addresses', () => {
   const routes: Route[] = [
     { name: 'notes' },
     { name: 'grades' },
-    { name: 'homework' }, { name: 'homework', plan: 'm1 x-a' }, { name: 'exam', courseId: 'c 1', taskId: 'm1-a' },
+    { name: 'homework' }, { name: 'homework', plan: 'm1 x-a' }, { name: 'homework', paper: 'm1 x-a' }, { name: 'exam', courseId: 'c 1', taskId: 'm1-a' },
     { name: 'timetable' },
     { name: 'school' },
     { name: 'subjects' },
