@@ -118,19 +118,26 @@ async function doMemoryPractice(page: Page) {
   await page.getByRole('button', { name: 'Try a practice round' }).click();
   const span = page.getByTestId('iq-span');
   await span.getByRole('button', { name: 'Show the digits' }).click();
-  await span.getByLabel('Digits in reverse order').fill('0');
+  await span.getByLabel('Digits in the same order').fill('0');
   await span.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByTestId('iq-explain')).toBeVisible();
   await page.getByRole('button', { name: 'Start the real rounds' }).click();
 }
 
+const SPANS = [
+  { kind: 'digitForward', show: 'Show the digits', field: 'Digits in the same order' },
+  { kind: 'digitSpan', show: 'Show the digits', field: 'Digits in reverse order' },
+  { kind: 'spatialSpan', show: 'Show the squares', field: '' },
+  { kind: 'letterNumber', show: 'Show digits and letters', field: 'Digits first, then letters' }
+];
+
 /** Ends a span task by giving two wrong answers at the first length. */
-async function failSpan(page: Page, kind: 'digitSpan' | 'spatialSpan') {
+async function failSpan(page: Page, { kind, show, field }: (typeof SPANS)[number]) {
   const span = page.getByTestId('iq-span');
   await expect(span).toHaveAttribute('data-kind', kind);
-  await span.getByRole('button', { name: kind === 'digitSpan' ? 'Show the digits' : 'Show the squares' }).click();
+  await span.getByRole('button', { name: show }).click();
   for (let k = 0; k < 2; k++) {
-    if (kind === 'digitSpan') await span.getByLabel('Digits in reverse order').fill('0');
+    if (field) await span.getByLabel(field).fill('0');
     else await span.getByTestId('iq-cell').nth(15).click();
     await span.getByRole('button', { name: 'Done' }).click();
     if (k === 0) await expect(span).toHaveAttribute('data-trial', '1');
@@ -144,9 +151,9 @@ test('a part starts with an explained practice puzzle, then real puzzles with no
   await doPractice(page);
   const puzzle = page.getByTestId('iq-puzzle');
   await expect(puzzle).toHaveAttribute('data-practice', 'false');
-  await expect(counter(page)).toHaveText('Puzzle 1 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 1 of 15');
   await puzzle.getByTestId('iq-option').first().click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 15');
   await expect(page.getByTestId('iq-explain')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /back/i })).toHaveCount(0);
   // The tab bar steps aside while the test runs.
@@ -156,30 +163,30 @@ test('a part starts with an explained practice puzzle, then real puzzles with no
 test('a countdown shows near the end and a puzzle left to run out moves on', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
-  await expect(counter(page)).toHaveText('Puzzle 1 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 1 of 15');
   await expect(page.getByTestId('iq-countdown')).toBeVisible({ timeout: 5000 });
-  await expect(counter(page)).toHaveText('Puzzle 2 of 12', { timeout: 5000 });
+  await expect(counter(page)).toHaveText('Puzzle 2 of 15', { timeout: 5000 });
 });
 
 test('Skip moves on', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 15');
 });
 
 test('after a reload the test continues at the next puzzle', async ({ page }) => {
   await startTest(page);
   await doPractice(page);
   await page.getByTestId('iq-option').first().click();
-  await expect(counter(page)).toHaveText('Puzzle 2 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 2 of 15');
   await page.reload();
   // Puzzle 2 was on screen when the page closed: it counts as skipped and isn't shown again.
-  await expect(counter(page)).toHaveText('Puzzle 3 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 3 of 15');
   await page.goto('./#/tests/iq');
   await expect(page.getByText('You can continue at part 1 of 5')).toBeVisible();
   await page.getByRole('link', { name: 'Continue the test' }).click();
-  await expect(counter(page)).toHaveText('Puzzle 4 of 12');
+  await expect(counter(page)).toHaveText('Puzzle 4 of 15');
 });
 
 test('the pause between parts names the next part', async ({ page }) => {
@@ -187,7 +194,7 @@ test('the pause between parts names the next part', async ({ page }) => {
   await doPractice(page);
   await skipPart(page);
   await expect(page.getByTestId('iq-pause')).toContainText('Part 1 of 5 done');
-  await expect(page.getByTestId('iq-pause')).toContainText('Next: Numbers, about 10 minutes');
+  await expect(page.getByTestId('iq-pause')).toContainText('Next: Numbers, about 12 minutes');
   await page.getByRole('button', { name: 'Go on to part 2' }).click();
   await expect(page.getByRole('heading', { name: 'Numbers' })).toBeVisible();
 });
@@ -201,6 +208,7 @@ test('the memory part takes digits and squares in reverse order', async ({ page 
   }
   await expect(page.getByRole('heading', { name: 'Memory' })).toBeVisible();
   await doMemoryPractice(page);
+  await failSpan(page, SPANS[0]!);
   const span = page.getByTestId('iq-span');
   await expect(span).toHaveAttribute('data-kind', 'digitSpan');
   await span.getByRole('button', { name: 'Show the digits' }).click();
@@ -237,7 +245,7 @@ test('a memory round left open by a reload counts as missed', async ({ page }) =
   const span = page.getByTestId('iq-span');
   await expect(span).toHaveAttribute('data-trial', '0');
   await span.getByRole('button', { name: 'Show the digits' }).click();
-  await expect(span.getByLabel('Digits in reverse order')).toBeVisible();
+  await expect(span.getByLabel('Digits in the same order')).toBeVisible();
   await page.reload();
   await expect(span).toHaveAttribute('data-trial', '1');
 });
@@ -261,8 +269,7 @@ test('every puzzle type fits a 320 px phone with options big enough to tap', asy
     const heading = await page.getByRole('heading', { level: 1 }).textContent();
     if (heading === 'Memory') {
       await doMemoryPractice(page);
-      await failSpan(page, 'digitSpan');
-      await failSpan(page, 'spatialSpan');
+      for (const task of SPANS) await failSpan(page, task);
     } else {
       await page.getByRole('button', { name: 'Try the practice puzzle' }).click();
       await check();
@@ -293,8 +300,9 @@ test('every puzzle type fits a 320 px phone with options big enough to tap', asy
 // case (under 16, a warning, a retake, a test stopped early) is exact.
 
 import { readFileSync } from 'node:fs';
-import { answer, answerSpan, currentItemId, finishPractice, noteTabSwitch, showItem, startAttempt, type AgeBand, type IqAttempt } from '../../src/core/iq/attempt.ts';
+import { answer, answerSpan, currentItemId, currentSpanKind, finishPractice, noteTabSwitch, showItem, startAttempt, type AgeBand, type IqAttempt } from '../../src/core/iq/attempt.ts';
 import { decodeKey } from '../../src/core/iq/key.ts';
+import { expectedReply } from '../../src/core/iq/memory.ts';
 import { makeRng } from '../../src/core/iq/rng.ts';
 import type { BankItem } from '../../src/core/iq/types.ts';
 
@@ -311,10 +319,10 @@ function played(opts: { age?: AgeBand; parts?: number; seed?: number; start?: nu
     const part = a.current.part;
     a = finishPractice(a, part);
     if (part === 'memory') {
-      const kind = a.spans.digitSpan!.done ? 'spatialSpan' : 'digitSpan';
+      const kind = currentSpanKind(a)!;
       const span = a.spans[kind]!;
       const shown = Array.from({ length: span.length }, (_, i) => i);
-      a = answerSpan(a, bank, shown, perfect || span.length < 5 ? [...shown].reverse() : [], (t += 5000));
+      a = answerSpan(a, bank, shown, perfect || span.length < 5 ? expectedReply(kind, shown) : [], (t += 5000));
       continue;
     }
     const id = currentItemId(a)!;
@@ -378,7 +386,7 @@ test('finishing the last part leads to the result', async ({ page }) => {
   const a = played({ parts: 4 });
   // Leave the words part with one puzzle to go.
   let last = finishPractice(a, 'words');
-  while (last.current!.index < 11) last = answer(last, bank, 0, 0);
+  while (last.current!.index < 14) last = answer(last, bank, 0, 0);
   await seed(page, [last]);
   await page.addInitScript(() => ((window as unknown as { __iqFast: boolean }).__iqFast = true));
   await page.goto('./#/tests/iq/run');
@@ -438,7 +446,7 @@ test('under 16 the result shows right answers per part and no IQ', async ({ page
   await page.goto(`./#/tests/iq/result/${a.id}`);
   const r = result(page);
   await expect(r.getByTestId('iq-part')).toHaveCount(5);
-  await expect(r.getByTestId('iq-part').first()).toContainText(/\d+ of 12 right, (mostly|medium)/);
+  await expect(r.getByTestId('iq-part').first()).toContainText(/\d+ of 15 right, (mostly|medium)/);
   await expect(r.getByTestId('iq-overall')).toHaveCount(0);
   await expect(r.getByTestId('iq-curve')).toHaveCount(0);
   await expect(r).not.toContainText('IQ ');
@@ -490,6 +498,19 @@ test('a second finished test is practice; the first stays the main result', asyn
   await page.goto('./#/tests');
   await expect(page.getByTestId('iq-card')).toContainText('December 1, 2026');
   await expect(page.getByTestId('iq-history').getByText('Practice')).toHaveCount(1);
+});
+
+test('two finished tests also give one score together', async ({ page }) => {
+  const first = played({ seed: 1 });
+  await seed(page, [first]);
+  await expect(page.getByTestId('iq-together')).toHaveCount(0);
+  const second = played({ seed: 2, start: Date.UTC(2026, 11, 1) + 3 * DAY });
+  await seed(page, [first, second]);
+  const both = page.getByTestId('iq-together');
+  await expect(both).toContainText('From 2 tests');
+  await expect(both).toContainText(/IQ \d+, likely between \d+ and \d+/);
+  await page.goto(`./#/tests/iq/result/${second.id}`);
+  await expect(result(page).getByTestId('iq-together')).toContainText('From 2 tests');
 });
 
 test('a result that sync brings in shows up at once and is not written over', async ({ page }) => {

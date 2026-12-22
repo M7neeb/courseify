@@ -11,6 +11,7 @@
   import { bestTyping } from '../../core/tests/typing.ts';
   import { summary } from '../../core/tests/sure.ts';
   import { dateText, scoreText } from './format.ts';
+  import Together from './Together.svelte';
   import TestEntry from './TestEntry.svelte';
 
   onMount(() => void loadIq());
@@ -36,6 +37,8 @@
     <h1>{t('tests.title')}</h1>
     <p class="cf-tests-lead">{t('tests.lead')}</p>
   </header>
+
+  <Together {bank} />
 
   <ul class="cf-tests-list">
     {#each TEST_LIST as id (id)}<TestEntry {id} {bank} />{/each}

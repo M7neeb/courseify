@@ -9,6 +9,9 @@
     'Bock, R. D., & Mislevy, R. J. (1982). Adaptive EAP estimation of ability in a microcomputer environment. Applied Psychological Measurement, 6(4), 431–444.',
     'Carpenter, P. A., Just, M. A., & Shell, P. (1990). What one intelligence test measures: A theoretical account of the processing in the Raven Progressive Matrices Test. Psychological Review, 97(3), 404–431.',
     'Condon, D. M., & Revelle, W. (2014). The International Cognitive Ability Resource: Development and initial validation of a public-domain measure. Intelligence, 43, 52–64.',
+    'Brunetti, R., Del Gatto, C., & Delogu, F. (2014). eCorsi: Implementation and testing of the Corsi block-tapping task for digital tablets. Frontiers in Psychology, 5, 939.',
+    'Scharfen, J., Peters, J. M., & Holling, H. (2018). Retest effects in cognitive ability tests: A meta-analysis. Intelligence, 67, 44–66.',
+    'Woods, D. L., et al. (2011). Improving digit span assessment of short-term verbal memory. Journal of Clinical and Experimental Neuropsychology, 33(1), 101–111.',
     'Zorowitz, S., et al. (2023). An item response theory analysis of the matrix reasoning item bank (MaRs-IB). Behavior Research Methods.'
   ];
 </script>
@@ -40,6 +43,7 @@
   <h2>{t('tests.about.accuracyTitle')}</h2>
   <p>{t('tests.about.accuracy1')}</p>
   <p>{t('tests.about.accuracy2')}</p>
+  <p>{t('tests.about.accuracy4')}</p>
   <p class="cf-tests-note">{t('tests.about.accuracy3')}</p>
 
   <h2>{t('tests.about.limitsTitle')}</h2>

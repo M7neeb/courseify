@@ -11,6 +11,7 @@
   import { loadBank } from '../../core/iq/bank.ts';
   import { IQ_CEILING, IQ_FLOOR } from '../../core/iq/score.ts';
   import { shareText } from '../../ui/shareText.ts';
+  import Together from './Together.svelte';
   import BellCurve from './BellCurve.svelte';
   import { dateText, rangeText, scoreText } from './format.ts';
 
@@ -126,6 +127,8 @@
       </div>
     {/if}
     {/if}
+
+    {#if !child}<Together {bank} />{/if}
 
     <h2>{t('tests.result.readTitle')}</h2>
     <ul class="cf-tests-rules">

@@ -357,3 +357,10 @@
 .cf-iq-numbers td { min-width: 4.2rem; padding: var(--space-2) var(--space-3); text-align: center; border: 1px solid var(--tests-rule); background: var(--iq-paper); }
 .cf-iq-numbers td.cf-iq-missing { font-size: inherit; }
 .cf-iq-numbers td:last-child { border-left: 2px solid var(--iq-ink); font-weight: 600; }
+
+.cf-iq-together { margin: var(--space-4) 0 var(--space-5); padding: var(--space-4) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--tests-rule); }
+.cf-tests .cf-iq-together h2 { margin-top: 0; }
+.cf-tests .cf-iq-together-score { font-family: var(--tests-serif); font-size: 1.35rem; font-variant-numeric: lining-nums tabular-nums; }
+.cf-iq-together dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0; }
+.cf-iq-together dt { font-size: 0.85rem; color: var(--muted); }
+.cf-iq-together dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
