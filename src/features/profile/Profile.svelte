@@ -87,7 +87,7 @@
 
   <section aria-labelledby="profile-studying">
     <h2 id="profile-studying">{t('lb.me.studying')}</h2>
-    <dl class="profile-tiles">
+    <dl class="cf-ledger">
       <div><dt>{t('lb.me.streak')}</dt><dd>{stats.streak}</dd></div>
       <div><dt>{t('lb.me.level')}</dt><dd>{stats.level}</dd></div>
       <div><dt>{t('lb.me.lessons')}</dt><dd>{lessons.toLocaleString()}</dd></div>

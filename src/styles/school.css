@@ -129,7 +129,6 @@ button.cf-week-head:hover { background: var(--accent-soft); }
 .cf-task-more summary { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 .cf-task-more p, .cf-coming .cf-task-more p { max-width: 65ch; margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 .cf-task-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.cf-swatch { flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-ctl); background: var(--subject-full); }
 .cf-subject-list a { gap: var(--space-3); }
 .cf-subject-head { padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--subject-soft); }
 .cf-subject-head p.muted { color: color-mix(in srgb, var(--ink) 92%, var(--surface)); }

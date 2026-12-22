@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.75.0';
+export const VERSION = '1.76.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.76.0',
+    date: '2026-12-22',
+    changes: [
+      'All eight themes are reworked. Each one now sets the day in its own way: squared paper, a front page, one huge number, time plates on a quay, a measured drawing, chalk outlines, a slice of lemon, a square on the board.',
+      'Home starts with the date and what the day holds. The bars with greeting and profile are gone.',
+      'Checkboxes, choices, arrows and row buttons are drawn to match the theme on every screen.',
+      'Progress and Profile are lists instead of boxes, units show each lesson once, and your courses take one row each.',
+      'Fixed: answers in quizzes had almost invisible outlines in dark themes, and the weekly report on Progress was laid out wrong.'
+    ]
+  },
   {
     version: '1.75.0',
     date: '2026-12-22',

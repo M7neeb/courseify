@@ -77,12 +77,12 @@ test('a test with a course fills the days before it, and days off and study time
   await page.getByRole('checkbox', { name: 'All units' }).check();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(day(page).getByTestId('calendar-test')).toContainText('Physics');
-  await expect(page.getByRole('region', { name: 'Your tests' })).toContainText(/about \d+ min a day on 8 days/);
+  await expect(page.getByRole('region', { name: 'Your tests' })).toContainText(/about \d+\smin a day on 8 days/);
 
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   const study = day(page);
   await expect(study.getByRole('link', { name: 'Lesson a1' })).toHaveAttribute('href', '#/course/physics-10/a1');
-  await expect(cell(page, '2026-12-23')).toHaveAccessibleName(/Study for \d+ min/);
+  await expect(cell(page, '2026-12-23')).toHaveAccessibleName(/Study for \d+\smin/);
 
   // Christmas is free: nothing on those days, and nothing is lost.
   await cell(page, '2026-12-24').click();
@@ -113,7 +113,7 @@ test('a test with a course fills the days before it, and days off and study time
 
   await page.goto('./#/home');
   const home = page.getByTestId('home-calendar');
-  await expect(home).toContainText('Tuesday 22 December');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/Tuesday\s+22\s+December/);
   await expect(home.getByTestId('plan-step').first()).toBeVisible();
   await home.getByRole('button', { name: /Thursday 24 December/ }).click();
   await expect(home).toContainText('Christmas');

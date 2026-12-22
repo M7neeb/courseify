@@ -51,6 +51,7 @@ import './styles/homework.css';
 import './styles/calendar.css';
 import './styles/focus.css';
 import './styles/school.css';
+import './styles/look.css';
 import './styles/say.css';
 import './blocks/index.ts';
 import App from './App.svelte';

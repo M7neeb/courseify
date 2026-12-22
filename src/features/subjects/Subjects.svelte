@@ -9,7 +9,7 @@
   import { dayName } from '../../ui/homework/days.ts';
   import { whenText } from '../../ui/homework/plan.ts';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
-  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
+  import { shortSubject, subjectColor } from '../../ui/subjects/color.svelte.ts';
   import { aboutSubject } from './about.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -23,7 +23,6 @@
   <div class="page-head">
     <div class="page-title-group">
       <h1>{t('subjects.title')}</h1>
-      <p class="muted page-intro">{t('subjects.intro')}</p>
     </div>
   </div>
   <Awaiting />
@@ -32,7 +31,7 @@
       {#each subjects as s (s.key)}
         <li>
           <a href="#/subjects/{encodeURIComponent(s.key)}" data-testid="subject" style={subjectColor(s.name)}>
-            <span class="cf-swatch" aria-hidden="true"></span>
+            <span class="cf-subject-code" aria-hidden="true">{shortSubject(s.name)}</span>
             <span class="cf-task-text">
               <strong>{s.name}</strong>
               <span class="cf-muted cf-small">{[s.tests[0] ? whenText(s.tests[0].due, today) : '', s.homework.length > 0 ? t(s.homework.length === 1 ? 'subjects.homeworkOne' : 'subjects.homework', { n: s.homework.length }) : '', s.next ? t('subjects.nextShort', { day: dayName(s.next.day, today), time: s.next.start }) : ''].filter(Boolean).join(', ') || t('subjects.quiet')}</span>

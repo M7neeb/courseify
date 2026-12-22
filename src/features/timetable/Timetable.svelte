@@ -15,6 +15,7 @@
   import SchoolNow from '../../ui/school/SchoolNow.svelte';
   import WeekGrid from '../../ui/school/WeekGrid.svelte';
   import HourForm from './HourForm.svelte';
+  import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let blocked = $state(false);
@@ -105,7 +106,7 @@
                 <div class="cf-timetable-hour">
                   <span class="cf-timetable-time">{hour.start}<span class="sr-only">{t('timetable.until')}</span><span>{hour.end}</span></span>
                   <span class="cf-task-text"><span>{hour.subject}</span>{#if hour.room}<span class="cf-muted cf-small">{t('timetable.inRoom', { room: hour.room })}</span>{/if}</span>
-                  <span class="cf-grades-do"><button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: `${hour.subject}, ${weekdayName(d.day)} ${hour.start}` })} onclick={() => (editing = hour.id)}>{t('mycards.edit')}</button></span>
+                  <span class="cf-grades-do"><RowButton icon="edit" label={t('mycards.editLabel', { card: `${hour.subject}, ${weekdayName(d.day)} ${hour.start}` })} onclick={() => (editing = hour.id)} /></span>
                 </div>
               {/if}
             </li>

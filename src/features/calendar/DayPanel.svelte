@@ -15,6 +15,7 @@
   import { loadSubjectNotes, subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
   import Lessons from '../../ui/school/Lessons.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
+  import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { info, today, onEvent, onTask }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void } = $props();
@@ -32,7 +33,7 @@
   <div class="cf-cal-row">
     <span class="cf-cal-when">{time}</span>
     <span class="cf-task-text"><span>{text}</span>{#if note}<span class="cf-muted cf-small">{note}</span>{/if}</span>
-    {#if edit}<span class="cf-grades-do"><button type="button" class="cf-link" aria-label={editLabel(text)} onclick={edit}>{t('mycards.edit')}</button></span>{/if}
+    {#if edit}<span class="cf-grades-do"><RowButton icon="edit" label={editLabel(text)} onclick={edit} /></span>{/if}
   </div>
 {/snippet}
 
@@ -41,7 +42,7 @@
     <TaskLine {task}>
       <span class="cf-grades-do">
         {#if !task.done && task.due >= today}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
-        <button type="button" class="cf-link" aria-label={editLabel(taskName(task))} onclick={() => onTask(task)}>{t('mycards.edit')}</button>
+        <RowButton icon="edit" label={editLabel(taskName(task))} onclick={() => onTask(task)} />
       </span>
     </TaskLine>
   </div>
@@ -68,7 +69,7 @@
     <h3 id="cal-homework">{t('homework.title')}</h3>
     <ul>
       {#each info.homework as task (task.id)}
-        <li><TaskLine {task}><span class="cf-grades-do"><button type="button" class="cf-link" aria-label={editLabel(taskName(task))} onclick={() => onTask(task)}>{t('mycards.edit')}</button></span></TaskLine></li>
+        <li><TaskLine {task}><span class="cf-grades-do"><RowButton icon="edit" label={editLabel(taskName(task))} onclick={() => onTask(task)} /></span></TaskLine></li>
       {/each}
     </ul>
   </section>

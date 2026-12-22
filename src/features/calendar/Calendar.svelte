@@ -146,7 +146,6 @@
   <div class="page-head">
     <div class="page-title-group">
       <h1>{t('calendar.title')}</h1>
-      <p class="muted page-intro">{t('calendar.intro')}</p>
     </div>
   </div>
 

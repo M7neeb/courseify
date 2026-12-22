@@ -226,7 +226,7 @@
               {@const x = courseExtra(course)}
               <p class="cf-small cf-library-extra">{t('library.extra', { lessons: x.lessons, questions: x.questions, mastery: x.mastery, due: x.due })}</p>
             {/if}
-            {#if tags.length > 0 && shows(layout, 'libraryTools')}
+            {#if tags.length > 0 && (extra || searchText.trim())}
               <div class="course-tags" aria-label={t('library.tags')}>
                 {#each tags as tag (tag)}<span class="tag-chip">{tag}</span>{/each}
               </div>
@@ -241,7 +241,7 @@
                 </div>
               </form>
             {/if}
-            {#if app.settings.libraryShowProgress}
+            {#if app.settings.libraryShowProgress && pct > 0}
               <div
                 class="progress"
                 role="progressbar"

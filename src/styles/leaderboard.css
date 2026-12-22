@@ -184,10 +184,6 @@
 .profile-hero h1 { margin: 0; overflow-wrap: anywhere; }
 .profile-hero p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .profile-page fieldset { display: grid; gap: 12px; }
-.profile-tiles { margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-.profile-tiles div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 12px 14px; background: var(--surface); border: var(--panel-border, 1px solid var(--line)); border-radius: var(--radius-md, 8px); }
-.profile-tiles dt { color: var(--muted); font-size: 0.85rem; }
-.profile-tiles dd { margin: 0; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .profile-list { margin: 0; border: var(--panel-border, 1px solid var(--line)); border-radius: var(--radius-md, 8px); background: var(--surface); overflow: hidden; }
 .profile-list div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; }
 .profile-list div + div { border-top: 1px solid var(--line); }

@@ -8,6 +8,7 @@
   import MarkChart from './MarkChart.svelte';
   import MarkForm from './MarkForm.svelte';
   import NextMark from './NextMark.svelte';
+  import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { subject: s }: { subject: Subject } = $props();
@@ -47,8 +48,8 @@
           <span class="cf-muted cf-small">{[markDay(m.date), m.oral ? t('grades.oralShort') : '', m.weight !== 1 ? t('grades.counts', { n: number(m.weight) }) : ''].filter(Boolean).join(', ')}{#if p.before !== null && p.before !== p.now}. {t('grades.moved', { before: number(p.before), now: number(p.now) })}{/if}</span>
         </span>
         <span class="cf-grades-do">
-          <button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: label(m) })} onclick={() => (editing = m.id)}>{t('mycards.edit')}</button>
-          <button type="button" class="cf-link" aria-label={t('mycards.deleteLabel', { card: label(m) })} onclick={() => remove(m)}>{t('mycards.delete')}</button>
+          <RowButton icon="edit" label={t('mycards.editLabel', { card: label(m) })} onclick={() => (editing = m.id)} />
+          <RowButton icon="trash" label={t('mycards.deleteLabel', { card: label(m) })} onclick={() => remove(m)} />
         </span>
       {/if}
     </li>

@@ -178,7 +178,7 @@
 </script>
 
 <section class="stack">
-  <h1>{t('import.title')}</h1>
+  <div class="page-head"><h1>{t('import.title')}</h1></div>
   <p class="lead">{t('import.intro')}</p>
 
   <div class="row">

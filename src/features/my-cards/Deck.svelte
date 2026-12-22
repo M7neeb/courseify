@@ -9,6 +9,7 @@
   import { isCardDue } from '../../core/srs.ts';
   import NewCard from '../../ui/cards/NewCard.svelte';
   import PasteCards from './PasteCards.svelte';
+  import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { name }: { name: string } = $props();
@@ -138,8 +139,8 @@
               <div class="cf-mycards-foot">
                 <span class="muted small">{when(card)}</span>
                 <span>
-                  <button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: card.front })} onclick={() => (editing = { id: card.id, front: card.front, back: card.back, deck: card.deck })}>{t('mycards.edit')}</button>
-                  <button type="button" class="cf-link" aria-label={t('mycards.deleteLabel', { card: card.front })} onclick={() => remove(card)}>{t('mycards.delete')}</button>
+                  <RowButton icon="edit" label={t('mycards.editLabel', { card: card.front })} onclick={() => (editing = { id: card.id, front: card.front, back: card.back, deck: card.deck })} />
+                  <RowButton icon="trash" label={t('mycards.deleteLabel', { card: card.front })} onclick={() => remove(card)} />
                 </span>
               </div>
             {/if}

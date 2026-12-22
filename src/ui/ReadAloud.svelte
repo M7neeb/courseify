@@ -26,5 +26,5 @@
       <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
     {/if}
   </svg>
-  {active ? t('text.stopReading') : t('text.readAloud')}
+  <span class="cf-tool-text">{active ? t('text.stopReading') : t('text.readAloud')}</span>
 </button>

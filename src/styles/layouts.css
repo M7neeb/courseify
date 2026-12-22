@@ -96,7 +96,6 @@
 :root[data-layout='simple'] .cf-btn-small { min-height: 44px; }
 :root[data-layout='simple'] .option { padding: 1rem 1.1rem; font-size: 1.05rem; }
 :root[data-layout='simple'] .cf-unit-title { font-size: 2rem; }
-.cf-simple-greeting { margin: 0 0 20px; font-size: 1.3rem; font-weight: 700; }
 .cf-btn-big { min-height: 52px; padding-inline: 24px; font-size: 1.05rem; }
 
 .cf-big-courses { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -144,8 +143,6 @@
 :root[data-layout='compact'] .cf-learner-nav { padding: 12px 0; }
 :root[data-layout='compact'] .cf-learner-nav a { padding: 6px 20px; }
 :root[data-layout='compact'] .cf-learner-nav ul { margin-bottom: 14px; }
-:root[data-layout='compact'] .cf-streakbar-inner { min-height: 44px; }
-:root[data-layout='compact'] .cf-streak-greeting { font-size: 1rem; }
 :root[data-layout='compact'] .cf-section-head { margin-bottom: 12px; }
 :root[data-layout='compact'] .cf-section-head h1,
 :root[data-layout='compact'] .page-head h1,
@@ -158,8 +155,6 @@
 :root[data-layout='compact'] .cf-unit-text { padding-top: 2px; }
 :root[data-layout='compact'] .cf-card { margin-top: 12px; padding: 14px 18px; }
 :root[data-layout='compact'] .cf-card h2 { margin-bottom: 6px; font-size: 1.15rem; }
-:root[data-layout='compact'] .cf-card-sub { margin: 10px 0 6px; }
-:root[data-layout='compact'] .cf-practice-row { padding: 8px 12px; }
 :root[data-layout='compact'] .cf-unit-main,
 :root[data-layout='compact'] .cf-course-main { padding-top: 16px; }
 :root[data-layout='compact'] .cf-unit-title { margin-top: 8px; font-size: 1.6rem; }
@@ -243,13 +238,10 @@ a.cf-btn, a.btn { text-decoration: none; }
 .cf-btn-icon { display: inline-flex; align-items: center; gap: 6px; }
 .cf-gate { align-items: flex-start; }
 .cf-gate > .icon { flex: none; margin-top: 3px; }
-.cf-simple-streak { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; color: #e35c20; font-size: 1rem; white-space: nowrap; }
 
 /* Compact on phones: icon-only tab bar, no sub-labels, less repetition. */
 :root[data-layout='compact'] .cf-card-sub,
 :root[data-layout='compact'] .cf-today .cf-muted.cf-small { display: none; }
-:root[data-layout='compact'] .cf-learn-row { margin-top: 6px; }
-:root[data-layout='compact'] .cf-practice-row { margin-top: 8px; }
 :root[data-layout='compact'] .theme-choices { grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); }
 :root[data-layout='compact'] .cf-lesson-head h1 { font-size: 1.6rem; }
 @media (max-width: 900px) {

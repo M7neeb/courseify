@@ -13,7 +13,7 @@
 </script>
 
 <section class="stack cf-gallery" data-testid="gallery">
-  <h1>{t('gallery.title')}</h1>
+  <div class="page-head"><h1>{t('gallery.title')}</h1></div>
   <p class="lead">{t('gallery.intro', { n: CATALOG.length })}</p>
 
   <div class="cf-gallery-filter" role="group" aria-label={t('gallery.subjects')}>

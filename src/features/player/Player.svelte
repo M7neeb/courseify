@@ -298,8 +298,8 @@
 {:else}
   <nav class="cf-breadcrumb" aria-label={t('unit.breadcrumb')}>
     <a href="#/home" aria-label={t('unit.home')}><NavIcon name="home" size={16} /></a>
-    {#if course.subject}<span aria-hidden="true">•</span><span class="cf-crumb">{course.subject}</span>{/if}
-    <span aria-hidden="true">•</span>
+    {#if course.subject}<span class="cf-crumb cf-crumb-subject"><span class="cf-crumb-sep" aria-hidden="true">•</span>{course.subject}</span>{/if}
+    <span class="cf-crumb-sep" aria-hidden="true">•</span>
     {#if unit}
       {@const unitId = unit.id}
       <button type="button" class="cf-link" onclick={() => navigate({ name: 'unit', courseId, moduleId: course.modules[0]?.id ?? unitId })}>{displayTitle(course)}</button>
@@ -342,15 +342,15 @@
           {@const skill = currentSkill}
           <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practiseSkill(skill.id)}>{t('exercise.practise')}</button>
         {/if}
-        <a class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={16} />{t('course.settings')}</a>
+        <a class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={18} /><span class="cf-tool-text">{t('course.settings')}</span></a>
         {#if speechAvailable && !tapVoice}
           {#key current.id}<ReadAloud markdown={lessonSpeech(current, cs.explanationLanguage, cs.explanationLevel)} lang={cs.explanationLanguage} />{/key}
         {/if}
         {#if current.kind === 'lesson'}
-          <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" aria-pressed={isSaved} onclick={toggleSaved}>{isSaved ? t('player.saved') : t('player.save')}</button>
+          <button type="button" class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" aria-pressed={isSaved} onclick={toggleSaved}><NavIcon name="bookmark" size={18} /><span class="cf-tool-text">{isSaved ? t('player.saved') : t('player.save')}</span></button>
         {/if}
-        <button type="button" class="cf-btn cf-btn-ghost cf-btn-small" aria-pressed={app.focusMode} onclick={() => (app.focusMode = !app.focusMode)}>
-          {app.focusMode ? t('player.exitFocus') : t('player.focus')}
+        <button type="button" class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" aria-pressed={app.focusMode} onclick={() => (app.focusMode = !app.focusMode)}>
+          <NavIcon name="expand" size={18} /><span class="cf-tool-text">{app.focusMode ? t('player.exitFocus') : t('player.focus')}</span>
         </button>
       </div>
     </div>

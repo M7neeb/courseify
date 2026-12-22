@@ -32,6 +32,12 @@
     <rect x="4" y="4" width="16" height="16" rx="3" />
     <path d="M12 8.5v7" />
     <path d="M8.5 12h7" />
+  {:else if name === 'bookmark'}
+    <path d="M6 4h12v16l-6-4.5L6 20z" />
+  {:else if name === 'expand'}
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  {:else if name === 'edit'}
+    <path d="M4 20h4L19.2 8.8a2 2 0 0 0 0-2.8L18 4.8a2 2 0 0 0-2.8 0L4 16z" /><path d="M13.5 6.5 17.5 10.5" />
   {:else if name === 'settings'}
     <path d="m10.2 3 .4-1h2.8l.4 1a8 8 0 0 1 1.5.6l1-.5 2 2-.5 1a8 8 0 0 1 .6 1.5l1 .4v2.8l-1 .4a8 8 0 0 1-.6 1.5l.5 1-2 2-1-.5a8 8 0 0 1-1.5.6l-.4 1h-2.8l-.4-1a8 8 0 0 1-1.5-.6l-1 .5-2-2 .5-1a8 8 0 0 1-.6-1.5l-1-.4V8.1l1-.4a8 8 0 0 1 .6-1.5l-.5-1 2-2 1 .5a8 8 0 0 1 1.5-.7Z" transform="translate(1.3 1.4) scale(.88)" />
     <circle cx="12" cy="12" r="3" />

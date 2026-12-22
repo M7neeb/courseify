@@ -10,6 +10,7 @@
   import { dateText } from '../homework/days.ts';
   import { taskName } from '../homework/plan.ts';
   import { allSubjects, loadSubjects } from './list.ts';
+  import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   /** Only one subject, or all of them with the subject written next to each. */
@@ -81,8 +82,8 @@
             {#if subject === undefined}<a href="#/subjects/{encodeURIComponent(subjectKey(n.subject))}">{n.subject}</a>, {/if}{dateText(n.date)}{#if test}. <a href={test.study ? `#/homework/plan/${encodeURIComponent(test.id)}` : `#/calendar/${test.due}`}>{t('snotes.for', { test: taskName(test), day: dateText(test.due) })}</a>{/if}
           </p>
           <span class="cf-grades-do">
-            <button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: n.text.slice(0, 60) })} onclick={() => edit(n)}>{t('mycards.edit')}</button>
-            <button type="button" class="cf-link" aria-label={t('mycards.deleteLabel', { card: n.text.slice(0, 60) })} onclick={() => remove(n)}>{t('mycards.delete')}</button>
+            <RowButton icon="edit" label={t('mycards.editLabel', { card: n.text.slice(0, 60) })} onclick={() => edit(n)} />
+            <RowButton icon="trash" label={t('mycards.deleteLabel', { card: n.text.slice(0, 60) })} onclick={() => remove(n)} />
           </span>
         </li>
       {/each}

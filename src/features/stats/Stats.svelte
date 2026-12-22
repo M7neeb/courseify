@@ -132,32 +132,29 @@
     <WeekCard report={thisWeekReport()} title={t('week.thisWeek')} />
   {/if}
 
-  <div class="cf-stat-grid">
-    <div class="cf-stat-tile cf-stat-wide">
-      <p class="cf-stat-label">{t('stats.overallMastery')}</p>
-      <p class="cf-stat-value"><CountUp id="stats.percent" value={everything.percent} format={(n) => n + '%'} /></p>
-      {@render tierBar(everything, t('stats.overallMastery'))}
-      <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
-    </div>
-    <div class="cf-stat-tile">
-      <p class="cf-stat-label">{t('stats.skillsMastered')}</p>
-      <p class="cf-stat-value"><MasteryIcon tier="mastered" size={24} /> <CountUp id="stats.mastered" value={everything.counts.mastered} /></p>
-      <p class="cf-muted cf-small">{t('stats.proficientLine', { n: proficientUp(everything), total: everything.total })}</p>
-    </div>
-    <div class="cf-stat-tile">
-      <p class="cf-stat-label">{t('stats.streak')}</p>
-      <p class="cf-stat-value">{stats.streak === 1 ? t('stats.streakDay') : t('stats.streakDays', { n: stats.streak })}</p>
-      <p class="cf-muted cf-small">{stats.activeDays === 1 ? t('stats.activeDayLine') : t('stats.activeDaysLine', { n: stats.activeDays })}</p>
-    </div>
-    <div class="cf-stat-tile">
-      <p class="cf-stat-label">{t('stats.level')} {stats.level}</p>
-      <p class="cf-stat-value"><CountUp id="stats.xp" value={stats.totalXp} /> {t('stats.xp')}</p>
-      <span class="cf-progress cf-progress-full" role="progressbar" aria-valuenow={stats.totalXp} aria-valuemin={levelBase} aria-valuemax={levelNext} aria-label={`${t('stats.level')} ${stats.level}`}>
-        <span style:width={levelPercent + '%'}></span>
-      </span>
-      <p class="cf-muted cf-small">{atTopLevel ? t('stats.maxLevel') : t('stats.toNextLevel', { n: stats.xpToNext ?? 0, level: stats.level + 1 })}</p>
-    </div>
+  <div class="cf-overall">
+    <p>{t('stats.overallMastery')}: <CountUp id="stats.percent" value={everything.percent} format={(n) => n + '%'} /></p>
+    {@render tierBar(everything, t('stats.overallMastery'))}
+    <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
   </div>
+  <dl class="cf-ledger">
+    <div>
+      <dt>{t('stats.skillsMastered')}</dt>
+      <dd><CountUp id="stats.mastered" value={everything.counts.mastered} /></dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{t('stats.proficientLine', { n: proficientUp(everything), total: everything.total })}</dd>
+    </div>
+    <div>
+      <dt>{t('stats.streak')}</dt>
+      <dd>{stats.streak === 1 ? t('stats.streakDay') : t('stats.streakDays', { n: stats.streak })}</dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{stats.activeDays === 1 ? t('stats.activeDayLine') : t('stats.activeDaysLine', { n: stats.activeDays })}</dd>
+    </div>
+    <div>
+      <dt>{t('stats.level')} {stats.level}</dt>
+      <dd><CountUp id="stats.xp" value={stats.totalXp} /> {t('stats.xp')}</dd>
+      <dd class="cf-ledger-note"><span class="cf-progress cf-progress-full" role="progressbar" aria-valuenow={stats.totalXp} aria-valuemin={levelBase} aria-valuemax={levelNext} aria-label={`${t('stats.level')} ${stats.level}`}><span style:width={levelPercent + '%'}></span></span></dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{atTopLevel ? t('stats.maxLevel') : t('stats.toNextLevel', { n: stats.xpToNext ?? 0, level: stats.level + 1 })}</dd>
+    </div>
+  </dl>
 
   {#if deep}
   <section class="cf-prog-section">
@@ -175,7 +172,7 @@
 
     {#each subjects as subject (subject.subject)}
       <article class="cf-subject-card">
-        <header class="cf-subject-head">
+        <header class="cf-prog-subject-head">
           <div class="cf-subject-name">
             <h3>{subject.subject || t('explore.other')}</h3>
             <span class="cf-muted cf-small">{subject.courses.length === 1 ? t('stats.subjectCourse') : t('stats.subjectCourses', { n: subject.courses.length })}</span>

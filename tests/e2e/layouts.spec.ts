@@ -73,7 +73,7 @@ test('layouts change what the screens show', async ({ page }) => {
   await expect(page.getByText('Choose how much each screen shows')).toBeHidden();
   await page.goto('./#/home');
   await expect(page.locator('.cf-profile-band')).toHaveCount(0);
-  await expect(page.locator('.cf-streakbar')).toBeVisible();
+  await expect(page.locator('.cf-mast-tally')).toBeVisible();
 });
 
 test('phones get a tab bar and no sideways scrolling', async ({ page, isMobile }) => {

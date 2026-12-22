@@ -81,8 +81,6 @@
 :root[data-color-theme='board']:not([data-area='games']) .cf-progress > span { border-radius: 5px; }
 :root[data-color-theme='board']:not([data-area='games']) .cf-main { border-left: 0; }
 :root[data-color-theme='board']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='board']:not([data-area='games']) .cf-course-side { border-right: 0; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-streakbar, :root[data-color-theme='board']:not([data-area='games']) .cf-profile-band { border-bottom: 0; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-profile-band { background: transparent; }
 :root[data-color-theme='board']:not([data-area='games']) .mastery-icon { border-radius: 4px; }
 :root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: var(--raised); color: var(--ink); }
 :root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active { color: var(--ink); }
@@ -105,7 +103,6 @@
   .cf-course-group header { border-bottom-width: 2px; }
   .cf-unit-side, .cf-course-side { border-right-color: var(--second); }
   .cf-main { border-left-color: var(--second); }
-  .cf-streakbar, .cf-profile-band { background: transparent; }
   .cf-progress > span { background: var(--accent); }
   .mastery-icon { border-radius: 2px; }
 }
@@ -139,8 +136,6 @@
   .cf-main { border-left-color: var(--ink); }
   .cf-unit-side, .cf-course-side { background: transparent; border-right-color: var(--ink); }
   .cf-unit-list button.active { background: none; color: var(--second); }
-  .cf-streakbar, .cf-profile-band { background: transparent; border-bottom-color: var(--ink); }
-  .cf-streak-greeting { font-family: var(--display); font-weight: 700; }
   .btn:not(.primary, .danger), .cf-btn-secondary { background: transparent; border-color: var(--ink); color: var(--ink); }
   .mastery-icon { border-radius: 0; }
   .cf-tabbar { background: var(--bg); border-top: 3px double var(--ink); }
@@ -174,7 +169,6 @@
   .cf-unit-list button.active, .cf-outline-items button.active { background: none; color: var(--second); }
   .cf-main { border-left: 0; }
   .cf-unit-side, .cf-course-side { border-right-color: var(--ink); }
-  .cf-streakbar, .cf-profile-band { border-bottom: 1px solid var(--ink); }
   .mastery-icon { border-radius: 0; }
   .cf-points { padding: 0; background: none; font-weight: 800; }
   .btn, .cf-btn { color: var(--ink); border-color: var(--ink); }
@@ -201,7 +195,6 @@
   .cf-progress { height: 8px; border-radius: 2px; }
   .cf-progress > span { border-radius: 2px; }
   .cf-main { border-left: 0; }
-  .cf-streakbar, .cf-profile-band { background: var(--surface); }
   .mastery-icon { border-radius: 3px; }
   .cf-tabbar { background: var(--head); border-top: 0; }
   .cf-tabbar a { color: color-mix(in srgb, var(--head-ink) 80%, var(--head)); }
@@ -258,7 +251,6 @@
   .cf-learner-nav a.active { background: var(--accent); color: var(--accent-ink); }
   .cf-main { border-left-color: var(--ink); }
   .cf-unit-side, .cf-course-side { border-right-color: var(--ink); }
-  .cf-streakbar, .cf-profile-band { background: transparent; border-bottom-color: var(--ink); }
   .cf-points { border-radius: 0; }
   .btn, .cf-btn { border-color: var(--ink); }
   .cf-btn-ghost { border-color: transparent; }
@@ -288,7 +280,6 @@
   .cf-learner-nav a.active { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
   .cf-main { border-left: 0; }
   .cf-unit-side, .cf-course-side { border-right: 0; background: transparent; }
-  .cf-streakbar, .cf-profile-band { background: transparent; }
   .btn, .cf-btn { font-weight: 600; font-size: 0.9rem; border-width: 2px; }
   .cf-tabbar { background: var(--head); border-top: 0; }
   .cf-tabbar a { color: color-mix(in srgb, var(--head-ink) 80%, var(--head)); }
@@ -320,7 +311,6 @@
   .cf-learner-nav a.active { background: var(--accent); color: var(--accent-ink); }
   .cf-main { border-left: 0; }
   .cf-unit-side, .cf-course-side { border-right: 0; background: transparent; }
-  .cf-streakbar, .cf-profile-band { background: transparent; border-bottom: 0; }
   .btn, .cf-btn { border-radius: 999px; padding-left: 20px; padding-right: 20px; border-width: 2px; }
   .cf-cal-turn .cf-btn { padding-left: 0; padding-right: 0; }
   .mastery-icon { border-radius: 7px; }

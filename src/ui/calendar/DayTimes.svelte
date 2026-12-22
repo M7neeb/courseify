@@ -13,6 +13,7 @@
   import { subjectColor } from '../subjects/color.svelte.ts';
   import { duration, plannedName, type DayInfo } from './day.ts';
   import { timedDay, timedEvents } from './times.ts';
+  import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   /** `ticks`: what is planned can be ticked off right here, with its steps. */
@@ -62,7 +63,7 @@
         {:else if e.kind === 'free'}<div class="cf-times-what"><span>{t('times.free')}</span></div>
         {:else if e.kind === 'fixed'}
           {@const x = events[e.index]!}
-          <div class="cf-times-what"><span><span>{x.event.title}</span>{#if x.event.note}<span class="cf-muted cf-small">{x.event.note}</span>{/if}</span>{#if onEvent && !isFetched(x.event)}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: x.event.title })} onclick={() => onEvent(x)}>{t('mycards.edit')}</button>{/if}</div>
+          <div class="cf-times-what"><span><span>{x.event.title}</span>{#if x.event.note}<span class="cf-muted cf-small">{x.event.note}</span>{/if}</span>{#if onEvent && !isFetched(x.event)}<RowButton icon="edit" label={t('mycards.editLabel', { card: x.event.title })} onclick={() => onEvent(x)} />{/if}</div>
         {:else}
           <div class="cf-times-what">{#if work && 'task' in work && ticks}<TaskLine task={work.task} />
           {:else if work && 'study' in work && ticks}<div class="cf-times-steps"><a href={planHref(work.study)}>{plannedName(work.study.planned)}</a>{#if e.kind === 'work' && firstOf(e.key, i)}{#if work.study.planned.task}<NoteLines test={work.study.planned.task.id} />{/if}<PlanSteps steps={work.study.steps} courseId={work.study.planned.course?.id} taskId={work.study.planned.task?.id} linked />{/if}</div>

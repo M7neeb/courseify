@@ -233,32 +233,14 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 
 
 /* ---------- home: streak bar and profile band ---------- */
-.cf-streakbar { background: var(--surface); border-bottom: 1px solid var(--line); }
-.cf-streakbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 62px; }
-.cf-streak-greeting { margin: 0; font-size: 1.2rem; font-weight: 700; }
-.cf-streak-stats { display: flex; align-items: center; gap: 24px; }
-.cf-streak-count { display: inline-flex; align-items: center; gap: 6px; padding-right: 24px; border-right: 1px solid var(--line); }
-.cf-streak-count strong { font-size: 1.6rem; line-height: 1; }
-.cf-streak-unit { max-width: 3.6rem; font-size: 0.8rem; line-height: 1.1; }
-.cf-flame { display: inline-flex; color: var(--mastery-mastered); }
-.cf-level { display: grid; gap: 2px; }
 .cf-level-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
 .cf-info { display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1px solid var(--muted); border-radius: 50%; font-size: 9px; font-weight: 700; color: var(--muted); cursor: help; }
-.cf-level-row { display: inline-flex; align-items: center; gap: 10px; }
 .cf-progress { display: block; width: 220px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .cf-progress > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-.cf-level-skills { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 
-.cf-profile-band { background: var(--surface); border-bottom: 1px solid var(--line); }
-.cf-profile-inner { display: flex; align-items: center; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
 .cf-avatar { display: inline-grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; color: #fff; font-size: 1.4rem; font-weight: 700; }
-.cf-identity { min-width: 0; flex: 1 1 auto; }
-.cf-identity h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
-.cf-identity p { margin: 2px 0 0; font-size: 0.9rem; }
 .cf-link-plain, .cf-link-underline { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); }
 .cf-link-underline { text-decoration: underline; }
-.cf-profile-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-.cf-profile-stats { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; }
 .cf-points { padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.82rem; font-weight: 700; }
 .cf-stat { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -373,8 +355,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-card { margin-top: 20px; padding: 24px 28px; background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
 .cf-card h2 { margin: 0 0 10px; font-size: 1.4rem; }
 .cf-card > p:last-child { margin-bottom: 0; }
-.cf-card-sub { margin: 18px 0 8px; font-size: 0.9rem; font-weight: 700; color: var(--muted); }
-.cf-learn-row { display: flex; align-items: center; gap: 14px; }
 .cf-kind-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: var(--radius-xs); flex: none; }
 .cf-learn-link { font-size: 1.02rem; color: var(--ink); }
 .cf-learn-link:hover { color: var(--accent); }
@@ -382,8 +362,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-kind-label { margin-left: auto; font-size: 0.85rem; }
 .cf-watched { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-weight: 600; }
 .cf-gate { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
-.cf-practice-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
-.cf-practice-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .cf-practice-title { font-weight: 700; }
 .cf-test-card { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .cf-test-text { flex: 1 1 260px; }
@@ -421,13 +399,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   .cf-with-nav > .cf-learner-nav { display: none; }
   .cf-main { padding: 20px 0 0; border-left: 0; }
 
-  .cf-streakbar-inner { flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 22px; padding-bottom: 14px; }
-  .cf-streak-greeting { font-size: 1.05rem; }
   .cf-progress { width: 140px; }
   .cf-container { padding: 0 16px; }
-  .cf-profile-inner { flex-wrap: wrap; padding-top: 20px; padding-bottom: 20px; }
-  .cf-profile-side { width: 100%; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
-  .cf-identity h1 { font-size: 1.5rem; }
 
   .cf-unit-layout { display: block; }
   .cf-unit-side { display: none; }
@@ -437,7 +410,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   .cf-unit-mobile-list summary { padding: 12px 16px; font-weight: 700; cursor: pointer; }
   .cf-card { padding: 20px 16px; }
   .cf-card h2 { font-size: 1.25rem; }
-  .cf-practice-row { flex-wrap: wrap; }
 
   .cf-course-layout { display: block; }
   .cf-course-side { display: none; }
@@ -467,13 +439,13 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 /* segmented control: the DE/EN switch and the Normal/Simple/Detailed tabs */
 .cf-segmented, .level-switch {
   display: inline-flex; overflow: hidden; margin: 0;
-  border: 1px solid rgb(33 36 44 / 0.5); border-radius: var(--radius-ctl); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, var(--surface)); border-radius: var(--radius-ctl); background: var(--surface);
 }
 .cf-segmented button, .level-switch button {
   font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
   min-height: 34px; padding: 0 14px; border: 0; background: none; color: var(--accent);
 }
-.cf-segmented button + button, .level-switch button + button { border-left: 1px solid rgb(33 36 44 / 0.5); }
+.cf-segmented button + button, .level-switch button + button { border-left: 1px solid color-mix(in srgb, var(--ink) 55%, var(--surface)); }
 .cf-segmented button[aria-pressed='true'], .level-switch button.active { background: var(--accent); color: var(--accent-ink); }
 .level-switch { margin-bottom: 16px; }
 
@@ -552,12 +524,12 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .options.row { flex-wrap: wrap; }
 .option {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px;
-  border: 1px solid rgb(33 36 44 / 0.3); border-radius: var(--radius-ctl); background: var(--surface); font-size: 1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)); border-radius: var(--radius-ctl); background: var(--surface); font-size: 1rem;
 }
 .options.row .option { flex: 1 1 140px; }
 .option[role='radio']::before {
   content: ''; flex: none; width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid rgb(33 36 44 / 0.5); box-sizing: border-box; background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--ink) 55%, var(--surface)); box-sizing: border-box; background: var(--surface);
 }
 .option:hover { border-color: var(--accent); background: var(--accent-soft); }
 /* With a keyboard at hand, each option shows the number key that picks it. */
@@ -571,7 +543,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 }
 .option.selected { border: 2px solid var(--accent); padding: 9px 15px; background: var(--accent-soft); }
 .option.selected[role='radio']::before { border: 5px solid var(--accent); }
-.option .check-box { border-radius: var(--radius-ctl); border: 2px solid rgb(33 36 44 / 0.5); margin-right: 0; }
+.option .check-box { border-radius: var(--radius-ctl); border: 2px solid color-mix(in srgb, var(--ink) 55%, var(--surface)); margin-right: 0; }
 .encourage { font-weight: 700; color: var(--bad); }
 .verdict { font-weight: 700; color: var(--good); }
 .hint-btn { min-height: 34px; }
@@ -637,13 +609,9 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 }
 
 /* ---------- progress page: mastery by subject ---------- */
-.cf-stat-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
-.cf-progress-page > .cf-week { margin-bottom: 12px; }
-.cf-stat-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
+.cf-progress-page > .cf-report { margin-bottom: 12px; }
 
 .cf-stat-label { margin: 0; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
-.cf-stat-value { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.cf-stat-tile p { margin: 0; }
 .cf-progress-full { width: 100%; }
 
 .cf-tierbar { display: flex; width: 100%; height: 12px; overflow: hidden; border-radius: var(--radius-ctl); background: var(--line); gap: 2px; }
@@ -662,7 +630,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-prog-section > p { margin: 0 0 12px; }
 
 .cf-subject-card { margin-top: 20px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
-.cf-subject-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.cf-prog-subject-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .cf-subject-name { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .cf-subject-name h3 { margin: 0; font-size: 1.3rem; }
 .cf-percent { font-size: 1.5rem; font-weight: 700; }
@@ -690,8 +658,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-focus-empty { margin-top: 0; }
 
 @media (max-width: 900px) {
-  .cf-stat-grid { grid-template-columns: 1fr 1fr; }
-  .cf-stat-wide { grid-column: 1 / -1; }
   .cf-subject-card { padding: 16px; }
   .cf-prog-course > summary { grid-template-columns: auto minmax(0, 1fr) auto; }
   .cf-prog-course-bar { grid-column: 2 / -1; grid-row: 2; }
@@ -849,7 +815,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 }
 @media (max-width: 600px) {
   /* The header avatar already leads to the profile; on a phone the band only pushes today's work down. */
-  .cf-profile-band { display: none; }
   .cf-stepper { flex-wrap: nowrap; justify-content: space-between; }
   .cf-stepper button { padding: 8px 6px 10px; font-size: 0.85rem; }
   .cf-stepper .cf-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1020,18 +985,18 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-plan-when { font-weight: 800; color: var(--accent); }
 
 /* A week at a glance. */
-.cf-week { display: grid; gap: 10px; }
-.cf-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.cf-week-head h2 { margin: 0; font-size: 1.15rem; }
-.cf-week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 96px; align-items: end; }
-.cf-week-bar { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; min-width: 0; }
-.cf-week-fill { align-self: end; display: block; min-height: 3px; border-radius: var(--radius-ctl) 4px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.cf-week-fill.best { background: var(--accent); }
-.cf-week-day { font-size: 0.75rem; color: var(--muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cf-week-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.cf-week-stats strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.cf-week-grown-title { margin: 0; font-weight: 700; }
-.cf-week-grown { margin: 0; padding-left: 1.2rem; }
+.cf-report { display: grid; gap: 10px; }
+.cf-report-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cf-report-head h2 { margin: 0; font-size: 1.15rem; }
+.cf-report-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 96px; align-items: end; }
+.cf-report-bar { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; min-width: 0; }
+.cf-report-fill { align-self: end; display: block; min-height: 3px; border-radius: var(--radius-ctl) 4px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.cf-report-fill.best { background: var(--accent); }
+.cf-report-day { font-size: 0.75rem; color: var(--muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-report-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.cf-report-stats strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.cf-report-grown-title { margin: 0; font-weight: 700; }
+.cf-report-grown { margin: 0; padding-left: 1.2rem; }
 
 /* Milestones on Progress. */
 .cf-milestones { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
@@ -1570,14 +1535,7 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
 .cf-today-text > p:first-of-type { font-size: 1.05rem; }
 .cf-today .cf-goal { margin-top: 14px; }
 .cf-today .cf-progress { background: color-mix(in srgb, var(--accent) 14%, var(--line)); }
-.cf-streak-greeting { font-size: 1.15rem; letter-spacing: -0.005em; }
-.cf-streak-count strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {
-  .cf-streakbar-inner { padding-top: 16px; padding-bottom: 14px; gap: 12px; }
-  .cf-streak-stats { width: 100%; gap: 18px; }
-  .cf-level { flex: 1; }
-  .cf-level-row { width: 100%; }
-  .cf-level-row .cf-progress { flex: 1; }
   .cf-today { padding: 18px 16px; }
   .cf-today-actions { width: 100%; }
   .cf-today-actions .cf-btn { flex: 1 1 auto; }
@@ -1602,8 +1560,7 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
 .cf-unit-main .mastery-key { padding-bottom: 20px; border-bottom: 1px solid var(--line); width: 100%; }
 
 /* ---------- Progress: an empty week says so instead of drawing flat bars ---------- */
-.cf-week-empty { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
-.cf-stat-value { font-variant-numeric: tabular-nums; }
+.cf-report-empty { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
 
 /* ---------- Profile ---------- */
 

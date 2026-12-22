@@ -24,6 +24,10 @@
   import { dueCards, examBoost, reviewedToday, todayQueue, type ExamFocus } from '../../core/srs.ts';
   import type { Course, Module } from '../../core/types.ts';
   import ComingUp from '../../ui/homework/ComingUp.svelte';
+  import Masthead from '../../ui/shell/Masthead.svelte';
+  import { dayInfo } from '../../ui/calendar/day.ts';
+  import { allPlans } from '../../ui/homework/plan.ts';
+  import { homework } from '../../core/homeworkStore.svelte.ts';
   import HomeCalendar from '../../ui/calendar/HomeCalendar.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
   import CatchUp from '../../ui/school/CatchUp.svelte';
@@ -70,6 +74,9 @@
   const bio = $derived((app.settings.bio ?? '').trim());
 
   const active = $derived(activeCourses());
+  /** The day picked in the week strip; empty for today. */
+  let picked = $state('');
+  const dayShown = $derived(dayInfo(picked || today, today, allPlans(homework.tasks, today)));
   const courses = $derived.by(() =>
     [...active].sort(
       (a, b) =>
@@ -239,67 +246,12 @@
   }
 </script>
 
-{#if shows(layout, 'streakBar')}
-<div class="cf-streakbar">
-  <div class="cf-container cf-streakbar-inner">
-    <p class="cf-streak-greeting">{t(greeting.key, greeting.vars)}</p>
-    <div class="cf-streak-stats">
-      <span class="cf-streak-count">
-        <span class="cf-flame"><NavIcon name="flame" size={22} /></span>
-        <strong><CountUp id="home.weeks" value={weeks} /></strong>
-        <span class="cf-streak-unit">{t('home.weekStreakUnit')}</span>
-      </span>
-      <span class="cf-level">
-        <span class="cf-level-label">
-          {t('home.level', { n: stats.level })}
-          <span class="cf-info" title={t('home.levelInfo', { n: stats.xpToNext ?? 0 })} aria-label={t('home.levelInfo', { n: stats.xpToNext ?? 0 })}>i</span>
-        </span>
-        <span class="cf-level-row">
-          <span class="cf-progress" role="progressbar" aria-valuenow={skills.done} aria-valuemin="0" aria-valuemax={Math.max(1, skills.total)} aria-label={t('home.skills', { done: skills.done, total: skills.total })}>
-            <span style:width={skills.percent + '%'}></span>
-          </span>
-          <span class="cf-level-skills">{t('home.skills', { done: skills.done, total: skills.total })}</span>
-        </span>
-      </span>
-    </div>
-  </div>
-</div>
-
-{/if}
-
-{#if shows(layout, 'profileBand')}
-<div class="cf-profile-band">
-  <div class="cf-container cf-profile-inner">
-    <span class="cf-avatar" style:background={app.settings.profileColor}>{initials}</span>
-    <div class="cf-identity">
-      <h1>{displayName}</h1>
-      <p>
-        <button type="button" class="cf-link-plain" onclick={() => navigate({ name: 'profile' })}>{username || t('home.pickUsername')}</button>
-        <span aria-hidden="true"> - </span>
-        <button type="button" class="cf-link-underline" onclick={() => navigate({ name: 'profile' })}>{bio || t('home.addBio')}</button>
-      </p>
-    </div>
-    <div class="cf-profile-side">
-      <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'profile' })}>{t('home.editProfile')}</button>
-      <div class="cf-profile-stats">
-        <span class="cf-points" title={t('home.energyPoints')}><CountUp id="home.xp" value={stats.totalXp} format={(n) => n.toLocaleString(app.settings.uiLanguage)} /></span>
-        <span class="cf-stat" title={t('mastery.tier.mastered')}><MasteryIcon tier="mastered" size={16} /><CountUp id="home.mastered" value={masteredCount} /></span>
-        <span class="cf-stat" title={t('home.badge.familiar')}><MasteryIcon tier="familiar" size={16} /><CountUp id="home.familiar" value={familiarCount} /></span>
-      </div>
-    </div>
-  </div>
-</div>
-
-{/if}
-
 <div class="cf-page cf-with-nav">
   <LearnerNav />
   <main class="cf-main">
-    {#if !shows(layout, 'streakBar')}
-      <p class="cf-simple-greeting">{t(greeting.key, greeting.vars)}{#if stats.streak > 0}<span class="cf-simple-streak"><NavIcon name="flame" size={18} />{t('home.simpleStreak', { n: stats.streak })}</span>{/if}</p>
-    {/if}
+    <Masthead info={dayShown} {weeks} level={stats.level} points={stats.totalXp} next={stats.xpToNext ?? 0} tally={shows(layout, 'streakBar')} />
     <div class="cf-home-board">
-      <HomeCalendar />
+      <HomeCalendar bind:picked />
       <div class="cf-home-side">
         <Awaiting limit={2} />
         <TestsAhead />
@@ -310,7 +262,7 @@
     </div>
     <ReminderOffer />
     <div class="cf-section-head">
-      <h1>{t('home.myCourses')}</h1>
+      <h2>{t('home.myCourses')}</h2>
       {#if courses.length > 0}
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'library' })}>{t('home.editCourses')}</button>
       {/if}

@@ -12,6 +12,7 @@
   import { enterMark } from '../../ui/homework/tick.ts';
   import TaskForm from '../../ui/homework/TaskForm.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
+  import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let blocked = $state(false);
@@ -64,7 +65,7 @@
         <span class="cf-grades-do">
           {#if task.kind === 'test' && !task.done && task.due >= today}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
           {#if task.kind === 'test' && (task.done || task.due < today)}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
-          {:else}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)}>{t('mycards.edit')}</button>{/if}
+          {:else}<RowButton icon="edit" label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)} />{/if}
         </span>
       </TaskLine>
     {/if}
@@ -75,7 +76,6 @@
   <div class="page-head">
     <div class="page-title-group">
       <h1>{t('homework.title')}</h1>
-      <p class="muted page-intro">{t('homework.intro')}</p>
     </div>
   </div>
 

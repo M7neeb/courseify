@@ -182,6 +182,7 @@
       </nav>
 
       <h1 class="cf-unit-title">{t('unit.heading', { n: unitNumber, title: mod.title })}</h1>
+      {#if mod.summary && shows(layout, 'aboutCards')}<p class="cf-unit-about">{mod.summary}</p>{/if}
       <div class="cf-unit-meta">
         {#if percent !== null}
           <div class="cf-unit-meter">
@@ -226,12 +227,6 @@
         {@render unitList()}
       </details>
 
-      {#if mod.summary && shows(layout, 'aboutCards')}
-        <section class="cf-card">
-          <h2>{t('unit.about')}</h2>
-          <p>{mod.summary}</p>
-        </section>
-      {/if}
 
       {#if mod.lessons.length === 0}
         <p class="cf-muted">{t('unit.noLessons')}</p>
@@ -256,56 +251,30 @@
             {/if}
           </section>
         {:else}
-        <section class="cf-card cf-lesson-card">
-          <h2>{lesson.title}</h2>
-          {#if lesson.goal}<p class="cf-muted">{lesson.goal}</p>{/if}
-          {#if extra}
-            <p class="cf-small cf-muted">{t('unit.lessonExtra', { minutes: readingMinutes(lesson, cs.explanationLanguage, cs.explanationLevel), n: lessonQuestionCount(lesson) })}</p>
-          {/if}
-
-          <h3 class="cf-card-sub">{t('unit.learn')}</h3>
-          <div class="cf-learn-row">
-            <span class="cf-kind-icon" aria-hidden="true"><NavIcon name={kindIcon(kind)} size={14} /></span>
-            {#if gate.locked}
-              <span class="cf-locked-title">{lesson.title}</span>
-            {:else}
-              <button type="button" class="cf-link cf-learn-link" onclick={() => openItem(lesson.id)}>{lesson.title}</button>
+        <section class="cf-lesson-block" class:locked={gate.locked}>
+          <span class="cf-lesson-mark" aria-hidden="true">{#if gate.locked}<NavIcon name="lock" size={18} />{:else if skillId}<MasteryIcon tier={tierOf(skillId)} size={26} />{:else}<NavIcon name={kindIcon(kind)} size={20} />{/if}</span>
+          <div class="cf-lesson-about">
+            <h2>{#if gate.locked}{lesson.title}{:else}<button type="button" class="cf-link cf-learn-link" onclick={() => openItem(lesson.id)}>{lesson.title}</button>{/if}</h2>
+            {#if lesson.goal}<p>{lesson.goal}</p>{/if}
+            <p class="cf-muted cf-small">
+              {#if kind === 'video' && clipsWatched(lesson, app.progress[courseId]?.videos)}<span class="cf-watched"><NavIcon name="check" size={13} />{t('unit.watched')}</span>{:else}{t('unit.type.' + kind)}{/if}{#if skillId}, {tierName(tierOf(skillId))}{#if fading(skillId)}<span class="cf-review-soon">{t('srs.reviewSoon')}</span>{/if}{/if}
+            </p>
+            {#if skillId && sticking(mastery, skillId).started > 0}<p class="cf-small cf-muted" data-testid="skill-locked" title={t('srs.lockedHint', { days: STICK_DAYS })}>{t('srs.locked', { n: sticking(mastery, skillId).stuck, m: sticking(mastery, skillId).started })}</p>{/if}
+            {#if extra}
+              <p class="cf-small cf-muted">{t('unit.lessonExtra', { minutes: readingMinutes(lesson, cs.explanationLanguage, cs.explanationLevel), n: lessonQuestionCount(lesson) })}</p>
+              {#if skillId}
+                {@const memory = memoryOf(skillId)}
+                <p class="cf-small cf-muted">{t('unit.skillExtra', { points: skillPoints(mastery, skillId), max: MASTERY.points.mastered })}{#if memory !== null}{', '}{t('unit.memory', { percent: memory })}{/if}</p>
+              {/if}
             {/if}
-            {#if kind === 'video' && clipsWatched(lesson, app.progress[courseId]?.videos)}
-              <span class="cf-kind-label cf-watched"><NavIcon name="check" size={13} />{t('unit.watched')}</span>
+            {#if gate.locked}
+              <p class="cf-gate"><span>{gateText(gate)} {t('gate.current', { current: gate.current, target: gate.target })}</span></p>
             {:else}
-              <span class="cf-muted cf-kind-label">{t('unit.type.' + kind)}</span>
+              {#if gate.recommended}<p class="cf-muted cf-small">{t('gate.recommended', { requirement: gateText(gate) })}</p>{/if}
+              {#if skillId && tierOf(skillId) !== 'mastered'}<p class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(questionCount(skillId)), m: questionCount(skillId) })}</p>{/if}
             {/if}
           </div>
-          {#if gate.locked}
-            <p class="cf-gate"><NavIcon name="lock" size={13} /><span>{gateText(gate)} {t('gate.current', { current: gate.current, target: gate.target })}</span></p>
-          {:else if gate.recommended}
-            <p class="cf-muted cf-small">{t('gate.recommended', { requirement: gateText(gate) })}</p>
-          {/if}
-
-          {#if skillId}
-            {@const tier = tierOf(skillId)}
-            {@const total = questionCount(skillId)}
-            <h3 class="cf-card-sub">{t('unit.practice')}</h3>
-            <div class="cf-practice-row">
-              <MasteryIcon {tier} size={24} />
-              <div class="cf-practice-text">
-                <span class="cf-practice-title">{lesson.title}</span>
-                <span class="cf-muted cf-small">{tierName(tier)}{#if fading(skillId)}<span class="cf-review-soon">{t('srs.reviewSoon')}</span>{/if}</span>
-                {#if sticking(mastery, skillId).started > 0}<span class="cf-small cf-muted" data-testid="skill-locked" title={t('srs.lockedHint', { days: STICK_DAYS })}>{t('srs.locked', { n: sticking(mastery, skillId).stuck, m: sticking(mastery, skillId).started })}</span>{/if}
-                {#if tier !== 'mastered'}<span class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(total), m: total })}</span>{/if}
-                {#if extra}
-                  {@const memory = memoryOf(skillId)}
-                  <span class="cf-small cf-muted">{t('unit.skillExtra', { points: skillPoints(mastery, skillId), max: MASTERY.points.mastered })}{#if memory !== null}{', '}{t('unit.memory', { percent: memory })}{/if}</span>
-                {/if}
-              </div>
-              {#if gate.locked}
-                <span class="cf-muted cf-small"><NavIcon name="lock" size={13} /> {t('gate.locked')}</span>
-              {:else}
-                <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practise(skillId)}>{t('unit.practiceSkill')}</button>
-              {/if}
-            </div>
-          {/if}
+          {#if !gate.locked && skillId}<button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practise(skillId)}>{t('unit.practiceSkill')}</button>{/if}
         </section>
         {/if}
       {/each}

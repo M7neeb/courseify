@@ -24,10 +24,10 @@
   onMount(() => {
     for (const load of [loadEvents, loadTasks, loadTimetable]) void load().catch(() => {});
   });
+  let { picked = $bindable('') }: { picked?: string } = $props();
   const today = $derived(dayKey(new Date(clock.now)));
   const plans = $derived(allPlans(homework.tasks, today));
   const week = $derived(Array.from({ length: 7 }, (_, i) => dayInfo(dayAfter(today, i), today, plans)));
-  let picked = $state('');
   const shown = $derived(week.find((d) => d.day === picked) ?? week[0]!);
   const hasSchool = $derived(fetchedSubjects().length + timetable.hours.length > 0);
   // A line with one short block on it says nothing.
@@ -35,10 +35,6 @@
 </script>
 
 <section class="cf-cal-home" aria-labelledby="home-calendar" data-testid="home-calendar">
-  <header>
-    <h2 id="home-calendar">{longDay(shown.day)}</h2>
-    <a class="cf-link" href="#/calendar{shown.day === today ? '' : `/${shown.day}`}">{t('calendar.title')}</a>
-  </header>
   {#if hasSchool}<SchoolNow /><Changes />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
   <div class="cf-cal-strip" role="group" aria-label={t('calendar.week')}>
     {#each week as info (info.day)}
@@ -53,4 +49,5 @@
   <div aria-live="polite">
     {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}{#if drawn}<DayTrack info={shown} {today} />{/if}<DayLines info={shown} untimed /><DayTimes info={shown} {today} ticks={shown.day === today} />{/if}
   </div>
+  <p class="cf-small"><a href="#/calendar{shown.day === today ? '' : `/${shown.day}`}">{t('calendar.title')}</a></p>
 </section>
