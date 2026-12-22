@@ -20,3 +20,15 @@
 .resistor-table th, .resistor-table td { padding: 0.35rem 0.9rem 0.35rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
 .resistor-table thead th { color: var(--muted); font-size: 0.85rem; }
 .resistor-table .resistor-chip { margin-right: 0.5rem; vertical-align: -0.2rem; }
+
+/* Head training: n-back and the arithmetic sprint */
+.nback-card { scroll-margin-top: 4.75rem; }
+.nback-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 17rem); aspect-ratio: 1; }
+.nback-board span { border: 1px solid var(--line); border-radius: 6px; }
+.nback-board .lit { background: var(--accent); border-color: var(--accent); }
+.nback-same { width: min(100%, 17rem); min-height: 3.75rem; touch-action: manipulation; }
+.nback-same.done { opacity: 0.55; }
+.nback-score { margin: 0; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sprint-bar { display: flex; justify-content: space-between; max-width: 26rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.sprint-sum { margin: 0; font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sprint-skipped { margin: 0; padding-left: 1.2rem; font-variant-numeric: tabular-nums; }

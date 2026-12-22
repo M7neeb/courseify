@@ -16,7 +16,8 @@ export interface Place {
 /** Drills with their own page, by the section they are listed under. */
 export const HAND_MADE = {
   it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
-  electric: ['resistor']
+  electric: ['resistor'],
+  mind: ['nback', 'sprint']
 } as const;
 
 const DRILL_WORDS: Record<string, string> = {
@@ -28,6 +29,8 @@ const DRILL_WORDS: Record<string, string> = {
   hash: 'sha md5 encryption verschlüsselung',
   password: 'passwort kennwort',
   netzplan: 'gantt critical path kritischer pfad project projekt',
+  nback: 'working memory brain iq arbeitsgedächtnis gehirn gedächtnis',
+  sprint: 'maths brain calculate rechnen mathe gehirn',
   resistor: 'ohm colour color code farbringe widerstand electronics elektronik'
 };
 

@@ -6,7 +6,7 @@ import { evaluate } from './expr.ts';
 import { ELECTRIC_DRILLS } from './electricDrills.ts';
 import { IPV6_DRILLS, isFullIpv6, isShortestIpv6, sameIpv6 } from './ipv6.ts';
 
-export type DrillGroup = 'it' | 'electric' | 'maths';
+export type DrillGroup = 'it' | 'electric' | 'maths' | 'mind';
 export type AnswerType = 'int' | 'number' | 'bin' | 'hex' | 'ip' | 'fraction' | 'set' | 'ipv6' | 'ipv6short' | 'ipv6full';
 export type Level = 1 | 2 | 3;
 

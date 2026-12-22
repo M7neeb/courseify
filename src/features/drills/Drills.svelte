@@ -8,6 +8,8 @@
   import DrillRunner from '../../ui/drills/DrillRunner.svelte';
   import SubnetDrill from '../../ui/drills/SubnetDrill.svelte';
   import ResistorColors from '../../ui/drills/ResistorColors.svelte';
+  import NBack from '../../ui/drills/NBack.svelte';
+  import Sprint from '../../ui/drills/Sprint.svelte';
   import BitTiles from '../../ui/drills/BitTiles.svelte';
   import PacketWalk from '../../ui/lab/PacketWalk.svelte';
   import FakeTerminal from '../../ui/lab/FakeTerminal.svelte';
@@ -28,7 +30,8 @@
   const groups: { group: DrillGroup; key: string }[] = [
     { group: 'it', key: 'drills.group.it' },
     { group: 'electric', key: 'drills.group.electric' },
-    { group: 'maths', key: 'drills.group.maths' }
+    { group: 'maths', key: 'drills.group.maths' },
+    { group: 'mind', key: 'drills.group.mind' }
   ];
   const levels: Level[] = [1, 2, 3];
 
@@ -37,6 +40,8 @@
   const drillId = $derived(id && CUSTOM.includes(id) ? id : def?.id);
   /** No level choice: these have their own fixed content. */
   const levelless = $derived(['walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'].includes(drillId ?? ''));
+  /** Timed rounds, which keep their own best per level. */
+  const rounds = $derived(HAND_MADE.mind.some((x) => x === drillId));
   const stat = $derived(drillId ? statFor(drillId) : null);
   let streak = $state(0);
   const level = $derived<Level>(stat?.level ?? 1);
@@ -76,7 +81,7 @@
         {/each}
       </div>
       {/if}
-      {#if drillStats.loaded}
+      {#if drillStats.loaded && !rounds}
         <p class="drills-stats muted small">
           <span>{t('drills.streak', { n: streak })}</span>
           <span>{t('drills.best', { n: stat?.best ?? 0 })}</span>
@@ -100,6 +105,10 @@
       <CaptureReader lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && drillId === 'resistor'}
       <ResistorColors {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
+    {:else if drillStats.loaded && drillId === 'nback'}
+      <NBack {level} lang={app.settings.uiLanguage} />
+    {:else if drillStats.loaded && drillId === 'sprint'}
+      <Sprint {level} lang={app.settings.uiLanguage} />
     {:else if drillStats.loaded && drillId === 'bits'}
       <BitTiles {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && def}
@@ -120,7 +129,7 @@
             <a class="drills-item" href={`#/drills/${cid}`}>
               <span class="drills-name">{t(`drill.${cid}.name`)}</span>
               <span class="drills-desc muted small">{t(`drill.${cid}.desc`)}</span>
-              {#if statFor(cid).solved > 0}<span class="drills-count small">{t('drills.solved', { n: statFor(cid).solved })}</span>{/if}
+              {#if statFor(cid).solved > 0}<span class="drills-count small">{t(g.group === 'mind' ? 'drills.rounds' : 'drills.solved', { n: statFor(cid).solved })}</span>{/if}
             </a>
           </li>
         {/each}
