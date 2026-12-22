@@ -52,6 +52,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
   { href: '#/calendar', key: 'calendar.title', words: 'calendar dates events appointments month week plan study time kalender termine monat woche lernplan lernzeit' },
   { href: '#/school', key: 'school.title', words: 'untis webuntis iserv moodle connect school app login timetable homework sync schule verbinden anmelden vertretungsplan stundenplan' },
+  { href: '#/subjects', key: 'subjects.title', words: 'subjects average marks homework tests notes fächer fach durchschnitt noten zeugnis' },
   { href: '#/timetable', key: 'timetable.title', words: 'timetable schedule lessons school week stundenplan schule woche fächer' },
   { href: '#/homework', key: 'homework.title', words: 'homework tasks to do todo exam test due study plan lernplan hausaufgaben aufgaben arbeit klausur klassenarbeit' },
   { href: '#/grades', key: 'grades.title', words: 'marks average school noten durchschnitt schule zeugnis' },

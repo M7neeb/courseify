@@ -93,6 +93,8 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
 
   // The school moves the test: it moves here, with its plan. Ticked homework stays ticked.
   await page.goto('./#/homework');
+  // Ticked, it moves to the finished ones; a tap during the page change would be tried a second time.
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav', /./);
   await page.getByRole('checkbox', { name: /Page 43/ }).check();
   state.exam = 20270115;
   await page.goto('./#/school');

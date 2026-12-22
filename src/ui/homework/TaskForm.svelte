@@ -2,21 +2,19 @@
   // One task, new or being changed.
   import { untrack } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
-  import { grades, loadMarks } from '../../core/gradesStore.svelte.ts';
   import { dayAfter, type NewTask } from '../../core/homework.ts';
   import { activeCourses, app, displayTitle, getCourse } from '../../core/state.svelte.ts';
   import { courseFor } from '../../core/courseMatch.ts';
-  import { fetchedLessons, fetchedSubjects } from '../../core/schoolStore.svelte.ts';
+  import { fetchedLessons } from '../../core/schoolStore.svelte.ts';
   import { nextLessonDay } from '../../core/timetable.ts';
-  import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
-  import { homework } from '../../core/homeworkStore.svelte.ts';
+  import { timetable } from '../../core/timetableStore.svelte.ts';
+  import { allSubjects, loadSubjects } from '../subjects/list.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { task, day, onSave, onCancel, onDelete }: { task?: NewTask; day?: string; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
 
   const uid = $props.id();
-  void loadMarks().catch(() => {});
-  void loadTimetable().catch(() => {});
+  loadSubjects();
   const tomorrow = () => dayAfter(dayKey(new Date()));
   let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? tomorrow() })));
   // A test from school has no course yet; when one of the learner's fits, it is filled in.
@@ -28,7 +26,7 @@
   const course = $derived(courses.find((c) => c.id === courseId));
   const allUnits = $derived(!!course && course.modules.every((m) => units.includes(m.id)));
   let textField = $state<HTMLInputElement>();
-  const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours, ...fetchedSubjects()].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+  const subjects = $derived(allSubjects().map((s) => s.name));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
   let picked = $state(untrack(() => task !== undefined || day !== undefined));
   const next = $derived.by(() => {

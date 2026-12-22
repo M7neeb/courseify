@@ -11,6 +11,7 @@
   import { taskName } from '../../ui/homework/plan.ts';
   import { enterMark } from '../../ui/homework/tick.ts';
   import TaskForm from '../../ui/homework/TaskForm.svelte';
+  import Awaiting from '../../ui/grades/Awaiting.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let blocked = $state(false);
@@ -62,7 +63,7 @@
       <TaskLine {task} {when}>
         <span class="cf-grades-do">
           {#if task.study && !task.done}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
-          {#if task.done && task.kind === 'test'}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
+          {#if task.kind === 'test' && (task.done || task.due < today)}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
           {:else}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)}>{t('mycards.edit')}</button>{/if}
         </span>
       </TaskLine>
@@ -87,6 +88,7 @@
       <TaskForm onSave={add} onCancel={homework.tasks.length > 0 ? () => (adding = false) : undefined} />
     {/if}
 
+    <Awaiting />
     {#if groups.late.length > 0}
       <section class="cf-homework-day" aria-labelledby="homework-late">
         <h2 id="homework-late" class="late">{t('homework.late')}</h2>

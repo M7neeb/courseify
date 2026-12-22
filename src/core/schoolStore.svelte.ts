@@ -3,9 +3,10 @@
 import { dayKey } from './activity.ts';
 import type { CalendarEvent } from './events.ts';
 import { changeTasks } from './homeworkStore.svelte.ts';
+import { changeMarks } from './gradesStore.svelte.ts';
 import { dated } from './listRecords.ts';
 import { fetchSchool, type SchoolLogin } from './school/connect.ts';
-import { lessonsAt, readData, takeTasks } from './school/merge.ts';
+import { lessonsAt, readData, takeMarks, takeTasks } from './school/merge.ts';
 import { SchoolError, type SchoolData, type SchoolLesson, type SchoolProblem } from './school/types.ts';
 import { storage } from './storage.ts';
 
@@ -53,6 +54,7 @@ async function take(login: SchoolLogin, data: SchoolData): Promise<void> {
   const now = new Date();
   const deleted = ((await storage.getRecord('tombstones')) ?? {}) as Record<string, string>;
   await changeTasks((tasks) => takeTasks(tasks, data.tasks, $state.snapshot(before), login.app, deleted, dayKey(now), now));
+  if (data.tasks.some((x) => x.mark)) await changeMarks((marks) => takeMarks(marks, data.tasks, deleted, now));
   school.state[login.id] = { at: now.toISOString(), data };
 }
 

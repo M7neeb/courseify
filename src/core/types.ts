@@ -405,6 +405,8 @@ export interface Task {
   study?: TestScope;
   /** The school app it came from. */
   from?: SchoolApp;
+  /** A test that never gets a mark. */
+  noMark?: boolean;
   createdAt: string;
   changedAt: string;
 }
@@ -449,6 +451,19 @@ export interface ClassHour {
   changedAt: string;
 }
 
+/** A note from school about a subject. */
+export interface SubjectNote {
+  id: string;
+  subject: string;
+  text: string;
+  /** The day it was written on, YYYY-MM-DD. */
+  date: string;
+  /** The test it is about. */
+  test?: string;
+  createdAt: string;
+  changedAt: string;
+}
+
 export type MarkScale = 'marks' | 'points' | 'percent';
 
 /** A mark from school. */
@@ -462,6 +477,10 @@ export interface Mark {
   weight: number;
   /** YYYY-MM-DD */
   date: string;
+  /** Said in class rather than written. */
+  oral?: boolean;
+  /** The test it is for. */
+  test?: string;
   createdAt: string;
   changedAt: string;
 }
@@ -614,6 +633,9 @@ export interface Settings {
   studyTime: number[];
   /** When a day has school, travel, learning and an end. */
   dayTimes: DayPrefs;
+  /** Per subject: how much of the final mark is written work, in percent. Without one all marks count by their weight. */
+  written: Record<string, number>;
+  gradeSpan: 'half' | 'year' | 'all';
   calendarView: 'month' | 'week';
   /** Reading font: the app font, or Atkinson Hyperlegible (designed for easy reading). */
   readingFont: 'default' | 'hyperlegible';
@@ -692,6 +714,8 @@ export interface Backup {
   timetable?: ClassHour[];
   /** Calendar entries. Optional: older backups have none. */
   events?: CalendarEvent[];
+  /** Notes from school. Optional: older backups have none. */
+  subjectNotes?: SubjectNote[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -930,6 +954,7 @@ export type Route =
   | { name: 'homework'; plan?: string }
   | { name: 'timetable' }
   | { name: 'school' }
+  | { name: 'subjects'; key?: string }
   | { name: 'calendar'; day?: string }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }

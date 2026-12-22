@@ -4,6 +4,7 @@
   import { collectNotes, filterNotes, notesText, type NoteKind } from '../../core/notes.ts';
   import { downloadText } from '../../core/download.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   const KINDS: NoteKind[] = ['all', 'notes', 'saved'];
@@ -31,6 +32,8 @@
       <p class="muted page-intro">{t('mynotes.intro')}</p>
     </div>
   </div>
+
+  <SubjectNotes />
 
   {#if all.length === 0}
     <div class="empty-state">

@@ -8,6 +8,7 @@
   import { dateText, dayName } from '../../ui/homework/days.ts';
   import { isBlocked, planOf, taskName, whenText } from '../../ui/homework/plan.ts';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
+  import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { enterMark } from '../../ui/homework/tick.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -44,6 +45,8 @@
         <p class="muted page-intro">{over ? dateText(task.due) : `${whenText(task.due, today)}, ${dateText(task.due)}`}</p>
       </div>
     </div>
+
+    <NoteLines test={task.id} title />
 
     {#if over}
       <p>{t('testplan.over')}</p>

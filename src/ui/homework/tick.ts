@@ -5,7 +5,7 @@ import { navigate, showToast } from '../../core/state.svelte.ts';
 import { t } from '../../i18n/i18n.ts';
 
 export function enterMark(task: Task): void {
-  startMark({ subject: task.subject, name: task.text, date: task.due });
+  startMark({ subject: task.subject, name: task.text, date: task.due, test: task.id });
   navigate({ name: 'grades' });
 }
 

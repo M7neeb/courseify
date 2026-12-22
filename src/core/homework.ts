@@ -68,13 +68,15 @@ export function groupTasks(tasks: readonly Task[], today: string): TaskGroups {
     if (last?.due === task.due) last.tasks.push(task);
     else days.push({ due: task.due, tasks: [task] });
   }
-  return { late: open.filter((t) => t.due < today), days, done: tasks.filter((t) => t.done).sort((a, b) => b.done!.localeCompare(a.done!)) };
+  // A test is over after its day, ticked off or not; homework is late.
+  const over = (t: Task) => t.done ?? (t.kind === 'test' && t.due < today ? `${t.due}T23:59` : '');
+  return { late: open.filter((t) => t.due < today && t.kind === 'homework'), days, done: tasks.filter(over).sort((a, b) => over(b).localeCompare(over(a))) };
 }
 
 export function comingUp(tasks: readonly Task[], today: string): Task[] {
   const tomorrow = dayAfter(today);
   const week = dayAfter(today, TEST_DAYS);
-  return tasks.filter((t) => !t.done && t.due <= (t.kind === 'test' ? week : tomorrow)).sort(byDue);
+  return tasks.filter((t) => !t.done && (t.kind === 'test' ? t.due >= today && t.due <= week : t.due <= tomorrow)).sort(byDue);
 }
 
 // ---------- calendar ----------
@@ -154,7 +156,7 @@ export function readTasks(raw: unknown): Task[] {
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     const study = kind === 'test' ? readStudy(item.study) : undefined;
     const from = SCHOOL_APPS.find((a) => a === item.from);
-    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
+    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }

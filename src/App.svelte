@@ -22,6 +22,8 @@
   import Timetable from './features/timetable/Timetable.svelte';
   import Calendar from './features/calendar/Calendar.svelte';
   import { loadSchool } from './core/schoolStore.svelte.ts';
+  import Subjects from './features/subjects/Subjects.svelte';
+  import SubjectPage from './features/subjects/SubjectPage.svelte';
   import School from './features/school/School.svelte';
   import Homework from './features/homework/Homework.svelte';
   import TestPlan from './features/homework/TestPlan.svelte';
@@ -294,6 +296,7 @@
               <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
               <a href="#/my-cards" onclick={closeProfileMenu}>{t('mycards.title')}</a>
               <a href="#/notes" onclick={closeProfileMenu}>{t('mynotes.title')}</a>
+              <a href="#/subjects" onclick={closeProfileMenu}>{t('subjects.title')}</a>
               <a href="#/calendar" onclick={closeProfileMenu}>{t('calendar.title')}</a>
               <a href="#/school" onclick={closeProfileMenu}>{t('school.title')}</a>
               <a href="#/timetable" onclick={closeProfileMenu}>{t('timetable.title')}</a>
@@ -390,7 +393,9 @@
         {:else if route.name === 'focus'}
           <Focus />
         {:else if route.name === 'calendar'}
-          <Calendar day={route.day} />
+          {#key route.day}<Calendar day={route.day} />{/key}
+        {:else if route.name === 'subjects'}
+          {#if route.key}{#key route.key}<SubjectPage subjectId={route.key} />{/key}{:else}<Subjects />{/if}
         {:else if route.name === 'school'}
           <School />
         {:else if route.name === 'timetable'}

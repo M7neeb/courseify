@@ -21,3 +21,53 @@
 .cf-grades-do .cf-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .cf-grades-next > summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
 .cf-grades-next[open] { padding-bottom: var(--space-3); }
+
+/* The way of the marks */
+.cf-markchart { margin: var(--space-2) 0; }
+.cf-markchart svg { display: block; max-width: 100%; touch-action: pan-y; }
+.cf-markchart .grid { stroke: var(--line); stroke-width: 1; }
+.cf-markchart .here { stroke: var(--muted); stroke-width: 1; }
+.cf-markchart .axis { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cf-markchart .now { fill: var(--ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-markchart .average { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.cf-markchart .mark { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.cf-markchart .mark.oral { fill: var(--bg); stroke: var(--ink); }
+.cf-markchart .mark.picked { fill: var(--accent); }
+.cf-markchart figcaption { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); min-height: 1.6rem; padding-left: 34px; font-size: 0.88rem; color: var(--muted); }
+.cf-markchart figcaption strong { color: var(--ink); }
+.cf-markchart .key { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cf-markchart .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.cf-markchart .dot.open { background: none; border: 2px solid var(--ink); }
+.cf-markchart .stroke { width: 16px; height: 2px; background: var(--accent); }
+.cf-grades > .cf-segmented { margin-top: var(--space-3); }
+.cf-grades-subject h2 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.cf-grades-subject .cf-grades-final { margin: 0; }
+.cf-grades-final strong { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
+.cf-grades-share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0; font-weight: 400; }
+.cf-gradeform .check { min-height: 2.75rem; }
+
+/* Tests that may be back */
+.cf-awaiting { max-width: 44rem; margin-bottom: var(--space-5); }
+.cf-awaiting h2 { margin: 0; font-size: 1.1rem; }
+.cf-awaiting ul { margin: 0; padding: 0; list-style: none; }
+.cf-awaiting form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; }
+.cf-awaiting .cf-task-text { flex: 1 1 11rem; }
+.cf-awaiting input { width: 5.5rem; }
+.cf-awaiting .cf-link { min-height: 2.75rem; }
+.cf-awaiting p { margin: 0; }
+
+/* Subjects */
+.cf-subject-list { max-width: 44rem; border-top: 1px solid var(--line); }
+.cf-subject-list a { display: flex; align-items: center; gap: var(--space-4); min-height: 3.75rem; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cf-subject-list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-subject-mark { flex: none; margin-left: auto; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-subject-course { margin: 0; }
+.cf-snotes form { display: grid; gap: var(--space-3); max-width: 32rem; margin: var(--space-2) 0 var(--space-3); }
+.cf-snotes li { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.cf-snotes li p { flex: 1 1 100%; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.cf-snotes li .cf-small { flex: 1 1 12rem; align-self: center; white-space: normal; }
+.cf-snotes ul, .cf-notelines ul { margin: 0; padding: 0; list-style: none; }
+.cf-notelines { max-width: 44rem; margin: var(--space-2) 0; }
+.cf-notelines h2 { margin: 0 0 var(--space-1); font-size: 1rem; }
+.cf-notelines li { padding: var(--space-1) 0; overflow-wrap: anywhere; }
+.cf-notelines .cf-small { white-space: nowrap; }

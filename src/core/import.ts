@@ -8,6 +8,7 @@ import { readMarks } from './grades.ts';
 import { readTasks } from './homework.ts';
 import { readTimetable } from './timetable.ts';
 import { readEvents } from './events.ts';
+import { readSubjectNotes } from './subjectNotes.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readDrills, readStringMap } from './smallRecords.ts';
 import { mergeSettings } from './settings.ts';
@@ -169,6 +170,7 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
     ...(Array.isArray(b.tasks) ? { tasks: readTasks(b.tasks) } : {}),
     ...(Array.isArray(b.timetable) ? { timetable: readTimetable(b.timetable) } : {}),
     ...(Array.isArray(b.events) ? { events: readEvents(b.events) } : {}),
+    ...(Array.isArray(b.subjectNotes) ? { subjectNotes: readSubjectNotes(b.subjectNotes) } : {}),
     ...(isObject(b.drills) ? { drills: readDrills(b.drills) } : {}),
     ...(isObject(b.milestones) ? { milestones: readStringMap(b.milestones) } : {})
   };

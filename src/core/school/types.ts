@@ -20,6 +20,8 @@ export interface SchoolTask {
   text: string;
   due: string;
   done?: boolean;
+  /** A test that is back, as the school wrote it. */
+  mark?: string;
 }
 
 export interface SchoolEvent {

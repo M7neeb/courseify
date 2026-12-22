@@ -1,7 +1,9 @@
 // Puts homework and tests from the school app into the learner's own list. There they can be ticked
 // off, planned with a course and shown everywhere, and what the learner changed stays theirs.
 
-import type { Task } from '../types.ts';
+import { parseMark } from '../grades.ts';
+import { subjectKey } from '../subjects.ts';
+import type { Mark, Task } from '../types.ts';
 import type { SchoolApp, SchoolData, SchoolLesson, SchoolTask } from './types.ts';
 
 const same = (a: SchoolTask | undefined, b: SchoolTask) => a?.subject === b.subject && a.text === b.text && a.due === b.due;
@@ -33,6 +35,23 @@ export function takeTasks(tasks: readonly Task[], incoming: readonly SchoolTask[
     });
   }
   return [...out.values()];
+}
+
+/** Marks the school has entered itself, each once. One that was deleted, or typed in before, is left alone. */
+export function takeMarks(marks: readonly Mark[], incoming: readonly SchoolTask[], deleted: Record<string, string>, now: Date): Mark[] {
+  const at = now.toISOString();
+  const known = new Set(marks.flatMap((m) => [m.id, ...(m.test ? [m.test] : [])]));
+  const typed = new Set(marks.map((m) => `${subjectKey(m.subject)} ${m.date}`));
+  const added = incoming.flatMap((x): Mark[] => {
+    const id = `${x.id}-mark`;
+    const subject = x.subject || x.text;
+    const value = x.mark ? parseMark(x.mark, 'marks') : null;
+    // A plain number above 6 can only be points.
+    const points = x.mark && value === null ? parseMark(x.mark, 'points') : null;
+    if (x.kind !== 'test' || (value ?? points) === null || known.has(id) || known.has(x.id) || deleted[`mark:${id}`] || typed.has(`${subjectKey(subject)} ${x.due}`)) return [];
+    return [{ id, subject, name: x.subject ? x.text : '', value: (value ?? points)!, scale: value === null ? 'points' : 'marks', weight: 1, date: x.due, test: x.id, createdAt: at, changedAt: at }];
+  });
+  return added.length > 0 ? [...marks, ...added] : [...marks];
 }
 
 /** What was read back from this device, or null when it is damaged. */

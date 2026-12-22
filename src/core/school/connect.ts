@@ -44,7 +44,7 @@ export { moodleToken };
 const AHEAD = 120;
 
 export async function fetchSchool(login: SchoolLogin, now: Date, today: string, go: typeof fetch = fetch): Promise<SchoolData> {
-  const range = { from: dayAfter(today, -7), to: dayAfter(today, AHEAD), today };
+  const range = { from: dayAfter(today, -28), to: dayAfter(today, AHEAD), today };
   switch (login.app) {
     case 'untis': {
       const code = await oneTimeCode(login.key, now.getTime());

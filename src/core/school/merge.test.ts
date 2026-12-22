@@ -4,7 +4,7 @@ import { analyzeImport } from '../import.ts';
 import { readTasks } from '../homework.ts';
 import { USERDATA_SCHEMA_VERSION } from '../types.ts';
 import { fetchSchool, untisKey, type SchoolLogin } from './connect.ts';
-import { lessonsAt, readData, takeTasks } from './merge.ts';
+import { lessonsAt, readData, takeMarks, takeTasks } from './merge.ts';
 import { SchoolError, type SchoolTask } from './types.ts';
 
 const TODAY = '2026-12-22';
@@ -73,4 +73,13 @@ test('Untis is sent a code and never the key; problems keep their name', async (
   assert.equal(await code(untisKey('a', 's', 'u', 'p', failing(401, '{"error":"login"}'))), 'login');
   assert.equal(await code(untisKey('a', 's', 'u', 'p', failing(404, '<html>'))), 'relay');
   assert.equal(await code(untisKey('a', 's', 'u', 'p', (() => Promise.reject(new TypeError())) as unknown as typeof fetch)), 'unreachable');
+});
+
+test('a mark the school has entered comes in once, and stays away when it was deleted or typed in before', () => {
+  const back = [hw('t', { kind: 'test', mark: '2+' }), hw('p', { kind: 'test', subject: 'IT', mark: '11' }), hw('none', { kind: 'test' }), hw('odd', { kind: 'test', subject: 'Bio', mark: 'ill' })];
+  const first = takeMarks([], back, {}, now);
+  assert.deepEqual(first.map((m) => [m.id, m.value, m.scale, m.test]), [['t-mark', 1.7, 'marks', 't'], ['p-mark', 11, 'points', 'p']]);
+  assert.deepEqual(takeMarks(first, back, {}, later), first);
+  assert.deepEqual(takeMarks([], back, { 'mark:t-mark': 'x', 'mark:p-mark': 'x' }, now), []);
+  assert.deepEqual(takeMarks([{ ...first[0]!, id: 'mine', test: undefined, subject: 'M' }], back.slice(0, 1), {}, now).length, 1);
 });

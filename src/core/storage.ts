@@ -4,7 +4,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ActivityDay } from './activity.ts';
 import { readArcade } from './arcade.ts';
-import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, OwnCard, SavedGame, Settings, Task, TrashedCourse } from './types.ts';
+import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, OwnCard, SavedGame, Settings, SubjectNote, Task, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
@@ -17,6 +17,7 @@ import { readMarks } from './grades.ts';
 import { readTasks } from './homework.ts';
 import { readTimetable } from './timetable.ts';
 import { readEvents } from './events.ts';
+import { readSubjectNotes } from './subjectNotes.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -34,7 +35,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 5;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'schoolLogins' | 'schoolData';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -86,7 +87,7 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
 }
 
 /** Changes a list in one transaction and notes what was deleted, so a sync doesn't bring it back. */
-async function updateList<T extends { id: string }>(key: 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events', prefix: string, read: (raw: unknown) => T[], change: (list: T[]) => T[]): Promise<T[]> {
+async function updateList<T extends { id: string }>(key: 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes', prefix: string, read: (raw: unknown) => T[], change: (list: T[]) => T[]): Promise<T[]> {
   writes++;
   const tx = (await db()).transaction('kv', 'readwrite');
   const before = read(await tx.store.get(key));
@@ -249,6 +250,9 @@ export const storage = {
   updateEvents(change: (events: CalendarEvent[]) => CalendarEvent[]): Promise<CalendarEvent[]> {
     return updateList('events', 'event', readEvents, change);
   },
+  updateSubjectNotes(change: (notes: SubjectNote[]) => SubjectNote[]): Promise<SubjectNote[]> {
+    return updateList('subjectNotes', 'snote', readSubjectNotes, change);
+  },
 
   async getSettings(): Promise<Settings> {
     const saved = await (await db()).get('kv', 'settings');
@@ -260,7 +264,7 @@ export const storage = {
   },
 
   async exportBackup(): Promise<Backup> {
-    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards, drills, milestones, marks, tasks, timetable, events] = await Promise.all([
+    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards, drills, milestones, marks, tasks, timetable, events, subjectNotes] = await Promise.all([
       this.listCourses(),
       this.listProgress(),
       this.listMeta(),
@@ -277,7 +281,8 @@ export const storage = {
       this.getRecord('marks'),
       this.getRecord('tasks'),
       this.getRecord('timetable'),
-      this.getRecord('events')
+      this.getRecord('events'),
+      this.getRecord('subjectNotes')
     ]);
     return {
       kind: 'course-app-backup',
@@ -298,6 +303,7 @@ export const storage = {
       tasks: readTasks(tasks),
       timetable: readTimetable(timetable),
       events: readEvents(events),
+      subjectNotes: readSubjectNotes(subjectNotes),
       drills: readDrills(drills),
       milestones: readStringMap(milestones)
     };
@@ -328,6 +334,7 @@ export const storage = {
       jobs.push(tx.objectStore('kv').put(readOwnCards([...kept, ...b.ownCards]), 'ownCards'));
     }
     if (b.timetable) jobs.push(tx.objectStore('kv').put(readTimetable([...readTimetable(await tx.objectStore('kv').get('timetable')), ...b.timetable]), 'timetable'));
+    if (b.subjectNotes) jobs.push(tx.objectStore('kv').put(readSubjectNotes([...readSubjectNotes(await tx.objectStore('kv').get('subjectNotes')), ...b.subjectNotes]), 'subjectNotes'));
     if (b.events) jobs.push(tx.objectStore('kv').put(readEvents([...readEvents(await tx.objectStore('kv').get('events')), ...b.events]), 'events'));
     if (b.tasks) jobs.push(tx.objectStore('kv').put(readTasks([...readTasks(await tx.objectStore('kv').get('tasks')), ...b.tasks]), 'tasks'));
     if (b.marks) jobs.push(tx.objectStore('kv').put(readMarks([...readMarks(await tx.objectStore('kv').get('marks')), ...b.marks]), 'marks'));
@@ -389,6 +396,7 @@ export const storage = {
     jobs.push(kv.put(data.tasks, 'tasks'));
     jobs.push(kv.put(data.timetable, 'timetable'));
     jobs.push(kv.put(data.events, 'events'));
+    jobs.push(kv.put(data.subjectNotes, 'subjectNotes'));
     await Promise.all(jobs);
   },
 

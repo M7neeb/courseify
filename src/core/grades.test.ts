@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMark, average, defaultTarget, mergeMarks, neededMark, overallAverages, parseMark, readMarks, subjectList, type Mark, type NewMark } from './grades.ts';
+import { addMark, average, awaitingMark, defaultTarget, editMark, finalMark, standing, trend, mergeMarks, neededMark, overallAverages, parseMark, readMarks, subjectList, type Mark, type NewMark } from './grades.ts';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 const mark = (over: Partial<NewMark> = {}): NewMark => ({ subject: 'Maths', name: 'Test', value: 2, scale: 'marks', weight: 1, date: '2026-12-01', ...over });
@@ -17,9 +17,9 @@ test('the average counts the weights', () => {
   assert.equal(average([]), null);
 });
 
-test('subjects are kept apart by scale and spelled as first written', () => {
+test('subjects are kept apart by scale and spelled in full', () => {
   const list = subjectList(marks({ subject: 'Physik', value: 3 }, { subject: 'maths ', value: 1 }, { subject: 'Maths', value: 2 }, { subject: 'Maths', scale: 'points', value: 10 }));
-  assert.deepEqual(list.map((s) => [s.subject, s.scale, s.average]), [['maths', 'marks', 1.5], ['Maths', 'points', 10], ['Physik', 'marks', 3]]);
+  assert.deepEqual(list.map((s) => [s.subject, s.scale, s.average]), [['Maths', 'marks', 1.5], ['Maths', 'points', 10], ['Physik', 'marks', 3]]);
   // Every subject counts the same overall, however many marks it has.
   assert.deepEqual(overallAverages(list), [{ scale: 'marks', average: 2.25, subjects: 2 }]);
 });
@@ -58,4 +58,40 @@ test('only whole marks are read, and two devices keep both sides', () => {
   const edited = { ...a!, value: 1, changedAt: '2026-12-23T10:00:00.000Z' };
   assert.deepEqual(new Set(mergeMarks([a!], [edited, ...other], {})), new Set([edited, ...other]));
   assert.deepEqual(mergeMarks([a!], [], { [`mark:${a!.id}`]: '2026-12-23T00:00:00.000Z' }), []);
+});
+
+test('one subject is one subject, however it is written', () => {
+  const list = subjectList(marks({ subject: 'M', value: 1 }, { subject: 'Mathematik', value: 3 }, { subject: 'Mathe', value: 2 }, { subject: 'Sport', value: 2 }));
+  assert.deepEqual(list.map((s) => [s.key, s.subject, s.average]), [['mathematik', 'Mathematik', 2], ['sport', 'Sport', 2]]);
+});
+
+test('written and oral marks count by their share, and by weight without one', () => {
+  const have = marks({ value: 2 }, { value: 4 }, { value: 1, oral: true });
+  assert.equal(standing(have), 2.333);
+  assert.equal(standing(have, 50), 2);
+  assert.equal(standing(have, 75), 2.5);
+  // With only one kind there is nothing to share out.
+  assert.equal(standing(marks({ value: 2 }, { value: 4 }), 30), 3);
+  assert.equal(subjectList(have, { mathematik: 50 })[0]!.average, 2);
+  assert.deepEqual([2.49, 2.5, 9.5, 1].map(finalMark), [2, 3, 10, 1]);
+});
+
+test('the way of an average: before and after every mark, by the day of the test', () => {
+  const points = trend(marks({ value: 1, date: '2026-12-10' }, { value: 3, date: '2026-10-01' }, { value: 5, date: '2026-11-05', weight: 2 }));
+  assert.deepEqual(points.map((p) => [p.mark.date, p.before, p.now]), [['2026-10-01', null, 3], ['2026-11-05', 3, 4.333], ['2026-12-10', 4.333, 3.5]]);
+});
+
+test('tests that were written wait for their mark until it is there', () => {
+  const at = NOW.toISOString();
+  const written = (id: string, due: string, more = {}) => ({ id, subject: 'Mathe', text: '', kind: 'test' as const, due, createdAt: at, changedAt: at, ...more });
+  const tasks = [written('b', '2026-12-15'), written('a', '2026-12-01'), written('today', '2026-12-22'), written('old', '2026-05-01'), written('none', '2026-12-10', { noMark: true }), { ...written('h', '2026-12-14'), kind: 'homework' as const }];
+  assert.deepEqual(awaitingMark(tasks, [], '2026-12-22').map((x) => x.id), ['a', 'b']);
+  assert.deepEqual(awaitingMark(tasks, marks({ test: 'a', date: '2026-12-02' }, { subject: 'Mathematik', date: '2026-12-15' }), '2026-12-22'), []);
+});
+
+test('oral and the test it belongs to are saved, and oral can be taken back', () => {
+  const [m] = marks({ oral: true, test: 't1' });
+  assert.deepEqual(readMarks([m]), [m]);
+  const { oral: _, ...written } = m!;
+  assert.deepEqual(editMark([m!], m!.id, mark({ test: 't1' }), NOW), [written]);
 });

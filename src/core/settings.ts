@@ -50,6 +50,8 @@ export function defaultSettings(): Settings {
     studyTime: [45, 45, 45, 45, 45, 45, 45],
     calendarView: 'month',
     dayTimes: DAY_PREFS,
+    written: {},
+    gradeSpan: 'year',
     readingFont: 'default',
     lineSpacing: 'normal',
     layout: 'standard',
@@ -137,6 +139,8 @@ export function mergeSettings(saved: unknown): Settings {
     const time = (v: unknown, or: string) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : or);
     out.dayTimes = { way: typeof d.way === 'number' && Number.isFinite(d.way) ? Math.min(240, Math.max(0, Math.round(d.way))) : DAY_PREFS.way, from: time(d.from, DAY_PREFS.from), freeFrom: time(d.freeFrom, DAY_PREFS.freeFrom), to: time(d.to, DAY_PREFS.to) };
   }
+  if (typeof s.written === 'object' && s.written !== null) out.written = Object.fromEntries(Object.entries(s.written).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] >= 0 && e[1] <= 100));
+  if (s.gradeSpan === 'half' || s.gradeSpan === 'year' || s.gradeSpan === 'all') out.gradeSpan = s.gradeSpan;
   if (s.calendarView === 'month' || s.calendarView === 'week') out.calendarView = s.calendarView;
   if (Array.isArray(s.studyTime) && s.studyTime.length === 7) out.studyTime = s.studyTime.map((n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(300, Math.max(0, Math.round(n))) : 45));
   if (typeof s.dailyGoal === 'number' && [0, 30, 50, 100, 200].includes(s.dailyGoal)) out.dailyGoal = s.dailyGoal;

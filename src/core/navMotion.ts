@@ -18,6 +18,8 @@ function depth(route: Route): number {
       return 1;
     case 'homework':
       return route.plan ? 1 : 0;
+    case 'subjects':
+      return route.key ? 1 : 0;
     case 'settings':
       return route.courseId ? 1 : 0;
     default:

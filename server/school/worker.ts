@@ -165,9 +165,15 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
     const options = { element: { id: personId, type }, startDate: plain(mondays[0]!), endDate: plain(last.toISOString().slice(0, 10)), showSubstText: true, showLsText: true, subjectFields: ['name', 'longname'], roomFields: ['name'] };
     return readRpcLessons(await quiet(visit.json(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc('getTimetable', { options }) })));
   };
-  const [lessons, homework, exams] = await Promise.all([timetable(), quiet(visit.json(`${base}/api/homeworks/lessons?${range}`)), quiet(visit.json(`${base}/api/exams?${range}&klasseId=-1&withGrades=false`))]);
+  // Marks are only there where the school shows them to pupils; asking for them must not cost the dates.
+  const exams = async () => {
+    const ask = (marks: boolean) => quiet(visit.json(`${base}/api/exams?${range}&klasseId=-1&withGrades=${marks}`));
+    const first = await ask(true);
+    return readExams(first).length > 0 ? first : ask(false);
+  };
+  const [lessons, homework, tests] = await Promise.all([timetable(), quiet(visit.json(`${base}/api/homeworks/lessons?${range}`)), exams()]);
   await quiet(visit.open(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc('logout', {}) }));
-  return untisData(lessons, [...readHomework(homework), ...readExams(exams)]);
+  return untisData(lessons, [...readHomework(homework), ...readExams(tests)]);
 }
 
 // ---------- IServ ----------

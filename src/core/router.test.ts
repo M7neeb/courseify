@@ -99,6 +99,8 @@ test('the Tests pages have their own addresses', () => {
     { name: 'homework' }, { name: 'homework', plan: 'm1 x-a' }, { name: 'exam', courseId: 'c 1', taskId: 'm1-a' },
     { name: 'timetable' },
     { name: 'school' },
+    { name: 'subjects' },
+    { name: 'subjects', key: 'wirtschafts- und sozialkunde' },
     { name: 'calendar' },
     { name: 'calendar', day: '2026-12-22' },
     { name: 'mycards' },

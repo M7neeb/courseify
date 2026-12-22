@@ -12,6 +12,8 @@
   import DayTimes from '../../ui/calendar/DayTimes.svelte';
   import { timedEvents } from '../../ui/calendar/times.ts';
   import { isFetched } from '../../core/schoolStore.svelte.ts';
+  import { loadSubjectNotes, subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
+  import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { info, today, onEvent, onTask }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void } = $props();
@@ -19,6 +21,9 @@
   const past = $derived(info.day < today ? app.activity[info.day] : undefined);
   // Past days have no plan, so what had a time is listed here.
   const loose = $derived(info.events.filter((x) => info.day < today || !timedEvents(info).includes(x)));
+  void loadSubjectNotes().catch(() => {});
+  /** Written that day, or about a test on it. */
+  const notes = $derived(subjectNotes.notes.filter((n) => n.date === info.day || info.tests.some((x) => x.id === n.test)));
   const editLabel = (name: string) => t('mycards.editLabel', { card: name });
 </script>
 
@@ -80,6 +85,8 @@
     {/each}
   </section>
 {/if}
+
+<NoteLines {notes} title />
 
 {#if past && past.lessons + past.correct > 0}<p class="cf-muted">{t('calendar.past', { lessons: past.lessons, correct: past.correct })}</p>
 {:else if isEmpty(info)}<p class="cf-muted">{t('calendar.nothing')}</p>{/if}

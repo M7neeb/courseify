@@ -39,6 +39,8 @@ export function formatHash(route: Route): string {
       return '#/focus';
     case 'calendar':
       return route.day ? `#/calendar/${route.day}` : '#/calendar';
+    case 'subjects':
+      return route.key ? `#/subjects/${encodeURIComponent(route.key)}` : '#/subjects';
     case 'school':
       return '#/school';
     case 'timetable':
@@ -93,6 +95,7 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'focus') return { name: 'focus' };
   if (first === 'calendar') return isDay(second) ? { name: 'calendar', day: second } : { name: 'calendar' };
+  if (first === 'subjects') return second ? { name: 'subjects', key: decodeURIComponent(second) } : { name: 'subjects' };
   if (first === 'school') return { name: 'school' };
   if (first === 'timetable') return { name: 'timetable' };
   if (first === 'homework') return second === 'plan' && third ? { name: 'homework', plan: decodeURIComponent(third) } : { name: 'homework' };

@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.66.0';
+export const VERSION = '1.67.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.67.0',
+    date: '2026-12-22',
+    changes: [
+      'New: Subjects. Every subject has its own page with marks, tests, homework, the next lesson, notes and the course to learn with. The list makes itself from your timetable, homework, tests and marks, and knows that M, Mathe and Mathematik are the same.',
+      'Grades: a test you wrote asks for its mark once it is over, and saves it with subject and date. Charts show your marks and your average over time, per subject and overall, with what every mark did to it and the mark for your report. Oral marks can count for a share of their own.',
+      'Notes from school: write down what a teacher said. If it speaks of a test, the note shows in the plan for that test and in the calendar.',
+      'Marks that your school enters in Untis come in by themselves, where the school shows them.'
+    ]
+  },
   {
     version: '1.66.0',
     date: '2026-12-22',

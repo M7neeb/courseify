@@ -148,7 +148,7 @@ export function readExams(raw: unknown): SchoolTask[] {
     const subject = str(e.subject);
     const text = [...new Set([plain(e.name, 120), plain(e.text)])].filter((x) => x && x !== subject).join('. ');
     // Older servers leave the id out.
-    return due && (subject || text) ? [{ id: `untis-e${e.id || `${e.examDate}-${e.startTime}-${subject}`}`, kind: 'test', subject, text, due }] : [];
+    return due && (subject || text) ? [{ id: `untis-e${e.id || `${e.examDate}-${e.startTime}-${subject}`}`, kind: 'test', subject, text, due, ...(str(e.grade) ? { mark: str(e.grade) } : {}) }] : [];
   });
 }
 

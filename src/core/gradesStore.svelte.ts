@@ -5,7 +5,7 @@ import { SYNCED_EVENT } from './syncMerge.ts';
 import { readMarks, touchMarks, type Mark } from './grades.ts';
 
 /** What a new mark is for, handed over by a finished test. */
-export type MarkStart = Pick<Mark, 'subject' | 'name' | 'date'>;
+export type MarkStart = Pick<Mark, 'subject' | 'name' | 'date' | 'test'>;
 
 export const grades = $state({ loaded: false, marks: [] as Mark[], start: null as MarkStart | null });
 

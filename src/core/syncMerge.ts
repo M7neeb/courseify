@@ -16,6 +16,7 @@ import type {
   Mark,
   Task,
   CalendarEvent,
+  SubjectNote,
   ClassHour,
   OwnCard,
   ReviewCard,
@@ -40,6 +41,7 @@ import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, ty
 import { mergeMarks, readMarks, touchMarks } from './grades.ts';
 import { mergeTasks, readTasks, touchTasks } from './homework.ts';
 import { touch } from './listRecords.ts';
+import { mergeSubjectNotes, readSubjectNotes } from './subjectNotes.ts';
 import { mergeEvents, readEvents } from './events.ts';
 import { mergeTimetable, readTimetable } from './timetable.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
@@ -73,6 +75,7 @@ export interface SyncData {
   tasks: Task[];
   timetable: ClassHour[];
   events: CalendarEvent[];
+  subjectNotes: SubjectNote[];
 }
 
 export interface SyncFile {
@@ -139,7 +142,8 @@ export function parseSyncFile(text: string): ParsedSync {
         marks: readMarks(b.marks),
         tasks: readTasks(b.tasks),
         timetable: readTimetable(b.timetable),
-        events: readEvents(b.events)
+        events: readEvents(b.events),
+        subjectNotes: readSubjectNotes(b.subjectNotes)
       }
     }
   };
@@ -160,6 +164,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
     ...(backup.tasks ? { tasks: touchTasks(backup.tasks, now) } : {}),
     ...(backup.timetable ? { timetable: touch(backup.timetable, now) } : {}),
     ...(backup.events ? { events: touch(backup.events, now) } : {}),
+    ...(backup.subjectNotes ? { subjectNotes: touch(backup.subjectNotes, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -191,7 +196,8 @@ export function syncDataFrom(
     marks: readMarks(backup.marks),
     tasks: readTasks(backup.tasks),
     timetable: readTimetable(backup.timetable),
-    events: readEvents(backup.events)
+    events: readEvents(backup.events),
+    subjectNotes: readSubjectNotes(backup.subjectNotes)
   };
 }
 
@@ -218,7 +224,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     marks: mergeMarks(local.marks, remote.marks, tombstones),
     tasks: mergeTasks(local.tasks, remote.tasks, tombstones),
     timetable: mergeTimetable(local.timetable, remote.timetable, tombstones),
-    events: mergeEvents(local.events, remote.events, tombstones)
+    events: mergeEvents(local.events, remote.events, tombstones),
+    subjectNotes: mergeSubjectNotes(local.subjectNotes, remote.subjectNotes, tombstones)
   };
   return canonical(out);
 }

@@ -1,18 +1,16 @@
 <script lang="ts">
   // One lesson of the timetable, new or being changed.
   import { untrack } from 'svelte';
-  import { grades, loadMarks } from '../../core/gradesStore.svelte.ts';
-  import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import type { NewLesson } from '../../core/timetable.ts';
   import { timetable } from '../../core/timetableStore.svelte.ts';
   import { weekdayName } from '../../ui/homework/days.ts';
+  import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { hour, onSave, onCancel, onDelete }: { hour?: NewLesson; onSave: (hour: NewLesson) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
 
   const uid = $props.id();
-  void loadMarks().catch(() => {});
-  void loadTasks().catch(() => {});
+  loadSubjects();
 
   const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
   const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
@@ -21,7 +19,7 @@
   const after = (start: string, end: string) => clock(Math.min(23 * 60 + 59, minutes(end) + (minutes(end) - minutes(start))));
   let draft = $state<NewLesson>(untrack(() => ({ day: hour?.day ?? last?.day ?? 1, start: hour?.start ?? last?.end ?? '08:00', end: hour?.end ?? (last ? after(last.start, last.end) : '09:30'), subject: hour?.subject ?? '', room: hour?.room ?? '' })));
   let subjectField = $state<HTMLInputElement>();
-  const subjects = $derived([...new Set([...timetable.hours, ...homework.tasks, ...grades.marks].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+  const subjects = $derived(allSubjects().map((s) => s.name));
   const backwards = $derived(!!draft.start && !!draft.end && draft.end <= draft.start);
   const ready = $derived(!!draft.subject.trim() && !!draft.start && !!draft.end && !backwards);
 
