@@ -7,9 +7,10 @@ import { changeTasks } from './homeworkStore.svelte.ts';
 import { changeMarks } from './gradesStore.svelte.ts';
 import { dated } from './listRecords.ts';
 import { fetchSchool, type SchoolLogin } from './school/connect.ts';
-import { lessonsAt, takeMarks, takeTasks } from './school/merge.ts';
+import { lessonsAt, readData, readPrivate, takeMarks, takeTasks, type PrivateData } from './school/merge.ts';
 import { joinLogins, lockLogins, newCode, readCode, readLocked, readLogins, readShared, unique, unlockLogins, type LockedLogins } from './school/share.ts';
-import { SchoolError, type SchoolData, type SchoolLesson, type SchoolProblem } from './school/types.ts';
+import { SchoolError, type SchoolAbsence, type SchoolApp, type SchoolCourse, type SchoolData, type SchoolEvent, type SchoolLesson, type SchoolNews, type SchoolProblem } from './school/types.ts';
+import { subjectsOf } from './subjects.ts';
 import { storage } from './storage.ts';
 import { SYNCED_EVENT } from './syncMerge.ts';
 
@@ -51,10 +52,10 @@ export function loadSchool(): Promise<void> {
 }
 
 async function read(): Promise<void> {
-  const [logins, saved, locked, code] = await Promise.all([storage.getRecord('schoolLogins'), storage.getRecord('schoolData'), storage.getRecord('schoolLocked'), storage.getRecord<Code>('schoolCode')]);
+  const [logins, saved, locked, code, letters] = await Promise.all([storage.getRecord('schoolLogins'), storage.getRecord('schoolData'), storage.getRecord('schoolLocked'), storage.getRecord<Code>('schoolCode'), storage.getRecord<Record<string, PrivateData>>('schoolPrivate')]);
   const problems = (saved ?? {}) as Record<string, Partial<SchoolState> | undefined>;
   school.logins = readLogins(logins);
-  school.state = Object.fromEntries(Object.entries(readShared(saved)).map(([id, s]) => [id, { ...s, problem: problems[id]?.problem }]));
+  school.state = Object.fromEntries(Object.entries(readShared(saved)).map(([id, s]) => [id, { at: s.at, problem: problems[id]?.problem, data: { ...s.data, ...readPrivate(letters?.[id]) } }]));
   school.locked = readLocked(locked);
   school.code = typeof code?.code === 'string' ? code : null;
   await followBox();
@@ -71,7 +72,10 @@ if (typeof window !== 'undefined') {
 
 const save = async () => {
   await storage.saveRecord('schoolLogins', $state.snapshot(school.logins));
-  await storage.saveRecord('schoolData', $state.snapshot(school.state));
+  const state = $state.snapshot(school.state) as Record<string, SchoolState>;
+  const each = <T,>(pick: (s: SchoolState) => T) => Object.fromEntries(Object.entries(state).map(([id, s]) => [id, pick(s)]));
+  await storage.saveRecord('schoolData', each((s) => ({ ...s, data: readData(s.data)! })));
+  await storage.saveRecord('schoolPrivate', each((s) => readPrivate(s.data)));
 };
 
 // ---------- the learner's other devices ----------
@@ -135,7 +139,7 @@ async function take(login: SchoolLogin, data: SchoolData): Promise<void> {
   const before = school.state[login.id]?.data.tasks ?? [];
   const now = new Date();
   const deleted = ((await storage.getRecord('tombstones')) ?? {}) as Record<string, string>;
-  await changeTasks((tasks) => takeTasks(tasks, data.tasks, $state.snapshot(before), login.app, deleted, dayKey(now), now));
+  await changeTasks((tasks) => takeTasks(tasks, data.tasks, $state.snapshot(before), login.app, deleted, dayKey(now), now, subjectsOf([...allLessons, ...data.lessons].map((l) => l.subject))));
   if (data.tasks.some((x) => x.mark)) await changeMarks((marks) => takeMarks(marks, data.tasks, deleted, now));
   school.state[login.id] = { at: now.toISOString(), data };
 }
@@ -164,7 +168,8 @@ export async function disconnectSchool(id: string): Promise<void> {
 
 export async function refreshSchool(force = false): Promise<void> {
   if (school.busy || school.logins.length === 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-  const old = (l: SchoolLogin) => force || Date.now() - Date.parse(school.state[l.id]?.at ?? '1970-01-01') > FRESH_MS;
+  // Data from before this app asked for everything has no list of parts.
+  const old = (l: SchoolLogin) => force || (l.app !== 'link' && !school.state[l.id]?.data.parts?.length && !school.state[l.id]?.problem) || Date.now() - Date.parse(school.state[l.id]?.at ?? '1970-01-01') > FRESH_MS;
   const due = $state.snapshot(school.logins.filter(old)) as SchoolLogin[];
   if (due.length === 0) return;
   school.busy = true;
@@ -209,8 +214,27 @@ export const fetchedLessons = (day: string): SchoolLesson[] | null => lessonsAt(
 
 export const fetchedSubjects = (): { subject: string }[] => allLessons;
 
+/** The holidays a day is in, or undefined. */
+export const holidayOn = (day: string): SchoolEvent | undefined => holidays.find((h) => day >= h.day && day <= (h.end ?? h.day));
+const holidays = $derived(Object.values(school.state).flatMap((s) => s.data.events.filter((e) => e.free)));
+
+/** Which app a login is, also for one that is only connected on another device. */
+export const appOf = (id: string): SchoolApp | undefined => school.logins.find((l) => l.id === id)?.app;
+
+/** Letters, news and notices, newest first. */
+export const schoolNews = (): SchoolNews[] => news;
+const news = $derived(unique(Object.values(school.state).flatMap((s) => s.data.news ?? []), (n) => n.id).sort((a, b) => b.day.localeCompare(a.day)));
+
+export const schoolCourses = (): SchoolCourse[] => rooms;
+const rooms = $derived(unique(Object.values(school.state).flatMap((s) => s.data.courses ?? []), (c) => c.id));
+
+export const schoolAbsences = (): SchoolAbsence[] => absences;
+const absences = $derived(unique(Object.values(school.state).flatMap((s) => s.data.absences ?? []), (a) => a.id).sort((a, b) => b.day.localeCompare(a.day)));
+
 const PREFIX = 'school:';
 export const isFetched = (event: Pick<CalendarEvent, 'id'>): boolean => event.id.startsWith(PREFIX);
+
+export const isHoliday = (event: Pick<CalendarEvent, 'id'>): boolean => holidays.some((h) => PREFIX + h.id === event.id);
 
 const fetched = $derived(
   unique(Object.values(school.state).flatMap((s) => s.data.events), (e) => e.id).map((e): CalendarEvent => ({ id: PREFIX + e.id, title: e.title, date: e.day, ...(e.end ? { end: e.end } : {}), ...(e.start ? { start: e.start } : {}), ...(e.endTime ? { endTime: e.endTime } : {}), ...(e.note ? { note: e.note } : {}), createdAt: '', changedAt: '' })

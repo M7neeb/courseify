@@ -405,6 +405,9 @@ export interface Task {
   study?: TestScope;
   /** The school app it came from. */
   from?: SchoolApp;
+  /** What the school app says about it, and where it is there. */
+  detail?: string;
+  link?: string;
   /** A test that never gets a mark. */
   noMark?: boolean;
   createdAt: string;

@@ -26,23 +26,35 @@ const untis = { server: 'erato.webuntis.com', school: 'bk nord', user: 'max', co
 function untisServer({ url, body, cookie }: Seen) {
   if (body.includes('getUserData2017')) {
     if (!body.includes('"otp":"123456"')) return { body: { error: { code: -8504, message: 'bad credentials' } } };
-    return { body: { result: { userData: { elemType: 'STUDENT', elemId: 42 } } }, headers: [['Set-Cookie', 'JSESSIONID=abc; Path=/WebUntis; HttpOnly']] as [string, string][] };
+    const masterData = { holidays: [{ id: 1, name: 'WF', longName: 'Weihnachtsferien', startDate: '2026-12-23', endDate: '2027-01-06' }], teachers: [{ id: 3, name: 'MUE', lastName: 'Müller' }] };
+    return { body: { result: { userData: { elemType: 'STUDENT', elemId: 42 }, masterData } }, headers: [['Set-Cookie', 'JSESSIONID=abc; Path=/WebUntis; HttpOnly']] as [string, string][] };
   }
   if (!cookie.includes('JSESSIONID=abc')) return { status: 403, body: 'no' };
   if (url.pathname.endsWith('/weekly/data')) {
     const day = Number(url.searchParams.get('date')!.replace(/-/g, ''));
-    return { body: { data: { result: { data: { elements: [{ type: 3, id: 7, longName: 'Mathematik' }], elementPeriods: { 42: [{ date: day, startTime: 730, endTime: 815, elements: [{ type: 3, id: 7 }] }] } } } } } };
+    return { body: { data: { result: { data: { elements: [{ type: 3, id: 7, longName: 'Mathematik' }, { type: 2, id: 3, name: 'MUE' }], elementPeriods: { 42: [{ date: day, startTime: 730, endTime: 815, elements: [{ type: 3, id: 7 }, { type: 2, id: 3 }] }] } } } } } };
   }
   if (url.pathname.endsWith('/homeworks/lessons')) return { body: { data: { homeworks: [{ id: 5, lessonId: 9, dueDate: 20261223, text: 'S. 43' }], lessons: [{ id: 9, subject: 'Mathe' }] } } };
   if (url.pathname.endsWith('/exams')) return { status: 403, body: 'switched off' };
+  if (url.pathname.endsWith('/newsWidgetData')) return { body: { data: { messagesOfDay: [{ id: 8, subject: 'Mensa', text: '<b>zu</b> am Freitag' }] } } };
+  if (url.pathname.endsWith('/token/new')) return { body: 'aa.bb.cc' };
+  if (url.pathname.endsWith('/v1/messages')) return { body: { incomingMessages: [{ id: 4, subject: 'Praktikum', contentPreview: 'Bitte Mappe', sentDateTime: '2026-12-20T10:00:00', isMessageRead: false, sender: { displayName: 'Frau Müller' } }] } };
+  if (url.pathname.endsWith('/absences/students')) return { body: { data: { absenceList: [{ studentName: 'Max Geheim', reason: 'krank' }] } } };
   return { body: {} };
 }
 
-test('Untis: three weeks, homework, and a part the school switched off does not break the rest', async () => {
+test('Untis: weeks, homework, holidays, news and messages; what is switched off or unknown is said', async () => {
   const r = relay(untisServer);
   const { status, body } = await r.call('/untis/fetch', untis);
   assert.equal(status, 200, JSON.stringify(body));
-  assert.deepEqual(body.lessons.map((l: any) => l.day), ['2026-12-22', '2026-12-29', '2027-01-05']);
+  assert.equal(body.lessons.length, 8);
+  assert.deepEqual([body.lessons[0].day, body.lessons.at(-1).day, body.lessons[0].teacher], ['2026-12-15', '2027-02-02', 'Müller']);
+  assert.deepEqual(body.events, [{ id: 'untis-f1', title: 'Weihnachtsferien', day: '2026-12-23', end: '2027-01-06', free: true }]);
+  assert.deepEqual(body.news.map((n: any) => [n.kind, n.title, n.text, n.from ?? '']), [['news', 'Mensa', 'zu am Freitag', ''], ['message', 'Praktikum', 'Bitte Mappe', 'Frau Müller']]);
+  const state = Object.fromEntries(body.parts.map((p: any) => [p.part, p]));
+  assert.deepEqual([state.timetable.state, state.timetable.n, state.tests.state, state.absences.state], ['ok', 8, 'off', 'odd']);
+  // What an unknown answer looks like is told, never what is in it.
+  assert.equal(state.absences.shape, '{data:{absenceList:[{studentName:string,reason:string}]}}');
   assert.deepEqual(body.tasks.map((x: any) => x.id), ['untis-h5']);
   assert.ok(r.seen.every((x) => x.url.hostname === 'erato.webuntis.com'));
   assert.ok(r.seen.at(-1)!.body.includes('logout'));
@@ -75,8 +87,15 @@ function iservServer({ url, method, body, cookie }: Seen): { status?: number; bo
     return f.get('_csrf') === 't&k' && f.get('_username') === 'max' && f.get('_password') === 'right' ? { body: '<meta http-equiv="refresh" content="0;url=/iserv/done">' } : { body: form };
   }
   if (url.pathname === '/iserv/done') return { body: 'ok', headers: [['Set-Cookie', 'IServSession=in']] };
-  if (url.pathname === '/iserv/calendar/feed/calendar-multi') return { body: [{ id: 'a', title: 'Elternabend', start: '2027-01-12T19:00:00+01:00' }] };
-  if (url.pathname === '/iserv/exercise') return { body: '<table id="crud-table"><tr><td><a href="/iserv/exercise/show/1">Essay</a></td><td>08.01.2027</td></tr></table>' };
+  if (!inside && !url.pathname.startsWith('/iserv/auth/')) return { status: 302, headers: [['Location', '/iserv/auth/login?next=2']] };
+  if (url.pathname === '/iserv/calendar/feed/calendar-multi') return { body: { '/max/home': [{ id: 'a', title: 'Elternabend', start: '2027-01-12T19:00:00+01:00' }], '/school': [{ uid: 'x', title: 'Essay', start: '2027-01-08' }] } };
+  if (url.pathname === '/iserv/calendar/api/eventsources') return { body: [{ id: 'holiday', type: 'plugin' }, { id: '/max/home', type: 'cal' }] };
+  if (url.pathname === '/iserv/calendar/feed/plugin') return { body: [{ id: 'h', title: 'Winterferien', start: '2026-12-23', end: '2027-01-07', allDay: true }] };
+  if (url.pathname === '/iserv/exercise') return { body: url.search.includes('past') ? '<p>Keine Aufgaben</p>' : '<table id="crud-table"><tr><td><a href="/iserv/exercise/show/1">Essay</a></td><td>08.01.2027</td></tr></table>' };
+  if (url.pathname === '/iserv/exercise/show/1') return { body: '<table><tr><th>Beschreibung:</th><td><p>Zwei Seiten &uuml;ber Berlin</p></td></tr></table>' };
+  if (url.pathname === '/iserv/user/api/notifications') return { body: { status: 'success', data: { count: 1, notifications: [{ id: 3, title: 'Neue Aufgabe', content: 'Essay', date: '2026-12-20T10:00:00+01:00', url: '/iserv/exercise/show/1' }] } } };
+  if (url.pathname.includes('/mail/api/v2/')) return { status: 404 };
+  if (url.pathname === '/iserv/mail/api/message/list') return { body: { data: [{ uid: 9, subject: 'Hallo', from: { personal: 'Herr Klein' }, date: 1797760000, seen: false }] } };
   return { body: 'home' };
 }
 
@@ -84,7 +103,11 @@ test('IServ: signs in through its pages, reads calendar and exercises, and signs
   const input = { server: 'schule.de', user: 'max', password: 'right', from: '2026-12-15', to: '2027-03-01' };
   const r = relay(iservServer);
   const { body } = await r.call('/iserv/fetch', input);
-  assert.deepEqual([body.events?.[0]?.title, body.tasks?.[0]?.text], ['Elternabend', 'Essay'], JSON.stringify(body));
+  assert.deepEqual(body.events?.map((e: any) => [e.title, e.day, e.end, e.free]), [['Elternabend', '2027-01-12', undefined, undefined], ['Winterferien', '2026-12-23', '2027-01-06', true]], JSON.stringify(body));
+  // Once, though the calendar has it too, and with what there is to do.
+  assert.deepEqual(body.tasks?.map((x: any) => [x.text, x.detail, x.link]), [['Essay', 'Zwei Seiten über Berlin', 'https://schule.de/iserv/exercise/show/1']]);
+  assert.deepEqual(body.news.map((n: any) => [n.kind, n.title, n.from ?? '', n.link]), [['notice', 'Neue Aufgabe', '', 'https://schule.de/iserv/exercise/show/1'], ['message', 'Hallo', 'Herr Klein', 'https://schule.de/iserv/mail']]);
+  assert.ok(body.parts.every((p: any) => p.state === 'ok'), JSON.stringify(body.parts));
   assert.equal(r.seen.at(-1)!.url.pathname, '/iserv/auth/logout');
   assert.deepEqual((await relay(iservServer).call('/iserv/fetch', { ...input, password: 'wrong' })).body, { error: 'login' });
   assert.deepEqual((await relay(iservServer).call('/iserv/fetch', { ...input, password: 'two' })).body, { error: 'two_factor' });

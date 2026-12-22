@@ -36,7 +36,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 5;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -414,6 +414,8 @@ export const storage = {
     const tx = (await db()).transaction('kv', 'readwrite');
     const { [id]: _gone, ...rest } = ((await tx.store.get('schoolData')) ?? {}) as Record<string, unknown>;
     await tx.store.put(rest, 'schoolData');
+    const { [id]: _letters, ...others } = ((await tx.store.get('schoolPrivate')) ?? {}) as Record<string, unknown>;
+    await tx.store.put(others, 'schoolPrivate');
     await tx.store.put({ ...((await tx.store.get('tombstones')) as Record<string, string> | undefined), [`school:${id}`]: new Date().toISOString() }, 'tombstones');
     await tx.done;
   },

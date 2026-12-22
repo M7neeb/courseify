@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.69.0';
+export const VERSION = '1.70.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.70.0',
+    date: '2026-12-22',
+    changes: [
+      'School: everything your school apps have now comes in. Untis: eight weeks of lessons with teachers, holidays, news, messages and absences. Moodle: course rooms with files and links, assignments, marks and announcements. IServ: all calendars, exercises with what there is to do, notices and mail.',
+      'Home: a new school board. What is on right now and what comes next, your day as a line, days left until each test, homework and the latest from school.',
+      'Each subject has its own colour, the same one on Home, in the timetable, in the calendar and on its page.',
+      'Timetable and week view: your week in blocks, as long as the lessons are, with what is cancelled or changed.',
+      'School apps: shows what came in from each app and what your school doesn\'t offer. Something missing? Copy a report without anything personal in it.'
+    ]
+  },
   {
     version: '1.69.0',
     date: '2026-12-22',

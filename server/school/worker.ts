@@ -2,9 +2,10 @@
 // a web page from another address. It passes a sign-in on, reads the answer, and forgets both:
 // nothing is stored or logged. Moodle answers the app directly and never comes through here.
 
-import { formFields, readExercises, readIservCalendar } from '../../src/core/school/iserv.ts';
-import { SchoolError, type SchoolData, type SchoolLesson, type SchoolProblem } from '../../src/core/school/types.ts';
-import { isUntisServer, readExams, readHomework, readRpcLessons, readSchools, readWeek, untisData } from '../../src/core/school/untis.ts';
+import { feedEntries, formFields, readExercise, readExercises, readIservCalendar, readMails, readNotices } from '../../src/core/school/iserv.ts';
+import { pageShape, Parts, shapeOf } from '../../src/core/school/parts.ts';
+import { SchoolError, type SchoolData, type SchoolEvent, type SchoolProblem, type SchoolTask } from '../../src/core/school/types.ts';
+import { isUntisServer, joinLessons, readAbsences, readDayNews, readExams, readHolidays, readHomework, readMaster, readMessages, readRpcLessons, readSchools, readWeek } from '../../src/core/school/untis.ts';
 
 const ORIGINS = ['https://m7neeb.github.io', 'http://localhost:5173', 'http://localhost:4173'];
 const MAX_BODY = 4_000;
@@ -56,12 +57,12 @@ class Visit {
   set(name: string, value: string) {
     this.cookies.set(name, value);
   }
-  async open(address: string, init: { body?: string; type?: string } = {}): Promise<{ url: URL; body: string; status: number }> {
+  async open(address: string, init: { body?: string; type?: string; headers?: Record<string, string> } = {}): Promise<{ url: URL; body: string; status: number }> {
     let url = new URL(address);
     let { body } = init;
     for (let hop = 0; hop < 8; hop++) {
       if (url.protocol !== 'https:' || url.port || !this.allowed(url.hostname)) throw new SchoolError('address');
-      const headers: Record<string, string> = { Accept: '*/*', 'User-Agent': 'Mozilla/5.0 (compatible; Courseify)' };
+      const headers: Record<string, string> = { Accept: '*/*', 'User-Agent': 'Mozilla/5.0 (compatible; Courseify)', ...init.headers };
       if (this.cookies.size > 0) headers.Cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
       if (body !== undefined) headers['Content-Type'] = init.type ?? 'application/json';
       let res: Response;
@@ -81,6 +82,16 @@ class Visit {
       body = undefined;
     }
     throw new SchoolError('unreachable');
+  }
+  /** An answer that should be data. Null when it isn't there for this account; the text itself when it is no data. */
+  async part(address: string, headers?: Record<string, string>): Promise<unknown> {
+    const { body, status } = await this.open(address, { headers });
+    if (status >= 400) return null;
+    try {
+      return JSON.parse(body);
+    } catch {
+      return body;
+    }
   }
   async json(address: string, init: { body?: string } = {}): Promise<unknown> {
     const { body, status } = await this.open(address, init);
@@ -148,32 +159,77 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const type = ({ CLASS: 1, TEACHER: 2, STUDENT: 5 } as Record<string, number>)[text(who.elemType)] ?? 5;
 
   const plain = (day: string) => day.replace(/-/g, '');
+  const today = isDay(input.today) ? input.today : input.from;
+  const later = (day: string, n: number) => {
+    const d = new Date(`${day}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
   const range = `startDate=${plain(input.from)}&endDate=${plain(input.to)}`;
   // Schools switch single parts off; what is there still counts.
   const quiet = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
-  const timetable = async (): Promise<SchoolLesson[]> => {
-    if (!Number.isInteger(personId) || personId <= 0) return [];
-    const mondays = [0, 7, 14].map((n) => {
-      const d = new Date(`${input.today && isDay(input.today) ? input.today : input.from}T12:00:00Z`);
-      d.setUTCDate(d.getUTCDate() + n);
-      return d.toISOString().slice(0, 10);
-    });
-    const weeks = await Promise.all(mondays.map((date) => quiet(visit.json(`${base}/api/public/timetable/weekly/data?elementType=${type}&elementId=${personId}&date=${date}&formatId=1`))));
-    const lessons = weeks.map((w) => readWeek(w, personId));
-    if (lessons.some((l) => l !== null)) return lessons.flatMap((l) => l ?? []);
-    const last = new Date(`${mondays[2]}T12:00:00Z`);
-    const options = { element: { id: personId, type }, startDate: plain(mondays[0]!), endDate: plain(last.toISOString().slice(0, 10)), showSubstText: true, showLsText: true, subjectFields: ['name', 'longname'], roomFields: ['name'] };
-    return readRpcLessons(await quiet(visit.json(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc('getTimetable', { options }) })));
-  };
+  const call = (method: string, params: unknown) => visit.json(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc(method, params) });
+  const master = readMaster(answer);
+  const parts = new Parts();
+
+  // Last week for looking back, and six ahead: that reaches over any holidays.
+  const weeks = [-7, 0, 7, 14, 21, 28, 35, 42].map((n) => later(today, n));
+  const lessons = parts.take(
+    'timetable',
+    async () => {
+      if (!Number.isInteger(personId) || personId <= 0) return null;
+      const all = await Promise.all(weeks.map((date) => quiet(visit.part(`${base}/api/public/timetable/weekly/data?elementType=${type}&elementId=${personId}&date=${date}&formatId=1`))));
+      if (all.some((w) => readWeek(w, personId) !== null)) return { weeks: all, old: null };
+      const options = { element: { id: personId, type }, startDate: plain(weeks[0]!), endDate: plain(weeks.at(-1)!), showSubstText: true, showInfo: true, showLsText: true, subjectFields: ['name', 'longname'], roomFields: ['name'], teacherFields: ['name', 'longname'] };
+      const old = await quiet(call('getTimetable', { options }));
+      return Array.isArray(obj(old).result) ? { weeks: [], old } : all[1] ? { weeks: [all[1]], old: null } : null;
+    },
+    ({ weeks: all, old }) => {
+      if (old) return joinLessons(readRpcLessons(old));
+      const read = all.map((w) => readWeek(w, personId, master.teachers));
+      return read.some((w) => w !== null) ? joinLessons(read.flatMap((w) => w ?? [])) : null;
+    },
+    ({ weeks: all }) => shapeOf(all[0], 7)
+  );
+  const homework = parts.take('homework', () => visit.part(`${base}/api/homeworks/lessons?${range}`), (raw) => (Array.isArray(obj(obj(raw).data).homeworks) ? readHomework(raw) : null));
   // Marks are only there where the school shows them to pupils; asking for them must not cost the dates.
-  const exams = async () => {
-    const ask = (marks: boolean) => quiet(visit.json(`${base}/api/exams?${range}&klasseId=-1&withGrades=${marks}`));
-    const first = await ask(true);
-    return readExams(first).length > 0 ? first : ask(false);
-  };
-  const [lessons, homework, tests] = await Promise.all([timetable(), quiet(visit.json(`${base}/api/homeworks/lessons?${range}`)), exams()]);
+  const tests = parts.take(
+    'tests',
+    async () => {
+      const ask = (marks: boolean) => quiet(visit.part(`${base}/api/exams?${range}&studentId=${personId}&klasseId=-1&withGrades=${marks}`));
+      const first = await ask(true);
+      return readExams(first).length > 0 ? first : ((await ask(false)) ?? first);
+    },
+    (raw) => (Array.isArray(obj(obj(raw).data).exams) ? readExams(raw) : null)
+  );
+  const holidays = parts.take('holidays', async () => (master.holidays.length > 0 ? master.holidays : quiet(call('getHolidays', {})).then((h) => (Array.isArray(obj(h).result) ? readHolidays(obj(h).result) : null))), (h: SchoolEvent[]) => h);
+  // The day's news is asked for day by day: today and the next days of school.
+  const news = parts.take(
+    'news',
+    async () => {
+      const days = [0, 1, 2, 3].map((n) => later(today, n));
+      const all = await Promise.all(days.map(async (day) => ({ day, raw: await quiet(visit.part(`${base}/api/public/news/newsWidgetData?date=${plain(day)}`)) })));
+      return all.every((x) => x.raw === null) ? null : all.filter((x) => x.raw !== null);
+    },
+    (all) => {
+      const read = all.map((x) => readDayNews(x.raw, x.day));
+      return read.every((x) => x === null) ? null : [...new Map(read.flatMap((x) => x ?? []).reverse().map((n) => [n.id, n])).values()].reverse();
+    },
+    (all) => shapeOf(all[0]?.raw)
+  );
+  const messages = parts.take(
+    'messages',
+    async () => {
+      const token = (await visit.open(`${base}/api/token/new`)).body.trim();
+      return /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) ? visit.part(`${base}/api/rest/view/v1/messages`, { Authorization: `Bearer ${token}` }) : null;
+    },
+    readMessages
+  );
+  const year = `${Number(today.slice(0, 4)) - (today.slice(5) < '08-01' ? 1 : 0)}0801`;
+  const absences = parts.take('absences', () => visit.part(`${base}/api/classreg/absences/students?startDate=${year}&endDate=${plain(today)}&studentId=${personId}&excuseStatusId=-1`), readAbsences);
+  const [l, h, t, f, n, m, a] = await Promise.all([lessons, homework, tests, holidays, news, messages, absences]);
   await quiet(visit.open(`${base}/jsonrpc.do?school=${encodeURIComponent(school)}`, { body: rpc('logout', {}) }));
-  return untisData(lessons, [...readHomework(homework), ...readExams(tests)]);
+  return { lessons: l, tasks: [...h, ...t], events: f, news: [...n, ...m], absences: a, parts: parts.list };
 }
 
 // ---------- IServ ----------
@@ -182,7 +238,8 @@ async function untisFetch(go: Fetch, input: Obj): Promise<SchoolData> {
 async function settle(visit: Visit, address: string, init?: { body: string; type: string }) {
   let page = await visit.open(address, init);
   for (let i = 0; i < 4; i++) {
-    const next = /<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*content\s*=\s*["'][^"']*url\s*=\s*'?([^"'>]+)/i.exec(page.body)?.[1];
+    const meta = /<meta\b[^>]*http-equiv\s*=\s*["']?refresh\b[^>]*>/i.exec(page.body)?.[0];
+    const next = meta && /url\s*=\s*['"]?([^"'>]+)/i.exec(meta)?.[1];
     if (!next || '_password' in formFields(page.body)) break;
     page = await visit.open(new URL(next.replace(/&amp;/g, '&'), page.url).href);
   }
@@ -208,11 +265,53 @@ async function iservFetch(go: Fetch, input: Obj): Promise<SchoolData> {
   const start = await settle(visit, `${base}/`);
   if ('_password' in formFields(start.body)) throw new SchoolError('login');
   const quiet = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
-  const [feed, exercises] = await Promise.all([quiet(visit.json(`${base}/calendar/feed/calendar-multi?start=${input.from}&end=${input.to}`)), quiet(visit.open(`${base}/exercise`))]);
+  const origin = `https://${host}`;
+  /** A page of its own, or null when IServ sends back to the sign-in or has no such page. */
+  const pageAt = async (address: string): Promise<string | null> => {
+    const page = await settle(visit, address);
+    return page.status >= 400 || '_password' in formFields(page.body) ? null : page.body;
+  };
+  // The first page asked for also finishes the sign-in for its part of IServ, so it goes ahead of the rest.
+  const parts = new Parts();
+  const list = await parts.take('exercises', () => pageAt(`${base}/exercise?filter[status]=current`), (body) => readExercises(body, origin), pageShape);
+  const past = quiet(pageAt(`${base}/exercise?filter[status]=past`)).then((body) => (body && readExercises(body, origin)) || []);
+  const { from } = input;
+  const span = `start=${from}&end=${input.to}`;
+  const isLogin = (raw: unknown) => (typeof raw === 'string' && '_password' in formFields(raw) ? null : raw);
+  const shape = (raw: unknown) => (typeof raw === 'string' ? pageShape(raw) : shapeOf(raw));
+  const calendar = parts.take('calendar', async () => isLogin(await visit.part(`${base}/calendar/feed/calendar-multi?${span}`)), feedEntries, shape);
+  // Holidays, exam plans and the like are calendars of their own.
+  const extra = quiet(visit.part(`${base}/calendar/api/eventsources`)).then(async (raw) => {
+    const plugins = (feedEntries(raw) ?? []).filter((x) => x.type === 'plugin' && /^[\w-]{1,60}$/.test(text(x.id))).slice(0, 8);
+    if (plugins.length === 0) return [];
+    return parts.take(
+      'calendars',
+      async () => (await Promise.all(plugins.map((x) => quiet(visit.part(`${base}/calendar/feed/plugin?plugin=${text(x.id)}&start=${input.from}T00:00:00&end=${input.to}T00:00:00`))))).filter((x) => x !== null),
+      (feeds) => (feeds.length > 0 && feeds.every((x) => feedEntries(x) === null) ? null : feeds.flatMap((x) => feedEntries(x) ?? [])),
+      (feeds) => shape(feeds[0])
+    );
+  });
+  const notices = parts.take('notices', async () => isLogin(await visit.part(`${base}/user/api/notifications`)), (raw) => readNotices(raw, origin), shape);
+  const mails = parts.take(
+    'mail',
+    async () => {
+      const newer = await quiet(visit.part(`${base}/mail/api/v2/account/${encodeURIComponent(`${user}@${host}`)}/message?mailbox[]=SU5CT1g&limit=25&offset=0&sort=date&order=desc`, { 'X-ISERV-CSRF-PROTECTION': 'yes pls' }));
+      return readMails(newer, origin) ? newer : isLogin(await visit.part(`${base}/mail/api/message/list?path=INBOX&length=25&start=0&order[column]=date&order[dir]=desc`));
+    },
+    (raw) => readMails(raw, origin),
+    shape
+  );
+  const open = list.filter((x) => !x.done && x.due >= from).slice(0, 12);
+  const details = Promise.all(open.map(async (x) => [x.id, readExercise((await quiet(pageAt(x.link!))) ?? '')] as const));
+  const [a, b, c, d, e, detail] = await Promise.all([calendar, extra, notices, mails, past, details]);
   await quiet(visit.open(`${base}/auth/logout`));
-  if (feed === null && exercises === null) throw new SchoolError('format');
-  const calendar = readIservCalendar(feed);
-  return { lessons: [], events: calendar.events, tasks: [...calendar.tasks, ...readExercises(exercises?.body ?? '')] };
+  if (parts.list.every((x) => x.state !== 'ok')) throw new SchoolError('format');
+  const told = new Map(detail);
+  const tasks = new Map<string, SchoolTask>([...e, ...list].map((x) => [x.id, told.get(x.id) ? { ...x, detail: told.get(x.id)! } : x]));
+  const dates = readIservCalendar([...a, ...b]);
+  // The calendar shows the exercises once more.
+  const known = new Set([...tasks.values()].map((x) => `${x.text} ${x.due}`));
+  return { lessons: [], events: dates.events.filter((x) => !known.has(`${x.title} ${x.end ?? x.day}`)), tasks: [...tasks.values(), ...dates.tasks.filter((x) => !known.has(`${x.text} ${x.due}`))], news: [...c, ...d], parts: parts.list };
 }
 
 // ---------- calendar links ----------

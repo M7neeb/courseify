@@ -2,13 +2,20 @@
 // off, planned with a course and shown everywhere, and what the learner changed stays theirs.
 
 import { parseMark } from '../grades.ts';
-import { subjectKey } from '../subjects.ts';
+import { subjectIn, subjectKey, type SubjectInfo } from '../subjects.ts';
 import type { Mark, Task } from '../types.ts';
-import type { SchoolApp, SchoolData, SchoolLesson, SchoolTask } from './types.ts';
+import type { CourseItem, SchoolAbsence, SchoolApp, SchoolCourse, SchoolData, SchoolLesson, SchoolNews, SchoolPart, SchoolTask } from './types.ts';
 
-const same = (a: SchoolTask | undefined, b: SchoolTask) => a?.subject === b.subject && a.text === b.text && a.due === b.due;
+const same = (a: SchoolTask | undefined, b: SchoolTask) => a?.subject === b.subject && a.text === b.text && a.due === b.due && a.detail === b.detail && a.link === b.link;
 
-export function takeTasks(tasks: readonly Task[], incoming: readonly SchoolTask[], before: readonly SchoolTask[], app: SchoolApp, deleted: Record<string, string>, today: string, now: Date): Task[] {
+/** The same test in two of the school's apps: one day, one subject. */
+function told(tasks: Iterable<Task>, x: SchoolTask, subject: string, app: SchoolApp): boolean {
+  if (x.kind !== 'test') return false;
+  for (const t of tasks) if (t.kind === 'test' && t.due === x.due && t.from !== app && subject && subjectKey(t.subject) === subjectKey(subject)) return true;
+  return false;
+}
+
+export function takeTasks(tasks: readonly Task[], incoming: readonly SchoolTask[], before: readonly SchoolTask[], app: SchoolApp, deleted: Record<string, string>, today: string, now: Date, subjects: readonly SubjectInfo[] = []): Task[] {
   const at = now.toISOString();
   const last = new Map(before.map((x) => [x.id, x]));
   const out = new Map(tasks.map((t) => [t.id, t]));
@@ -17,19 +24,25 @@ export function takeTasks(tasks: readonly Task[], incoming: readonly SchoolTask[
     if (!mine) {
       // Old things are not worth a new entry, and what the learner deleted stays away.
       if (x.due < today || deleted[`task:${x.id}`]) continue;
-      out.set(x.id, { id: x.id, subject: x.subject, text: x.text, kind: x.kind, due: x.due, from: app, ...(x.done ? { done: at } : {}), createdAt: at, changedAt: at });
+      // Moodle names the course room and IServ nothing at all; the subject is often in there.
+      const subject = subjectIn(x.subject, subjects) || subjectIn(x.text, subjects) || x.subject;
+      if (told(out.values(), x, subject, app)) continue;
+      out.set(x.id, { id: x.id, subject, text: x.text, kind: x.kind, due: x.due, from: app, ...(x.detail ? { detail: x.detail } : {}), ...(x.link ? { link: x.link } : {}), ...(x.done ? { done: at } : {}), createdAt: at, changedAt: at });
       continue;
     }
     // Only what the school changed since last time is taken over.
     const old = last.get(x.id);
     const moved = old !== undefined && !same(old, x);
+    const more = (!mine.detail && !!x.detail) || (!mine.link && !!x.link);
     const ticked = !!x.done && !mine.done && !old?.done;
-    if (!moved && !ticked) continue;
+    if (!moved && !ticked && !more) continue;
     out.set(x.id, {
       ...mine,
       ...(moved && x.due !== old.due ? { due: x.due } : {}),
       ...(moved && x.text !== old.text && x.text ? { text: x.text } : {}),
       ...(moved && x.subject !== old.subject && x.subject ? { subject: x.subject } : {}),
+      ...(x.detail ? { detail: x.detail } : {}),
+      ...(x.link ? { link: x.link } : {}),
       ...(ticked ? { done: at } : {}),
       changedAt: at
     });
@@ -54,12 +67,28 @@ export function takeMarks(marks: readonly Mark[], incoming: readonly SchoolTask[
   return added.length > 0 ? [...marks, ...added] : [...marks];
 }
 
+const texts = (x: unknown, ...keys: string[]): boolean => !!x && typeof x === 'object' && keys.every((k) => typeof (x as Record<string, unknown>)[k] === 'string');
+const those = <T>(v: unknown, ...keys: string[]): T[] => (Array.isArray(v) ? (v as T[]).filter((x) => texts(x, ...keys)) : []);
+
 /** What was read back from this device, or null when it is damaged. */
 export function readData(raw: unknown): SchoolData | null {
   const d = raw as Partial<SchoolData> | null | undefined;
   if (!d || !Array.isArray(d.lessons) || !Array.isArray(d.tasks) || !Array.isArray(d.events)) return null;
-  const texts = (x: unknown, ...keys: string[]) => !!x && typeof x === 'object' && keys.every((k) => typeof (x as Record<string, unknown>)[k] === 'string');
-  return { lessons: d.lessons.filter((l) => texts(l, 'day', 'start', 'end', 'subject', 'room')), tasks: d.tasks.filter((x) => texts(x, 'id', 'subject', 'text', 'due', 'kind')), events: d.events.filter((e) => texts(e, 'id', 'title', 'day')) };
+  const courses = those<SchoolCourse>(d.courses, 'id', 'name', 'link').map((c) => ({ ...c, items: those<CourseItem>(c.items, 'name', 'kind', 'link') }));
+  return {
+    lessons: those(d.lessons, 'day', 'start', 'end', 'subject', 'room'),
+    tasks: those(d.tasks, 'id', 'subject', 'text', 'due', 'kind'),
+    events: those(d.events, 'id', 'title', 'day'),
+    ...(courses.length > 0 ? { courses } : {})
+  };
+}
+
+/** What only the device that fetched it keeps: letters, absences, and how the last look went. */
+export type PrivateData = Pick<SchoolData, 'news' | 'absences' | 'parts'>;
+
+export function readPrivate(raw: unknown): PrivateData {
+  const d = raw as PrivateData | null | undefined;
+  return { news: those<SchoolNews>(d?.news, 'id', 'kind', 'title', 'text', 'day'), absences: those<SchoolAbsence>(d?.absences, 'id', 'day', 'start', 'endTime', 'reason'), parts: those<SchoolPart>(d?.parts, 'part', 'state') };
 }
 
 /** The lessons of a day, or null when the school's timetable doesn't reach that far. */

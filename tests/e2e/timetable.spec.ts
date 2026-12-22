@@ -38,7 +38,7 @@ test('timetable: the next lesson carries on, homework is due in it, and Home sho
   await page.goto('./#/home');
   await page.reload();
   // Monday's lessons are over, so Thursday comes next.
-  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText(/Thu 17 Dec, 10:15\s+Physics/);
+  await expect(page.getByTestId('school-now')).toContainText('Next lessons: Thu 17 Dec at 10:15, Physics');
 
   // Over the holidays nothing before the first day back shows, also after closing the app.
   await page.goto('./#/timetable');
@@ -52,7 +52,7 @@ test('timetable: the next lesson carries on, homework is due in it, and Home sho
   await subject.fill('Maths');
   await expect(due).toHaveValue('2027-01-11');
   await page.goto('./#/home');
-  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText(/Thu 7 Jan, 10:15/);
+  await expect(page.getByTestId('school-now')).toContainText('Thu 7 Jan at 10:15');
 
   await page.goto('./#/timetable');
   await page.getByRole('button', { name: 'End the holidays now' }).click();

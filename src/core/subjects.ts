@@ -36,6 +36,24 @@ export function subjectKey(name: string): string {
   return KNOWN.get(clean.replace(/\s+(gk|lk|g|l)?\s*\d*$/, '')) ?? clean;
 }
 
+const wordsOf = (text: string) => ` ${tidy(text).replace(/[^\p{L}\p{N}&-]+/gu, ' ')} `;
+
+/** Which of these subjects a title speaks of ("Klausur Mathe LK", "ET FIA24 Müller"), the longest name first. Empty for none. */
+export function subjectIn(text: string, subjects: readonly SubjectInfo[]): string {
+  const whole = wordsOf(text);
+  const plain = text.split(/[^\p{L}\p{N}]+/u);
+  let best = { name: '', length: 0 };
+  for (const s of subjects) {
+    const names = [s.name, ...(SAME.find((group) => tidy(group[0]!) === s.key) ?? [])];
+    for (const n of names) {
+      // Short forms only count as they are written: "M" and "ET", not the "m" or "et" in a sentence.
+      const hit = n.trim().length <= 3 ? plain.includes(n.trim()) : whole.includes(wordsOf(n));
+      if (hit && n.length > best.length) best = { name: s.name, length: n.length };
+    }
+  }
+  return best.name;
+}
+
 export interface SubjectInfo {
   key: string;
   name: string;

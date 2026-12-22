@@ -1,0 +1,21 @@
+<script lang="ts">
+  // Home: the latest from school. Only what is new, so an old letter doesn't sit here for weeks.
+  import { dayKey } from '../../core/activity.ts';
+  import { dayAfter } from '../../core/homework.ts';
+  import { schoolNews } from '../../core/schoolStore.svelte.ts';
+  import { today as clock } from '../../core/today.svelte.ts';
+  import News from './News.svelte';
+  import { t } from '../../i18n/i18n.ts';
+
+  const SHOWN = 3;
+  const today = $derived(dayKey(new Date(clock.now)));
+  const news = $derived(schoolNews().filter((n) => n.day >= dayAfter(today, n.unread ? -14 : -3)));
+</script>
+
+{#if news.length > 0}
+  <section class="cf-coming" aria-labelledby="home-news">
+    <h2 id="home-news">{t('news.title')}</h2>
+    <News news={news.slice(0, SHOWN)} />
+    <p class="cf-small"><a href="#/school">{news.length > SHOWN ? t('homework.more', { n: news.length - SHOWN }) : t('news.all')}</a></p>
+  </section>
+{/if}

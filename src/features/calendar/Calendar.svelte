@@ -12,9 +12,11 @@
   import { dayMinutes } from '../../core/studyPlan.ts';
   import { loadTimetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
-  import { dayInfo, dayLabel, duration, isEmpty, lines, longDay, monthName, plannedName, shortDate, shortWeekday, type DayInfo } from '../../ui/calendar/day.ts';
+  import { dayInfo, dayLabel, duration, lines, longDay, monthName, plannedName, shortDate, shortWeekday, type DayInfo } from '../../ui/calendar/day.ts';
   import { timedDay } from '../../ui/calendar/times.ts';
-  import DayLines from '../../ui/calendar/DayLines.svelte';
+  import { holidayOn } from '../../core/schoolStore.svelte.ts';
+  import WeekGrid from '../../ui/school/WeekGrid.svelte';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import DayMarks from '../../ui/calendar/DayMarks.svelte';
   import { dayName } from '../../ui/homework/days.ts';
   import { allPlans, taskName, whenText, type Planned } from '../../ui/homework/plan.ts';
@@ -132,7 +134,12 @@
     const all = [...taskLines(homework.tasks, today, (x) => [x.kind === 'test' ? t('homework.kind.test') : '', x.subject, x.text].filter(Boolean).join(': ')), ...eventLines(calendar.events, today), ...studyLines(studyBlocks())];
     return all.length > 0 ? icsFile(all) : null;
   });
-  const chips = (d: DayInfo) => lines(d).filter((l) => l.kind !== 'school' && l.kind !== 'study');
+  /** Holidays are named on their first day and on Mondays, not on every one. */
+  const chips = (d: DayInfo) => {
+    const holiday = holidayOn(d.day);
+    const named = !holiday || holiday.day === d.day || new Date(`${d.day}T12:00:00`).getDay() === 1;
+    return lines(d).filter((l) => l.kind !== 'school' && l.kind !== 'study' && (named || !l.key.endsWith(holiday!.id)));
+  };
 </script>
 
 <section class="stack cf-homework cf-calendar">
@@ -175,13 +182,14 @@
               class:today={d.day === today}
               class:test={d.tests.length + d.exams.length > 0}
               class:free={d.free}
+              class:holiday={!!holidayOn(d.day)}
               aria-pressed={d.day === picked}
               aria-current={d.day === today ? 'date' : undefined}
               aria-label={dayLabel(d, today)}
               tabindex={d.day === tabDay ? 0 : -1}
               onclick={() => pick(d.day)}
             >
-              <span class="cf-cal-number">{Number(d.day.slice(8))}</span>
+              <span class="cf-cal-top"><span class="cf-cal-number">{Number(d.day.slice(8))}</span><span class="cf-strip-lessons">{#each d.school.filter((l) => l.state !== 'cancelled').slice(0, 6) as l, i (i)}<span style={subjectColor(l.subject)}></span>{/each}</span></span>
               <span class="cf-cal-chips">
                 {#each list.slice(0, list.length > 3 ? 2 : 3) as line (line.kind + line.key)}<span class={line.kind} class:done={line.done}>{line.text}</span>{/each}
                 {#if list.length > 3}<span>{t('homework.more', { n: list.length - 2 })}</span>{/if}
@@ -198,14 +206,7 @@
           <span><span class="cf-cal-load" aria-hidden="true"><span style:width="100%"></span></span>{t('calendar.learning')}</span>
         </p>
       {:else}
-        <ol class="cf-cal-week">
-          {#each grid as d (d.day)}
-            <li class:picked={d.day === picked} class:today={d.day === today} class:past={d.day < today}>
-              <button type="button" data-day={d.day} aria-pressed={d.day === picked} aria-label={longDay(d.day)} onclick={() => pick(d.day)}><span class="cf-cal-weekday">{shortWeekday(d.day)}</span><span class="cf-cal-number">{Number(d.day.slice(8))}</span></button>
-              {#if isEmpty(d)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}<DayLines info={d} />{/if}
-            </li>
-          {/each}
-        </ol>
+        <WeekGrid days={grid} {today} {picked} onDay={pick} />
       {/if}
     </div>
 

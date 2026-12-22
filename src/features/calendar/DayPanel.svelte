@@ -13,6 +13,7 @@
   import { timedEvents } from '../../ui/calendar/times.ts';
   import { isFetched } from '../../core/schoolStore.svelte.ts';
   import { loadSubjectNotes, subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
+  import Lessons from '../../ui/school/Lessons.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -59,7 +60,7 @@
 {#if info.day >= today}
   <DayTimes {info} {today} {onEvent} />
 {:else if info.school.length > 0}
-  <ul>{#each info.school as l, k (k)}<li>{@render row(`${l.start}–${l.end}`, l.subject, l.room ? t('timetable.inRoom', { room: l.room }) : '')}</li>{/each}</ul>
+  <Lessons lessons={info.school} />
 {/if}
 
 {#if info.homework.length > 0}

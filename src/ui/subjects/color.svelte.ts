@@ -1,0 +1,44 @@
+// Each subject has its own colour, the same one on Home, in the calendar and on its page. The theme
+// mixes it into its own paper (styles/school.css), so it fits in light and dark.
+
+import { subjectKey } from '../../core/subjects.ts';
+import { school } from '../../core/schoolStore.svelte.ts';
+import { allSubjects } from './list.ts';
+
+const HUES = [255, 145, 35, 325, 90, 200, 10, 120, 290, 62, 175, 345];
+
+const slot = (key: string): number => {
+  let h = 7;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % HUES.length;
+};
+
+const hues = $derived.by(() => {
+  const out = new Map<string, number>();
+  const taken = new Set<number>();
+  for (const { key } of [...allSubjects()].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    let i = slot(key);
+    // Two subjects share a colour only when there are more of them than colours.
+    if (taken.size < HUES.length) while (taken.has(i)) i = (i + 1) % HUES.length;
+    taken.add(i);
+    out.set(key, HUES[i]!);
+  }
+  return out;
+});
+
+export const subjectColor = (name: string): string => {
+  const key = subjectKey(name);
+  return `--subject: ${hues.get(key) ?? HUES[slot(key)]!}`;
+};
+
+const shorts = $derived(new Map(Object.values(school.state).flatMap((s) => s.data.lessons).flatMap((l) => (l.short ? [[subjectKey(l.subject), l.short] as const] : []))));
+
+/** What fits into a narrow column: the school's short form, or one made from the name. */
+export function shortSubject(name: string, short?: string): string {
+  const known = short || shorts.get(subjectKey(name));
+  if (known) return known;
+  if (name.length <= 6) return name;
+  const words = name.split(/[\s/-]+/).filter(Boolean);
+  if (words.length > 1) return words.map((w) => (/^\d+$/.test(w) ? w : w[0]!.toLocaleUpperCase())).join('').slice(0, 5);
+  return `${name.slice(0, 4)}.`;
+}

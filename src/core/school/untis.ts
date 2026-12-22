@@ -3,7 +3,7 @@
 // The phone app never sends the password again after the first time. It keeps a key and makes a
 // six-digit code from it that is good for half a minute, so that code is all the relay sees.
 
-import type { SchoolData, SchoolLesson, SchoolTask } from './types.ts';
+import type { SchoolAbsence, SchoolEvent, SchoolLesson, SchoolNews, SchoolTask } from './types.ts';
 import { plain } from './text.ts';
 
 export interface UntisLogin {
@@ -81,13 +81,16 @@ export function untisTime(v: unknown): string {
   return Number.isInteger(n) && n >= 0 && n < 2400 && n % 100 < 60 ? `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(n % 100).padStart(2, '0')}` : '';
 }
 
+/** "2026-12-23", "2026-12-23T00:00" or 20261223 */
+const anyDay = (v: unknown): string => /^\d{4}-\d{2}-\d{2}/.exec(str(v))?.[0] ?? untisDay(v);
+
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 
 /** Single periods of the same lesson become one, over the short break between them too. */
 export function joinLessons(lessons: SchoolLesson[]): SchoolLesson[] {
   const out: SchoolLesson[] = [];
   for (const l of [...lessons].sort((a, b) => (a.day + a.start).localeCompare(b.day + b.start))) {
-    const last = out.findLast((x) => x.day === l.day && x.subject === l.subject && x.room === l.room && x.state === l.state && (x.note ?? '') === (l.note ?? ''));
+    const last = out.findLast((x) => x.day === l.day && x.subject === l.subject && x.room === l.room && x.teacher === l.teacher && x.state === l.state && (x.note ?? '') === (l.note ?? ''));
     const gap = last ? minutes(l.start) - minutes(last.end) : -1;
     const between = last && out.some((x) => x !== last && x.day === l.day && x.start >= last.end && x.start < l.start);
     if (last && gap >= 0 && gap <= 10 && !between) last.end = l.end;
@@ -97,13 +100,14 @@ export function joinLessons(lessons: SchoolLesson[]): SchoolLesson[] {
 }
 
 /** The week as the web page asks for it: /api/public/timetable/weekly/data. Null when it is something else. */
-export function readWeek(raw: unknown, personId: number): SchoolLesson[] | null {
+export function readWeek(raw: unknown, personId: number, teachers: ReadonlyMap<string, string> = new Map()): SchoolLesson[] | null {
   const data = obj(obj(obj(obj(raw).data).result).data);
   const periods = obj(data.elementPeriods)[String(personId)];
-  if (!Array.isArray(periods)) return null;
+  // A week without lessons has no list for the person.
+  if (!Array.isArray(periods)) return data.elementPeriods && typeof data.elementPeriods === 'object' ? [] : null;
   const named = new Map(list(data.elements).map((e) => [`${e.type}:${e.id}`, e]));
-  const names = (period: Obj, type: number) =>
-    list(period.elements).filter((e) => e.type === type).map((e) => named.get(`${type}:${e.id}`)).flatMap((e) => (e ? [str(e.longName) || str(e.name)] : [])).filter(Boolean);
+  const names = (period: Obj, type: number, better: ReadonlyMap<string, string> = new Map()) =>
+    list(period.elements).filter((e) => e.type === type).map((e) => named.get(`${type}:${e.id}`)).flatMap((e) => (e ? [better.get(String(e.id)) || str(e.longName) || str(e.name)] : [])).filter(Boolean);
   return list(periods).flatMap((p): SchoolLesson[] => {
     const [day, start, end] = [untisDay(p.date), untisTime(p.startTime), untisTime(p.endTime)];
     const subject = names(p, 3).join(', ') || plain(p.lessonText, 60) || plain(p.periodText, 60);
@@ -111,8 +115,10 @@ export function readWeek(raw: unknown, personId: number): SchoolLesson[] | null 
     const is = obj(p.is);
     const cancelled = is.cancelled === true || p.cellState === 'CANCEL';
     const changed = !cancelled && (is.substitution === true || is.roomSubstitution === true || is.shift === true || is.additional === true);
-    const note = [plain(p.substText, 120), plain(p.periodText, 120)].filter((x) => x && x !== subject).join('. ');
-    return [{ day, start, end, subject, room: list(p.elements).filter((e) => e.type === 4).map((e) => str(named.get(`4:${e.id}`)?.name)).filter(Boolean).join(', '), ...(cancelled ? { state: 'cancelled' as const } : changed ? { state: 'changed' as const } : {}), ...(note ? { note } : {}) }];
+    const teacher = names(p, 2, teachers).join(', ');
+    const short = list(p.elements).filter((e) => e.type === 3).map((e) => str(named.get(`3:${e.id}`)?.name)).filter(Boolean).join(', ');
+    const note = [plain(p.substText, 120), plain(p.periodText, 120), plain(p.periodInfo, 200)].filter((x, i, all) => x && x !== subject && all.indexOf(x) === i).join('. ');
+    return [{ day, start, end, subject, ...(short && short !== subject ? { short } : {}), ...(teacher ? { teacher } : {}), room: list(p.elements).filter((e) => e.type === 4).map((e) => str(named.get(`4:${e.id}`)?.name)).filter(Boolean).join(', '), ...(cancelled ? { state: 'cancelled' as const } : changed ? { state: 'changed' as const } : {}), ...(note ? { note } : {}) }];
   });
 }
 
@@ -123,8 +129,9 @@ export function readRpcLessons(raw: unknown): SchoolLesson[] {
     const names = (key: string, long: boolean) => list(p[key]).map((x) => (long ? str(x.longname) : '') || str(x.name)).filter(Boolean).join(', ');
     const subject = names('su', true) || plain(p.lstext, 60);
     if (!day || !start || !end || end <= start || !subject) return [];
-    const note = plain(p.substText, 120);
-    return [{ day, start, end, subject, room: names('ro', false), ...(p.code === 'cancelled' ? { state: 'cancelled' as const } : p.code === 'irregular' ? { state: 'changed' as const } : {}), ...(note ? { note } : {}) }];
+    const note = [plain(p.substText, 120), plain(p.info, 200)].filter(Boolean).join('. ');
+    const teacher = names('te', true);
+    return [{ day, start, end, subject, ...(teacher ? { teacher } : {}), room: names('ro', false), ...(p.code === 'cancelled' ? { state: 'cancelled' as const } : p.code === 'irregular' ? { state: 'changed' as const } : {}), ...(note ? { note } : {}) }];
   });
 }
 
@@ -147,8 +154,11 @@ export function readExams(raw: unknown): SchoolTask[] {
     const due = untisDay(e.examDate);
     const subject = str(e.subject);
     const text = [...new Set([plain(e.name, 120), plain(e.text)])].filter((x) => x && x !== subject).join('. ');
+    const [start, end] = [untisTime(e.startTime), untisTime(e.endTime)];
+    const words = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean).join(', ') : '');
+    const detail = [start && end ? `${start}–${end}` : '', words(e.rooms), words(e.teachers)].filter(Boolean).join(', ');
     // Older servers leave the id out.
-    return due && (subject || text) ? [{ id: `untis-e${e.id || `${e.examDate}-${e.startTime}-${subject}`}`, kind: 'test', subject, text, due, ...(str(e.grade) ? { mark: str(e.grade) } : {}) }] : [];
+    return due && (subject || text) ? [{ id: `untis-e${e.id || `${e.examDate}-${e.startTime}-${subject}`}`, kind: 'test', subject, text, due, ...(detail ? { detail } : {}), ...(str(e.grade) ? { mark: str(e.grade) } : {}) }] : [];
   });
 }
 
@@ -156,4 +166,51 @@ export function readSchools(raw: unknown): UntisSchool[] {
   return list(obj(obj(raw).result).schools).flatMap((s): UntisSchool[] => (isUntisServer(s.server) && str(s.loginName) ? [{ server: s.server, school: str(s.loginName), name: str(s.displayName) || str(s.loginName), address: str(s.address) }] : []));
 }
 
-export const untisData = (lessons: SchoolLesson[], tasks: SchoolTask[]): SchoolData => ({ lessons: joinLessons(lessons), tasks, events: [] });
+/** What the sign-in itself brings along: holidays, and teachers by their full names. */
+export function readMaster(raw: unknown): { holidays: SchoolEvent[]; teachers: Map<string, string> } {
+  const master = obj(obj(obj(raw).result).masterData);
+  return {
+    holidays: readHolidays(master.holidays),
+    teachers: new Map(list(master.teachers).flatMap((t) => (str(t.lastName) ? [[String(t.id), str(t.lastName)] as const] : [])))
+  };
+}
+
+export function readHolidays(raw: unknown): SchoolEvent[] {
+  return list(raw).flatMap((h): SchoolEvent[] => {
+    const [day, end] = [anyDay(h.startDate), anyDay(h.endDate)];
+    const title = str(h.longName) || str(h.name);
+    return day && title ? [{ id: `untis-f${h.id ?? day}`, title, day, ...(end > day ? { end } : {}), free: true }] : [];
+  });
+}
+
+/** /api/public/news/newsWidgetData: what the school shows on that day. */
+export function readDayNews(raw: unknown, day: string): SchoolNews[] | null {
+  const data = obj(obj(raw).data);
+  if (!Array.isArray(data.messagesOfDay)) return null;
+  return list(data.messagesOfDay).flatMap((m): SchoolNews[] => {
+    const [title, text] = [plain(m.subject, 160), plain(m.text, 1500)];
+    return title || text ? [{ id: `untis-n${m.id ?? `${day}-${title}`}`, kind: 'news', title: title || text.slice(0, 80), text: title ? text : '', day }] : [];
+  });
+}
+
+/** /api/rest/view/v1/messages */
+export function readMessages(raw: unknown): SchoolNews[] | null {
+  const messages = obj(raw).incomingMessages;
+  if (!Array.isArray(messages)) return null;
+  return list(messages).flatMap((m): SchoolNews[] => {
+    const day = anyDay(m.sentDateTime);
+    const title = plain(m.subject, 160);
+    const from = str(obj(m.sender).displayName);
+    return day && title ? [{ id: `untis-m${m.id}`, kind: 'message', title, text: plain(m.contentPreview, 600), day, ...(from ? { from } : {}), ...(m.isMessageRead === false ? { unread: true } : {}) }] : [];
+  });
+}
+
+/** /api/classreg/absences/students */
+export function readAbsences(raw: unknown): SchoolAbsence[] | null {
+  const absences = obj(obj(raw).data).absences;
+  if (!Array.isArray(absences)) return null;
+  return list(absences).flatMap((a): SchoolAbsence[] => {
+    const [day, end] = [untisDay(a.startDate), untisDay(a.endDate)];
+    return day ? [{ id: `untis-a${a.id}`, day, ...(end > day ? { end } : {}), start: untisTime(a.startTime), endTime: untisTime(a.endTime), reason: [plain(a.reason, 80), plain(a.text, 200)].filter(Boolean).join('. '), excused: a.isExcused === true }] : [];
+  });
+}

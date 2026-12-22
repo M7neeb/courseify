@@ -26,6 +26,8 @@
   import ComingUp from '../../ui/homework/ComingUp.svelte';
   import HomeCalendar from '../../ui/calendar/HomeCalendar.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
+  import NewsAhead from '../../ui/school/NewsAhead.svelte';
+  import TestsAhead from '../../ui/school/TestsAhead.svelte';
   import StudyToday from '../../ui/homework/StudyToday.svelte';
   import LearnerNav from '../../ui/LearnerNav.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
@@ -293,10 +295,16 @@
     {#if !shows(layout, 'streakBar')}
       <p class="cf-simple-greeting">{t(greeting.key, greeting.vars)}{#if stats.streak > 0}<span class="cf-simple-streak"><NavIcon name="flame" size={18} />{t('home.simpleStreak', { n: stats.streak })}</span>{/if}</p>
     {/if}
-    <HomeCalendar />
-    <Awaiting limit={2} />
+    <div class="cf-home-board">
+      <HomeCalendar />
+      <div class="cf-home-side">
+        <Awaiting limit={2} />
+        <TestsAhead />
+        <ComingUp />
+        <NewsAhead />
+      </div>
+    </div>
     <StudyToday />
-    <ComingUp />
     <div class="cf-section-head">
       <h1>{t('home.myCourses')}</h1>
       {#if courses.length > 0}

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readIcs } from './ics.ts';
 import { readExercises, readIservCalendar } from './iserv.ts';
-import { moodleFetch, moodleSite, moodleToken, readMoodle } from './moodle.ts';
+import { moodleFetch, moodleSite, moodleToken, readContents, readGrades, readMoodle } from './moodle.ts';
+import { pageShape, shapeOf } from './parts.ts';
 import { plain, soundsLikeTest } from './text.ts';
 import { SchoolError } from './types.ts';
 import { joinLessons, oneTimeCode, readExams, readHomework, readRpcLessons, readUntisCode, readWeek } from './untis.ts';
@@ -38,9 +39,9 @@ const week = {
 
 test('an Untis week: names, rooms, cancelled and changed lessons, double periods joined', () => {
   assert.deepEqual(joinLessons(readWeek(week, 42)!), [
-    { day: '2026-12-22', start: '07:30', end: '09:00', subject: 'Mathematik', room: 'B12' },
-    { day: '2026-12-22', start: '09:20', end: '10:05', subject: 'Englisch', room: '', state: 'cancelled', note: 'Frau K. ist krank' },
-    { day: '2026-12-22', start: '10:05', end: '10:50', subject: 'Mathematik', room: '', state: 'changed' }
+    { day: '2026-12-22', start: '07:30', end: '09:00', subject: 'Mathematik', short: 'M', room: 'B12' },
+    { day: '2026-12-22', start: '09:20', end: '10:05', subject: 'Englisch', short: 'E', room: '', state: 'cancelled', note: 'Frau K. ist krank' },
+    { day: '2026-12-22', start: '10:05', end: '10:50', subject: 'Mathematik', short: 'M', room: '', state: 'changed' }
   ]);
   assert.equal(readWeek({ data: { error: 'no right' } }, 42), null);
   assert.deepEqual(readRpcLessons({ result: [{ date: 20261222, startTime: 730, endTime: 815, su: [{ name: 'M', longname: 'Mathematik' }], ro: [{ name: 'B12' }], code: 'cancelled' }] }), [{ day: '2026-12-22', start: '07:30', end: '08:15', subject: 'Mathematik', room: 'B12', state: 'cancelled' }]);
@@ -75,12 +76,13 @@ test('the IServ calendar feed and the table of exercises', () => {
     { id: 'iserv-a-2027-01-11', title: 'Projektwoche', day: '2027-01-11', end: '2027-01-15' },
     { id: 'iserv-b-2027-01-12', title: 'Elternabend', day: '2027-01-12', start: '19:00', endTime: '20:30', note: 'Aula' }
   ]);
-  assert.deepEqual(tasks, [{ id: 'iserv-c-2027-01-13', kind: 'test', subject: '', text: 'Klausur Mathe', due: '2027-01-13' }]);
+  assert.deepEqual(tasks, [{ id: 'iserv-c-2027-01-13', kind: 'test', subject: '', text: 'Klausur Mathe', due: '2027-01-13', detail: '08:00–09:30' }]);
   const html = `<table id="crud-table"><thead><tr><th>Aufgabe</th></tr></thead><tbody>
     <tr><td><a href="https://s.de/iserv/exercise/show/17">Gedicht &amp; Analyse</a></td><td>04.01.2027</td><td><span data-date="2027-01-08T18:00:00+01:00">in 2 Wochen</span></td><td>(keine)</td></tr>
     <tr><td><a href="/iserv/exercise/show/18">Seite 5</a></td><td>04.01.2027</td><td>9.1.2027 18:00</td></tr></tbody></table>`;
-  assert.deepEqual(readExercises(html).map((x) => [x.id, x.text, x.due]), [['iserv-x17', 'Gedicht & Analyse', '2027-01-08'], ['iserv-x18', 'Seite 5', '2027-01-09']]);
-  assert.deepEqual(readExercises('<p>nothing</p>'), []);
+  assert.deepEqual(readExercises(html)!.map((x) => [x.id, x.text, x.due]), [['iserv-x17', 'Gedicht & Analyse', '2027-01-08'], ['iserv-x18', 'Seite 5', '2027-01-09']]);
+  assert.deepEqual(readExercises('<p>Es sind keine Aufgaben vorhanden</p>'), []);
+  assert.equal(readExercises('<p>something else</p>'), null);
 });
 
 test('Moodle: the address as typed, deadlines, dates and tests', () => {
@@ -138,4 +140,28 @@ test('plain text out of HTML, and what sounds like a test', () => {
   assert.equal(plain('<p>F&uuml;r <b>Dich</b> &#38; mich<script>alert(1)</script></p>'), 'Für Dich & mich');
   for (const yes of ['Klausur Mathe', 'Vokabeltest', 'Test 3', 'KA Deutsch', 'Abschlussprüfung', 'Exam 1']) assert.ok(soundsLikeTest(yes), yes);
   for (const no of ['Hausarbeit abgeben', 'Kasse', 'Testament lesen', 'Example sheet', 'Latest news']) assert.ok(!soundsLikeTest(no), no);
+});
+
+test('Moodle rooms: files, links and tasks by section, what is hidden stays out, marks beside what they are for', () => {
+  const raw = [{ name: 'Woche 1', modules: [
+    { id: 1, instance: 11, name: 'Skript', modname: 'resource', url: 'https://m.de/mod/resource/view.php?id=1' },
+    { id: 2, name: 'Abgabe', modname: 'assign', url: 'https://m.de/mod/assign/view.php?id=2', completiondata: { state: 1 } },
+    { id: 3, instance: 33, name: 'Ankündigungen', modname: 'forum', url: 'https://m.de/mod/forum/view.php?id=3' },
+    { id: 4, name: 'Geheim', modname: 'page', url: 'https://m.de/mod/page/view.php?id=4', uservisible: false },
+    { id: 5, name: 'Nur Text', modname: 'label' }
+  ] }];
+  const { items, news } = readContents(raw)!;
+  assert.deepEqual(items.map((x) => [x.name, x.kind, x.section, !!x.done]), [['Skript', 'file', 'Woche 1', false], ['Abgabe', 'task', 'Woche 1', true], ['Ankündigungen', 'page', 'Woche 1', false]]);
+  assert.deepEqual(news, [33]);
+  assert.equal(readContents({ errorcode: 'x' }), null);
+  const g = readGrades({ usergrades: [{ gradeitems: [{ cmid: 2, itemtype: 'mod', gradeformatted: '17.00', grademax: 20 }, { itemtype: 'course', gradeformatted: 'Sehr gut', grademax: 100 }, { cmid: 9, itemtype: 'mod', gradeformatted: '-', grademax: 5 }] }] });
+  assert.deepEqual([g.course, [...g.by]], ['Sehr gut', [[2, '17 / 20']]]);
+});
+
+test('the form of an unknown answer is told without anything that stands in it', () => {
+  const secret = { name: 'Max', '4711': { mail: 'max@schule.de' }, marks: [{ value: 1.3 }], none: null };
+  const shape = shapeOf(secret);
+  assert.equal(shape, '{#:{mail:string},name:string,marks:[{value:number}],none:null}');
+  const page = pageShape('<main id="content" class="page-content"><table class="table my-table"><tr><th>Aufgabe</th><th>max@schule.de</th></tr><tr><td>Geheim</td></tr></table></main>');
+  assert.equal(page, 'main#content.page-content table.table.my-table th: Aufgabe');
 });

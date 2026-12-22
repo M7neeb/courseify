@@ -4,7 +4,8 @@ import { analyzeImport } from '../import.ts';
 import { readTasks } from '../homework.ts';
 import { USERDATA_SCHEMA_VERSION } from '../types.ts';
 import { fetchSchool, findSchools, untisKey, type SchoolLogin } from './connect.ts';
-import { lessonsAt, readData, takeMarks, takeTasks } from './merge.ts';
+import { lessonsAt, readData, readPrivate, takeMarks, takeTasks } from './merge.ts';
+import { readShared } from './share.ts';
 import { SchoolError, type SchoolTask } from './types.ts';
 
 const TODAY = '2026-12-22';
@@ -94,4 +95,22 @@ test('when the school does not answer, the server is asked once more', async () 
   const wrong = answers([[401, '{"error":"login"}']]);
   await assert.rejects(findSchools('abc', wrong.go), { code: 'login' });
   assert.equal(wrong.calls(), 1);
+});
+
+test('a task from Moodle or IServ finds its subject, and a test told by two apps is there once', () => {
+  const subjects = [{ key: 'mathematik', name: 'Mathematik' }, { key: 'elektrotechnik', name: 'Elektrotechnik' }];
+  const take = (tasks: ReturnType<typeof takeTasks>, incoming: SchoolTask[], app: 'untis' | 'moodle' | 'iserv') => takeTasks(tasks, incoming, [], app, {}, TODAY, now, subjects);
+  const fromUntis = take([], [hw('u1', { kind: 'test', subject: 'Mathematik', text: 'Klausur 1', due: '2027-01-10' })], 'untis');
+  const all = take(take(fromUntis, [hw('i1', { kind: 'test', subject: '', text: 'Klausur Mathe', due: '2027-01-10' }), hw('i2', { subject: '', text: 'Elektrotechnik Blatt 3' })], 'iserv'), [hw('m1', { subject: 'Mathe LK FIA24', detail: 'Two pages', link: 'https://m.de/1' })], 'moodle');
+  assert.deepEqual(all.map((x) => [x.id, x.subject]), [['u1', 'Mathematik'], ['i2', 'Elektrotechnik'], ['m1', 'Mathematik']]);
+  assert.deepEqual([all[2]!.detail, all[2]!.link], ['Two pages', 'https://m.de/1']);
+});
+
+test('letters and absences stay on the device, the rest may travel', () => {
+  const data = { lessons: [], tasks: [], events: [], courses: [{ id: 'c', name: 'ET', link: 'https://m.de', items: [{ name: 'Skript', kind: 'file' as const, link: 'https://m.de/1' }, null as never] }], news: [{ id: 'n', kind: 'message' as const, title: 'Hi', text: '', day: TODAY }], absences: [], parts: [{ part: 'mail', state: 'ok' as const, n: 1 }] };
+  assert.deepEqual(Object.keys(readData(data)!), ['lessons', 'tasks', 'events', 'courses']);
+  assert.equal(readData(data)!.courses![0]!.items.length, 1);
+  assert.equal(readPrivate(data).news!.length, 1);
+  assert.deepEqual(readPrivate(null), { news: [], absences: [], parts: [] });
+  assert.ok(!JSON.stringify(readShared({ a: { at: TODAY, data } })).includes('news'));
 });

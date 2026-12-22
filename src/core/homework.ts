@@ -156,7 +156,7 @@ export function readTasks(raw: unknown): Task[] {
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     const study = kind === 'test' ? readStudy(item.study) : undefined;
     const from = SCHOOL_APPS.find((a) => a === item.from);
-    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
+    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail } : {}), ...(typeof item.link === 'string' && /^https:\/\//.test(item.link) ? { link: item.link } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }

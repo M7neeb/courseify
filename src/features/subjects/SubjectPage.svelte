@@ -7,7 +7,7 @@
   import { changeMarks, grades } from '../../core/gradesStore.svelte.ts';
   import { readiness } from '../../core/goals.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
-  import { subjectKey } from '../../core/subjects.ts';
+  import { subjectIn, subjectKey } from '../../core/subjects.ts';
   import { collectNotes } from '../../core/notes.ts';
   import { app, displayTitle, navigate, showToast } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -18,6 +18,9 @@
   import { dayName } from '../../ui/homework/days.ts';
   import { taskName } from '../../ui/homework/plan.ts';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
+  import { school, schoolCourses } from '../../core/schoolStore.svelte.ts';
+  import Rooms from '../../ui/school/Rooms.svelte';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { aboutSubject } from './about.ts';
@@ -33,6 +36,9 @@
   const ready = $derived(s?.course ? readiness(s.course, app.progress[s.course.id], app.mastery[s.course.id], now) : 0);
   void loadOwnCards().catch(() => {});
   const decks = $derived([...new Set(own.cards.map((c) => c.deck))].filter((d) => subjectKey(d) === subjectId));
+  // A room belongs to the subject its name speaks of.
+  const rooms = $derived(info ? schoolCourses().filter((c) => subjectIn(c.name, allSubjects()) === info.name) : []);
+  const teachers = $derived([...new Set(Object.values(school.state).flatMap((x) => x.data.lessons).filter((l) => l.teacher && l.state !== 'changed' && subjectKey(l.subject) === subjectId).map((l) => l.teacher!))].slice(0, 3));
   const studied = $derived(focusBySubject(lastDays(today, 7).map((d) => app.activity[d])).find((x) => x.key === subjectId)?.minutes ?? 0);
   let adding = $state(false);
 
@@ -61,9 +67,10 @@
 <section class="stack cf-homework cf-grades cf-subject">
   <p class="cf-testplan-back"><a href="#/subjects">{t('subjects.all')}</a></p>
   {#if s}
-    <div class="page-head">
+    <div class="page-head cf-subject-head" style={subjectColor(s.name)}>
       <div class="page-title-group">
         <h1>{s.name}</h1>
+        {#if teachers.length > 0}<p class="muted page-intro">{teachers.join(', ')}</p>{/if}
         {#if s.next}<p class="muted page-intro">{t('subjects.next', { day: dayName(s.next.day, today), time: s.next.start })}{#if s.next.room}, {t('timetable.inRoom', { room: s.next.room })}{/if}</p>{/if}
       </div>
     </div>
@@ -95,6 +102,13 @@
     {/if}
 
     <SubjectNotes subject={s.key} name={s.name} />
+
+    {#if rooms.length > 0}
+      <section class="cf-homework-day cf-wide" aria-labelledby="subject-rooms">
+        <h2 id="subject-rooms">{t('rooms.title')}</h2>
+        <Rooms {rooms} open={rooms.length === 1} />
+      </section>
+    {/if}
 
     <section class="cf-homework-day" aria-labelledby="subject-time">
       <h2 id="subject-time">{t('subjects.time')}</h2>

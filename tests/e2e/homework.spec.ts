@@ -65,7 +65,8 @@ test('a finished test leads to its mark, with subject, topic and day filled in',
   await page.goto('./#/homework');
   await add(page, 'Circuits', 'Physics', '2026-12-16', 'Test');
   await page.goto('./#/home');
-  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('Test, Physics, Wed 16 Dec');
+  await expect(page.getByTestId('test-ahead')).toHaveText(/2\s*days\s*Physics\s*Circuits, Wed 16 Dec/);
+  await page.goto('./#/homework');
   await page.getByRole('checkbox', { name: /Circuits/ }).click();
   await page.getByRole('button', { name: 'Enter mark' }).click();
   await expect(page.getByRole('combobox', { name: 'Subject' })).toHaveValue('Physics');

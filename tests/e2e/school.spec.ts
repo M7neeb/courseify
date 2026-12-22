@@ -20,14 +20,18 @@ async function untis(page: Page) {
     state.sent.push(body);
     if (url.hostname === 'schoolsearch.webuntis.com') return json({ result: { schools: [{ server: 'erato.webuntis.com', loginName: 'bk-nord', displayName: 'Berufskolleg Nord', address: 'Köln' }] } });
     if (body.includes('getAppSharedSecret')) return json(body.includes('"password":"right"') ? { result: 'GEZDGNBVGY3TQOJQ' } : { error: { code: -8504 } });
-    if (body.includes('getUserData2017')) return state.refused ? json({ error: { code: -8504 } }) : json({ result: { userData: { elemType: 'STUDENT', elemId: 42 } } }, { 'Set-Cookie': 'JSESSIONID=1' });
+    if (body.includes('getUserData2017')) return state.refused ? json({ error: { code: -8504 } }) : json({ result: { userData: { elemType: 'STUDENT', elemId: 42 }, masterData: { holidays: [{ id: 1, longName: 'Winter holidays', startDate: '2026-12-24', endDate: '2027-01-03' }], teachers: [{ id: 9, lastName: 'Miller' }] } } }, { 'Set-Cookie': 'JSESSIONID=1' });
     if (url.pathname.endsWith('/weekly/data')) {
       const date = Number(url.searchParams.get('date')!.replace(/-/g, ''));
-      const period = (startTime: number, endTime: number, id: number, more = {}) => ({ date, startTime, endTime, elements: [{ type: 3, id }], ...more });
-      return json({ data: { result: { data: { elements: [{ type: 3, id: 1, longName: 'Maths' }, { type: 3, id: 2, longName: 'Physics' }, { type: 3, id: 3, longName: 'Sport' }], elementPeriods: { 42: [period(730, 900, 1), period(920, 1430, 2), period(1440, 1610, 3, { cellState: 'CANCEL' })] } } } } });
+      const period = (startTime: number, endTime: number, id: number, more = {}) => ({ date, startTime, endTime, elements: [{ type: 3, id }, { type: 2, id: 9 }], ...more });
+      return json({ data: { result: { data: { elements: [{ type: 3, id: 1, longName: 'Maths' }, { type: 3, id: 2, longName: 'Physics' }, { type: 3, id: 3, longName: 'Sport' }, { type: 2, id: 9, name: 'MIL' }], elementPeriods: { 42: [period(730, 900, 1), period(920, 1430, 2), period(1440, 1610, 3, { cellState: 'CANCEL' })] } } } } });
     }
     if (url.pathname.endsWith('/homeworks/lessons')) return json({ data: { homeworks: [{ id: 5, lessonId: 1, dueDate: 20261223, text: 'Page 43' }], lessons: [{ id: 1, subject: 'Maths (M)' }] } });
     if (url.pathname.endsWith('/exams')) return json({ data: { exams: [{ id: 3, examDate: state.exam, startTime: 800, subject: 'Physics', name: '' }] } });
+    if (url.pathname.endsWith('/newsWidgetData')) return json({ data: { messagesOfDay: [{ id: 8, subject: 'Canteen closed', text: 'No warm food <b>on Friday</b>.' }] } });
+    if (url.pathname.endsWith('/token/new')) return new Response('aa.bb.cc');
+    if (url.pathname.endsWith('/v1/messages')) return json({ incomingMessages: [{ id: 4, subject: 'Bring your folder', contentPreview: 'By Thursday, please.', sentDateTime: '2026-12-21T10:00:00', isMessageRead: false, sender: { displayName: 'Miller' } }] });
+    if (url.pathname.endsWith('/absences/students')) return json({ data: { absences: [{ id: 1, startDate: 20261110, endDate: 20261110, startTime: 730, endTime: 1430, reason: 'Ill', isExcused: true }, { id: 2, startDate: 20261202, endDate: 20261202, startTime: 730, endTime: 900, reason: '', isExcused: false }] } });
     return json({});
   }) as unknown as typeof fetch;
   await page.route(`${RELAY}/**`, async (route) => {
@@ -58,7 +62,24 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await page.getByLabel('Password').fill('right');
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(page.getByTestId('school-app')).toContainText('Berufskolleg Nord');
-  await expect(page.getByTestId('school-app')).toContainText('homework and tests: 2');
+  const parts = page.getByTestId('school-parts');
+  for (const part of ['Homework 1', 'Tests 1', 'Holidays 1', 'Absences 2', 'News 1', 'Messages 1']) await expect(parts).toContainText(part);
+
+  // Everything else the school app has: letters, absences, and what is on right now.
+  await expect(page.getByTestId('school-now')).toContainText('School starts at 07:30 with Maths');
+  const letter = page.getByTestId('school-news').filter({ hasText: 'Bring your folder' });
+  await letter.locator('summary').click();
+  await expect(letter).toContainText('By Thursday, please.');
+  await expect(page.getByText('2 entries this school year. Not excused: 1.')).toBeVisible();
+
+  // The timetable is the school's, with the teacher, what is cancelled, and the holidays.
+  await page.goto('./#/timetable');
+  const grid = page.getByTestId('week-grid');
+  const tuesday = grid.getByRole('region', { name: 'Tuesday 22 December' });
+  await expect(tuesday).toContainText('Miller');
+  await expect(tuesday).toContainText('Cancelled');
+  await expect(grid.getByRole('region', { name: 'Friday 25 December' })).toContainText('Winter holidays');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // The test found its course by the subject; one tap plans it.
   await page.goto('./#/calendar/2027-01-05');
@@ -73,22 +94,24 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   const times = page.getByTestId('calendar-day').getByTestId('day-times');
   const rows = times.locator(':scope > li');
-  await expect(rows.nth(0)).toContainText('07:30–14:30');
+  await expect(rows.nth(0).getByTestId('lessons').getByRole('listitem')).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText(/07:30to09:00\s*Maths\s*Miller/);
   await expect(rows.nth(1)).toContainText('16:00');
   await expect(rows.nth(1)).toContainText('Home');
-  await expect(rows.nth(2)).toContainText('18:00–18:20');
+  await expect(rows.nth(2)).toContainText('18:00to18:20');
   await expect(rows.nth(2)).toContainText('Page 43');
   await expect(rows.nth(3)).toContainText('18:30');
   await expect(rows.nth(3)).toContainText('Physics');
   await expect(rows.nth(3)).toContainText('1 lesson');
   await expect(rows.last()).toContainText('Free time');
-  await rows.nth(0).getByText('School').click();
   await expect(rows.nth(0)).toContainText('Cancelled');
 
   // Home has it too, after closing the app, without asking the school for the password again.
   await page.goto('./#/home');
   await page.reload();
-  await expect(page.getByTestId('home-calendar').getByTestId('day-times')).toContainText('07:30–14:30');
+  await expect(page.getByTestId('home-calendar').getByTestId('day-times')).toContainText('Physics');
+  await expect(page.getByTestId('test-ahead')).toContainText('Physics');
+  await expect(page.getByRole('region', { name: 'From school' })).toContainText('Canteen closed');
   expect(state.sent.filter((s) => s.includes('password')).length).toBe(2);
 
   // The school moves the test: it moves here, with its plan. Ticked homework stays ticked.
@@ -110,11 +133,16 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   const saved = readFileSync((await file.path())!, 'utf8');
   expect(saved).toContain('Page 43');
   expect(saved).not.toContain('GEZDGNBVGY3TQOJQ');
+  for (const letters of ['Canteen', 'folder']) expect(saved).not.toContain(letters);
 
   // A refused sign-in says so and is not tried again by itself.
   state.refused = true;
   await page.goto('./#/school');
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav', /./);
+  const before = state.sent.length;
   await page.getByRole('button', { name: 'Refresh now' }).click();
+  // Two steps, to tell a lost tap from a lost message.
+  await expect.poll(() => state.sent.length).toBeGreaterThan(before);
   await expect(page.getByTestId('school-app')).toContainText('refused the sign-in');
   const tries = state.sent.length;
   await page.reload();
@@ -152,7 +180,10 @@ test('Moodle is asked directly, and a missing relay only hides what needs it', a
     const body = route.request().postData() ?? '';
     const reply = route.request().url().includes('token.php')
       ? body.includes('password=right') ? { token: 'abc' } : { errorcode: 'invalidlogin' }
-      : body.includes('get_action_events') ? { events: [{ id: 1, activityname: 'Essay', modulename: 'assign', timesort: new Date(2026, 11, 28, 20).getTime() / 1000, course: { shortname: 'English' } }] } : { weeks: [] };
+      : body.includes('get_action_events') ? { events: [{ id: 1, activityname: 'Essay', modulename: 'assign', timesort: new Date(2026, 11, 28, 20).getTime() / 1000, course: { shortname: 'English' } }] } : body.includes('get_users_courses') ? [{ id: 7, fullname: 'English 10b Miller' }]
+      : body.includes('course_get_contents') ? [{ name: 'Week 1', modules: [{ id: 70, name: 'Reading list', modname: 'resource', url: 'https://moodle.schule.de/mod/resource/view.php?id=70' }] }]
+      : body.includes('assign_get_assignments') ? { courses: [{ shortname: 'English', assignments: [{ cmid: 71, name: 'Book report', duedate: new Date(2026, 11, 30, 20).getTime() / 1000, intro: '<p>Two pages about a book.</p>' }] }] }
+      : body.includes('get_site_info') ? { userid: 5, functions: [] } : { weeks: [] };
     return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: reply });
   });
   await page.goto('./#/school');
@@ -165,5 +196,14 @@ test('Moodle is asked directly, and a missing relay only hides what needs it', a
   await expect(page.getByTestId('school-app')).toContainText('moodle.schule.de');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.goto('./#/homework');
-  await expect(page.getByTestId('task')).toContainText('Essay');
+  await expect(page.getByTestId('task').filter({ hasText: 'Essay' })).toHaveCount(1);
+  // One the calendar leaves out, with what there is to do.
+  const report = page.getByTestId('task').filter({ hasText: 'Book report' });
+  await report.getByText('Details').click();
+  await expect(report).toContainText('Two pages about a book.');
+  await expect(report.getByRole('link', { name: 'Open in Moodle' })).toHaveAttribute('href', 'https://moodle.schule.de/mod/assign/view.php?id=71');
+  // The course room shows on the page of its subject.
+  await page.goto('./#/subjects/englisch');
+  await expect(page.getByTestId('school-room')).toContainText('English 10b Miller');
+  await expect(page.getByRole('link', { name: 'Reading list' })).toBeVisible();
 });

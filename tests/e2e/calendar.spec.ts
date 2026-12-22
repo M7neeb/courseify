@@ -34,7 +34,7 @@ test('dates are put in, repeat, are left out once, and are there after reopening
     await page.getByText('Several days, repeat, note').click();
     await page.getByLabel('Repeats').selectOption('Every week');
   });
-  await expect(day(page).getByTestId('day-times')).toContainText('16:00–17:30');
+  await expect(day(page).getByTestId('day-times')).toContainText(/16:00to17:30\s*Football training/);
   await page.reload();
   await cell(page, '2026-12-29').click();
   await expect(day(page)).toContainText('Football training');
@@ -135,8 +135,10 @@ test('week view, arrow keys and a 320 px screen', async ({ page }) => {
   await expect(cell(page, '2027-01-05')).toBeFocused();
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   await page.getByRole('button', { name: 'Week', exact: true }).click();
-  await expect(page.locator('.cf-cal-week > li')).toHaveCount(7);
-  await expect(page.locator('.cf-cal-week')).toContainText('Dentist');
+  const week = page.getByTestId('week-grid');
+  // A weekend with nothing on it is left out.
+  await expect(week.locator('section')).toHaveCount(5);
+  await expect(week).toContainText('Dentist');
   expect(await sideways(page)).toBe(false);
   // The view is remembered.
   await page.reload();

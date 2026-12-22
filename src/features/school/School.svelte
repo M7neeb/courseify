@@ -2,14 +2,21 @@
   // The school's own apps: connect them once, and their timetable, homework, tests and dates come in by themselves.
   import { findSchools, moodleToken, relayWorks, untisKey, type SchoolLogin } from '../../core/school/connect.ts';
   import { moodleSite } from '../../core/school/moodle.ts';
+  import { inOrder } from '../../core/school/parts.ts';
   import { SchoolError, type SchoolApp, type SchoolProblem } from '../../core/school/types.ts';
   import { keyBytes, readUntisCode, type UntisSchool } from '../../core/school/untis.ts';
-  import { connectSchool, disconnectSchool, loadSchool, openSchool, refreshSchool, school, shareSchool, stopSharingSchool, type NewSchoolLogin } from '../../core/schoolStore.svelte.ts';
+  import { connectSchool, disconnectSchool, loadSchool, openSchool, refreshSchool, school, schoolAbsences, schoolCourses, schoolNews, shareSchool, stopSharingSchool, type NewSchoolLogin } from '../../core/schoolStore.svelte.ts';
   import { app, showToast } from '../../core/state.svelte.ts';
   import { isShared } from '../../core/shared.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
   import { sync, syncNow } from '../../ui/sync/sync.svelte.ts';
+  import { VERSION } from '../../core/version.ts';
+  import { copyText } from '../../ui/clipboard.ts';
+  import { dateText } from '../../ui/homework/days.ts';
+  import News from '../../ui/school/News.svelte';
+  import Rooms from '../../ui/school/Rooms.svelte';
+  import SchoolNow from '../../ui/school/SchoolNow.svelte';
 
   let blocked = $state(false);
   void loadSchool().catch(() => (blocked = true));
@@ -111,6 +118,22 @@
     showToast(t('school.disconnected'));
   }
 
+  // ---------- what came in ----------
+
+  const NEWS = 5;
+  let allNews = $state(false);
+  const news = $derived(schoolNews());
+  const rooms = $derived(schoolCourses());
+  const absences = $derived(schoolAbsences());
+  const open_ = $derived(absences.filter((a) => !a.excused).length);
+
+  /** For the people who build this app: which parts came in and how the unknown ones are built. Nothing personal. */
+  const report = $derived(school.logins.flatMap((l) => (school.state[l.id]?.data.parts ?? []).map((p) => `${l.app} ${p.part}: ${p.state} ${p.n}${p.shape ? ` ${p.shape}` : ''}`)));
+  const odd = $derived(school.logins.some((l) => school.state[l.id]?.data.parts?.some((p) => p.state === 'odd')));
+  async function copyReport() {
+    showToast(t((await copyText([`Courseify ${VERSION}`, ...report].join('\n'))) ? 'school.reportCopied' : 'school.reportFailed'));
+  }
+
   // ---------- the other devices ----------
 
   let typed = $state('');
@@ -163,16 +186,48 @@
   {:else if blocked}
     <p role="alert">{t('school.blocked')}</p>
   {:else if school.loaded}
+    {#if Object.keys(school.state).length > 0}<SchoolNow />{/if}
+    {#if news.length > 0}
+      <section class="cf-homework-day cf-wide" aria-labelledby="school-news">
+        <h2 id="school-news">{t('news.title')}</h2>
+        <News news={allNews ? news : news.slice(0, NEWS)} />
+        {#if news.length > NEWS}<button type="button" class="cf-link" onclick={() => (allNews = !allNews)}>{allNews ? t('home.showLess') : t('homework.more', { n: news.length - NEWS })}</button>{/if}
+      </section>
+    {/if}
+    {#if rooms.length > 0}
+      <section class="cf-homework-day cf-wide" aria-labelledby="school-rooms">
+        <h2 id="school-rooms">{t('rooms.title')}</h2>
+        <Rooms {rooms} />
+      </section>
+    {/if}
+    {#if absences.length > 0}
+      <section class="cf-homework-day cf-wide" aria-labelledby="school-absences">
+        <h2 id="school-absences">{t('absences.title')}</h2>
+        <p>{t(absences.length === 1 ? 'absences.one' : 'absences.many', { n: absences.length })}. {open_ === 0 ? t('absences.allExcused') : t('absences.open', { n: open_ })}</p>
+        <details class="cf-grades-next">
+          <summary>{t('absences.show')}</summary>
+          <ul>{#each absences as a (a.id)}<li class="cf-absence"><span>{dateText(a.day)}{a.end ? ` – ${dateText(a.end)}` : ''}{#if a.start}, {a.start}–{a.endTime}{/if}</span><span class="cf-muted cf-small">{[a.reason, t(a.excused ? 'absences.excused' : 'absences.notExcused')].filter(Boolean).join(', ')}</span></li>{/each}</ul>
+        </details>
+      </section>
+    {/if}
     {#if school.logins.length > 0}
       <section class="cf-homework-day" aria-labelledby="school-on">
         <h2 id="school-on">{t('school.on')}</h2>
         <ul>
           {#each school.logins as l (l.id)}
             {@const s = school.state[l.id]}
+            {@const parts = inOrder(s?.data.parts ?? [])}
             <li class="cf-school-app" data-testid="school-app">
               <span class="cf-task-text">
                 <span><strong>{t(`school.app.${l.app}`)}</strong> {l.name}</span>
-                <span class="cf-muted cf-small">{t('school.updated', { ago: ago(s?.at) })}. {t('school.has', { lessons: s?.data.lessons.length ?? 0, tasks: s?.data.tasks.length ?? 0, events: s?.data.events.length ?? 0 })}</span>
+                <span class="cf-muted cf-small">{t('school.updated', { ago: ago(s?.at) })}{#if l.app === 'link'}. {t('school.has', { lessons: s?.data.lessons.length ?? 0, tasks: s?.data.tasks.length ?? 0, events: s?.data.events.length ?? 0 })}{/if}</span>
+                {#if parts.length > 0}
+                  <span class="cf-parts" data-testid="school-parts">
+                    {#each parts.filter((p) => p.state === 'ok') as p (p.part)}<span class:none={p.n === 0}>{t(`school.part.${p.part}`)} <strong>{p.n}</strong></span>{/each}
+                  </span>
+                  {#if parts.some((p) => p.state === 'off')}<span class="cf-muted cf-small">{t('school.partsOff', { parts: parts.filter((p) => p.state === 'off').map((p) => t(`school.part.${p.part}`)).join(', ') })}</span>{/if}
+                  {#if parts.some((p) => p.state === 'odd')}<span class="cf-school-problem cf-small">{t('school.partsOdd', { parts: parts.filter((p) => p.state === 'odd').map((p) => t(`school.part.${p.part}`)).join(', ') })}</span>{/if}
+                {/if}
                 {#if s?.problem}<span class="cf-school-problem">{t(`school.error.${s.problem}`)}</span>{/if}
               </span>
               <button type="button" class="cf-link" aria-label={t('school.disconnectLabel', { name: `${t(`school.app.${l.app}`)} ${l.name}` })} onclick={() => forget(l)}>{t('school.disconnect')}</button>
@@ -183,6 +238,13 @@
           <button type="button" class="cf-btn cf-btn-secondary" disabled={school.busy} onclick={() => refreshSchool(true)}>{t(school.busy ? 'school.refreshing' : 'school.refresh')}</button>
           {#if !adding}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => (adding = true)}>{t('school.another')}</button>{/if}
         </div>
+        {#if report.length > 0}
+          <details class="cf-grades-next" open={odd}>
+            <summary>{t('school.missing')}</summary>
+            <p>{t('school.missingText')}</p>
+            <button type="button" class="cf-btn cf-btn-secondary" onclick={copyReport}>{t('school.copyReport')}</button>
+          </details>
+        {/if}
         <p class="cf-muted cf-small">{t('school.where')} <a href="#/calendar">{t('calendar.title')}</a>, <a href="#/homework">{t('homework.title')}</a></p>
       </section>
     {/if}
