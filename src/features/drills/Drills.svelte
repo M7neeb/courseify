@@ -30,6 +30,7 @@
   const groups: { group: DrillGroup; key: string }[] = [
     { group: 'it', key: 'drills.group.it' },
     { group: 'electric', key: 'drills.group.electric' },
+    { group: 'business', key: 'drills.group.business' },
     { group: 'maths', key: 'drills.group.maths' },
     { group: 'mind', key: 'drills.group.mind' }
   ];

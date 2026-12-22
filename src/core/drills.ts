@@ -1,12 +1,13 @@
 // Generated practice: endless IT and networks drills (number systems, units, subnets), electrical
-// engineering (electricDrills.ts) and maths drills (equations, percent, fractions, ...). Every problem comes with a worked solution, step by
-// step. Text is stored as i18n keys plus values, so the same problem reads in English and German.
+// engineering (electricDrills.ts), business (businessDrills.ts) and maths drills (equations, percent,
+// fractions, ...). Every problem comes with a worked solution, step by step. Text is stored as i18n keys plus values, so the same problem reads in English and German.
 
 import { evaluate } from './expr.ts';
+import { BUSINESS_DRILLS } from './businessDrills.ts';
 import { ELECTRIC_DRILLS } from './electricDrills.ts';
 import { IPV6_DRILLS, isFullIpv6, isShortestIpv6, sameIpv6 } from './ipv6.ts';
 
-export type DrillGroup = 'it' | 'electric' | 'maths' | 'mind';
+export type DrillGroup = 'it' | 'electric' | 'business' | 'maths' | 'mind';
 export type AnswerType = 'int' | 'number' | 'bin' | 'hex' | 'ip' | 'fraction' | 'set' | 'ipv6' | 'ipv6short' | 'ipv6full';
 export type Level = 1 | 2 | 3;
 
@@ -673,6 +674,7 @@ export const DRILLS: DrillDef[] = [
   ...IPV6_DRILLS,
   ohm,
   ...ELECTRIC_DRILLS,
+  ...BUSINESS_DRILLS,
   linear,
   percent,
   fractions,

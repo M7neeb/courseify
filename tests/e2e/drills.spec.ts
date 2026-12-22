@@ -173,3 +173,19 @@ test('resistor colours: read, pick the bands, and look one up', async ({ page })
   await expect(page.getByTestId('resistor-value')).toHaveText('47 kΩ ± 1 %');
   expect(await noSideways()).toBe(true);
 });
+
+test('business drills: listed in their own group, solved with a German comma, shown step by step', async ({ page }) => {
+  await page.goto('./#/drills');
+  await expect(page.getByRole('heading', { name: 'Business' })).toBeVisible();
+  await page.getByRole('link', { name: /^VAT/ }).click();
+  await expect(page.getByRole('heading', { name: 'VAT', level: 1 })).toBeVisible();
+  const card = page.locator('.drill-card');
+  const text = await card.locator('.drill-prompt').innerText();
+  const [, net, rate] = /net price is (\d+)\s€, VAT is (\d+)\s%/.exec(text)!;
+  const gross = (Number(net) * (100 + Number(rate))) / 100;
+  await card.getByRole('textbox').fill(gross.toFixed(2).replace('.', ','));
+  await card.getByRole('textbox').press('Enter');
+  await expect(card).toHaveAttribute('data-state', 'right');
+  await expect(card.locator('.katex').first()).toBeVisible();
+  await expect(card.locator('.katex-error')).toHaveCount(0);
+});

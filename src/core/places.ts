@@ -31,6 +31,12 @@ const DRILL_WORDS: Record<string, string> = {
   netzplan: 'gantt critical path kritischer pfad project projekt',
   nback: 'working memory brain iq arbeitsgedächtnis gehirn gedächtnis',
   sprint: 'maths brain calculate rechnen mathe gehirn',
+  purchase: 'discount cost business rabatt skonto listenpreis einkauf bwl kalkulation',
+  vat: 'tax gross net mwst mehrwertsteuer brutto netto',
+  'selling-price': 'margin overhead profit handlungskosten selbstkosten gewinn kalkulation bwl',
+  'break-even': 'fixed costs contribution margin deckungsbeitrag fixkosten stückkosten',
+  interest: 'rate loan supplier credit kredit zinssatz skonto lieferantenkredit',
+  depreciation: 'book value asset afa buchwert restwert anlage',
   resistor: 'ohm colour color code farbringe widerstand electronics elektronik'
 };
 
