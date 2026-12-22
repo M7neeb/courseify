@@ -28,6 +28,14 @@
     <path d="M12 3v10" />
     <path d="M8 9l4 4 4-4" />
     <path d="M5 20h14" />
+  {:else if name === 'ask'}
+    <path d="M4 5.5h16v11h-8.5L7 20.5v-4H4z" />
+    <path d="M8.5 9.5h7M8.5 12.7h4.5" />
+  {:else if name === 'send'}
+    <path d="M12 19.5V5M6 11l6-6 6 6" />
+  {:else if name === 'camera'}
+    <path d="M4 7.5h3.5L9 5h6l1.5 2.5H20v11H4z" />
+    <circle cx="12" cy="12.8" r="3.2" />
   {:else if name === 'create'}
     <rect x="4" y="4" width="16" height="16" rx="3" />
     <path d="M12 8.5v7" />
@@ -88,6 +96,8 @@
     <path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7" />
   {:else if name === 'menu'}
     <path d="M4 7h16M4 12h16M4 17h16" />
+  {:else if name === 'back'}
+    <path d="M19 12H5.5M11 6l-6 6 6 6" />
   {:else if name === 'close'}
     <path d="M6 6l12 12M18 6L6 18" />
   {:else if name === 'dashboard'}

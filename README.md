@@ -28,7 +28,7 @@ connection. You need no account.
 
 ### Plans your school week
 
-<img src="docs/screenshots/desktop-plan.png" alt="The study plan for a test, with three topics rated by difficulty" width="49%" /> <img src="docs/screenshots/desktop-calendar.png" alt="The calendar with tests, homework and study time" width="49%" />
+<img src="docs/screenshots/desktop-calendar.png" alt="The calendar with tests, homework and study time" width="49%" /> <img src="docs/screenshots/desktop-plan.png" alt="The study plan for a test on resistor networks" width="49%" />
 
 - Connect WebUntis, IServ or Moodle once. Timetable, cancelled lessons, homework, tests, course
   rooms and dates then come in by themselves.
@@ -40,9 +40,12 @@ connection. You need no account.
   time you will be done.
 - Homework is planned too, around school, the way home and your own dates.
 - Missed a few days? Courseify lists the lessons you missed and turns them into tasks.
-- Marks with averages, and the mark you need next. Notes and files are sorted by subject.
+- Marks with averages, and the mark you need next.
+- Notes from school, sorted by subject. The lesson that is on is filled in already.
 - Reminders in the evening, before school and when it is time to study, also with the app closed. On
   an iPhone, add Courseify to the Home Screen first.
+
+<img src="docs/screenshots/desktop-notes.png" alt="Notes from school as cards in the colour of their subject" width="49%" /> <img src="docs/screenshots/desktop-courses.png" alt="The course library, starting with the courses in progress" width="49%" />
 
 ### Teaches
 
@@ -58,6 +61,20 @@ connection. You need no account.
   when you stop practising.
 - Mock exams, printable cheat sheets, your own flashcards (paste a list, or bring an Anki or Quizlet
   export) and a focus timer.
+
+### Answers questions
+
+<div align="center">
+<img src="docs/screenshots/desktop-chat.png" alt="A lesson on Ohm's law with the side chat next to it, explaining why a smaller resistance lets more current through" width="900" />
+</div>
+
+- The speech bubble at the top of every page opens a chat that knows which lesson, question or test
+  is open. Leave the page out if the question is about something else.
+- Without a key, one tap copies the question and opens your own Claude or ChatGPT.
+- With an API key from Anthropic or OpenAI the answer appears next to the lesson, also for a photo of
+  a worksheet. The key stays on your device. Both companies bill it by use, separately from a
+  subscription.
+- An unsolved exercise gets a hint first. In exams and tests the chat is off.
 
 ### Makes courses from your notes
 
@@ -133,6 +150,7 @@ Some parts need the internet, and only if you use them:
 | Sync | Your data goes to a hidden folder in your own Google Drive. |
 | School apps | Your login goes to your school's server. For WebUntis and IServ it passes through a relay that stores nothing, because browsers may not ask those servers directly. |
 | Reminders | A server stores the address of your browser's push service and the times to wake it. The text is written on your device. |
+| Side chat | With a key: your question, a photo you add and the page you send along go straight to Anthropic or OpenAI. |
 | Leaderboard | The name you pick and your scores. |
 
 The [privacy page](https://m7neeb.github.io/courseify/privacy.html) has the details. *Settings* has a

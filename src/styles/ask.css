@@ -1,0 +1,71 @@
+/* The side chat. Beside the page on a computer, over all of it on a phone. */
+.cf-ask {
+  position: fixed; z-index: 58; top: 0; right: 0; bottom: 0; width: min(400px, 100vw); display: flex; flex-direction: column;
+  background: var(--surface); color: var(--ink); border-left: 1px solid var(--line); outline: none;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0;
+}
+.cf-ask-head { display: flex; align-items: center; gap: 4px; padding: 10px 10px 10px 18px; border-bottom: 1px solid var(--line); }
+.cf-ask-head h2 { flex: 1; margin: 0; font-size: 1.1rem; }
+.cf-ask-head > .cf-icon-btn:first-child { margin-left: -10px; }
+.cf-ask-dim { color: var(--muted); font-weight: 400; }
+.cf-ask-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+.cf-ask-list > * { flex: none; }
+.cf-ask-list p { margin: 0; }
+.cf-ask-start { color: var(--muted); }
+.cf-ask-me { align-self: flex-end; max-width: 88%; padding: 9px 13px; background: var(--accent-soft); border-radius: var(--radius-ctl); overflow-wrap: anywhere; }
+.cf-ask-me p { white-space: pre-wrap; }
+.cf-ask-me img { display: block; max-width: 100%; max-height: 220px; margin-bottom: 6px; }
+.cf-ask-me .cf-ask-on { font-size: 0.85rem; color: var(--muted); }
+.cf-ask-ai { overflow-wrap: anywhere; min-width: 0; }
+.cf-ask-ai > *, .cf-ask-list .cf-ask-ai > p { margin: 0 0 0.8em; }
+.cf-ask-ai > :is(h1, h2, h3, h4) { font-size: 1rem; line-height: 1.35; margin-top: 0.4em; }
+.cf-ask-ai > :is(ul, ol) { padding-left: 1.3em; }
+.cf-ask-ai > :is(pre, table, math) { display: block; max-width: 100%; overflow-x: auto; }
+.cf-ask-ai > pre { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); }
+.cf-ask-ai table { border-collapse: collapse; }
+.cf-ask-ai td, .cf-ask-ai th { padding: 4px 10px 4px 0; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: normal; }
+.cf-ask-problem { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-ask-problem p { flex-basis: 100%; color: var(--bad); }
+
+
+.cf-ask-list > .cf-ask-retry { align-self: flex-start; }
+.cf-ask-form { flex: none; max-height: 75%; overflow-y: auto; border-top: 1px solid var(--line); padding: 12px 18px 14px; display: grid; gap: 10px; }
+.cf-ask-form p { margin: 0; }
+.cf-ask-form h3 { margin: 8px 0 -4px; font-size: 1rem; }
+.cf-ask-form > .link { justify-self: start; }
+.cf-ask-along { font-size: 0.9rem; line-height: 1.4; }
+.cf-ask-along b { font-weight: 600; }
+.cf-ask-along .link { margin-left: 4px; }
+.cf-ask-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-ask-ideas button { min-height: 34px; padding: 4px 11px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: none; color: var(--ink); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.cf-ask-ideas button:hover { border-color: var(--accent); color: var(--accent); }
+.cf-ask-row { display: flex; align-items: flex-end; gap: 6px; }
+.cf-ask-row > .cf-icon-btn { flex: none; margin-left: -8px; }
+.cf-ask-row textarea { font-family: inherit; flex: 1; min-width: 0; margin: 0; resize: none; font-size: max(16px, 1rem); max-height: 9em; }
+.cf-ask-send { flex: none; width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.cf-ask-photo { display: flex; align-items: center; gap: 10px; }
+.cf-ask-photo img { width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--line); }
+.cf-ask-foot { font-size: 0.85rem; }
+.cf-ask-note { font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+.cf-ask-out { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-ask-out .btn { flex: 1 1 150px; justify-content: center; }
+.cf-ask-done { color: var(--good); font-weight: 600; }
+
+.cf-ask-setup { display: grid; gap: 16px; }
+.cf-ask-setup p { margin: 0; }
+.cf-ask-setup fieldset { margin: 0; padding: 0; border: 0; min-width: 0; background: none; }
+.cf-ask-setup legend, .cf-ask-setup form > label { padding: 0; margin-bottom: 4px; font-size: 1rem; font-weight: 600; }
+.cf-ask-setup form { display: grid; gap: 8px; }
+.cf-ask-setup input[type='password'] { width: 100%; font-size: max(16px, 1rem); }
+.cf-ask-cost { display: block; font-size: 0.9rem; }
+.cf-ask-bad { color: var(--bad); }
+.cf-ask-link { color: var(--muted); }
+
+@media (min-width: 1240px) {
+  .cf-app.with-ask { padding-right: 400px; }
+}
+@media (max-width: 699px) {
+  .cf-ask { width: 100%; left: 0; border-left: 0; }
+  .cf-ask-over { overflow: hidden; }
+}
+@media print { .cf-ask { display: none; } }

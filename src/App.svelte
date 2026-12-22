@@ -45,6 +45,9 @@
   import Unit from './features/unit/Unit.svelte';
   import Challenge from './features/challenge/Challenge.svelte';
   import Cards from './features/cards/Cards.svelte';
+  import AskPanel from './ui/ask/AskPanel.svelte';
+  import { ask, openAsk } from './ui/ask/ask.svelte.ts';
+  import { noHelpHere } from './ui/ask/page.ts';
   import Shortcuts from './ui/Shortcuts.svelte';
   import Sheet from './features/sheet/Sheet.svelte';
   import GamesHub from './features/games/GamesHub.svelte';
@@ -266,7 +269,7 @@
 <svelte:window onkeydown={onKeydown} />
 <Shortcuts bind:open={app.shortcutsOpen} />
 
-<div class="cf-app" use:swipeBack class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
+<div class="cf-app" class:with-ask={ask.open} use:swipeBack class:focus-mode={app.focusMode} class:cf-has-tabs={!courseRoute && !app.focusMode && !hidesTabBar(route)}>
   <SharedBar />
   {#if !app.focusMode}
     <header class="cf-header" class:scrolled>
@@ -297,6 +300,9 @@
           <FinishShared />
           {#if focus.run && route.name !== 'focus' && route.name !== 'session'}
             <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href={session.now ? '#/session' : '#/focus'} aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
+          {/if}
+          {#if app.ready && !noHelpHere()}
+            <button type="button" class="cf-icon-btn cf-ask-btn" aria-label={t('ask.open')} title={t('ask.open')} aria-expanded={ask.open} onclick={() => (ask.open ? (ask.open = false) : openAsk())}><NavIcon name="ask" size={22} /></button>
           {/if}
           <details class="cf-user" bind:open={profileMenuOpen}>
             <summary aria-label={`${profileLabel}, ${t('profile.openMenu')}`}>
@@ -450,6 +456,10 @@
 
 {#if isGamesRoute(route)}
   <AchievementToast />
+{/if}
+
+{#if app.ready && ask.open}
+  <AskPanel />
 {/if}
 
 {#if app.ready}

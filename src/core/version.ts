@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.80.0';
+export const VERSION = '1.81.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.81.0',
+    date: '2026-12-22',
+    changes: [
+      'A side chat: tap the speech bubble at the top of any page and ask. The lesson, question or test that is open goes along, unless you leave it out.',
+      'Without a key it copies your question and opens your own Claude or ChatGPT. With a key from Claude or OpenAI the answer appears right in the app, also for a photo of a worksheet.',
+      'Every question in an exercise has "Ask about this question". While it is unsolved you get a hint first.',
+      'The chat is off while you write an exam, a practice test or one of the tests.',
+      'Password fields for the school apps look like the other fields.'
+    ]
+  },
   {
     version: '1.80.0',
     date: '2026-12-22',

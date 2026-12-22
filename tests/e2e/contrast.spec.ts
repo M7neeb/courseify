@@ -102,6 +102,12 @@ for (const theme of COLOR_THEMES) {
         await page.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running'));
         for (const line of await page.evaluate(scan)) failures.push(`${mode} #/${route}: ${line}`);
       }
+      await page.goto('./#/home');
+      await page.getByRole('button', { name: 'Ask a question', exact: true }).click();
+      await page.waitForTimeout(250);
+      for (const line of await page.evaluate(scan)) failures.push(`${mode} chat: ${line}`);
+      await page.getByRole('button', { name: 'Chat settings' }).click();
+      for (const line of await page.evaluate(scan)) failures.push(`${mode} chat settings: ${line}`);
     }
     expect(failures).toEqual([]);
   });

@@ -80,7 +80,7 @@ input, textarea { caret-color: var(--accent); }
   color: var(--accent); text-decoration: none; text-align: left;
 }
 .link:hover, .cf-link:hover { text-decoration: underline; }
-input[type='text'], input[type='url'], input[type='number'], input[type='search'], select, textarea {
+input[type='text'], input[type='password'], input[type='url'], input[type='number'], input[type='search'], select, textarea {
   border-radius: var(--radius-ctl); border-color: color-mix(in srgb, var(--ink) 45%, transparent); background: var(--surface);
 }
 fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none; }
@@ -1478,7 +1478,7 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .page-head > div:first-child { min-width: 0; }
 
 /* ---------- form fields ---------- */
-input[type='text'], input[type='url'], input[type='number'], input[type='search'], input[type='email'],
+input[type='text'], input[type='password'], input[type='url'], input[type='number'], input[type='search'], input[type='email'],
 input[type='date'], input[type='time'], select, textarea {
   min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: var(--radius-ctl); background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem;
@@ -1488,7 +1488,7 @@ textarea { padding: 10px 12px; line-height: 1.5; }
 input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus), textarea:hover:not(:disabled):not(:focus) {
   border-color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
-input[type='text']:focus, input[type='url']:focus, input[type='number']:focus, input[type='search']:focus,
+input[type='text']:focus, input[type='password']:focus, input[type='url']:focus, input[type='number']:focus, input[type='search']:focus,
 input[type='email']:focus, input[type='date']:focus, input[type='time']:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }

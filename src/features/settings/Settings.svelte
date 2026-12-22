@@ -26,6 +26,7 @@
   import { t } from '../../i18n/i18n.ts';
   import { prefersLessMotion } from '../../ui/motion.ts';
   import CourseTools from './CourseTools.svelte';
+  import AskSetup from '../../ui/ask/AskSetup.svelte';
   import ThemePicker from './ThemePicker.svelte';
   import ReminderCard from '../../ui/reminders/ReminderCard.svelte';
   import SyncCard from '../../ui/sync/SyncCard.svelte';
@@ -58,6 +59,7 @@
           ['how', 'settings.howYouLearn'],
           ['motivation', 'settings.motivation'],
           ['courses', 'settings.courseSection'],
+          ['ask', 'ask.settings'],
           ['library', 'settings.library'],
           ['data', 'settings.data']
         ]) as [string, string][]
@@ -561,6 +563,12 @@
           {/each}
         </ul>
       {/if}
+    </fieldset>
+
+    <fieldset id="settings-ask" class="cf-settings-section" hidden={!visible('ask')}>
+      <legend tabindex="-1">{t('ask.settings')}</legend>
+      <p class="cf-ask-note">{t('ask.settingsText')}</p>
+      <AskSetup />
     </fieldset>
 
     <fieldset id="settings-library" class="cf-settings-section" hidden={!visible('library')}>

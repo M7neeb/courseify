@@ -5,6 +5,8 @@
   import { guessCovered } from '../../core/reflect.ts';
   import HotspotPicture from './HotspotPicture.svelte';
   import ReportQuestion from './ReportQuestion.svelte';
+  import AskQuestion from '../../ui/ask/AskQuestion.svelte';
+  import { holdExam } from '../../ui/ask/ask.svelte.ts';
   import EditQuestion from './EditQuestion.svelte';
   import CodeExercise from '../../ui/code/CodeExercise.svelte';
   import SqlExercise from '../../ui/sql/SqlExercise.svelte';
@@ -125,6 +127,8 @@
 
   const current = $derived(active[index] as Question | undefined);
   const finished = $derived(active.length > 0 && index >= active.length);
+  // No chat while a mock exam or a practice test is being written.
+  $effect(() => ((exam || ctx.markedOutside) && !finished ? holdExam() : undefined));
   const currentRecord = $derived(current ? answerOf(current.id) : undefined);
   // In a warm-up any guess finishes the question; elsewhere you retry until you are right.
   const answeredCorrect = $derived(pretest ? currentRecord !== undefined : currentRecord?.correct === true);
@@ -995,7 +999,7 @@
 
     </article>
     {#if !pretest && !exam}
-      {#key current.id}<ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
+      {#key current.id}<AskQuestion question={() => current && { prompt: current.prompt, options: current.options, ...(currentRecord ? { given: givenText(current, currentRecord.given), right: currentRecord.correct, answer: answerText(current), explanation: current.explanation } : lastWrong[current.id] ? { tried: givenText(current, JSON.parse(lastWrong[current.id]!)) } : {}) }} /><ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
     {/if}
 
     <div class="quiz-bar">

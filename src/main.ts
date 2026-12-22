@@ -53,6 +53,7 @@ import './styles/focus.css';
 import './styles/school.css';
 import './styles/look.css';
 import './styles/say.css';
+import './styles/ask.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { reloadWhenUpdated } from './ui/reloadWhenUpdated.ts';

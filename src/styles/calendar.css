@@ -164,7 +164,7 @@
 .cf-reminder-offer .cf-actions { margin: 0; }
 
 /* Home */
-.cf-home-day { margin: var(--space-4) 0 var(--space-2); font-size: 1.2rem !important; font-weight: 700; }
+.cf-cal-home .cf-home-day { margin: var(--space-4) 0 var(--space-2); font-size: 1.2rem !important; font-weight: 700; }
 .cf-steps.compact li { min-height: 2.5rem; }
 .cf-steps.compact .cf-step-text { flex: 1; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; }
 .cf-steps.compact .cf-step-text > .cf-small { font-variant-numeric: tabular-nums; }

@@ -39,7 +39,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 6;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer' | 'ask';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 

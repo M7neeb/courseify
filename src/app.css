@@ -179,7 +179,7 @@ a:hover { text-decoration-thickness: 2px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .file-button { cursor: pointer; }
 .link { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; }
-input[type='text'], input[type='url'], input[type='number'], input[type='search'], select, textarea {
+input[type='text'], input[type='password'], input[type='url'], input[type='number'], input[type='search'], select, textarea {
   font: inherit; width: 100%; padding: 0.62rem 0.78rem; border-radius: var(--radius-ctl);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
 }
@@ -423,7 +423,7 @@ body { background: var(--bg); }
 .nav-item.active { box-shadow: none; }
 .page-title-group h1 { font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3rem); font-weight: var(--head-weight, 700); }
 .page-intro { margin-top: 0.35rem; }
-.btn, input[type='text'], input[type='search'], input[type='url'], input[type='number'], select, textarea { border-radius: var(--radius-ctl); }
+.btn, input[type='text'], input[type='password'], input[type='search'], input[type='url'], input[type='number'], select, textarea { border-radius: var(--radius-ctl); }
 .btn { box-shadow: none !important; transition: background 120ms ease, border-color 120ms ease; }
 .btn:hover:not(:disabled) { transform: none; }
 .btn.primary { box-shadow: none !important; }

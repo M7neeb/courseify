@@ -72,6 +72,23 @@ export function sanitizeSvg(svg: string): string {
   return DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true }, FORBID_TAGS: ['a', 'foreignObject', 'image', 'use'] });
 }
 
+/** An answer from a chatbot: no pictures, frames or styles, so nothing in it can fetch an address by itself. */
+export function renderReply(md: string): string {
+  const html = marked.parse(md, { async: false }) as string;
+  const box = document.createElement('div');
+  box.append(
+    DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true, mathMl: true, svg: true },
+      FORBID_TAGS: ['img', 'image', 'picture', 'source', 'video', 'audio', 'input', 'button', 'form', 'textarea', 'select', 'style', 'use'],
+      FORBID_ATTR: ['srcset', 'background', 'poster', 'id'],
+      RETURN_DOM_FRAGMENT: true
+    })
+  );
+  // Formulas are laid out with plain lengths. Anything with a bracket or an escape could be an address.
+  for (const el of box.querySelectorAll('[style]')) if (/[(\\]/.test(el.getAttribute('style') ?? '')) el.removeAttribute('style');
+  return box.innerHTML;
+}
+
 export function renderMarkdown(md: string): string {
   const html = marked.parse(md, { async: false }) as string;
   // Formulas bring MathML and small SVG pieces (roots, arrows), so those profiles are allowed too.

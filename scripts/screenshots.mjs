@@ -35,7 +35,7 @@ async function fill({ theme, mode, now }) {
     d.setDate(d.getDate() + n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
-  kv.put({ ...settings, colorTheme: theme, theme: mode, uiLanguage: 'en', explanationLanguage: 'en', questionLanguage: 'en', gatingMode: 'free', profileName: 'Alex', dayTimes: { way: 45, from: '16:30', freeFrom: '11:00', to: '21:30' }, changedAt: now }, 'settings');
+  kv.put({ ...settings, colorTheme: theme, theme: mode, uiLanguage: 'en', explanationLanguage: 'en', questionLanguage: 'en', gatingMode: 'free', profileName: 'Alex', lastBackupAt: stamp, dayTimes: { way: 45, from: '16:30', freeFrom: '11:00', to: '21:30' }, changedAt: now }, 'settings');
 
   // Monday to Friday, three weeks of it. Tuesday is today.
   const week = [
@@ -60,6 +60,14 @@ async function fill({ theme, mode, now }) {
     own({ id: 'h3', kind: 'homework', subject: 'German', text: 'Revise the essay', due: day(6) })
   ], 'tasks');
   kv.put([own({ id: 'm1', subject: 'Maths', name: 'Test 1', value: 2.3, scale: 'marks', weight: 2, date: '2026-10-14' }), own({ id: 'm2', subject: 'Electronics', name: 'Test 1', value: 1.7, scale: 'marks', weight: 2, date: '2026-11-20' }), own({ id: 'm3', subject: 'English', name: 'Essay', value: 2, scale: 'marks', weight: 1, date: '2026-12-08' })], 'marks');
+  kv.put([
+    own({ id: 'n1', subject: 'Electronics', date: day(-1), test: 't1', text: 'For the test: bring the calculator. Kirchhoff comes up for certain, with two sources in one circuit.' }),
+    own({ id: 'n2', subject: 'Maths', date: day(-1), text: 'Vertex form first, then the zeros. Ask about the shortcut on page 41.' }),
+    own({ id: 'n3', subject: 'English', date: day(-4), test: 't3', text: 'Unit 4 without the last box. Spelling counts.' }),
+    own({ id: 'n4', subject: 'Computing', date: day(-5), text: 'The network plan needs a legend: router, switch, access point.' }),
+    own({ id: 'n5', subject: 'German', date: day(-6), text: 'Essay: one argument per paragraph, each with an example from the text.' }),
+    own({ id: 'n6', subject: 'Business', date: day(-5), text: 'Fixed costs stay the same however much is made. Example: the rent.' })
+  ], 'subjectNotes');
   kv.put([own({ id: 'e1', title: 'Football', date: day(0), start: '17:30', endTime: '19:00' })], 'events');
 
   const studied = { 'chess-to-1000': 0.6, 'elektrotechnik-grundlagen': 0.8, 'programmieren-grundlagen': 0.5, 'linux-kommandozeile': 0.35, 'sql-detektiv': 0.3 };
@@ -116,14 +124,37 @@ async function reviewed(page) {
   await page.waitForTimeout(8000); // the achievement on top goes away by itself
 }
 
+/** The side chat with an answer written for this picture; nothing is sent anywhere. */
+async function chat(page) {
+  const answer = 'Think of water in a hose. The **voltage** is the pressure, the **current** is how much water flows, and the **resistance** is how narrow the hose is.\n\nHalf the resistance, twice the current:\n\n$$I = \\frac{U}{R} = \\frac{12\\,\\text{V}}{4\\,\\Omega} = 3\\,\\text{A}$$\n\nWith 2 Ω instead of 4 Ω it would be 6 A.';
+  const events = [{ type: 'content_block_delta', delta: { type: 'text_delta', text: answer } }, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }];
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  await page.route('https://api.anthropic.com/**', (route) => route.fulfill({ status: 200, headers, body: route.request().method() === 'OPTIONS' ? '' : events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') }));
+  await go(page, 'course/elektrotechnik-grundlagen/m3-l3');
+  await page.getByRole('button', { name: 'Ask a question', exact: true }).click();
+  const panel = page.locator('.cf-ask');
+  await panel.getByRole('button', { name: 'Set up a key' }).click();
+  await panel.getByLabel('Your key for Claude').fill('sk-ant-made-up-for-the-picture');
+  await panel.getByRole('button', { name: 'Save key' }).click();
+  await panel.getByLabel('Your question').fill('Why is there more current when the resistance is smaller?');
+  await panel.getByRole('button', { name: 'Send', exact: true }).click();
+  await panel.locator('.cf-ask-ai .katex').first().waitFor();
+  await page.locator('.toast-close').click();
+  await page.mouse.move(700, 600);
+  await page.waitForTimeout(500);
+}
+
 const SHOTS = {
   'desktop-home': ['default', 'light', false, (p) => go(p, 'home')],
   'desktop-calendar': ['harbour', 'light', false, (p) => go(p, 'calendar')],
   'desktop-plan': ['blueprint', 'light', false, (p) => go(p, 'homework/plan/t1')],
-  'desktop-lesson': ['paper', 'light', false, async (p) => { await go(p, 'course/elektrotechnik-grundlagen/m3-l3'); }],
+  'desktop-lesson': ['citrus', 'light', false, async (p) => { await go(p, 'course/elektrotechnik-grundlagen/m3-l3'); }],
   'desktop-drill': ['ink', 'light', false, async (p) => {
     await go(p, 'drills/subnet');
   }],
+  'desktop-notes': ['default', 'light', false, (p) => go(p, 'notes')],
+  'desktop-courses': ['harbour', 'light', false, (p) => go(p, 'library')],
+  'desktop-chat': ['paper', 'light', false, chat],
   'desktop-games': ['board', 'dark', false, (p) => go(p, 'games')],
   'desktop-chess-review': ['board', 'dark', false, reviewed],
   'phone-home': ['paper', 'light', true, (p) => go(p, 'home')],
@@ -157,10 +188,18 @@ try {
     console.log(name);
   });
   const homes = [];
+  let wide = '';
   if (only.length === 0 || only.includes('themes') || only.includes('banner')) {
     jobs.push(...THEMES.map(([theme, mode], i) => async () => {
       const page = await open(theme, mode, true);
       await go(page, 'home');
+      if (i === 0) {
+        await page.setViewportSize({ width: 1240, height: 860 });
+        await page.waitForTimeout(500);
+        wide = (await page.screenshot()).toString('base64');
+        await page.setViewportSize({ width: 393, height: 852 });
+        await page.waitForTimeout(500);
+      }
       homes[i] = (await page.screenshot()).toString('base64');
       await page.context().close();
     }));
@@ -176,12 +215,13 @@ try {
     await page.setViewportSize({ width: 1600, height: 760 });
     await page.setContent(sheet(1600, 760, `
       body{position:relative;background:linear-gradient(#e3eaf8 1px,transparent 1px) 0 -1px/32px 32px,linear-gradient(90deg,#e3eaf8 1px,transparent 1px) -1px 0/32px 32px,#fff;color:#14203d}
-      body::after{content:'';position:absolute;inset:0 auto 0 742px;width:2px;background:#d2293f}
-      h1{position:absolute;left:84px;top:172px;font-size:112px;font-weight:750;letter-spacing:-0.045em;line-height:1;padding:0 12px;margin-left:-12px;background:linear-gradient(#ffe36e 0 0) 0 80%/100% .36em no-repeat}
-      p{position:absolute;left:84px;top:334px;width:590px;font-size:36px;line-height:1.36;letter-spacing:-0.012em}
+            h1{position:absolute;left:84px;top:172px;font-size:112px;font-weight:750;letter-spacing:-0.045em;line-height:1;padding:0 12px;margin-left:-12px;background:linear-gradient(#ffe36e 0 0) 0 80%/100% .36em no-repeat}
+      p{position:absolute;left:84px;top:334px;width:560px;font-size:34px;line-height:1.36;letter-spacing:-0.012em}
       p+p{top:556px;font-size:24px;color:#55607a;width:600px}
-      img{position:absolute;width:266px;border-radius:26px;border:7px solid #14203d;height:576px;object-fit:cover;object-position:top}`,
-      `<h1>Courseify</h1><p>Your timetable, tests and homework in one place, with a plan for every evening and courses to learn from.</p><p>Free, works offline, English and German.</p>${phone(homes[0], 'left:800px;top:120px')}${phone(homes[2], 'left:1062px;top:64px')}${phone(homes[6], 'left:1324px;top:120px')}`));
+      img{position:absolute;object-fit:cover;object-position:top left}
+      .wide{left:760px;top:84px;width:1010px;height:700px;border:2px solid #14203d;border-radius:10px}
+      .small{left:730px;top:240px;width:236px;height:495px;border:7px solid #14203d;border-radius:26px}`,
+      `<h1>Courseify</h1><p>Your timetable, tests and homework in one place, with a plan for every evening and courses to learn from.</p><p>Free, works offline, English and German.</p><img class="wide" src="data:image/png;base64,${wide}"><img class="small" src="data:image/png;base64,${homes[6]}">`));
     await page.waitForTimeout(300);
     await page.screenshot({ path: new URL('../docs/banner.png', import.meta.url).pathname });
     console.log('themes, banner');

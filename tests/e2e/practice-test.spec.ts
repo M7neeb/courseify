@@ -71,7 +71,10 @@ test('a practice test asks about every topic, is marked, and moves the plan', as
   // A second one is measured against the first.
   await page.getByRole('link', { name: 'Take a practice test' }).click();
   await page.getByRole('button', { name: 'Start the test' }).click();
+  // No help from the chat while the test is being written.
+  await expect(page.getByRole('button', { name: 'Ask a question', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect(page.getByRole('button', { name: 'Ask a question', exact: true })).toBeVisible();
   await expect(page.getByTestId('paper-score')).toContainText('Last time: 75%');
   await expect(page.getByTestId('paper-score').locator('strong')).toHaveText('6');
   await expect(page.getByTestId('paper-part').filter({ hasText: 'Coulomb' })).toContainText('Set from "Mostly" to "A little"');
