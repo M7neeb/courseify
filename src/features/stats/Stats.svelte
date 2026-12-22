@@ -1,6 +1,6 @@
 <script lang="ts">
   import { today as clock } from '../../core/today.svelte.ts';
-  import { app, navigate } from '../../core/state.svelte.ts';
+  import { activeCourses, app, navigate } from '../../core/state.svelte.ts';
   import { activityWeeks, computeStats, dayKey, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
   import { focusSkills, measuredSkills, progressBySubject, tierSegments, type MasterySummary } from '../../core/progressView.ts';
   import { combine } from '../../core/progressView.ts';
@@ -60,10 +60,10 @@
   );
 
   // ---- mastery: subjects -> courses -> units ----
-  const activeCourses = $derived(app.courses.filter((c) => !app.meta[c.id]?.archived));
-  const subjects = $derived(progressBySubject(activeCourses, app.mastery, app.settings.uiLanguage));
+  const active = $derived(activeCourses());
+  const subjects = $derived(progressBySubject(active, app.mastery, app.settings.uiLanguage));
   const everything = $derived(combine(subjects.map((s) => s.summary)));
-  const focus = $derived(focusSkills(activeCourses, app.mastery, 6));
+  const focus = $derived(focusSkills(active, app.mastery, 6));
 
   function titleOf(course: Course): string {
     return app.meta[course.id]?.customTitle || course.title;

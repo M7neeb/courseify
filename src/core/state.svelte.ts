@@ -425,6 +425,11 @@ export function setExamDate(courseId: string, examDate: string): Promise<void> {
   return updateMeta(courseId, { examDate: /^\d{4}-\d{2}-\d{2}$/.test(examDate) ? examDate : undefined });
 }
 
+/** The courses being learned. Archived ones rest: no reviews, no mistakes, no games. */
+export function activeCourses(): Course[] {
+  return app.courses.filter((course) => !app.meta[course.id]?.archived);
+}
+
 export function setArchived(courseId: string, archived: boolean): Promise<void> {
   return updateMeta(courseId, { archived });
 }

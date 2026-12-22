@@ -2,7 +2,7 @@
   // The header search. It looks through this device live: typing lists the matching courses, the
   // app's own pages, drills, games and tests, glossary terms, lessons, notes and own cards. Enter
   // opens the best match (or the Library when nothing matches). No network, no dependency.
-  import { app, courseSettings, displayTitle, navigate } from '../core/state.svelte.ts';
+  import { activeCourses, app, courseSettings, displayTitle, navigate } from '../core/state.svelte.ts';
   import { loadOwnCards, own } from '../core/ownCardsStore.svelte.ts';
   import { findPlaces } from '../core/places.ts';
   import { formatHash } from '../core/router.ts';
@@ -26,24 +26,23 @@
   const results = $derived.by(() => {
     const trimmed = query.trim();
     if (trimmed === '') return [] as Course[];
-    return app.courses
-      .filter((course) => !app.meta[course.id]?.archived)
+    return activeCourses()
       .filter((course) => courseMatches(course, displayTitle(course), tagsOf(course), trimmed))
       .slice(0, 6);
   });
 
   const lessons = $derived.by(() => {
     if (!open) return [] as LessonHit[];
-    return searchLessons(app.courses.filter((course) => !app.meta[course.id]?.archived), query, 6);
+    return searchLessons(activeCourses(), query, 6);
   });
 
   const terms = $derived.by(() => {
     if (!open) return [] as TermHit[];
-    return searchTerms(app.courses.filter((course) => !app.meta[course.id]?.archived), query, 3, (id) => courseSettings(id).explanationLanguage);
+    return searchTerms(activeCourses(), query, 3, (id) => courseSettings(id).explanationLanguage);
   });
 
   const places = $derived(open ? findPlaces(query, t).filter((p) => p.href !== '#/games/blocky' || canPlayBlocky()) : []);
-  const notes = $derived(open ? searchNotes(app.courses.filter((course) => !app.meta[course.id]?.archived), app.progress, query) : []);
+  const notes = $derived(open ? searchNotes(activeCourses(), app.progress, query) : []);
   const cards = $derived(open ? searchOwnCards(own.cards, query) : []);
   const nothing = $derived([results, places, terms, lessons, notes, cards].every((list) => list.length === 0));
 

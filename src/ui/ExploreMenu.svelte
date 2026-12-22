@@ -1,7 +1,7 @@
 <script lang="ts">
   // The "Explore" dropdown: every course grouped under its subject. Picking a course opens the
   // unit the learner was last in. Built on <details> so it works with keyboard and touch for free.
-  import { app, displayTitle, navigate } from '../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle, navigate } from '../core/state.svelte.ts';
   import { entryModuleId, groupBySubject } from '../core/home.ts';
   import type { Course } from '../core/types.ts';
   import { t } from '../i18n/i18n.ts';
@@ -10,7 +10,7 @@
 
   const groups = $derived(
     groupBySubject(
-      app.courses.filter((course) => !app.meta[course.id]?.archived),
+      activeCourses(),
       app.settings.uiLanguage
     )
   );

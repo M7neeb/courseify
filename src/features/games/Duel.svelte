@@ -1,7 +1,7 @@
 <script lang="ts">
   // Two people, one phone. Players take turns on their own question from a course; only the first
   // answer counts. Nothing is saved: the person holding the phone may not be its owner.
-  import { app, displayTitle } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle } from '../../core/state.svelte.ts';
   import { DUEL_ROUNDS, answer, answered, duelQuestions, over, pass, player, points, ready, startDuel, winner, type Duel } from '../../core/duel.ts';
   import { studyContext } from '../../core/studyContext.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
@@ -11,7 +11,7 @@
   import { t } from '../../i18n/i18n.ts';
 
   const playable = $derived(
-    (app.courses as Course[]).filter((c) => duelQuestions(c, 1).length > 0).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b)))
+    activeCourses().filter((c) => duelQuestions(c, 1).length > 0).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b)))
   );
   const last = studyRecord().course;
   let courseId = $state('');

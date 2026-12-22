@@ -2,7 +2,7 @@
   // Review: today's spaced reviews (every answered question comes back when it is about to be
   // forgotten, capped per day) and the mistakes list (every question whose latest answer is
   // wrong). Each practice run is frozen when it starts, so answering never reshuffles it.
-  import { app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle, getCourse, navigate } from '../../core/state.svelte.ts';
   import { groupMistakes, indexQuestions, listMistakes, mistakesToBlock, type MistakeEntry } from '../../core/mistakes.ts';
   import { STICK_DAYS, dueCards, examBoost, reviewedToday, slippingSkills, reviewsAhead, sticking, todayQueue, type DueCard } from '../../core/srs.ts';
   import { skillTitle } from '../../core/mastery.ts';
@@ -22,14 +22,13 @@
   let session = $state.raw<MistakeEntry[]>([]);
   let dueSession = $state.raw<{ courseId: string; questions: Question[] }[]>([]);
 
-  const mistakes = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage));
+  const active = $derived(activeCourses());
+  const mistakes = $derived(listMistakes(active, app.progress, app.settings.questionLanguage));
   const groups = $derived(groupMistakes(mistakes));
   const practiceGroups = $derived(groupMistakes(session));
   const total = $derived(mistakes.length);
 
   const indexes = $derived(new Map(app.courses.map((course) => [course.id, indexQuestions(course)])));
-  /** Archived courses rest, here as on Home. */
-  const active = $derived(app.courses.filter((course) => !app.meta[course.id]?.archived));
   const queue = $derived.by(() => {
     const now = new Date();
     const focus = examFocus(active, app.meta, dayKey(now));

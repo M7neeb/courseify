@@ -3,7 +3,7 @@
   // away instead of behind the menu. The Simple layout shows it on every screen size.
   // Settings lives in the account menu at the top right; Games and Tests sit in the middle so they are found.
   import { onMount } from 'svelte';
-  import { app } from '../core/state.svelte.ts';
+  import { activeCourses, app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
   import { currentTab, dailyWaiting } from '../core/gamesArea.ts';
   import { dayKey } from '../core/puzzles.ts';
@@ -11,7 +11,7 @@
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
-  const reviewCount = $derived(listMistakes(app.courses, app.progress, app.settings.questionLanguage).length);
+  const reviewCount = $derived(listMistakes(activeCourses(), app.progress, app.settings.questionLanguage).length);
 
   // Six tabs share a 320 px phone, so the bar has its own short labels where German needs them.
   const tabs = [

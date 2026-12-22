@@ -2,7 +2,7 @@
   // The weekly boss: the questions you miss most in a course, in one short fight. Every right answer
   // takes one of the boss's hit points; every wrong one costs one of your three hearts. Answers count
   // as practice like anywhere else. A fight can be left at any time.
-  import { app, displayTitle } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle } from '../../core/state.svelte.ts';
   import { dayKey } from '../../core/puzzles.ts';
   import { weekStart } from '../../core/goals.ts';
   import { BOSS_HEARTS, BOSS_MIN, bossQuestions, bossesBeaten, hit, lost, recordWin, startFight, won, type BossFight } from '../../core/boss.ts';
@@ -19,7 +19,7 @@
   // Which courses have a boss. A fight keeps its own copy of the questions, so answering never
   // changes the one in progress.
   const ready = $derived(
-    (app.courses as Course[])
+    activeCourses()
       .map((c) => ({ course: c, questions: bossQuestions(c, app.mastery[c.id], app.progress[c.id], dailySeed(c.id, week)) }))
       .filter((x) => x.questions.length >= BOSS_MIN)
       .sort((a, b) => displayTitle(a.course).localeCompare(displayTitle(b.course)))

@@ -178,3 +178,20 @@ test('the week ahead shows, and an archived course rests on the review page as o
   await expect(page.getByRole('button', { name: 'Start review' })).toHaveCount(0);
   await expect(week).toHaveCount(0);
 });
+
+test('an archived course keeps out of the mistakes, their badge and the games', async ({ page }) => {
+  const progress = [{ courseId: 'smart', completedLessons: [], answers: { q4: { given: false, correct: false, attempts: 1, at: LONG_AGO } }, updatedAt: LONG_AGO }];
+  const badge = page.locator('.cf-tab-badge, .cf-count').filter({ visible: true });
+  await restore(page, { ...backup, progress });
+  await page.goto('./#/games/course');
+  await expect(page.getByTestId('daily-start')).toBeVisible();
+  await page.goto('./#/review');
+  await expect(badge.first()).toHaveText('1');
+
+  await restore(page, { ...backup, progress, courseMeta: [{ courseId: 'smart', archived: true, updatedAt: NOW.toISOString() }] });
+  await page.goto('./#/review');
+  await expect(page.getByRole('heading', { name: "Today's review" })).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await page.goto('./#/games/course');
+  await expect(page.getByTestId('daily-empty')).toBeVisible();
+});

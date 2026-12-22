@@ -1,7 +1,7 @@
 // Shared by the four study games: which courses can feed a game, the terms of a course, and saving
 // the study record inside the games record (so it gets the same backup and sync).
 
-import { app, courseSettings, displayTitle } from '../../core/state.svelte.ts';
+import { activeCourses, app, courseSettings, displayTitle } from '../../core/state.svelte.ts';
 import { MIN_TERMS, studyTerms, termsFor, type StudyGame, type StudyTerm } from '../../core/studyTerms.ts';
 import { emptyStudy, type StudyRecord } from '../../core/studyRecord.ts';
 import { arcadeRecord, saveArcade } from '../play/chessStore.svelte.ts';
@@ -33,7 +33,7 @@ export interface CourseChoice {
 /** Courses with enough terms for the game, each with the units that have enough on their own. */
 export function courseChoices(game: StudyGame): CourseChoice[] {
   const out: CourseChoice[] = [];
-  for (const course of app.courses as Course[]) {
+  for (const course of activeCourses()) {
     const lang = langOf(course.id);
     if (termsFor(game, studyTerms(course, lang)).length < MIN_TERMS[game]) continue;
     const units = course.modules

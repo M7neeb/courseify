@@ -2,7 +2,7 @@
   // The daily course challenge: six questions from a course, the same for everyone with that course
   // today. The first answer to each question makes the day's grid; the quiz still lets a miss be put
   // right, and the answers count as practice like anywhere else.
-  import { app, displayTitle } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle } from '../../core/state.svelte.ts';
   import { dayKey } from '../../core/puzzles.ts';
   import { challengeShare, dailyQuestions, dayMarks, dayStreak, markFor, recordDay, score, type DayMark } from '../../core/dailyChallenge.ts';
   import { courseSkills, isMasterable } from '../../core/mastery.ts';
@@ -17,7 +17,7 @@
   import { t } from '../../i18n/i18n.ts';
 
   const today = dayKey();
-  const courses = $derived((app.courses as Course[]).filter((c) => courseSkills(c).some(isMasterable)).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b))));
+  const courses = $derived(activeCourses().filter((c) => courseSkills(c).some(isMasterable)).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b))));
   const last = studyRecord().course;
   let courseId = $state('');
   $effect.pre(() => {
