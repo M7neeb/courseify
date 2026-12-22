@@ -2,11 +2,14 @@
 // closed or the phone is locked.
 
 import type { ActivityDay } from './activity.ts';
+import { subjectKey } from './subjects.ts';
 
 export interface FocusRun {
   startedAt: number;
   minutes: number;
   kind: 'work' | 'break';
+  /** The school subject it is for. */
+  subject?: string;
 }
 
 export const WORK_LENGTHS = [15, 25, 45, 60];
@@ -26,13 +29,25 @@ export function minutesToKeep(run: FocusRun, now: number): number {
 
 export function readRun(raw: unknown): FocusRun | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  const { startedAt, minutes, kind } = raw as Record<string, unknown>;
+  const { startedAt, minutes, kind, subject } = raw as Record<string, unknown>;
   if (typeof startedAt !== 'number' || !Number.isFinite(startedAt) || typeof minutes !== 'number' || !(minutes > 0 && minutes <= 180)) return null;
-  return kind === 'work' || kind === 'break' ? { startedAt, minutes, kind } : null;
+  return kind === 'work' || kind === 'break' ? { startedAt, minutes, kind, ...(typeof subject === 'string' && subject ? { subject } : {}) } : null;
 }
 
-export function withFocus(day: ActivityDay, minutes: number): ActivityDay {
-  return { ...day, focus: (day.focus ?? 0) + minutes };
+export function withFocus(day: ActivityDay, minutes: number, run: Pick<FocusRun, 'startedAt' | 'subject'>): ActivityDay {
+  return { ...day, focus: (day.focus ?? 0) + minutes, runs: [...(day.runs ?? []), { at: run.startedAt, minutes, ...(run.subject ? { subject: run.subject } : {}) }] };
+}
+
+/** Minutes by subject over some days, most first. */
+export function focusBySubject(days: readonly (ActivityDay | undefined)[]): { key: string; name: string; minutes: number }[] {
+  const sums = new Map<string, { key: string; name: string; minutes: number }>();
+  for (const run of days.flatMap((d) => d?.runs ?? [])) {
+    if (!run.subject) continue;
+    const key = subjectKey(run.subject);
+    const sum = sums.get(key) ?? { key, name: run.subject, minutes: 0 };
+    sums.set(key, { ...sum, minutes: sum.minutes + run.minutes });
+  }
+  return [...sums.values()].sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name));
 }
 
 /** "24:09", or "1:00:00" from an hour up. */

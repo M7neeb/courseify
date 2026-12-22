@@ -93,3 +93,45 @@ test('a note that speaks of a test shows on the subject, in the plan and on the 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByTestId('subject-note')).toHaveCount(1);
 });
+
+test('the timer counts for a subject, and the search finds what belongs to it', async ({ page, isMobile }) => {
+  await page.clock.install({ time: new Date(2026, 10, 2, 15) });
+  await addTest(page, 'M', 'Functions', '2026-12-15');
+  await page.goto('./#/subjects/mathematik');
+  await expect(page.getByText('Nothing in the last 7 days yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Study for 25 minutes' }).click();
+  await expect(page.getByText('Time left for M')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Time left for M')).toBeVisible();
+  await page.clock.fastForward(26 * 60_000);
+  await expect(page.getByText('25 minutes saved.')).toBeVisible();
+  const list = page.getByRole('region', { name: 'By subject, last 7 days' });
+  await expect(list).toContainText('25 min');
+  expect(await sideways(page)).toBe(false);
+
+  // A second run without a subject counts for the day only.
+  await page.getByLabel('What for?').selectOption({ label: 'No subject' });
+  await page.getByRole('button', { name: '15 min', exact: true }).click();
+  await page.clock.fastForward(16 * 60_000);
+  await expect(page.getByTestId('focus-today')).toHaveText('40 min');
+  await expect(list).toContainText('25 min');
+  await list.getByRole('link', { name: 'M' }).click();
+  await expect(page.getByText('25 minutes with the focus timer in the last 7 days.')).toBeVisible();
+
+  const box = async (text: string) => {
+    if (isMobile && !(await page.locator('#menu-search').isVisible())) await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.locator(isMobile ? '#menu-search' : '#header-search').fill(text);
+  };
+  await page.goto('./#/home');
+  await box('functions');
+  await page.locator('.kh-results:visible').getByRole('button', { name: /^Functions M/ }).click();
+  await expect(page).toHaveURL(/#\/calendar\/2026-12-15$/);
+  // Something from the past is not shown as late.
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 15));
+  await page.reload();
+  await box('functions');
+  await expect(page.locator('.kh-results:visible').getByRole('button', { name: /^Functions/ })).toHaveText(/Functions\s*M, Tue 15 Dec/);
+  await box('maths');
+  await page.locator('.kh-results:visible').getByRole('button', { name: 'M', exact: true }).click();
+  await expect(page).toHaveURL(/#\/subjects\/mathematik$/);
+});

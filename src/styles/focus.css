@@ -23,3 +23,9 @@
 .cf-shared-out { min-height: 2.75rem; padding: 0 1rem; white-space: nowrap; }
 
 .cf-school-code { width: fit-content; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: clamp(1.1rem, 5.4vw, 1.5rem); user-select: all; }
+
+.cf-focus-subject { max-width: 20rem; }
+.cf-focus-by { margin: 0 0 var(--space-2); font-size: 1.1rem; }
+.cf-focus-subjects { max-width: 26rem; margin: 0; padding: 0; list-style: none; }
+.cf-focus-subjects li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: 2.75rem; border-top: 1px solid var(--line); }
+.cf-focus-subjects span { font-variant-numeric: tabular-nums; }

@@ -10,6 +10,8 @@ const KEY = 'cf-focus';
 export const focus = $state({
   run: null as FocusRun | null,
   left: 0,
+  /** What the next run is for; stays picked for the one after the break. */
+  subject: '',
   /** What just ran out while the app was open or closed, for the timer page. */
   ended: null as { kind: FocusRun['kind']; kept: number } | null
 });
@@ -58,13 +60,13 @@ function finish(run: FocusRun, at: number) {
   store(null);
   show(null);
   const kept = minutesToKeep(run, at);
-  if (mine && kept > 0) void recordFocus(dayKey(new Date(at)), kept);
+  if (mine && kept > 0) void recordFocus(dayKey(new Date(at)), kept, run);
   focus.ended = { kind: run.kind, kept };
   if (mine && at === endOf(run)) onEnd(run.kind);
 }
 
 export function startFocus(minutes: number, kind: FocusRun['kind'] = 'work'): void {
-  const run: FocusRun = { startedAt: Date.now(), minutes, kind };
+  const run: FocusRun = { startedAt: Date.now(), minutes, kind, ...(kind === 'work' && focus.subject ? { subject: focus.subject } : {}) };
   focus.ended = null;
   store(run);
   show(run);

@@ -657,3 +657,21 @@ test('school lessons and the locked sign-ins survive the way through Drive; back
   assert.ok(backup.kind === 'backup');
   assert.ok(!JSON.stringify(backup.backup).includes('schoolLocked'));
 });
+
+test('focus runs on two devices on one day add up, and syncing again changes nothing', () => {
+  const day = (focus: number, runs?: { at: number; minutes: number; subject?: string }[]) => data({ activity: [{ day: '2026-10-23', correct: 0, lessons: 0, xp: 0, focus, ...(runs ? { runs } : {}) }] });
+  const phone = day(25, [{ at: 1, minutes: 25, subject: 'Mathe' }]);
+  const pc = day(40, [{ at: 5, minutes: 40 }]);
+  const merged = mergeSyncData(phone, pc, NOW);
+  assert.equal(merged.activity[0]!.focus, 65);
+  assert.equal(merged.activity[0]!.runs!.length, 2);
+  assert.deepEqual(mergeSyncData(pc, merged, NOW).activity, merged.activity);
+  // An older app sends back the sum without the runs.
+  assert.deepEqual(mergeSyncData(day(65), merged, NOW).activity, merged.activity);
+  const file = parseSyncFile(JSON.stringify({ kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: '', data: merged }));
+  assert.ok(file.ok);
+  assert.deepEqual(file.file.data.activity, merged.activity);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: 'x', ...merged }));
+  assert.ok(backup.kind === 'backup');
+  assert.deepEqual(backup.backup.activity, merged.activity);
+});

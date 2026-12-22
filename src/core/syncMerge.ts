@@ -1,7 +1,7 @@
 // Combines this device's data with the copy in Google Drive, so the PC and the phone can both be used
 // between syncs without either one overwriting the other. Pure logic: no storage, no network.
 
-import type { ActivityDay } from './activity.ts';
+import { readSpells, type ActivityDay } from './activity.ts';
 import type {
   AnswerRecord,
   Backup,
@@ -514,13 +514,16 @@ function mergeActivity(l: ActivityDay[], r: ActivityDay[]): ActivityDay[] {
       days.set(day.day, day);
       continue;
     }
-    const focus = Math.max(mine.focus ?? 0, day.focus ?? 0);
+    const runs = readSpells([...(day.runs ?? []), ...(mine.runs ?? [])]);
+    // Older versions kept only the day's sum.
+    const focus = Math.max(mine.focus ?? 0, day.focus ?? 0, runs.reduce((n, r) => n + r.minutes, 0));
     days.set(day.day, {
       day: day.day,
       correct: Math.max(mine.correct, day.correct),
       lessons: Math.max(mine.lessons, day.lessons),
       xp: Math.max(mine.xp, day.xp),
-      ...(focus > 0 ? { focus } : {})
+      ...(focus > 0 ? { focus } : {}),
+      ...(runs.length > 0 ? { runs } : {})
     });
   }
   return [...days.values()];

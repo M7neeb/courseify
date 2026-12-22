@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.68.0';
+export const VERSION = '1.69.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.69.0',
+    date: '2026-12-22',
+    changes: [
+      'Focus timer: pick the subject you study for, or start it from a subject\'s page. You see your minutes for each subject.',
+      'Search: finds your subjects, homework, tests, notes from school and dates, also when a subject is written another way.',
+      'Fixed: study time from two devices on the same day now adds up.'
+    ]
+  },
   {
     version: '1.68.0',
     date: '2026-12-22',

@@ -1,13 +1,15 @@
 <script lang="ts">
   // One subject with everything that belongs to it: marks, tests, homework, the course to learn with and its notes.
-  import { dayKey } from '../../core/activity.ts';
+  import { dayKey, lastDays } from '../../core/activity.ts';
+  import { focusBySubject } from '../../core/focus.ts';
+  import { focus, startFocus } from '../../core/focusStore.svelte.ts';
   import { addMark, trend, type NewMark } from '../../core/grades.ts';
   import { changeMarks, grades } from '../../core/gradesStore.svelte.ts';
   import { readiness } from '../../core/goals.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { subjectKey } from '../../core/subjects.ts';
   import { collectNotes } from '../../core/notes.ts';
-  import { app, displayTitle, showToast } from '../../core/state.svelte.ts';
+  import { app, displayTitle, navigate, showToast } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
   import { withUnit } from '../../ui/grades/format.ts';
@@ -31,7 +33,14 @@
   const ready = $derived(s?.course ? readiness(s.course, app.progress[s.course.id], app.mastery[s.course.id], now) : 0);
   void loadOwnCards().catch(() => {});
   const decks = $derived([...new Set(own.cards.map((c) => c.deck))].filter((d) => subjectKey(d) === subjectId));
+  const studied = $derived(focusBySubject(lastDays(today, 7).map((d) => app.activity[d])).find((x) => x.key === subjectId)?.minutes ?? 0);
   let adding = $state(false);
+
+  function study(name: string) {
+    focus.subject = name;
+    if (!focus.run) startFocus(25);
+    navigate({ name: 'focus' });
+  }
 
   /** The last mark was clearly worse than the ones before. */
   const slipped = $derived.by(() => {
@@ -86,6 +95,12 @@
     {/if}
 
     <SubjectNotes subject={s.key} name={s.name} />
+
+    <section class="cf-homework-day" aria-labelledby="subject-time">
+      <h2 id="subject-time">{t('subjects.time')}</h2>
+      <p>{studied > 0 ? t('subjects.studied', { n: studied }) : t('subjects.notStudied')}</p>
+      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => study(s.name)}>{t(focus.run ? 'subjects.timerOpen' : 'subjects.timer')}</button></div>
+    </section>
 
     {#if s.course || decks.length > 0}
       <section class="cf-homework-day" aria-labelledby="subject-course">

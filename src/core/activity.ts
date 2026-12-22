@@ -9,6 +9,23 @@ export interface ActivityDay {
   xp: number;
   /** Minutes from the focus timer. Left out on days without any. */
   focus?: number;
+  /** Each run of the timer on its own, so runs on two devices add up. */
+  runs?: FocusSpell[];
+}
+
+export interface FocusSpell {
+  /** When it was started, in milliseconds. */
+  at: number;
+  minutes: number;
+  subject?: string;
+}
+
+export function readSpells(raw: unknown): FocusSpell[] {
+  const spells = (Array.isArray(raw) ? (raw as (Partial<FocusSpell> | null)[]) : []).flatMap((r): FocusSpell[] =>
+    r && typeof r.at === 'number' && Number.isFinite(r.at) && typeof r.minutes === 'number' && r.minutes > 0 && r.minutes <= 180
+      ? [{ at: r.at, minutes: Math.floor(r.minutes), ...(typeof r.subject === 'string' && r.subject.trim() ? { subject: r.subject.trim().slice(0, 80) } : {}) }]
+      : []);
+  return [...new Map(spells.map((r) => [r.at, r])).values()].sort((a, b) => a.at - b.at);
 }
 
 export const XP_PER_CORRECT = 10;
@@ -40,7 +57,8 @@ export function normalizeActivity(raw: unknown): ActivityDay | null {
   if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day)) return null;
   const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
   const focus = num(r.focus);
-  return { day: r.day, correct: num(r.correct), lessons: num(r.lessons), xp: num(r.xp), ...(focus > 0 ? { focus } : {}) };
+  const runs = readSpells(r.runs);
+  return { day: r.day, correct: num(r.correct), lessons: num(r.lessons), xp: num(r.xp), ...(focus > 0 ? { focus } : {}), ...(runs.length > 0 ? { runs } : {}) };
 }
 
 /** The calendar day before the given one, using local date arithmetic. */

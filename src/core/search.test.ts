@@ -165,3 +165,26 @@ test('notes and own explanations are found with a few words around the match', (
   ]);
   assert.deepEqual(searchNotes([withLessons], {}, 'multimeter'), []);
 });
+
+test('homework, tests, notes from school and dates are found, also by another name of the subject', async () => {
+  const { searchSchool } = await import('./search.ts');
+  const at = { createdAt: '2026-12-01T10:00:00.000Z', changedAt: '2026-12-01T10:00:00.000Z' };
+  const things = {
+    subjects: [{ key: 'mathematik', name: 'Mathe' }, { key: 'et', name: 'ET' }],
+    tasks: [
+      { id: 'old', subject: 'M', text: 'S. 12', kind: 'homework' as const, due: '2026-12-10', ...at },
+      { id: 'hw', subject: 'M', text: 'S. 43', kind: 'homework' as const, due: '2026-12-24', ...at },
+      { id: 'k', subject: 'Mathematik', text: 'Funktionen', kind: 'test' as const, due: '2027-01-10', study: { courseId: 'c', moduleIds: [] }, ...at }
+    ],
+    notes: [{ id: 'n', subject: 'ET', text: 'Kirchhoff kommt dran', date: '2026-12-20', ...at }],
+    events: [{ id: 'e', title: 'Training', date: '2026-12-02', repeat: 'week' as const, ...at }]
+  };
+  const find = (q: string) => searchSchool(things, q, '2026-12-22');
+  const maths = find('mathe');
+  assert.deepEqual(maths.subjects.map((s) => s.name), ['Mathe']);
+  assert.deepEqual(maths.tasks.map((x) => x.title), ['S. 43', 'Funktionen', 'S. 12']);
+  assert.deepEqual(find('funktionen').tasks.map((x) => x.href), ['#/homework/plan/k']);
+  assert.deepEqual(find('kirchhoff dran').notes, [{ href: '#/subjects/et', title: 'Kirchhoff kommt dran', sub: 'ET', day: '2026-12-20' }]);
+  assert.deepEqual(find('train').dates.map((x) => x.day), ['2026-12-23']);
+  for (const q of ['', 'x', 'nothing like it']) assert.ok(Object.values(find(q)).every((l) => l.length === 0));
+});

@@ -1,7 +1,10 @@
 // Pure course search, shared by the header search box and the Library filter, so the two always
 // agree on what "matches". No storage and no DOM, so it is unit tested directly.
 
-import type { Course, CourseProgress, GlossaryEntry, Lesson } from './types.ts';
+import type { CalendarEvent, Course, CourseProgress, GlossaryEntry, Lesson, SubjectNote, Task } from './types.ts';
+import { eventsOn } from './events.ts';
+import { dayAfter } from './homework.ts';
+import { subjectKey, type SubjectInfo } from './subjects.ts';
 import { courseGlossary, glossaryTerms, termPattern } from './glossary.ts';
 import { LANGS, type Lang } from './localize.ts';
 import { plainTex } from './speech.ts';
@@ -108,6 +111,48 @@ export function searchLessons(courses: readonly Course[], query: string, limit =
     }
   }
   return [...inTitle, ...inText].slice(0, limit);
+}
+
+export interface SchoolHit {
+  href: string;
+  title: string;
+  sub: string;
+  /** The day it is for. */
+  day?: string;
+}
+
+export interface SchoolThings {
+  subjects: readonly SubjectInfo[];
+  tasks: readonly Task[];
+  notes: readonly SubjectNote[];
+  events: readonly CalendarEvent[];
+}
+
+/** Subjects, homework and tests, notes from school and dates. What is still to come goes first, the nearest at the top. */
+export function searchSchool({ subjects, tasks, notes, events }: SchoolThings, query: string, today: string, limit = 4): { subjects: SubjectInfo[]; tasks: SchoolHit[]; notes: SchoolHit[]; dates: SchoolHit[] } {
+  const words = searchWords(query);
+  if (words.length === 0) return { subjects: [], tasks: [], notes: [], dates: [] };
+  const key = subjectKey(query);
+  // "Mathe" also finds what is written down under "M".
+  const fits = (subject: string, text: string) => (key !== '' && subjectKey(subject) === key) || words.every((w) => `${subject} ${text}`.toLocaleLowerCase().includes(w));
+  const nearest = <T extends { day?: string }>(list: T[]): T[] => list.sort((a, b) => Number(a.day! < today) - Number(b.day! < today) || (a.day! < today ? b.day!.localeCompare(a.day!) : a.day!.localeCompare(b.day!))).slice(0, limit);
+  const upTo = dayAfter(today, 370);
+  return {
+    subjects: subjects.filter((s) => s.key === key || words.every((w) => s.name.toLocaleLowerCase().includes(w))).slice(0, limit),
+    tasks: nearest(tasks.filter((x) => fits(x.subject, x.text)).map((x) => ({
+      href: x.kind === 'test' ? (x.study ? `#/homework/plan/${encodeURIComponent(x.id)}` : `#/calendar/${x.due}`) : '#/homework',
+      title: x.text || x.subject,
+      sub: x.text ? x.subject : '',
+      day: x.due
+    }))),
+    notes: notes.filter((n) => fits(n.subject, n.text)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit).map((n) => ({ href: `#/subjects/${encodeURIComponent(subjectKey(n.subject))}`, title: n.text, sub: n.subject, day: n.date })),
+    dates: nearest(events.filter((e) => words.every((w) => `${e.title} ${e.note ?? ''}`.toLocaleLowerCase().includes(w))).map((e) => {
+      let day = e.date;
+      // One that repeats is shown on its next day.
+      if (e.repeat && day < today) for (let d = today; d <= upTo; d = dayAfter(d)) if (eventsOn([e], d).length > 0) { day = d; break; }
+      return { href: `#/calendar/${day}`, title: e.title, sub: '', day };
+    }))
+  };
 }
 
 export interface TermHit {
