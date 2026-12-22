@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.62.0';
+export const VERSION = '1.63.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.63.0',
+    date: '2026-12-22',
+    changes: [
+      'IQ test: more exact, with 15 puzzles in each part and four memory tasks. It takes about an hour now, with a break after every part.',
+      'Tests: once you have finished the IQ test and one more test, you also get one score from all of them together. Puzzles you had seen before don\'t count twice.',
+      'Tests: ranges now also allow for a kind of puzzle that suits you better than the others, and memory scores use published results. Your earlier results are worked out again and can move by a few points.'
+    ]
+  },
   {
     version: '1.62.0',
     date: '2026-12-22',
