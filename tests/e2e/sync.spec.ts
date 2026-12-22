@@ -444,7 +444,7 @@ test('a school connected on the PC works on the phone with the code, and Drive n
 test('one person is one player on every device, also when both had joined before', async ({ browser, context, page }) => {
   test.setTimeout(90_000);
   const drive = newDrive();
-  const env = { DB: memoryDb() };
+  const env = { DB: memoryDb(), ORIGINS: 'http://localhost:4173' };
   let ip = 0;
   const board = (c: BrowserContext) =>
     c.route('https://courseify-leaderboard.muneebmussawer.workers.dev/**', async (route) => {

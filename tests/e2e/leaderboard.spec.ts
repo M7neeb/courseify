@@ -16,7 +16,7 @@ interface Fake {
 }
 
 async function fakeServer(page: Page): Promise<Fake> {
-  const env: Env = { DB: memoryDb() };
+  const env: Env = { DB: memoryDb(), ORIGINS: 'http://localhost:4173' };
   let ip = 0;
   const fake: Fake = {
     env,

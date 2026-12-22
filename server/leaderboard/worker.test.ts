@@ -45,6 +45,10 @@ test('writes need the right key and the app\'s own origin', async () => {
   assert.equal((await s.send('nobody.' + KEY, [])).status, 401);
   assert.equal((await s.call('POST', '/results', { results: [] }, a.auth, { Origin: 'https://evil.example' })).status, 403);
   assert.equal((await s.send(a.auth, [])).status, 200);
+  // A copy of the app under test can look, but not put anyone on the board.
+  const local = { Origin: 'http://localhost:4173' };
+  assert.equal((await s.call('POST', '/players', { name: 'QQQQ', key: KEY }, undefined, local)).status, 403);
+  assert.equal((await s.call('GET', '/boards/2048', undefined, undefined, local)).headers.get('Access-Control-Allow-Origin'), local.Origin);
   // Reading works from anywhere.
   assert.equal((await s.call('GET', '/boards/2048', undefined, undefined, { Origin: '' })).status, 200);
 });

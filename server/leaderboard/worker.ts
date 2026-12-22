@@ -22,7 +22,9 @@ export interface Env {
   ORIGINS?: string;
 }
 
-const ORIGINS = ['https://m7neeb.github.io', 'http://localhost:5173', 'http://localhost:4173'];
+const ORIGINS = ['https://m7neeb.github.io'];
+/** Copies of the app being worked on may look, but not write: their players would end up on the real board. */
+const READERS = ['http://localhost:5173', 'http://localhost:4173'];
 // Players who never picked a colour get one of these, chosen by their id, so a board isn't one colour.
 const COLORS = ['#2346b5', '#1f7a4d', '#a8551d', '#6a46a8', '#0f7480', '#b8322f', '#7a5c12', '#356a8a'];
 
@@ -475,7 +477,8 @@ async function route(request: Request, env: Env, now: Date): Promise<unknown> {
 export async function handle(request: Request, env: Env, now: Date = new Date()): Promise<Response> {
   const origin = request.headers.get('Origin') ?? '';
   const allowed = [...ORIGINS, ...(env.ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];
-  const cors: Record<string, string> = allowed.includes(origin)
+  const mayWrite = allowed.includes(origin);
+  const cors: Record<string, string> = mayWrite || READERS.includes(origin)
     ? {
         'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
@@ -489,7 +492,7 @@ export async function handle(request: Request, env: Env, now: Date = new Date())
 
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   // Writes only from the app's own pages; reading is open.
-  if (request.method !== 'GET' && !cors['Access-Control-Allow-Origin']) return reply(403, { error: 'forbidden' });
+  if (request.method !== 'GET' && !mayWrite) return reply(403, { error: 'forbidden' });
   try {
     return reply(200, await route(request, env, now));
   } catch (e) {
