@@ -22,7 +22,7 @@ for (const route of ['home', 'library'] as const) {
   });
 }
 
-for (const route of ['my-cards', 'calendar', 'homework', 'timetable', 'grades'] as const) {
+for (const route of ['my-cards', 'calendar', 'school', 'homework', 'timetable', 'grades'] as const) {
   test(`${route} says that nothing can be saved`, async ({ page }) => {
     await page.goto(`./#/${route}`);
     await expect(page.getByRole('main').getByRole('alert')).toContainText('storage');

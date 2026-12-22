@@ -25,6 +25,7 @@
         { route: 'calendar', href: '#/calendar', icon: 'calendar', key: 'calendar.title' },
         { route: 'timetable', href: '#/timetable', icon: 'timetable', key: 'timetable.title' },
         { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
+        { route: 'school', href: '#/school', icon: 'link', key: 'school.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },
         { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' }
       ]

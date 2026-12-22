@@ -3,7 +3,7 @@
   import { tick, untrack } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
   import { downloadFile } from '../../core/download.ts';
-  import { addEvent, editEvent, eventLines, skipDay, unskipDay, type CalendarEvent, type EventOn, type NewEvent } from '../../core/events.ts';
+  import { addEvent, editEvent, eventLines, skipDay, studyLines, unskipDay, type CalendarEvent, type EventOn, type NewEvent } from '../../core/events.ts';
   import { bringBackEvent, calendar, changeEvents, loadEvents } from '../../core/eventsStore.svelte.ts';
   import { weekStart } from '../../core/goals.ts';
   import { addTask, dayAfter, editTask, icsFile, taskLines, type NewTask, type Task } from '../../core/homework.ts';
@@ -13,6 +13,7 @@
   import { loadTimetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dayInfo, dayLabel, duration, isEmpty, lines, longDay, monthName, plannedName, shortDate, shortWeekday, type DayInfo } from '../../ui/calendar/day.ts';
+  import { timedDay } from '../../ui/calendar/times.ts';
   import DayLines from '../../ui/calendar/DayLines.svelte';
   import DayMarks from '../../ui/calendar/DayMarks.svelte';
   import { dayName } from '../../ui/homework/days.ts';
@@ -119,8 +120,16 @@
     return days.length === 1 ? t('calendar.paceOne', { time: duration(minutes) }) : t('calendar.pace', { time: duration(minutes), n: days.length });
   }
 
+  /** Two weeks of learning at its times; further ahead the plan still changes. */
+  const studyBlocks = () => Array.from({ length: 14 }, (_, i) => dayAfter(today, i)).flatMap((day) => {
+    const plan = timedDay(info(day), today, clock.now);
+    return plan.entries.flatMap((e) => {
+      const work = e.kind === 'work' ? plan.work.get(e.key) : undefined;
+      return e.kind === 'work' && work && 'study' in work ? [{ id: `${e.key}-${e.from}`, day, from: e.from, to: e.to, title: t('calendar.learnFor', { test: plannedName(work.study.planned) }) }] : [];
+    });
+  });
   const file = $derived.by(() => {
-    const all = [...taskLines(homework.tasks, today, (x) => [x.kind === 'test' ? t('homework.kind.test') : '', x.subject, x.text].filter(Boolean).join(': ')), ...eventLines(calendar.events, today)];
+    const all = [...taskLines(homework.tasks, today, (x) => [x.kind === 'test' ? t('homework.kind.test') : '', x.subject, x.text].filter(Boolean).join(': ')), ...eventLines(calendar.events, today), ...studyLines(studyBlocks())];
     return all.length > 0 ? icsFile(all) : null;
   });
   const chips = (d: DayInfo) => lines(d).filter((l) => l.kind !== 'school' && l.kind !== 'study');
@@ -243,6 +252,7 @@
         <StudyTime />
       </div>
     </div>
+    <p class="cf-calendar-school"><a class="cf-link" href="#/school">{t('calendar.school')}</a></p>
     {#if file}
       <div class="cf-homework-calendar">
         <button type="button" class="cf-link" onclick={() => file && downloadFile('courseify-calendar.ics', file, 'text/calendar;charset=utf-8')}>{t('calendar.export')}</button>

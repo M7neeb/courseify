@@ -10,6 +10,7 @@
   import { allPlans } from '../homework/plan.ts';
   import { dayInfo, dayLabel, isEmpty, longDay, shortWeekday } from './day.ts';
   import DayLines from './DayLines.svelte';
+  import DayTimes from './DayTimes.svelte';
   import DayMarks from './DayMarks.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -39,6 +40,6 @@
     {/each}
   </div>
   <div aria-live="polite">
-    {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}<DayLines info={shown} />{/if}
+    {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}<DayLines info={shown} untimed /><DayTimes info={shown} {today} />{/if}
   </div>
 </section>

@@ -34,7 +34,7 @@ test('dates are put in, repeat, are left out once, and are there after reopening
     await page.getByText('Several days, repeat, note').click();
     await page.getByLabel('Repeats').selectOption('Every week');
   });
-  await expect(day(page).getByTestId('calendar-event')).toContainText('16:00–17:30');
+  await expect(day(page).getByTestId('day-times')).toContainText('16:00–17:30');
   await page.reload();
   await cell(page, '2026-12-29').click();
   await expect(day(page)).toContainText('Football training');

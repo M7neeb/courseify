@@ -136,9 +136,34 @@ export function eventLines(all: readonly CalendarEvent[], today: string, now: Da
         `SUMMARY:${escapeText(e.title)}`,
         ...(e.note ? [`DESCRIPTION:${escapeText(e.note)}`] : []),
         ...(e.start ? [] : ['TRANSP:TRANSPARENT']),
+        // Half an hour before, or at 17:00 the day before a whole day.
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeText(e.title)}`,
+        `TRIGGER:-${e.start ? 'PT30M' : 'PT7H'}`,
+        'END:VALARM',
         'END:VEVENT'
       ];
     });
+}
+
+/** Learning at a set time, with a reminder when it starts. The same day and test keep their id, so adding the file again moves them. */
+export function studyLines(blocks: readonly { id: string; day: string; from: string; to: string; title: string }[], now: Date = new Date()): string[] {
+  return blocks.flatMap((b) => [
+    'BEGIN:VEVENT',
+    `UID:study-${b.day}-${b.id.replace(/[^\w-]/g, '')}@courseify`,
+    `SEQUENCE:${Math.floor(now.getTime() / 1000)}`,
+    `DTSTAMP:${icsStamp(now)}`,
+    `DTSTART:${flat(b.day)}T${b.from.replace(':', '')}00`,
+    `DTEND:${flat(b.day)}T${b.to.replace(':', '')}00`,
+    `SUMMARY:${escapeText(b.title)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeText(b.title)}`,
+    'TRIGGER:PT0M',
+    'END:VALARM',
+    'END:VEVENT'
+  ]);
 }
 
 // ---------- reading and merging ----------

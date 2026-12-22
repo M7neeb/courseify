@@ -8,6 +8,8 @@ import type { LbAccount } from './leaderboard/account.ts';
 import type { ArcadeRecord } from './arcade.ts';
 
 import type { ColorTheme } from './themes.ts';
+import type { SchoolApp } from './school/types.ts';
+import type { DayPrefs } from './dayPlan.ts';
 import type { ActivityDay } from './activity.ts';
 
 export const COURSE_SCHEMA_VERSION = 2;
@@ -401,6 +403,8 @@ export interface Task {
   done?: string;
   /** Tests only: what to learn for it. Optional: older entries have none. */
   study?: TestScope;
+  /** The school app it came from. */
+  from?: SchoolApp;
   createdAt: string;
   changedAt: string;
 }
@@ -608,6 +612,8 @@ export interface Settings {
   restDays: number[];
   /** Minutes to study for tests on each weekday, Sunday first. */
   studyTime: number[];
+  /** When a day has school, travel, learning and an end. */
+  dayTimes: DayPrefs;
   calendarView: 'month' | 'week';
   /** Reading font: the app font, or Atkinson Hyperlegible (designed for easy reading). */
   readingFont: 'default' | 'hyperlegible';
@@ -923,6 +929,7 @@ export type Route =
   | { name: 'grades' }
   | { name: 'homework'; plan?: string }
   | { name: 'timetable' }
+  | { name: 'school' }
   | { name: 'calendar'; day?: string }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }

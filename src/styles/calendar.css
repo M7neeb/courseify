@@ -103,3 +103,32 @@
   .cf-cal-head span { padding: var(--space-1) 0; text-align: center; }
 }
 @media (min-width: 641px) { .cf-cal-grid .cf-cal-load { display: none; } }
+
+/* A day by the clock */
+.cf-times { margin: 0; padding: 0; list-style: none; }
+.cf-times > li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.cf-times > li > span:not(.cf-cal-when), .cf-times summary { min-width: 0; overflow-wrap: anywhere; }
+.cf-times .cf-small { display: block; line-height: 1.4; }
+.cf-times > .work { font-weight: 600; }
+.cf-times > .work .cf-small { font-weight: 400; }
+.cf-times > .home, .cf-times > .free { color: var(--muted); }
+.cf-times summary { cursor: pointer; }
+.cf-times details ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.cf-times details li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-1) 0; }
+.cf-times .cancelled .cf-times-subject { text-decoration: line-through; color: var(--muted); }
+.cf-times .cf-link { min-height: 1.5rem; }
+@media (max-width: 640px) { .cf-times details li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* School apps */
+.cf-school-app { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; }
+.cf-school-app .cf-link { flex: none; min-height: 2.75rem; margin-left: auto; }
+.cf-school-problem { color: var(--bad); }
+.cf-school-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); max-width: 32rem; margin: var(--space-2) 0; border: 1px solid var(--line); border-radius: var(--radius-ctl); }
+.cf-school-kinds button { min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-ctl); background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.cf-school-kinds button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
+.cf-school-found { max-width: 32rem; margin: var(--space-3) 0 !important; border-top: 1px solid var(--line); }
+.cf-school-found button { display: grid; width: 100%; min-height: 3.25rem; align-content: center; padding: var(--space-2) var(--space-3); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cf-school-found button:hover { background: var(--accent-soft); }
+.cf-school-key { min-height: 2.75rem; }
+.cf-calendar-school { margin: 0; border-top: 1px solid var(--line); }
+.cf-calendar-school a { display: inline-flex; align-items: center; min-height: 2.75rem; }

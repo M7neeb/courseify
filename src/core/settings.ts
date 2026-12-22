@@ -1,3 +1,4 @@
+import { DAY_PREFS } from './dayPlan.ts';
 import { isDay } from './listRecords.ts';
 import { normalizeColorTheme } from './themes.ts';
 import { RATES } from './videoCheckpoints.ts';
@@ -48,6 +49,7 @@ export function defaultSettings(): Settings {
     restDays: [],
     studyTime: [45, 45, 45, 45, 45, 45, 45],
     calendarView: 'month',
+    dayTimes: DAY_PREFS,
     readingFont: 'default',
     lineSpacing: 'normal',
     layout: 'standard',
@@ -130,6 +132,11 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.habitCue === 'string') out.habitCue = s.habitCue.slice(0, 80);
   if (typeof s.habitTime === 'string' && (s.habitTime === '' || /^([01]?\d|2[0-3]):[0-5]\d$/.test(s.habitTime))) out.habitTime = s.habitTime;
   if (Array.isArray(s.restDays)) out.restDays = [...new Set(s.restDays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort().slice(0, 6);
+  if (typeof s.dayTimes === 'object' && s.dayTimes !== null) {
+    const d = s.dayTimes as Record<string, unknown>;
+    const time = (v: unknown, or: string) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : or);
+    out.dayTimes = { way: typeof d.way === 'number' && Number.isFinite(d.way) ? Math.min(240, Math.max(0, Math.round(d.way))) : DAY_PREFS.way, from: time(d.from, DAY_PREFS.from), freeFrom: time(d.freeFrom, DAY_PREFS.freeFrom), to: time(d.to, DAY_PREFS.to) };
+  }
   if (s.calendarView === 'month' || s.calendarView === 'week') out.calendarView = s.calendarView;
   if (Array.isArray(s.studyTime) && s.studyTime.length === 7) out.studyTime = s.studyTime.map((n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(300, Math.max(0, Math.round(n))) : 45));
   if (typeof s.dailyGoal === 'number' && [0, 30, 50, 100, 200].includes(s.dailyGoal)) out.dailyGoal = s.dailyGoal;

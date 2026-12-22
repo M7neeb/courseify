@@ -9,11 +9,16 @@
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
   import { duration, eventTime, isEmpty, longDay, plannedName, type DayInfo } from '../../ui/calendar/day.ts';
+  import DayTimes from '../../ui/calendar/DayTimes.svelte';
+  import { timedEvents } from '../../ui/calendar/times.ts';
+  import { isFetched } from '../../core/schoolStore.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { info, today, onEvent, onTask }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void } = $props();
   const now = $derived(info.day === today);
   const past = $derived(info.day < today ? app.activity[info.day] : undefined);
+  // Past days have no plan, so what had a time is listed here.
+  const loose = $derived(info.events.filter((x) => info.day < today || !timedEvents(info).includes(x)));
   const editLabel = (name: string) => t('mycards.editLabel', { card: name });
 </script>
 
@@ -39,20 +44,17 @@
   <div class="cf-cal-test"><p><strong>{t('calendar.exam')}: <a href="#/course/{encodeURIComponent(exam.course.id)}">{plannedName(exam)}</a></strong></p></div>
 {/each}
 
-{#if info.events.length > 0 || info.school.length > 0}
+{#if loose.length > 0}
   <ul>
-    {#each info.events.filter((x) => !eventTime(x, info.day)) as x (x.event.id)}
-      <li data-testid="calendar-event">{@render row(t('calendar.allDay'), x.event.title, [x.first === x.last ? '' : `${dateText(x.first)} – ${dateText(x.last)}`, x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), () => onEvent(x))}</li>
-    {/each}
-    {#each [...info.school.map((hour) => ({ at: hour.start, hour, x: null })), ...info.events.filter((x) => eventTime(x, info.day)).map((x) => ({ at: x.first === info.day ? (x.event.start ?? '') : '', x, hour: null }))].sort((a, b) => a.at.localeCompare(b.at)) as item (item.x?.event.id ?? item.hour?.id)}
-      {#if item.x}
-        {@const x = item.x}
-        <li data-testid="calendar-event">{@render row(eventTime(x, info.day), x.event.title, [x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), () => onEvent(x))}</li>
-      {:else if item.hour}
-        <li>{@render row(`${item.hour.start}–${item.hour.end}`, item.hour.subject, item.hour.room ? t('timetable.inRoom', { room: item.hour.room }) : '')}</li>
-      {/if}
+    {#each loose as x (x.event.id)}
+      <li data-testid="calendar-event">{@render row(eventTime(x, info.day) || t('calendar.allDay'), x.event.title, [x.first === x.last ? '' : `${dateText(x.first)} – ${dateText(x.last)}`, x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), isFetched(x.event) ? undefined : () => onEvent(x))}</li>
     {/each}
   </ul>
+{/if}
+{#if info.day >= today}
+  <DayTimes {info} {today} {onEvent} />
+{:else if info.school.length > 0}
+  <ul>{#each info.school as l, k (k)}<li>{@render row(`${l.start}–${l.end}`, l.subject, l.room ? t('timetable.inRoom', { room: l.room }) : '')}</li>{/each}</ul>
 {/if}
 
 {#if info.homework.length > 0}

@@ -2,7 +2,9 @@
   // Home: homework due by tomorrow, late homework, and tests of the coming week.
   import { onMount } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
-  import { comingUp } from '../../core/homework.ts';
+  import { comingUp, dayAfter } from '../../core/homework.ts';
+  import { timeOf } from '../../core/school/text.ts';
+  import { fetchedLessons } from '../../core/schoolStore.svelte.ts';
   import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { app } from '../../core/state.svelte.ts';
   import { schoolDay } from '../../core/timetable.ts';
@@ -20,7 +22,18 @@
   });
   const today = $derived(dayKey(new Date(clock.now)));
   const tasks = $derived(comingUp(homework.tasks, today));
-  const school = $derived(schoolDay(timetable.hours, new Date(clock.now), app.settings.schoolBack));
+  // The school app knows about holidays and cancelled lessons, so it goes first.
+  const school = $derived.by(() => {
+    const time = timeOf(new Date(clock.now));
+    for (let i = 0; i < 14; i++) {
+      const date = dayAfter(today, i);
+      const lessons = fetchedLessons(date);
+      if (!lessons) break;
+      const on = lessons.filter((l) => l.state !== 'cancelled');
+      if (on.length > 0 && (i > 0 || on.some((l) => l.end > time))) return { date, lessons: on };
+    }
+    return schoolDay(timetable.hours, new Date(clock.now), app.settings.schoolBack);
+  });
 </script>
 
 {#if tasks.length > 0 || school}

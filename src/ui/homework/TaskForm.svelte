@@ -5,6 +5,8 @@
   import { grades, loadMarks } from '../../core/gradesStore.svelte.ts';
   import { dayAfter, type NewTask } from '../../core/homework.ts';
   import { activeCourses, app, displayTitle, getCourse } from '../../core/state.svelte.ts';
+  import { courseFor } from '../../core/courseMatch.ts';
+  import { fetchedLessons, fetchedSubjects } from '../../core/schoolStore.svelte.ts';
   import { nextLessonDay } from '../../core/timetable.ts';
   import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { homework } from '../../core/homeworkStore.svelte.ts';
@@ -17,17 +19,27 @@
   void loadTimetable().catch(() => {});
   const tomorrow = () => dayAfter(dayKey(new Date()));
   let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? tomorrow() })));
-  let courseId = $state(untrack(() => task?.study?.courseId ?? ''));
-  let units = $state<string[]>(untrack(() => [...(task?.study?.moduleIds ?? [])]));
+  // A test from school has no course yet; when one of the learner's fits, it is filled in.
+  const guess = untrack(() => (task?.kind === 'test' && !task.study ? courseFor(task.subject || task.text, activeCourses().filter((c) => c.modules.length > 0)) : null));
+  let courseId = $state(untrack(() => task?.study?.courseId ?? guess?.id ?? ''));
+  let units = $state<string[]>(untrack(() => [...(task?.study?.moduleIds ?? guess?.modules.map((m) => m.id) ?? [])]));
   // A test planned with a course that is archived now keeps it.
   const courses = $derived([...activeCourses(), ...[getCourse(courseId)].flatMap((c) => (c && app.meta[c.id]?.archived ? [c] : []))].filter((c) => c.modules.length > 0));
   const course = $derived(courses.find((c) => c.id === courseId));
   const allUnits = $derived(!!course && course.modules.every((m) => units.includes(m.id)));
   let textField = $state<HTMLInputElement>();
-  const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+  const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours, ...fetchedSubjects()].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
   let picked = $state(untrack(() => task !== undefined || day !== undefined));
-  const next = $derived(nextLessonDay(timetable.hours, draft.subject, dayKey(new Date()), app.settings.schoolBack));
+  const next = $derived.by(() => {
+    const today = dayKey(new Date());
+    const subject = draft.subject.trim().toLocaleLowerCase();
+    for (let i = 1; subject && i <= 21; i++) {
+      const day = dayAfter(today, i);
+      if (fetchedLessons(day)?.some((l) => l.state !== 'cancelled' && l.subject.toLocaleLowerCase() === subject)) return day;
+    }
+    return nextLessonDay(timetable.hours, draft.subject, today, app.settings.schoolBack);
+  });
   function suggestDay() {
     if (!picked && draft.kind === 'homework') draft.due = next ?? tomorrow();
   }

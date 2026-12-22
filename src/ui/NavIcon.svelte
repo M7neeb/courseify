@@ -56,6 +56,8 @@
     <rect x="4" y="5" width="16" height="15.5" rx="1.5" />
     <path d="M8 3v4M16 3v4M4 10h16" />
     <path d="M13.5 13.5h3v3h-3z" />
+  {:else if name === 'link'}
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   {:else if name === 'timetable'}
     <rect x="4" y="5" width="16" height="15" rx="1.5" />
     <path d="M4 10h16M9.5 10v10M14.5 10v10M4 15h16" />

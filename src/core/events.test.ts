@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addEvent, editEvent, eventLines, eventsOn, freeDays, mergeEvents, readEvents, skipDay, unskipDay } from './events.ts';
+import { addEvent, editEvent, eventLines, eventsOn, freeDays, mergeEvents, readEvents, skipDay, studyLines, unskipDay } from './events.ts';
 import { dayAfter } from './homework.ts';
 import type { CalendarEvent } from './types.ts';
 
@@ -66,11 +66,16 @@ test('the calendar file repeats an entry on the same days as the app', () => {
   const now = new Date('2026-12-22T12:00:00.000Z');
   const lines = (e: CalendarEvent) => eventLines([e], '2026-12-22', now).join('\n');
   const timed = lines(event('a', '2026-12-22', { start: '16:00', endTime: '17:30', repeat: 'week', until: '2027-02-01', skip: ['2026-12-29'], note: 'Hall 2, left' }));
-  for (const part of ['DTSTART:20261222T160000', 'DTEND:20261222T173000', 'RRULE:FREQ=WEEKLY;UNTIL=20270201T235959', 'EXDATE:20261229T160000', 'DESCRIPTION:Hall 2\\, left']) assert.ok(timed.includes(part), part);
+  for (const part of ['DTSTART:20261222T160000', 'DTEND:20261222T173000', 'RRULE:FREQ=WEEKLY;UNTIL=20270201T235959', 'EXDATE:20261229T160000', 'TRIGGER:-PT30M', 'DESCRIPTION:Hall 2\\, left']) assert.ok(timed.includes(part), part);
   const whole = lines(event('a', '2026-12-31', { end: '2027-01-01', repeat: 'month' }));
-  for (const part of ['DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270102', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1']) assert.ok(whole.includes(part), part);
+  for (const part of ['DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270102', 'TRIGGER:-PT7H', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1']) assert.ok(whole.includes(part), part);
   assert.ok(lines(event('a', '2024-02-29', { repeat: 'year' })).includes('RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1'));
   // Over: not in the file any more.
   assert.equal(lines(event('a', '2026-12-20')), '');
   assert.equal(lines(event('a', '2026-12-01', { repeat: 'week', until: '2026-12-10' })), '');
+});
+
+test('learning goes into the calendar file at its time, with a reminder', () => {
+  const lines = studyLines([{ id: 's:t1', day: '2026-12-22', from: '18:00', to: '18:40', title: 'IT, 2 lessons' }], new Date('2026-12-22T12:00:00.000Z'));
+  for (const part of ['UID:study-2026-12-22-st1@courseify', 'DTSTART:20261222T180000', 'DTEND:20261222T184000', 'SUMMARY:IT\\, 2 lessons', 'TRIGGER:PT0M']) assert.ok(lines.includes(part), part);
 });

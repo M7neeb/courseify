@@ -1,0 +1,216 @@
+<script lang="ts">
+  // The school's own apps: connect them once, and their timetable, homework, tests and dates come in by themselves.
+  import { findSchools, moodleToken, relayWorks, untisKey, type SchoolLogin } from '../../core/school/connect.ts';
+  import { moodleSite } from '../../core/school/moodle.ts';
+  import { SchoolError, type SchoolApp, type SchoolProblem } from '../../core/school/types.ts';
+  import { keyBytes, readUntisCode, type UntisSchool } from '../../core/school/untis.ts';
+  import { connectSchool, disconnectSchool, loadSchool, refreshSchool, school, type NewSchoolLogin } from '../../core/schoolStore.svelte.ts';
+  import { app, showToast } from '../../core/state.svelte.ts';
+  import { today as clock } from '../../core/today.svelte.ts';
+  import { t } from '../../i18n/i18n.ts';
+
+  let blocked = $state(false);
+  void loadSchool().catch(() => (blocked = true));
+  /** Untis, IServ and links go through a small server; Moodle doesn't. */
+  let relay = $state<boolean | null>(null);
+  void relayWorks().then((ok) => (relay = ok));
+
+  const APPS: readonly SchoolApp[] = ['untis', 'moodle', 'iserv', 'link'];
+  let kind = $state<SchoolApp>('untis');
+  let user = $state('');
+  let password = $state('');
+  let address = $state('');
+  let lessons = $state(true);
+  let problem = $state<SchoolProblem | null>(null);
+  let busy = $state(false);
+  let adding = $state(false);
+
+  function choose(next: SchoolApp) {
+    kind = next;
+    problem = null;
+    password = '';
+    address = '';
+  }
+
+  // ---------- Untis: find the school first ----------
+
+  let search = $state('');
+  let found = $state.raw<{ schools: UntisSchool[]; more: boolean } | null>(null);
+  let place = $state.raw<UntisSchool | null>(null);
+  let withKey = $state(false);
+  let key = $state('');
+  const code = $derived(readUntisCode(key));
+
+  async function look(event: SubmitEvent) {
+    event.preventDefault();
+    if (search.trim().length < 3 || busy) return;
+    await attempt(async () => {
+      found = null;
+      found = await findSchools(search.trim());
+    });
+  }
+
+  async function attempt(run: () => Promise<void>) {
+    busy = true;
+    problem = null;
+    try {
+      await run();
+    } catch (error) {
+      problem = error instanceof SchoolError ? error.code : 'format';
+    } finally {
+      busy = false;
+    }
+  }
+
+  // ---------- connecting ----------
+
+  async function login(): Promise<NewSchoolLogin> {
+    const name = user.trim();
+    switch (kind) {
+      case 'untis': {
+        if (withKey && code) return { app: 'untis', name: code.school, ...code };
+        if (!place) throw new SchoolError('address');
+        const base = { app: 'untis' as const, name: place.name, server: place.server, school: place.school, user: name };
+        if (withKey && !keyBytes(key)) throw new SchoolError('login');
+        return { ...base, key: withKey ? key.replace(/\s/g, '') : await untisKey(place.server, place.school, name, password) };
+      }
+      case 'moodle': {
+        const site = moodleSite(address);
+        if (!site) throw new SchoolError('address');
+        return { app: 'moodle', name: site.replace('https://', ''), site, token: await moodleToken(site, name, password) };
+      }
+      case 'iserv': {
+        const server = address.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+        return { app: 'iserv', name: server, server, user: name, password };
+      }
+      case 'link': {
+        const url = address.trim();
+        return { app: 'link', name: URL.canParse(url.replace(/^webcals?:/i, 'https:')) ? new URL(url.replace(/^webcals?:/i, 'https:')).hostname : url, url, lessons };
+      }
+    }
+  }
+  const ready = $derived(
+    kind === 'link' ? address.trim() !== '' : kind === 'untis' ? (withKey && !!code) || (!!place && user.trim() !== '' && (withKey ? key.trim() !== '' : password !== '')) : address.trim() !== '' && user.trim() !== '' && password !== ''
+  );
+
+  async function connect(event: SubmitEvent) {
+    event.preventDefault();
+    if (!ready || busy) return;
+    await attempt(async () => {
+      const data = await connectSchool(await login());
+      password = key = user = address = search = '';
+      found = place = null;
+      adding = false;
+      showToast(t('school.connected', { lessons: data.lessons.length, tasks: data.tasks.length, events: data.events.length }));
+    });
+  }
+  async function forget(login: SchoolLogin) {
+    await disconnectSchool(login.id);
+    showToast(t('school.disconnected'));
+  }
+
+  function ago(at: string | undefined): string {
+    if (!at) return '';
+    const minutes = Math.max(0, Math.round((clock.now - Date.parse(at)) / 60_000));
+    if (minutes < 2) return t('school.now');
+    const words = new Intl.RelativeTimeFormat(app.settings.uiLanguage, { numeric: 'auto' });
+    if (minutes < 60) return words.format(-minutes, 'minute');
+    return minutes < 1440 ? words.format(-Math.round(minutes / 60), 'hour') : words.format(-Math.round(minutes / 1440), 'day');
+  }
+</script>
+
+{#snippet signIn()}
+  <label class="cf-field"><span>{t('school.user')}</span><input type="text" autocomplete="username" autocapitalize="none" spellcheck="false" bind:value={user} /></label>
+  <label class="cf-field"><span>{t('school.password')}</span><input type="password" autocomplete="current-password" bind:value={password} /></label>
+{/snippet}
+
+<section class="stack cf-homework cf-school">
+  <div class="page-head">
+    <div class="page-title-group">
+      <h1>{t('school.title')}</h1>
+      <p class="muted page-intro">{t('school.intro')}</p>
+    </div>
+  </div>
+
+  {#if blocked}
+    <p role="alert">{t('school.blocked')}</p>
+  {:else if school.loaded}
+    {#if school.logins.length > 0}
+      <section class="cf-homework-day" aria-labelledby="school-on">
+        <h2 id="school-on">{t('school.on')}</h2>
+        <ul>
+          {#each school.logins as l (l.id)}
+            {@const s = school.state[l.id]}
+            <li class="cf-school-app" data-testid="school-app">
+              <span class="cf-task-text">
+                <span><strong>{t(`school.app.${l.app}`)}</strong> {l.name}</span>
+                <span class="cf-muted cf-small">{t('school.updated', { ago: ago(s?.at) })}. {t('school.has', { lessons: s?.data.lessons.length ?? 0, tasks: s?.data.tasks.length ?? 0, events: s?.data.events.length ?? 0 })}</span>
+                {#if s?.problem}<span class="cf-school-problem">{t(`school.error.${s.problem}`)}</span>{/if}
+              </span>
+              <button type="button" class="cf-link" aria-label={t('school.disconnectLabel', { name: `${t(`school.app.${l.app}`)} ${l.name}` })} onclick={() => forget(l)}>{t('school.disconnect')}</button>
+            </li>
+          {/each}
+        </ul>
+        <div class="cf-actions">
+          <button type="button" class="cf-btn cf-btn-secondary" disabled={school.busy} onclick={() => refreshSchool(true)}>{t(school.busy ? 'school.refreshing' : 'school.refresh')}</button>
+          {#if !adding}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => (adding = true)}>{t('school.another')}</button>{/if}
+        </div>
+        <p class="cf-muted cf-small">{t('school.where')} <a href="#/calendar">{t('calendar.title')}</a>, <a href="#/homework">{t('homework.title')}</a></p>
+      </section>
+    {/if}
+
+    {#if adding || school.logins.length === 0}
+      <section class="cf-homework-day" aria-labelledby="school-new">
+        <h2 id="school-new">{t('school.new')}</h2>
+        <div class="cf-school-kinds" role="group" aria-label={t('school.which')}>
+          {#each APPS as a (a)}<button type="button" aria-pressed={kind === a} onclick={() => choose(a)}>{t(`school.app.${a}`)}</button>{/each}
+        </div>
+        <p>{t(`school.about.${kind}`)}</p>
+        {#if relay === false && kind !== 'moodle'}
+          <p class="cf-school-problem" role="status">{t('school.notYet')}</p>
+        {:else}
+          {#if kind === 'untis' && !place && !(withKey && code)}
+            <form class="cf-gradeform" onsubmit={look}>
+              <label class="cf-field cf-gradeform-wide"><span>{t('school.find')}</span><input type="search" autocomplete="off" placeholder={t('school.findExample')} bind:value={search} /></label>
+              <div class="cf-actions cf-gradeform-wide"><button type="submit" class="cf-btn cf-btn-primary" disabled={busy || search.trim().length < 3}>{t(busy ? 'school.searching' : 'school.search')}</button></div>
+            </form>
+            {#if found}
+              {#if found.schools.length === 0}<p role="status">{t(found.more ? 'school.tooMany' : 'school.none')}</p>
+              {:else}
+                <ul class="cf-school-found">
+                  {#each found.schools as s (s.server + s.school)}<li><button type="button" onclick={() => (place = s)}><strong>{s.name}</strong><span class="cf-muted cf-small">{s.address}</span></button></li>{/each}
+                </ul>
+              {/if}
+            {/if}
+          {/if}
+
+          {#if kind !== 'untis' || place || withKey}
+            <form class="cf-gradeform" onsubmit={connect}>
+              {#if kind === 'untis'}
+                {#if place}<p class="cf-gradeform-wide"><strong>{place.name}</strong> <button type="button" class="cf-link" onclick={() => (place = null)}>{t('school.otherSchool')}</button></p>{/if}
+                {#if withKey}
+                  <label class="cf-field cf-gradeform-wide"><span>{t('school.key')}</span><input type="password" autocomplete="off" spellcheck="false" bind:value={key} /></label>
+                  {#if !code}<label class="cf-field cf-gradeform-wide"><span>{t('school.user')}</span><input type="text" autocomplete="username" autocapitalize="none" spellcheck="false" bind:value={user} /></label>{/if}
+                  <p class="cf-gradeform-wide cf-muted cf-small">{t('school.keyHint')}</p>
+                {:else}{@render signIn()}{/if}
+              {:else if kind === 'link'}
+                <label class="cf-field cf-gradeform-wide"><span>{t('school.link')}</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" bind:value={address} /></label>
+                <label class="check cf-gradeform-wide"><input type="checkbox" bind:checked={lessons} />{t('school.linkLessons')}</label>
+              {:else}
+                <label class="cf-field cf-gradeform-wide"><span>{t(`school.address.${kind}`)}</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={kind === 'moodle' ? 'moodle.schule.de' : 'schule.de'} bind:value={address} /></label>
+                {@render signIn()}
+              {/if}
+              {#if problem}<p class="cf-gradeform-wide cf-gradeform-wrong" role="alert">{t(`school.error.${problem}`)}</p>{/if}
+              <div class="cf-actions cf-gradeform-wide">
+                <button type="submit" class="cf-btn cf-btn-primary" disabled={!ready || busy}>{t(busy ? 'school.connecting' : 'school.connect')}</button>
+                {#if school.logins.length > 0}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => (adding = false)}>{t('common.cancel')}</button>{/if}
+              </div>
+            </form>
+          {:else if problem}<p class="cf-gradeform-wrong" role="alert">{t(`school.error.${problem}`)}</p>{/if}
+          {#if kind === 'untis'}<button type="button" class="cf-link cf-school-key" onclick={() => { withKey = !withKey; problem = null; }}>{t(withKey ? 'school.usePassword' : 'school.useKey')}</button>{/if}
+          <p class="cf-muted cf-small">{t(`school.privacy.${kind}`)}</p>
+        {/if}
+      </section>
+    {/if}
+  {/if}
+</section>

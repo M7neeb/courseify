@@ -8,7 +8,8 @@ import { app } from '../../core/state.svelte.ts';
 import { minutesFor } from '../../core/studyPlan.ts';
 import { lessonsOn } from '../../core/timetable.ts';
 import { timetable } from '../../core/timetableStore.svelte.ts';
-import type { ClassHour } from '../../core/types.ts';
+import type { SchoolLesson } from '../../core/school/types.ts';
+import { fetchedEvents, fetchedLessons } from '../../core/schoolStore.svelte.ts';
 import { displayTitle } from '../../core/state.svelte.ts';
 import { studyOn, taskName, type Planned, type StudyOn } from '../homework/plan.ts';
 import { t } from '../../i18n/i18n.ts';
@@ -19,7 +20,7 @@ export interface DayInfo {
   /** Courses with their exam on this day. */
   exams: Planned[];
   events: EventOn[];
-  school: ClassHour[];
+  school: SchoolLesson[];
   homework: Task[];
   study: StudyOn[];
   minutes: number;
@@ -28,9 +29,16 @@ export interface DayInfo {
   free: boolean;
 }
 
+/** What the school app says about a day, else the learner's own timetable. */
+export function schoolOn(day: string, today: string): SchoolLesson[] {
+  const fetched = fetchedLessons(day);
+  if (fetched) return fetched;
+  return day >= today && day >= app.settings.schoolBack ? lessonsOn(timetable.hours, day).map(({ start, end, subject, room }) => ({ day, start, end, subject, room })) : [];
+}
+
 export function dayInfo(day: string, today: string, plans: readonly Planned[]): DayInfo {
   const due = homework.tasks.filter((x) => x.due === day);
-  const events = eventsOn(calendar.events, day);
+  const events = eventsOn([...calendar.events, ...fetchedEvents()], day);
   const study = studyOn(plans, day);
   const minutes = study.reduce((n, s) => n + s.minutes, 0);
   return {
@@ -38,7 +46,7 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
     tests: due.filter((x) => x.kind === 'test'),
     exams: plans.filter((p) => !p.task && p.due === day),
     events,
-    school: day >= today && day >= app.settings.schoolBack ? lessonsOn(timetable.hours, day) : [],
+    school: schoolOn(day, today),
     homework: due.filter((x) => x.kind === 'homework'),
     study,
     minutes,
@@ -65,16 +73,19 @@ export interface Line {
   text: string;
   time: string;
   done?: boolean;
+  /** Part of something that lasts several days. */
+  open?: boolean;
 }
 
 /** A day in a few words, the most important first. */
 export function lines(d: DayInfo): Line[] {
-  const school = d.school.length > 0 ? [{ kind: 'school' as const, key: 'school', text: [...new Set(d.school.map((l) => l.subject))].join(', '), time: d.school[0]!.start }] : [];
+  const lessons = d.school.filter((l) => l.state !== 'cancelled');
+  const school = lessons.length > 0 ? [{ kind: 'school' as const, key: 'school', text: [...new Set(lessons.map((l) => l.subject))].join(', '), time: `${lessons[0]!.start}–${lessons.reduce((m, l) => (l.end > m ? l.end : m), '')}` }] : [];
   return [
     ...d.tests.map((x) => ({ kind: 'test' as const, key: x.id, text: `${t('homework.kind.test')}: ${taskName(x)}`, time: '', done: !!x.done })),
     ...d.exams.map((x) => ({ kind: 'test' as const, key: x.key, text: `${t('calendar.exam')}: ${plannedName(x)}`, time: '' })),
     ...d.events.filter((x) => !eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, time: '' })),
-    ...[...school, ...d.events.filter((x) => eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, time: eventTime(x, d.day) }))].sort((a, b) => a.time.localeCompare(b.time)),
+    ...[...school, ...d.events.filter((x) => eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, time: eventTime(x, d.day), open: x.first !== x.last }))].sort((a, b) => a.time.localeCompare(b.time)),
     ...d.homework.map((x) => ({ kind: 'homework' as const, key: x.id, text: taskName(x), time: '', done: !!x.done })),
     ...(d.minutes > 0 ? [{ kind: 'study' as const, key: 'study', text: t('calendar.study', { time: duration(d.minutes) }), time: '' }] : [])
   ];

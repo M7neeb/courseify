@@ -126,6 +126,7 @@ export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Ta
 
 // ---------- reading and merging ----------
 
+const SCHOOL_APPS = ['untis', 'moodle', 'iserv', 'link'] as const;
 const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 function readTrials(raw: unknown): TrialResult[] {
@@ -152,7 +153,8 @@ export function readTasks(raw: unknown): Task[] {
     if ((kind !== 'homework' && kind !== 'test') || !isDay(due)) continue;
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     const study = kind === 'test' ? readStudy(item.study) : undefined;
-    out.set(id, { id, subject, text, kind, due, ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
+    const from = SCHOOL_APPS.find((a) => a === item.from);
+    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }
