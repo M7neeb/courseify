@@ -98,6 +98,8 @@ for (const theme of COLOR_THEMES) {
         await page.goto(`./#/${route}`);
         await expect(page.locator('main').first()).toBeVisible();
         await page.waitForTimeout(250);
+        // The menu fades from one page's link to the next; on a busy machine that takes longer than the wait.
+        await page.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running'));
         for (const line of await page.evaluate(scan)) failures.push(`${mode} #/${route}: ${line}`);
       }
     }
