@@ -47,6 +47,11 @@
   const next = (study: StudyOn) => stepHref(study.steps.find((s) => !s.done) ?? study.steps[0]!, study.planned.course?.id, study.planned.task?.id);
 </script>
 
+{#snippet studyFor(s: StudyOn)}
+  {@const test = s.planned.task}
+  <a class="cf-times-test" href={planHref(s)}>{#if test?.subject && test.text}<strong>{test.subject}</strong><span class="sr-only">:</span>{' '}<span>{test.text}</span>{:else}<strong>{plannedName(s.planned)}</strong>{/if}</a>
+{/snippet}
+
 {#if plan.entries.length > 0}
   <ol class="cf-times" data-testid="day-times">
     {#each plan.entries as e, i (i)}
@@ -66,7 +71,7 @@
           <div class="cf-times-what"><span><span>{x.event.title}</span>{#if x.event.note}<span class="cf-muted cf-small">{x.event.note}</span>{/if}</span>{#if onEvent && !isFetched(x.event)}<RowButton icon="edit" label={t('mycards.editLabel', { card: x.event.title })} onclick={() => onEvent(x)} />{/if}</div>
         {:else}
           <div class="cf-times-what">{#if work && 'task' in work && ticks}<TaskLine task={work.task} />
-          {:else if work && 'study' in work && ticks}<div class="cf-times-steps"><a href={planHref(work.study)}>{plannedName(work.study.planned)}</a>{#if e.kind === 'work' && firstOf(e.key, i)}{#if work.study.planned.task}<NoteLines test={work.study.planned.task.id} />{/if}<PlanSteps steps={work.study.steps} courseId={work.study.planned.course?.id} taskId={work.study.planned.task?.id} linked />{/if}</div>
+          {:else if work && 'study' in work && ticks}<div class="cf-times-steps">{@render studyFor(work.study)}{#if e.kind === 'work' && firstOf(e.key, i)}{#if work.study.planned.task}<NoteLines test={work.study.planned.task.id} />{/if}<PlanSteps steps={work.study.steps} courseId={work.study.planned.course?.id} taskId={work.study.planned.task?.id} linked compact />{/if}</div>
           {:else if work && 'task' in work}<span><a href="#/homework">{work.task.text || work.task.subject}</a><span class="cf-muted cf-small">{[t('homework.kind.homework'), work.task.text ? work.task.subject : ''].filter(Boolean).join(', ')}</span></span>
           {:else if work}<span>{#if info.day === today}<a href={next(work.study)}>{plannedName(work.study.planned)}</a>{:else}<span class="cf-times-subject">{plannedName(work.study.planned)}</span>{/if}<span class="cf-muted cf-small">{what(work.study)}. {t('calendar.study', { time: duration(work.minutes) })}</span></span>{/if}</div>
         {/if}
@@ -77,8 +82,8 @@
 {#each late as task (task.id)}<div class="cf-times-rest"><TaskLine {task} /></div>{/each}
 {#each rest as s (s.planned.key)}
   <div class="cf-times-rest" style={subjectColor(s.planned.task?.subject ?? '')}>
-    <a href={planHref(s)}>{plannedName(s.planned)}</a>
-    <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} linked />
+    {@render studyFor(s)}
+    <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} linked compact />
     {#if s.steps.every((x) => x.done)}<p class="cf-muted cf-small">{t('testplan.allDone')}</p>{/if}
   </div>
 {/each}

@@ -76,6 +76,9 @@ export interface Line {
   kind: 'test' | 'event' | 'homework' | 'school' | 'study';
   key: string;
   text: string;
+  /** The same without its kind and subject. */
+  name: string;
+  subject?: string;
   time: string;
   done?: boolean;
   /** Part of something that lasts several days. */
@@ -85,14 +88,14 @@ export interface Line {
 /** A day in a few words, the most important first. */
 export function lines(d: DayInfo): Line[] {
   const lessons = d.school.filter((l) => l.state !== 'cancelled');
-  const school = lessons.length > 0 ? [{ kind: 'school' as const, key: 'school', text: [...new Set(lessons.map((l) => l.subject))].join(', '), time: `${lessons[0]!.start}–${lessons.reduce((m, l) => (l.end > m ? l.end : m), '')}` }] : [];
+  const school = lessons.length > 0 ? [{ kind: 'school' as const, key: 'school', name: '', text: [...new Set(lessons.map((l) => l.subject))].join(', '), time: `${lessons[0]!.start}–${lessons.reduce((m, l) => (l.end > m ? l.end : m), '')}` }] : [];
   return [
-    ...d.tests.map((x) => ({ kind: 'test' as const, key: x.id, text: `${t('homework.kind.test')}: ${taskName(x)}`, time: '', done: !!x.done })),
-    ...d.exams.map((x) => ({ kind: 'test' as const, key: x.key, text: `${t('calendar.exam')}: ${plannedName(x)}`, time: '' })),
-    ...d.events.filter((x) => !eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, time: '' })),
-    ...[...school, ...d.events.filter((x) => eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, time: eventTime(x, d.day), open: x.first !== x.last }))].sort((a, b) => a.time.localeCompare(b.time)),
-    ...d.homework.map((x) => ({ kind: 'homework' as const, key: x.id, text: taskName(x), time: '', done: !!x.done })),
-    ...(d.minutes > 0 ? [{ kind: 'study' as const, key: 'study', text: t('calendar.study', { time: duration(d.minutes) }), time: '' }] : [])
+    ...d.tests.map((x) => ({ kind: 'test' as const, key: x.id, text: `${t('homework.kind.test')}: ${taskName(x)}`, name: x.text || x.subject, subject: x.subject, time: '', done: !!x.done })),
+    ...d.exams.map((x) => ({ kind: 'test' as const, key: x.key, text: `${t('calendar.exam')}: ${plannedName(x)}`, name: plannedName(x), subject: x.course?.subject, time: '' })),
+    ...d.events.filter((x) => !eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, name: x.event.title, time: '' })),
+    ...[...school, ...d.events.filter((x) => eventTime(x, d.day)).map((x) => ({ kind: 'event' as const, key: x.event.id, text: x.event.title, name: x.event.title, time: eventTime(x, d.day), open: x.first !== x.last }))].sort((a, b) => a.time.localeCompare(b.time)),
+    ...d.homework.map((x) => ({ kind: 'homework' as const, key: x.id, text: taskName(x), name: x.text || x.subject, subject: x.subject, time: '', done: !!x.done })),
+    ...(d.minutes > 0 ? [{ kind: 'study' as const, key: 'study', name: '', text: t('calendar.study', { time: duration(d.minutes) }), time: '' }] : [])
   ];
 }
 

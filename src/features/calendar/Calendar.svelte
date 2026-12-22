@@ -12,12 +12,11 @@
   import { dayMinutes } from '../../core/studyPlan.ts';
   import { loadTimetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
-  import { dayInfo, dayLabel, duration, lines, longDay, monthName, plannedName, shortDate, shortWeekday, type DayInfo } from '../../ui/calendar/day.ts';
+  import { dayInfo, dayLabel, duration, longDay, monthName, plannedName, shortDate, shortWeekday } from '../../ui/calendar/day.ts';
   import { timedDay } from '../../ui/calendar/times.ts';
   import { holidayOn } from '../../core/schoolStore.svelte.ts';
   import WeekGrid from '../../ui/school/WeekGrid.svelte';
-  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
-  import DayMarks from '../../ui/calendar/DayMarks.svelte';
+  import DayChips from '../../ui/calendar/DayChips.svelte';
   import { dayName } from '../../ui/homework/days.ts';
   import { allPlans, taskName, whenText, type Planned } from '../../ui/homework/plan.ts';
   import TaskForm from '../../ui/homework/TaskForm.svelte';
@@ -41,6 +40,7 @@
   const plans = $derived(allPlans(homework.tasks, today));
   const info = (day: string) => dayInfo(day, today, plans);
   const month = $derived(page.slice(0, 7));
+  const monthOnly = $derived(new Date(`${month}-15T12:00:00`).toLocaleDateString(app.settings.uiLanguage === 'de' ? 'de-DE' : 'en-GB', { month: 'long' }));
   const first = $derived(weekStart(view === 'week' ? page : `${month}-01`));
   const grid = $derived.by(() => {
     const weeks = view === 'week' ? 1 : [4, 5, 6].find((n) => dayAfter(first, n * 7).slice(0, 7) > month)!;
@@ -134,30 +134,19 @@
     const all = [...taskLines(homework.tasks, today, (x) => [x.kind === 'test' ? t('homework.kind.test') : '', x.subject, x.text].filter(Boolean).join(': ')), ...eventLines(calendar.events, today), ...studyLines(studyBlocks())];
     return all.length > 0 ? icsFile(all) : null;
   });
-  /** Holidays are named on their first day and on Mondays, not on every one. */
-  const chips = (d: DayInfo) => {
-    const holiday = holidayOn(d.day);
-    const named = !holiday || holiday.day === d.day || new Date(`${d.day}T12:00:00`).getDay() === 1;
-    return lines(d).filter((l) => l.kind !== 'school' && l.kind !== 'study' && (named || !l.key.endsWith(holiday!.id)));
-  };
 </script>
 
 <section class="stack cf-homework cf-calendar">
-  <div class="page-head">
-    <div class="page-title-group">
-      <h1>{t('calendar.title')}</h1>
-    </div>
-  </div>
-
   {#if blocked}
+    <h1>{t('calendar.title')}</h1>
     <p role="alert">{t('calendar.blocked')}</p>
   {:else if loaded}
     <div class="cf-cal-sheet">
       <header class="cf-cal-bar">
-        <h2 aria-live="polite">{view === 'week' ? `${shortDate(first)} – ${shortDate(dayAfter(first, 6))}` : monthName(`${month}-15`)}</h2>
+        <h1 aria-live="polite"><span class="sr-only">{t('calendar.title')}: </span>{#if view === 'week'}{shortDate(first)} – {shortDate(dayAfter(first, 6))}{:else}{monthOnly}{' '}<span class="cf-cal-year">{month.slice(0, 4)}</span>{/if}</h1>
         <div class="cf-cal-turn">
           <button type="button" class="cf-btn cf-btn-ghost" onclick={() => turn(-1)} aria-label={t(view === 'week' ? 'calendar.prevWeek' : 'calendar.prevMonth')}><span aria-hidden="true">‹</span></button>
-          <button type="button" class="cf-btn cf-btn-ghost" onclick={() => pick(today)}>{t('homework.today')}</button>
+          {#if picked !== today || !grid.some((d) => d.day === today)}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => pick(today)}>{t('homework.today')}</button>{/if}
           <button type="button" class="cf-btn cf-btn-ghost" onclick={() => turn(1)} aria-label={t(view === 'week' ? 'calendar.nextWeek' : 'calendar.nextMonth')}><span aria-hidden="true">›</span></button>
         </div>
         <div class="cf-cal-views" role="group" aria-label={t('calendar.view')}>
@@ -172,7 +161,6 @@
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div class="cf-cal-grid" bind:this={gridBox} onkeydown={keys} role="group" aria-label={monthName(`${month}-15`)}>
           {#each grid as d (d.day)}
-            {@const list = chips(d)}
             <button
               type="button"
               data-day={d.day}
@@ -188,21 +176,15 @@
               tabindex={d.day === tabDay ? 0 : -1}
               onclick={() => pick(d.day)}
             >
-              <span class="cf-cal-top"><span class="cf-cal-number">{Number(d.day.slice(8))}</span><span class="cf-strip-lessons">{#each d.school.filter((l) => l.state !== 'cancelled').slice(0, 6) as l, i (i)}<span style={subjectColor(l.subject)}></span>{/each}</span></span>
-              <span class="cf-cal-chips">
-                {#each list.slice(0, list.length > 3 ? 2 : 3) as line (line.kind + line.key)}<span class={line.kind} class:done={line.done}>{line.text}</span>{/each}
-                {#if list.length > 3}<span>{t('homework.more', { n: list.length - 2 })}</span>{/if}
-              </span>
-              {#if d.minutes > 0}<span class="cf-cal-minutes">{duration(d.minutes)}</span>{/if}
-              <DayMarks info={d} />
+              <span class="cf-cal-top"><span class="cf-cal-number">{Number(d.day.slice(8))}</span>{#if d.minutes > 0}<span class="cf-cal-minutes">{duration(d.minutes)}</span>{/if}</span>
+              <DayChips info={d} />
             </button>
           {/each}
         </div>
-        <p class="cf-cal-legend">
-          <span><span class="cf-cal-mark test" aria-hidden="true"></span>{t('homework.kind.test')}</span>
-          <span><span class="cf-cal-mark event" aria-hidden="true"></span>{t('calendar.entry')}</span>
-          <span><span class="cf-cal-mark homework" aria-hidden="true"></span>{t('homework.kind.homework')}</span>
-          <span><span class="cf-cal-load" aria-hidden="true"><span style:width="100%"></span></span>{t('calendar.learning')}</span>
+        <p class="cf-cal-legend" aria-hidden="true">
+          <span class="cf-daychip test">{t('homework.kind.test')}</span>
+          <span class="cf-daychip homework">{t('homework.kind.homework')}</span>
+          <span class="cf-daychip event">{t('calendar.entry')}</span>
         </p>
       {:else}
         <WeekGrid days={grid} {today} {picked} onDay={pick} />

@@ -68,7 +68,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-overall > p:first-child { font-family: var(--display); font-size: 1.5rem; font-weight: var(--head-weight, 700); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 
 /* ---------- subjects: how strong their colour is depends on the theme ---------- */
-.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-strip-lessons span, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest, .cf-session-list li, .cf-session-now {
+.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-missed li, .cf-times-rest, .cf-session-list li, .cf-session-now {
   --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145));
   --subject-soft: color-mix(in oklab, var(--subject-full) var(--subject-mix, 26%), var(--surface));
 }
@@ -87,7 +87,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   }
   .cf-mast h1 { justify-self: start; background: linear-gradient(var(--marker) 0 0) 0 78% / 100% 0.42em no-repeat; padding: 0 0.15em; margin-left: -0.15em; }
   .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now.on { border-radius: 2px; }
-  .cf-times > .work > .cf-times-what { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--subject-full); }
+  .cf-now:not(.on) { padding: 0; }
   .cf-lessons .on .cf-lesson { box-shadow: inset 0 0 0 2px var(--ink); }
   .cf-track-line, .cf-week-lane { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); }
   .cf-homework-day h2 { color: var(--accent); }
@@ -106,6 +106,8 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-mast-line { grid-column: 2; font-size: 1rem; }
   .cf-mast-tally { grid-column: 2; }
   .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now, .cf-week .cf-block { box-shadow: var(--edge); }
+  .cf-times > .work > .cf-times-what { box-shadow: inset 4px 0 0 var(--subject-full), var(--edge); }
+  .cf-times > :is(.home, .free) > .cf-times-what { box-shadow: none; }
   .cf-lessons .on .cf-lesson { box-shadow: var(--edge), inset 0 0 0 2px var(--ink); }
   .cf-lessons .past .cf-lesson, .cf-lessons .cancelled .cf-lesson { box-shadow: none; }
   .cf-track .cf-block { border-radius: 3px; }
@@ -122,7 +124,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-mast-tally { justify-content: center; width: 100%; padding: 6px 0; border: solid var(--ink); border-width: 1px 0; }
   .cf-lessons, .cf-times { gap: 0; }
   .cf-lessons li, .cf-times > li:not(.school) { border-top: 1px solid var(--line); }
-  .cf-lesson, .cf-times > li > .cf-times-what { position: relative; padding: 10px 0 10px 20px; border-radius: 0; background: none; }
+  .cf-lesson, .cf-times > li > .cf-times-what { position: relative; padding: 10px 0 10px 20px; border-radius: 0; background: none; box-shadow: none; }
   .cf-lesson::before, .cf-times > .work > .cf-times-what::before { content: ''; position: absolute; left: 0; top: 1.05rem; width: 10px; height: 10px; background: var(--subject-full); }
   .cf-lesson .cf-times-subject, .cf-times-steps > a, .cf-ahead a strong { font-family: var(--serif); font-size: 1.15rem; }
   .cf-lessons .on .cf-lesson { padding-left: 30px; background: var(--ink); color: var(--bg); box-shadow: none; }
@@ -153,7 +155,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-mast-tally { grid-column: 2; font-size: 0.85rem; }
   .cf-lessons, .cf-times { gap: 0; }
   .cf-lessons li, .cf-times > li:not(.school) { border-top: 1px solid var(--ink); }
-  .cf-lesson, .cf-times > li > .cf-times-what { padding: 10px 0; border-radius: 0; background: none; }
+  .cf-lesson, .cf-times > li > .cf-times-what { padding: 10px 0; border-radius: 0; background: none; box-shadow: none; }
   .cf-lesson .cf-times-subject { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.025em; }
   .cf-lessons .on .cf-lesson { padding: 10px 12px; background: var(--accent); color: var(--accent-ink); box-shadow: none; }
   .cf-lessons .on .cf-lesson-time { color: var(--accent); }
@@ -176,8 +178,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-ledger dd:not(.cf-ledger-note) { font-size: 1.9rem; letter-spacing: -0.045em; }
   .cf-homework-day { border-top: 2px solid var(--ink); }
   .cf-homework-day h2 { font-size: 1.35rem; letter-spacing: -0.03em; }
-  .cf-cal-grid button.test { background: var(--ink); color: var(--bg); }
-  .cf-cal-grid button.test .cf-cal-mark, .cf-cal-grid button.test .cf-cal-load > span { background: var(--bg); }
 }
 
 /* ================= Harbour: time plates and one yellow sign ================= */
@@ -208,6 +208,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-track-now { width: 3px; background: #e6a800; }
   .cf-ahead a { background: var(--surface); }
   .cf-ahead-days { align-content: center; align-self: stretch; margin: -8px 0; border-radius: 8px 0 0 8px; background: var(--head); color: var(--head-ink); }
+  .cf-ahead.tiles .cf-ahead-days { align-self: auto; margin: 0; background: none; color: inherit; }
   .cf-now { border-radius: 6px; }
   .cf-now.on { background: var(--surface); }
 }
@@ -229,7 +230,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-lessons .on .cf-lesson { background: var(--accent); color: var(--accent-ink); }
   .cf-lessons .past .cf-lesson { background: none; box-shadow: inset 0 0 0 1px var(--line); }
   .cf-lessons .cancelled .cf-lesson { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-  .cf-times > .work > .cf-times-what { background: repeating-linear-gradient(135deg, var(--fine) 0 1px, transparent 1px 6px), var(--surface); }
+  .cf-times > .work > .cf-times-what { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink), inset 5px 0 0 var(--subject-full); }
   .cf-times > :is(.home, .free) > .cf-times-what { background: none; box-shadow: none; }
   .cf-track-line { border-radius: 0; background: none; border: 1px solid var(--ink); }
   .cf-track .cf-block { border-radius: 0; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--ink); }
@@ -317,8 +318,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-cal-strip { border-width: 1px 0; border-color: var(--ink); border-radius: 0; background: none; }
   .cf-cal-strip button { border-right-color: transparent; }
   .cf-cal-strip button[aria-pressed='true'] { box-shadow: inset 0 -4px 0 var(--ink); background: none; }
-  .cf-cal-strip button.test { background: none; }
-  .cf-cal-strip .cf-cal-load { background: none; }
 }
 :root:is([data-color-theme='paper'], [data-color-theme='ink'], [data-color-theme='blueprint'], [data-color-theme='default']):not([data-area='games']) {
   .today .cf-cal-number { border-radius: 0 !important; }
@@ -327,14 +326,12 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .today .cf-cal-number { border-radius: 5px !important; }
   .cf-cal-strip { border: 0; background: none; gap: 3px; overflow: visible; }
   .cf-cal-strip button { border: 0; border-radius: 6px; background: var(--surface); box-shadow: var(--edge); }
-  .cf-cal-strip button:nth-child(even):not(.test) { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
+  .cf-cal-strip button:nth-child(even) { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
   .cf-cal-strip button[aria-pressed='true'] { box-shadow: var(--edge), inset 0 0 0 2px var(--accent); }
 }
 :root[data-color-theme='citrus']:not([data-area='games']) {
   .cf-cal-strip { border: 0; background: none; gap: 4px; overflow: visible; }
   .cf-cal-strip button { border: 0; border-radius: 16px; background: var(--surface); }
-  .cf-cal-strip button.test { background: #ffc34d; color: #2a1200; }
-  .cf-cal-strip .cf-cal-load { display: none; }
 }
 /* Tiles carry the bare number; only dates written as a line need their comma and full stop. */
 :root:is([data-color-theme='board'], [data-color-theme='ink'], [data-color-theme='harbour'], [data-color-theme='citrus']):not([data-area='games']) .cf-mast-dot { display: none; }
@@ -403,7 +400,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 }
 .cf-now.on p, .cf-subject-head .page-intro { color: color-mix(in srgb, var(--ink) 92%, var(--surface)); }
 .cf-subject-head h1 { color: var(--ink) !important; }
-:root[data-color-theme='citrus']:not([data-area='games']) .cf-cal-strip button.test .cf-cal-weekday { color: inherit; }
 :root[data-color-theme='chalk']:not([data-area='games']) :is(.cf-lessons li, .cf-times > li, .cf-ahead a, .cf-now, .cf-block) { --chalk: color-mix(in oklab, var(--subject-full) 50%, var(--ink)); }
 
 .cf-cal-home > .cf-muted { margin: 0 0 var(--space-3); }

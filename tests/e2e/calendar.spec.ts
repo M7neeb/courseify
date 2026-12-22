@@ -148,3 +148,33 @@ test('week view, arrow keys and a 320 px screen', async ({ page }) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: "Put everything into my phone's calendar" }).click()]);
   expect(file.suggestedFilename()).toBe('courseify-calendar.ics');
 });
+
+test('a month says in words what a day holds, also on a phone, and other themes keep it readable', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 15));
+  await page.goto('./#/home');
+  await expect(page.getByRole('main')).toBeVisible();
+  await page.evaluate(() => new Promise<void>((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const at = '2026-12-01T10:00:00.000Z';
+      const task = (id: string, kind: string, subject: string, text: string) => ({ id, kind, subject, text, due: '2026-12-28', createdAt: at, changedAt: at });
+      const tx = open.result.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put([task('a', 'test', 'Maths', 'Functions'), task('b', 'homework', 'English', 'Read'), task('c', 'homework', 'History', 'Map'), task('d', 'homework', 'Art', 'Paint')], 'tasks');
+      tx.oncomplete = () => (open.result.close(), done());
+    };
+  }));
+  await page.goto('./#/calendar');
+  await page.reload();
+  const chips = cell(page, '2026-12-28').locator('.cf-daychip:visible');
+  await expect(chips).toHaveCount(2);
+  await expect(chips.first()).toContainText('Maths');
+  await expect(cell(page, '2026-12-28')).toContainText('+2');
+  // One line each: a label that takes two is a rule from somewhere else.
+  for (const box of await chips.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeLessThan(26);
+  // The way back to today only shows when there is one.
+  await expect(page.getByRole('button', { name: 'Today', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'January 2027' })).toBeVisible();
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'December 2026' })).toBeVisible();
+});

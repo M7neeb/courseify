@@ -9,15 +9,16 @@
   import { subjectColor } from '../subjects/color.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  const SHOWN = 4;
+  /** `tiles`: three next to each other, for a phone. */
+  let { tiles = false }: { tiles?: boolean } = $props();
   const FAR = 60;
   const today = $derived(dayKey(new Date(clock.now)));
-  const tests = $derived(homework.tasks.filter((x) => x.kind === 'test' && !x.done && x.due >= today && daysBetween(today, x.due) <= FAR).sort((a, b) => a.due.localeCompare(b.due)).slice(0, SHOWN));
+  const tests = $derived(homework.tasks.filter((x) => x.kind === 'test' && !x.done && x.due >= today && daysBetween(today, x.due) <= FAR).sort((a, b) => a.due.localeCompare(b.due)).slice(0, tiles ? 3 : 4));
   const ready = $derived(new Map(allPlans(homework.tasks, today).map((p) => [p.key, p.plan.ready])));
 </script>
 
 {#if tests.length > 0}
-  <section class="cf-ahead" aria-labelledby="home-tests">
+  <section class="cf-ahead" class:tiles aria-labelledby="home-tests">
     <h2 id="home-tests">{t('calendar.tests')}</h2>
     <ul>
       {#each tests as x (x.id)}
@@ -25,7 +26,12 @@
         <li>
           <a href="#/homework/plan/{encodeURIComponent(x.id)}" style={subjectColor(x.subject || x.text)} data-testid="test-ahead">
             <span class="cf-ahead-days">{#if days <= 1}<strong>{t(days === 0 ? 'homework.today' : 'homework.tomorrow')}</strong>{:else}<strong>{days}</strong><span>{t('tests.days')}</span>{/if}</span>
+            {#if tiles}
+              <span class="cf-ahead-what"><strong>{x.subject || x.text}</strong><span class="sr-only">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span></span>
+              {#if ready.has(x.id)}<span class="cf-progress" role="progressbar" aria-valuenow={ready.get(x.id)} aria-valuemin="0" aria-valuemax="100" aria-label={t('plan.readiness')}><span style:width={ready.get(x.id) + '%'}></span></span>{/if}
+            {:else}
             <span class="cf-task-text"><strong>{x.subject || x.text}</strong><span class="cf-small">{[x.subject ? x.text : '', dateText(x.due)].filter(Boolean).join(', ')}</span><span class="cf-small">{ready.has(x.id) ? t('testplan.ready', { n: ready.get(x.id)! }) : t('tests.makePlan')}</span></span>
+            {/if}
           </a>
         </li>
       {/each}

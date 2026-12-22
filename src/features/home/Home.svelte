@@ -41,6 +41,7 @@
   import CourseCatalog from '../../ui/CourseCatalog.svelte';
   import WeekCard from '../../ui/WeekCard.svelte';
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { examPlan, weekStart } from '../../core/goals.ts';
   import { dismissReport, goals, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
   import { todaysCards } from '../../core/ownCards.ts';
@@ -59,6 +60,9 @@
   const MODULE_LIMIT = 5;
   /** The rest is one tap away on the page with all courses. */
   const COURSE_LIMIT = 4;
+
+  /** Next to the day there is room for the tests; on a phone they come before it. */
+  const wide = new MediaQuery('min-width: 1080px');
 
   const layout = $derived(app.settings.layout);
   const today = $derived(dayKey(new Date(clock.now)));
@@ -245,10 +249,10 @@
   <main class="cf-main">
     <Masthead info={dayShown} {weeks} level={stats.level} points={stats.totalXp} next={stats.xpToNext ?? 0} tally={shows(layout, 'streakBar')} />
     <div class="cf-home-board">
-      <HomeCalendar bind:picked />
+      <HomeCalendar bind:picked>{#if !wide.current}<TestsAhead tiles />{/if}</HomeCalendar>
       <div class="cf-home-side">
         <Awaiting limit={2} />
-        <TestsAhead />
+        {#if wide.current}<TestsAhead />{/if}
         <ComingUp />
         <CatchUp />
         <NewsAhead />

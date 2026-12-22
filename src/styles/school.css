@@ -1,6 +1,6 @@
 /* School: subjects in their own colours, lessons as blocks, and the board on Home.
    --subject is a hue (ui/subjects/color.svelte.ts); it is mixed into the theme's own paper. */
-.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-strip-lessons span, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-session-list li, .cf-session-now {
+.cf-block, .cf-lessons li, .cf-times li, .cf-task, .cf-daychip, .cf-ahead a, .cf-now, .cf-subject-list a, .cf-subject-head, .cf-session-list li, .cf-session-now {
   --subject-full: oklch(0.68 0.14 var(--subject, 145));
   --subject-soft: color-mix(in oklab, var(--subject-full) 26%, var(--surface));
 }
@@ -19,10 +19,6 @@
 .cf-now p { margin: var(--space-1) 0 0 !important; color: color-mix(in srgb, var(--ink) 82%, var(--surface)); }
 
 .cf-cal-strip { border-radius: var(--radius-md); overflow: hidden; }
-.cf-strip-lessons { display: flex; justify-content: center; gap: 2px; min-height: 6px; }
-.cf-strip-lessons span { width: 6px; height: 6px; border-radius: 2px; background: var(--subject-full); }
-.cf-cal-strip .cf-strip-lessons { padding: 2px 0; }
-.cf-cal-strip .cf-strip-lessons.holiday { width: 60%; min-height: 6px; background: repeating-linear-gradient(135deg, var(--muted) 0 1px, transparent 1px 5px); opacity: 0.6; }
 
 /* The day as a line */
 .cf-track { margin: 0 0 var(--space-4); }
@@ -71,7 +67,7 @@
 .cf-times-rest p { margin: 0; }
 .cf-home-all { margin: var(--space-5) 0; }
 .cf-times > li > .cf-times-what { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border-radius: var(--radius-ctl); }
-.cf-times > .work > .cf-times-what { background: repeating-linear-gradient(135deg, var(--subject-soft) 0 7px, color-mix(in oklab, var(--subject-soft) 60%, var(--surface)) 7px 14px); }
+.cf-times > .work > .cf-times-what { background: color-mix(in oklab, var(--subject-full) 11%, var(--surface)); box-shadow: inset 4px 0 0 var(--subject-full); padding-left: calc(var(--space-3) + 4px); }
 .cf-times > .work a { color: var(--ink); }
 .cf-times > .fixed > .cf-times-what { background: color-mix(in srgb, var(--ink) 14%, var(--surface)); font-weight: 600; }
 .cf-times > .fixed .cf-small { font-weight: 400; }
@@ -132,11 +128,6 @@ button.cf-week-head:hover { background: var(--accent-soft); }
 .cf-subject-list a { gap: var(--space-3); }
 .cf-subject-head { padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--subject-soft); }
 .cf-subject-head p.muted { color: color-mix(in srgb, var(--ink) 92%, var(--surface)); }
-.cf-cal-top { display: flex; align-items: center; gap: var(--space-1); }
-.cf-cal-top .cf-strip-lessons { flex-wrap: wrap; }
-.today > .cf-cal-top > .cf-cal-number { border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
-.cf-cal-grid button.holiday { background-image: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 9px); }
-@media (max-width: 640px) { .cf-cal-top { display: grid; justify-items: center; gap: 0; } .cf-cal-top .cf-strip-lessons { flex-wrap: nowrap; } .cf-cal-top .cf-strip-lessons span { width: 5px; } }
 
 /* ---------- letters, rooms, what came in ---------- */
 .cf-wide { max-width: 52rem; }
@@ -159,7 +150,6 @@ button.cf-week-head:hover { background: var(--accent-soft); }
 .cf-parts .none { color: var(--muted); }
 .cf-parts .none strong { font-weight: 400; }
 
-.cf-cal-turn { margin-left: 0; }
 .cf-week-head { justify-content: center; text-align: center; }
 .cf-week .cf-block, .cf-week-whole li { white-space: normal; hyphens: auto; }
 
