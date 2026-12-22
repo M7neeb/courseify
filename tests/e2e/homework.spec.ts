@@ -75,6 +75,7 @@ test('a finished test leads to its mark, with subject, topic and day filled in',
   await expect(page.getByTestId('grade-subject')).toContainText('Circuits');
   // Only once: the page opens empty the next time.
   await page.goto('./#/homework');
+  await expect(page.getByRole('heading', { name: 'Homework', level: 1 })).toBeVisible();
   await page.goto('./#/grades');
   await expect(page.getByRole('button', { name: 'New mark' })).toBeVisible();
 });
