@@ -4,6 +4,7 @@
   import { dayKey } from '../../core/activity.ts';
   import { comingUp } from '../../core/homework.ts';
   import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import { app } from '../../core/state.svelte.ts';
   import { schoolDay } from '../../core/timetable.ts';
   import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -19,7 +20,7 @@
   });
   const today = $derived(dayKey(new Date(clock.now)));
   const tasks = $derived(comingUp(homework.tasks, today));
-  const school = $derived(schoolDay(timetable.hours, new Date(clock.now)));
+  const school = $derived(schoolDay(timetable.hours, new Date(clock.now), app.settings.schoolBack));
 </script>
 
 {#if tasks.length > 0 || school}

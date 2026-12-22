@@ -42,3 +42,15 @@ test('broken lessons are dropped and the newer change wins', () => {
   assert.deepEqual(mergeTimetable([plan[1]!], [newer], {}), [newer]);
   assert.deepEqual(mergeTimetable([newer], [], { 'lesson:a': '2026-12-06T10:00:00.000Z' }), []);
 });
+
+test('nothing is announced or due during the holidays', () => {
+  const back = '2027-01-07';
+  // 22 December 2026 is a Tuesday, 7 January 2027 a Thursday.
+  assert.equal(schoolDay(plan, new Date(2026, 11, 22, 12), back)?.date, back);
+  assert.equal(nextLessonDay(plan, 'Physics', '2026-12-22', back), '2027-01-11');
+  assert.equal(nextLessonDay(plan, 'Maths', '2026-12-22', back), back);
+  // Over once the day is reached: today counts by its lessons again, homework for the next one.
+  assert.equal(schoolDay(plan, new Date(2027, 0, 7, 12), back)?.date, '2027-01-08');
+  assert.equal(nextLessonDay(plan, 'Maths', back, back), '2027-01-11');
+  assert.equal(schoolDay(plan, new Date(2026, 11, 22, 12), '')?.date, '2026-12-24');
+});

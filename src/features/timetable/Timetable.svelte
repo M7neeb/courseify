@@ -1,7 +1,8 @@
 <script lang="ts">
   // The weekly timetable, one list per weekday with today marked.
+  import { untrack } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
-  import { showToast } from '../../core/state.svelte.ts';
+  import { app, showToast, updateSettings } from '../../core/state.svelte.ts';
   import { addLesson, editLesson, weekday, weekPlan, type ClassHour, type NewLesson } from '../../core/timetable.ts';
   import { bringBackHour, changeTimetable, loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -14,6 +15,12 @@
 
   const plan = $derived(weekPlan(timetable.hours));
   const today = $derived(weekday(dayKey(new Date(clock.now))));
+  const back = $derived(app.settings.schoolBack > dayKey(new Date(clock.now)) ? app.settings.schoolBack : '');
+  // Its own value: while a year is typed the date passes through the year 2.
+  let backField = $state(untrack(() => back));
+  function saveBack() {
+    if (backField === '' || backField > dayKey(new Date())) void updateSettings({ schoolBack: backField });
+  }
   let adding = $state(false);
   let editing = $state('');
 
@@ -71,5 +78,16 @@
         </ul>
       </section>
     {/each}
+
+    {#if timetable.hours.length > 0}
+      <section class="cf-homework-day" aria-labelledby="holidays">
+        <h2 id="holidays">{t('timetable.holidays')}</h2>
+        <div class="cf-gradeform">
+          <label class="cf-field"><span>{t('timetable.back')}</span><input type="date" min={dayKey(new Date(clock.now))} bind:value={backField} onchange={saveBack} /></label>
+          <p class="cf-gradeform-wide cf-muted cf-small">{t('timetable.backHint')}</p>
+          {#if back}<div class="cf-actions cf-gradeform-wide"><button type="button" class="cf-link" onclick={() => { backField = ''; saveBack(); }}>{t('timetable.noHolidays')}</button></div>{/if}
+        </div>
+      </section>
+    {/if}
   {/if}
 </section>

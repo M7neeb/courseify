@@ -23,21 +23,26 @@ export function weekPlan(all: readonly ClassHour[]): { day: number; lessons: Cla
   return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, lessons: all.filter((l) => l.day === day).sort(byTime) })).filter((d) => d.lessons.length > 0);
 }
 
+/** `back` is the first day after the holidays, or empty. */
+const firstDay = (day: string, back: string) => (back > day ? back : day);
+
 /** The next day after `today` with this subject, for homework that is due in the next lesson. */
-export function nextLessonDay(all: readonly ClassHour[], subject: string, today: string): string | null {
+export function nextLessonDay(all: readonly ClassHour[], subject: string, today: string, back = ''): string | null {
+  const from = firstDay(dayAfter(today, 1), back);
   const days = new Set(all.filter((l) => same(l.subject, subject)).map((l) => l.day));
-  for (let i = 1; i <= 7; i++) if (days.has(weekday(dayAfter(today, i)))) return dayAfter(today, i);
+  for (let i = 0; i < 7; i++) if (days.has(weekday(dayAfter(from, i)))) return dayAfter(from, i);
   return null;
 }
 
 /** Today while lessons are left, else the next day with lessons. */
-export function schoolDay(all: readonly ClassHour[], now: Date): { date: string; lessons: ClassHour[] } | null {
+export function schoolDay(all: readonly ClassHour[], now: Date, back = ''): { date: string; lessons: ClassHour[] } | null {
   const today = dayKey(now);
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const from = firstDay(today, back);
   for (let i = 0; i <= 7; i++) {
-    const date = dayAfter(today, i);
+    const date = dayAfter(from, i);
     const lessons = all.filter((l) => l.day === weekday(date)).sort(byTime);
-    if (lessons.length > 0 && (i > 0 || lessons.some((l) => l.end > time))) return { date, lessons };
+    if (lessons.length > 0 && (date > today || lessons.some((l) => l.end > time))) return { date, lessons };
   }
   return null;
 }

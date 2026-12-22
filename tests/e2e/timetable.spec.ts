@@ -40,7 +40,23 @@ test('timetable: the next lesson carries on, homework is due in it, and Home sho
   // Monday's lessons are over, so Thursday comes next.
   await expect(page.getByRole('region', { name: 'Coming up' })).toContainText(/Thu 17 Dec, 10:15\s+Physics/);
 
+  // Over the holidays nothing before the first day back shows, also after closing the app.
   await page.goto('./#/timetable');
+  await page.getByLabel('First day back').fill('0002-01-07');
+  await expect(page.getByLabel('First day back')).toHaveValue('0002-01-07');
+  await page.getByLabel('First day back').fill('2027-01-07');
+  await page.getByLabel('First day back').blur();
+  await expect(page.getByRole('button', { name: 'End the holidays now' })).toBeVisible();
+  await page.goto('./#/homework');
+  await page.reload();
+  await subject.fill('Maths');
+  await expect(due).toHaveValue('2027-01-11');
+  await page.goto('./#/home');
+  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText(/Thu 7 Jan, 10:15/);
+
+  await page.goto('./#/timetable');
+  await page.getByRole('button', { name: 'End the holidays now' }).click();
+  await expect(page.getByLabel('First day back')).toHaveValue('');
   await page.getByRole('button', { name: 'Edit Physics, Thursday 10:15' }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByTestId('school-day')).toHaveCount(1);

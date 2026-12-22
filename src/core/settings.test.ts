@@ -12,7 +12,9 @@ test('missing and invalid keys fall back to defaults', () => {
 });
 
 test('profile, motion, and backup reminder preferences are safely normalized', () => {
-  const s = mergeSettings({ profileName: 'Ada', profileColor: '#aabbcc', reduceMotion: true, backupReminderDismissed: true });
+  const s = mergeSettings({ profileName: 'Ada', profileColor: '#aabbcc', reduceMotion: true, backupReminderDismissed: true, schoolBack: '2027-01-07' });
+  assert.equal(s.schoolBack, '2027-01-07');
+  assert.equal(mergeSettings({ schoolBack: 'soon' }).schoolBack, '');
   assert.equal(s.profileName, 'Ada');
   assert.equal(s.profileColor, '#aabbcc');
   assert.equal(s.reduceMotion, true);

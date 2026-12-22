@@ -4,6 +4,7 @@
   import { dayKey } from '../../core/activity.ts';
   import { grades, loadMarks } from '../../core/gradesStore.svelte.ts';
   import { dayAfter, type NewTask } from '../../core/homework.ts';
+  import { app } from '../../core/state.svelte.ts';
   import { nextLessonDay } from '../../core/timetable.ts';
   import { loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { homework } from '../../core/homeworkStore.svelte.ts';
@@ -20,7 +21,7 @@
   const subjects = $derived([...new Set([...homework.tasks, ...grades.marks, ...timetable.hours].map((x) => x.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
   let picked = $state(untrack(() => task !== undefined));
-  const next = $derived(nextLessonDay(timetable.hours, draft.subject, dayKey(new Date())));
+  const next = $derived(nextLessonDay(timetable.hours, draft.subject, dayKey(new Date()), app.settings.schoolBack));
   function suggestDay() {
     if (!picked && draft.kind === 'homework') draft.due = next ?? tomorrow();
   }

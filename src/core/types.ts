@@ -514,6 +514,8 @@ export interface Settings {
   libraryShowProgress: boolean;
   libraryShowLastOpened: boolean;
   backupReminderDismissed: boolean;
+  /** First school day after the holidays (YYYY-MM-DD), empty when there are none. */
+  schoolBack: string;
   reduceMotion: boolean;
   /** A short buzz on right and wrong answers, on phones that support it. */
   haptics: boolean;

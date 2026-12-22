@@ -1,3 +1,4 @@
+import { isDay } from './listRecords.ts';
 import { normalizeColorTheme } from './themes.ts';
 import { RATES } from './videoCheckpoints.ts';
 import type { CourseOverrides, CourseSettingKey, Settings } from './types.ts';
@@ -19,6 +20,7 @@ export function defaultSettings(): Settings {
     libraryShowProgress: true,
     libraryShowLastOpened: true,
     backupReminderDismissed: false,
+    schoolBack: '',
     reduceMotion: false,
     haptics: false,
     gatingMode: 'locked',
@@ -104,6 +106,7 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.videoCaptions === 'boolean') out.videoCaptions = s.videoCaptions;
   if (typeof s.libraryShowProgress === 'boolean') out.libraryShowProgress = s.libraryShowProgress;
   if (typeof s.libraryShowLastOpened === 'boolean') out.libraryShowLastOpened = s.libraryShowLastOpened;
+  if (isDay(s.schoolBack)) out.schoolBack = s.schoolBack;
   if (typeof s.backupReminderDismissed === 'boolean') out.backupReminderDismissed = s.backupReminderDismissed;
   if (typeof s.reduceMotion === 'boolean') out.reduceMotion = s.reduceMotion;
   if (typeof s.haptics === 'boolean') out.haptics = s.haptics;
