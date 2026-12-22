@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { COLOR_THEMES } from '../../src/core/themes.ts';
 
 // The home-screen app on an iPhone: a start-up picture for every screen size, a see-through
 // status bar, and a dark strip behind the clock where the header is light.
@@ -21,13 +22,15 @@ test('every start-up picture exists and matches its screen size', async ({ page,
   }
 });
 
-test('a light header gets a dark strip behind the clock, a dark one does not', async ({ page }) => {
+test('the white clock of the iPhone is readable on the bar of every theme, day and night', async ({ page }) => {
   await page.goto('./#/settings');
-  // The first start is dark.
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null)).toBeNull();
-  await page.getByLabel('Light or dark').selectOption('light');
-  await page.locator('[data-theme-tile="default"]').click();
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null)).toBe('dark');
-  await page.locator('[data-theme-tile="blueprint"]').click();
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null)).toBeNull();
+  for (const mode of ['light', 'dark']) {
+    await page.getByLabel('Light or dark').selectOption(mode);
+    for (const theme of COLOR_THEMES) {
+      await page.locator(`[data-theme-tile="${theme}"]`).click();
+      await expect(page.locator('html')).toHaveAttribute('data-color-theme', theme);
+      // No theme needs the emergency strip: its own bar is dark enough.
+      await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null), `${theme} ${mode}`).toBeNull();
+    }
+  }
 });

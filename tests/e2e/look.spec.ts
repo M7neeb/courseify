@@ -16,7 +16,7 @@ async function settings(page: Page, patch: Record<string, unknown>) {
   );
 }
 
-test('every theme sets the day in its own way, and it fits the smallest phone', async ({ page }) => {
+test('every theme has its own square for the day, and it fits the smallest phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.clock.setFixedTime(new Date(2027, 1, 24, 15));
   await page.goto('./#/home');
@@ -62,7 +62,7 @@ test('answers in a quiz have an outline that can be seen, also at night', async 
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('main').getByText('Imported “Course”.')).toBeVisible();
   for (const theme of ['light', 'dark']) {
-    await settings(page, { colorTheme: 'chalk', theme });
+    await settings(page, { colorTheme: 'rosewood', theme });
     await page.goto('./#/course/c/l');
     await page.reload();
     const ratio = await page.locator('.option').first().evaluate((el) => {

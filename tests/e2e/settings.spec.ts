@@ -48,10 +48,10 @@ test('a change says "Saved", is stored and is still there after a reload', async
   // Twice in a row: the second change is saved too, and the first one is kept.
   await page.getByLabel('Light or dark').selectOption('light');
   await expect(note).toHaveText('Saved');
-  await page.locator('[data-theme-tile="chalk"]').click();
+  await page.locator('[data-theme-tile="rosewood"]').click();
   await expect(note).toHaveText('Saved');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'chalk');
+  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'rosewood');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.getByLabel('Reduce interface motion')).toBeChecked();
 });
@@ -76,8 +76,8 @@ test('settings saved under an old theme name still open, in the theme that repla
       })
   );
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'harbour');
-  await expect(page.locator('[data-theme-tile="harbour"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'sea');
+  await expect(page.locator('[data-theme-tile="sea"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('older releases are folded away in What\'s new', async ({ page }) => {
@@ -113,4 +113,13 @@ test('on a phone Settings starts with a list, one part at a time, and back leads
   await expect(page.getByRole('link', { name: /^Appearance/ })).toBeVisible();
   await page.getByRole('button', { name: 'Show everything on one page' }).click();
   await expect(page.locator('.cf-settings-section:visible').nth(5)).toBeVisible();
+});
+
+test('the list of settings on a phone says what is in every part', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.addInitScript(() => localStorage.removeItem('courseify.settingsWhole'));
+  await page.goto('./#/settings');
+  await expect(page.getByRole('main').getByText('Claude or ChatGPT, key and model')).toBeVisible();
+  // A missing text shows as its key.
+  await expect(page.getByText(/^settings\.\w/)).toHaveCount(0);
 });

@@ -4,7 +4,7 @@
 
 <br />
 
-**[Open Courseify](https://m7neeb.github.io/courseify/)** &nbsp;·&nbsp; [What it does](#what-it-does) &nbsp;·&nbsp; [Themes](#eight-themes) &nbsp;·&nbsp; [Courses included](#courses-included) &nbsp;·&nbsp; [Your data](#your-data) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
+**[Open Courseify](https://m7neeb.github.io/courseify/)** &nbsp;·&nbsp; [What it does](#what-it-does) &nbsp;·&nbsp; [Themes](#six-themes) &nbsp;·&nbsp; [Courses included](#courses-included) &nbsp;·&nbsp; [Your data](#your-data) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
 
 <br />
 
@@ -91,11 +91,11 @@ flashcards and questions, with no chatbot involved. Courses can be shared as a f
 - Study games that use the terms from your own courses, a weekly boss and a quiz duel for two.
 - A reasoning test with a cautious result, plus typing, reaction and memory tests.
 
-## Eight themes
+## Six themes
 
-Each one has its own typeface, colours and way of showing the day, in light and dark.
+Calm greys, solid buttons and one colour each, in light and dark. Every theme has its own typeface.
 
-<img src="docs/screenshots/themes.png" alt="The start page in all eight themes: Notebook, Board, Paper, Ink, Harbour, Blueprint, Chalk and Citrus" width="100%" />
+<img src="docs/screenshots/themes.png" alt="The start page in all six themes: Board, Sea, Walnut, Marble, Clock and Rosewood" width="100%" />
 
 ## On your phone
 
@@ -185,7 +185,7 @@ src/
   blocks/      one renderer per lesson block type
   ui/          shared components
   push/        the part that runs when a reminder wakes the phone
-  styles/      the look; look.css and themes.css hold the eight themes
+  styles/      the look; themes.css holds what the six themes share
   i18n/        English and German interface text
 courses/       the courses that come with the app
 server/        three small optional servers: school relay, reminders, leaderboard
@@ -235,7 +235,7 @@ The full reference is in [`src/prompts/schema.md`](src/prompts/schema.md).
 - [Pyodide](https://pyodide.org) for Python and [sql.js](https://sql.js.org) for SQL, both downloaded on first use
 - [chess.js](https://github.com/jhlywa/chess.js) and [Stockfish 18](https://stockfishchess.org) (the lite build from [stockfish.js](https://github.com/nmrugg/stockfish.js)), puzzles from the [Lichess database](https://database.lichess.org/#puzzles) (CC0), pieces from [Noto Sans Symbols 2](https://github.com/notofonts/symbols)
 - [three.js](https://threejs.org) for Blocky, [Playwright](https://playwright.dev) for the end-to-end tests
-- Typefaces under the SIL Open Font License: Hanken Grotesk, Source Sans 3, Source Serif 4, Archivo, Atkinson Hyperlegible, Barlow, Lexend, Gabarito and JetBrains Mono
+- Typefaces under the SIL Open Font License: Hanken Grotesk, Source Sans 3, Source Serif 4, Archivo, Atkinson Hyperlegible, Barlow, Lexend and JetBrains Mono
 
 ## License
 

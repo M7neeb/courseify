@@ -1,32 +1,33 @@
 /* What a theme changes beyond its tokens (core/themes.ts). Loaded before games.css, so the Games
    area keeps its own look whatever theme is picked. */
 
-/* Board: the Games look. Raised grey keys with a darker bottom edge, a green go button. */
-:root[data-color-theme='board'] {
+/* The construction every theme shares, taken from the Games area: raised keys with a darker bottom
+   edge, and one coloured button that says go. A theme brings the colours, the type and the corners. */
+:root[data-color-theme] {
   --raised: color-mix(in srgb, var(--ink) 9%, var(--surface));
   --raised-hover: color-mix(in srgb, var(--ink) 15%, var(--surface));
 }
-:root[data-color-theme='board'] .btn,
-:root[data-color-theme='board'] .cf-btn {
+:root[data-color-theme] .btn,
+:root[data-color-theme] .cf-btn {
   background: var(--raised); border: 0; color: var(--ink);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
 }
-:root[data-color-theme='board'] .btn:hover:not(:disabled),
-:root[data-color-theme='board'] .cf-btn-secondary:hover:not(:disabled) { background: var(--raised-hover); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2); }
-:root[data-color-theme='board'] .btn.primary,
-:root[data-color-theme='board'] .cf-btn-primary {
-  background: var(--accent); color: var(--accent-ink); font-weight: 800;
-  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--accent) 55%, #000); text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+:root[data-color-theme] .btn:hover:not(:disabled),
+:root[data-color-theme] .cf-btn-secondary:hover:not(:disabled) { background: var(--raised-hover); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2); }
+:root[data-color-theme] .btn.primary,
+:root[data-color-theme] .cf-btn-primary {
+  background: var(--cta); color: var(--cta-ink); font-weight: 800;
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--cta) 55%, #000); text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
 }
-:root[data-color-theme='board'] .btn.primary:hover:not(:disabled),
-:root[data-color-theme='board'] .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #fff); }
-:root[data-color-theme='board'] .btn.danger { color: var(--bad); }
+:root[data-color-theme] .btn.primary:hover:not(:disabled),
+:root[data-color-theme] .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--cta) 88%, #fff); }
+:root[data-color-theme] .btn.danger { color: var(--bad); }
 /* At night the green is light enough to need dark text, which takes no shadow. */
-:root[data-color-theme='board'][data-theme='dark'] .btn.primary,
-:root[data-color-theme='board'][data-theme='dark'] .cf-btn-primary { text-shadow: none; }
+:root[data-color-theme][data-theme='dark'] .btn.primary,
+:root[data-color-theme][data-theme='dark'] .cf-btn-primary { text-shadow: none; }
 @media (prefers-color-scheme: dark) {
-  :root[data-color-theme='board'][data-theme='system'] .btn.primary,
-  :root[data-color-theme='board'][data-theme='system'] .cf-btn-primary { text-shadow: none; }
+  :root[data-color-theme][data-theme='system'] .btn.primary,
+  :root[data-color-theme][data-theme='system'] .cf-btn-primary { text-shadow: none; }
 }
 
 /* ---------- every theme: the top bar takes its own colours (--head, --head-ink) ---------- */
@@ -53,272 +54,47 @@
 :root[data-head-band='true']:not([data-area='games']) .cf-header .cf-user-menu { color: var(--ink); }
 :root[data-head-band='true']:not([data-area='games']) .cf-header :focus-visible { outline-color: var(--head-ink); }
 
-/* ================= Board: the game room ================= */
-/* Charcoal top bar with a little board for a logo, raised tiles instead of outlined boxes, square
-   number tiles, thick green bars. */
-:root[data-color-theme='board']:not([data-area='games']) .cf-brand-mark {
+/* ---------- the frame ---------- */
+/* A dark top bar with a little board for a logo, raised tiles instead of outlined boxes, square
+   number tiles, thick bars. */
+:root[data-color-theme]:not([data-area='games']) .cf-brand-mark {
   width: 22px; height: 22px; border: 0; border-radius: 4px;
-  background: conic-gradient(#ebecd0 25%, #739552 0 50%, #ebecd0 0 75%, #739552 0) 0 0 / 11px 11px;
+  background: conic-gradient(var(--square) 25%, var(--tile) 0 50%, var(--square) 0 75%, var(--tile) 0) 0 0 / 11px 11px;
 }
-:root[data-color-theme='board']:not([data-area='games']) { --panel-border: 1px solid transparent; --panel-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 13%, transparent); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-today { background: var(--surface); border-color: transparent; }
-:root[data-color-theme='board']:not([data-area='games']) .page-head h1, :root[data-color-theme='board']:not([data-area='games']) .page-title-group h1, :root[data-color-theme='board']:not([data-area='games']) .cf-section-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-unit-title,
-:root[data-color-theme='board']:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme='board']:not([data-area='games']) .lesson-heading h1, :root[data-color-theme='board']:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme='board']:not([data-area='games']) .cf-sheet-head h1 {
+:root[data-color-theme]:not([data-area='games']) { --panel-border: 1px solid transparent; --panel-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 13%, transparent); }
+:root[data-color-theme]:not([data-area='games']) .cf-today { background: var(--surface); border-color: transparent; }
+:root[data-color-theme]:not([data-area='games']) .page-head h1, :root[data-color-theme]:not([data-area='games']) .page-title-group h1, :root[data-color-theme]:not([data-area='games']) .cf-section-head h1, :root[data-color-theme]:not([data-area='games']) .cf-unit-title,
+:root[data-color-theme]:not([data-area='games']) .cf-lesson-head h1, :root[data-color-theme]:not([data-area='games']) .lesson-heading h1, :root[data-color-theme]:not([data-area='games']) .cf-exercise-head h1, :root[data-color-theme]:not([data-area='games']) .cf-cards-head h1, :root[data-color-theme]:not([data-area='games']) .cf-sheet-head h1 {
   text-decoration: none; font-weight: 800; letter-spacing: -0.02em;
 }
-:root[data-color-theme='board']:not([data-area='games']) .cf-learner-nav a { margin: 1px 12px 1px 0; border-radius: var(--radius-ctl); font-weight: 600; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-learner-nav a.active {
+:root[data-color-theme]:not([data-area='games']) .cf-learner-nav a { margin: 1px 12px 1px 0; border-radius: var(--radius-ctl); font-weight: 600; }
+:root[data-color-theme]:not([data-area='games']) .cf-learner-nav a.active {
   background: var(--raised); color: var(--ink); font-weight: 800;
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 16%, transparent);
 }
-:root[data-color-theme='board']:not([data-area='games']) .cf-unit-list button.active,
-:root[data-color-theme='board']:not([data-area='games']) .cf-outline-items button.active { background: var(--raised); color: var(--ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-unit-dot { border-radius: 6px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-timeline li:not(:last-child)::before { width: 4px; left: 14px; border-radius: 2px; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-course-group header { border-bottom: 0; padding-bottom: 4px; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-course-group h2 { font-weight: 800; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-progress { height: 10px; border-radius: 5px; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-progress > span { border-radius: 5px; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-main { border-left: 0; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-unit-side, :root[data-color-theme='board']:not([data-area='games']) .cf-course-side { border-right: 0; }
-:root[data-color-theme='board']:not([data-area='games']) .mastery-icon { border-radius: 4px; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: var(--raised); color: var(--ink); }
-:root[data-color-theme='board']:not([data-area='games']) .cf-tabbar a.active { color: var(--ink); }
+:root[data-color-theme]:not([data-area='games']) .cf-unit-list button.active,
+:root[data-color-theme]:not([data-area='games']) .cf-outline-items button.active { background: var(--raised); color: var(--ink); }
+:root[data-color-theme]:not([data-area='games']) .cf-unit-dot { border-radius: 6px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25); }
+:root[data-color-theme]:not([data-area='games']) .cf-timeline li:not(:last-child)::before { width: 4px; left: 14px; border-radius: 2px; }
+:root[data-color-theme]:not([data-area='games']) .cf-course-group header { border-bottom: 0; padding-bottom: 4px; }
+:root[data-color-theme]:not([data-area='games']) .cf-course-group h2 { font-weight: 800; }
+:root[data-color-theme]:not([data-area='games']) .cf-progress { height: 10px; border-radius: 5px; }
+:root[data-color-theme]:not([data-area='games']) .cf-progress > span { border-radius: 5px; }
+:root[data-color-theme]:not([data-area='games']) .cf-main { border-left: 0; }
+:root[data-color-theme]:not([data-area='games']) .cf-unit-side, :root[data-color-theme]:not([data-area='games']) .cf-course-side { border-right: 0; }
+:root[data-color-theme]:not([data-area='games']) .mastery-icon { border-radius: 4px; }
+:root[data-color-theme]:not([data-area='games']) .cf-tabbar a.active .cf-tab-icon { background: var(--raised); color: var(--ink); }
+:root[data-color-theme]:not([data-area='games']) .cf-tabbar a.active { color: var(--ink); }
 
-:root[data-color-theme='board']:not([data-area='games']) .cf-course-dot { border-radius: 8px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); }
+:root[data-color-theme]:not([data-area='games']) .cf-course-dot { border-radius: 8px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); }
 
 /* The pill in the tab bar glides; themes only say what colour it has. */
 .cf-tab-pill::before { background: var(--tab-pill, var(--accent-soft)); border-radius: var(--tab-pill-radius, var(--radius-ctl)); box-shadow: var(--tab-pill-ring, none); }
 
-/* ================= Notebook: an exercise book ================= */
-/* The red margin runs down beside the page, rules are pale blue, and the highlighter marks the title
-   and where you are. */
-:root[data-color-theme='default']:not([data-area='games']) {
-  --tab-pill: var(--marker);
-  .cf-learner-nav a.active { background: none; color: var(--ink); }
-  .cf-learner-nav a.active .cf-learner-label { flex: 0 1 auto; background: linear-gradient(var(--marker) 0 0) 0 70% / 100% 0.75em no-repeat; padding: 0 0.3em; margin-left: -0.3em; }
-  .cf-tabbar a.active { color: var(--ink); }
-  .cf-tabbar a.active .cf-tab-icon { color: var(--ink); }
-  .cf-unit-dot { background: none !important; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
-  .cf-course-group header { border-bottom-width: 2px; }
-  .cf-unit-side, .cf-course-side { border-right-color: var(--second); }
-  .cf-main { border-left-color: var(--second); }
-  .cf-progress > span { background: var(--accent); }
-  .mastery-icon { border-radius: 2px; }
-}
-
-/* ================= Paper: a newspaper ================= */
-/* Salmon newsprint, serif headlines, and black rules above every section instead of boxes. */
-:root[data-color-theme='paper']:not([data-area='games']) {
-  --tab-pill: none; --tab-bar: var(--bg);
-  --panel-border: 0 solid transparent;
-  .cf-header { border-bottom: 3px double var(--ink); }
-  .cf-brand { font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; }
-  .cf-brand-mark { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 0; background: var(--ink); color: var(--bg); }
-  .cf-brand-mark::before { content: 'C'; font: 700 1.05rem/1 var(--display); }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title {
-    text-decoration: none; font-weight: 700; letter-spacing: -0.022em; line-height: 1.08; font-size: clamp(1.95rem, 1.4rem + 1.9vw, 2.75rem);
-  }
-  .prose { line-height: 1.7; }
-  .cf-card, .cf-today { border-top: 3px solid var(--ink); }
-  .cf-card h2, .cf-today h2, .cf-cal-home h2, .cf-coming h2, .cf-homework-day h2 { font-weight: 700; letter-spacing: -0.012em; }
-  .cf-today { background: var(--surface); }
-  .cf-course-group header { padding-top: 10px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .cf-course-group h2 { font-size: 1.3rem; font-weight: 700; }
-  .cf-course-dot { width: 28px; height: 38px; border-radius: 0; }
-  .cf-unit-dot { width: auto; min-width: 32px; background: none !important; box-shadow: none; color: var(--second); font: 700 1.3rem/32px var(--display); }
-  .cf-timeline li:not(:last-child)::before { display: none; }
-  .cf-timeline li { margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-  .cf-progress { height: 4px; border-radius: 0; }
-  .cf-progress > span { border-radius: 0; background: var(--ink); }
-  .cf-learner-group { color: var(--second); font: 700 1rem/1.3 var(--display); }
-  .cf-learner-nav a.active { background: none; color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; margin-right: 24px; }
-  .cf-main { border-left-color: var(--ink); }
-  .cf-unit-side, .cf-course-side { background: transparent; border-right-color: var(--ink); }
-  .cf-unit-list button.active { background: none; color: var(--second); }
-  .btn:not(.primary, .danger), .cf-btn-secondary { background: transparent; border-color: var(--ink); color: var(--ink); }
-  .mastery-icon { border-radius: 0; }
-  .cf-tabbar { background: var(--bg); border-top: 3px double var(--ink); }
-  .cf-tabbar a.active { color: var(--second); }
-}
-
-/* ================= Ink: a Swiss poster ================= */
-/* Very large tight headings, hairlines, no boxes, and a single red. */
-:root[data-color-theme='ink']:not([data-area='games']) {
-  --tab-pill: none;
-  --panel-border: 0 solid transparent;
-  .cf-header { border-bottom: 4px solid var(--ink); }
-  .cf-brand { font-weight: 800; letter-spacing: -0.04em; }
-  .cf-brand-mark { width: 20px; height: 20px; border: 0; border-radius: 0; background: var(--second); }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title {
-    text-decoration: none; font-weight: 800; letter-spacing: -0.04em; word-spacing: 0.06em; line-height: 1; font-size: clamp(2.3rem, 1.3rem + 3.6vw, 3.9rem);
-  }
-  h2 { letter-spacing: -0.02em; word-spacing: 0.08em; }
-  .cf-card, .cf-today { padding-left: 0; padding-right: 0; border-top: 2px solid var(--ink); background: transparent; }
-  .cf-course-group header { border-bottom: 2px solid var(--ink); }
-  .cf-course-group h2 { font-weight: 800; }
-  .cf-course-dot { border-radius: 0; }
-  .cf-unit-dot { width: auto; min-width: 32px; background: none !important; box-shadow: none; color: var(--ink); font: 800 1.35rem/32px var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-  .cf-timeline li:not(:last-child)::before { display: none; }
-  .cf-timeline li { margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-  .cf-progress { height: 4px; border-radius: 0; }
-  .cf-progress > span { border-radius: 0; background: var(--second); }
-  .cf-learner-group { color: var(--ink); font-weight: 800; word-spacing: 0.1em; }
-  .cf-learner-nav a:hover { background: none; }
-  .cf-learner-nav a.active { background: none; color: var(--second); font-weight: 800; }
-  .cf-unit-list button.active, .cf-outline-items button.active { background: none; color: var(--second); }
-  .cf-main { border-left: 0; }
-  .cf-unit-side, .cf-course-side { border-right-color: var(--ink); }
-  .mastery-icon { border-radius: 0; }
-  .cf-points { padding: 0; background: none; font-weight: 800; }
-  .btn, .cf-btn { color: var(--ink); border-color: var(--ink); }
-  .cf-btn-ghost { border-color: transparent; }
-  .btn.primary, .cf-btn-primary { color: var(--cta-ink); }
-  .btn.primary:hover:not(:disabled), .cf-btn-primary:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
-  .btn.danger { color: var(--bad); }
-  :focus-visible { outline-width: 3px; }
-  .cf-tabbar { border-top: 2px solid var(--ink); }
-}
-
-/* ================= Harbour: signs on a quay ================= */
-/* The bar and the menu beside the page are one petrol frame; yellow marks where you are and what to
-   press. */
-:root[data-color-theme='harbour']:not([data-area='games']) {
-  --tab-pill: var(--cta); --tab-dot: var(--cta); --tab-bar: var(--head);
-  .cf-brand-mark { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffc93c 0 5px, transparent 5.5px), var(--head-ink); }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title { text-decoration: none; letter-spacing: -0.015em; }
-  .btn, .cf-btn { border-width: 2px; }
-  .cf-today { background: var(--surface); border-color: var(--line); }
-  .cf-course-group header { border-bottom: 2px solid var(--second); }
-  .cf-course-dot, .cf-unit-dot { border-radius: 6px; }
-  .cf-timeline li:not(:last-child)::before { width: 4px; left: 14px; border-radius: 0; }
-  .cf-progress { height: 8px; border-radius: 2px; }
-  .cf-progress > span { border-radius: 2px; }
-  .cf-main { border-left: 0; }
-  .mastery-icon { border-radius: 3px; }
-  .cf-tabbar { background: var(--head); border-top: 0; }
-  .cf-tabbar a { color: color-mix(in srgb, var(--head-ink) 80%, var(--head)); }
-  .cf-tabbar a.active { color: var(--head-ink); }
-  .cf-tabbar a.active .cf-tab-icon { color: var(--cta-ink); }
-}
-@media (min-width: 901px) {
-  :root[data-color-theme='harbour']:not([data-area='games']):not([data-layout='simple']) {
-    --rail: 250px;
-    &[data-layout='compact'] { --rail: 200px; }
-    .cf-with-nav { position: relative; isolation: isolate; min-height: calc(100vh - var(--cf-header-h)); }
-    /* The frame reaches the edge of the window, however wide that is. */
-    .cf-with-nav::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 -50vw; width: calc(50vw + 24px + var(--rail)); background: var(--head); }
-    .cf-with-nav > .cf-main { padding-left: 48px; }
-    /* The course menu is part of the same frame, so everything in it takes the frame's colours. */
-    .cf-unit-side, .cf-course-side {
-      --bg: var(--head); --surface: var(--head); --ink: var(--head-ink); --accent: #ffc93c; --accent-ink: #1f1700;
-      --muted: color-mix(in srgb, var(--head-ink) 76%, var(--head)); --line: color-mix(in srgb, var(--head-ink) 24%, var(--head)); --accent-soft: color-mix(in srgb, var(--head-ink) 15%, var(--head));
-      --mastery-not-started: color-mix(in srgb, var(--head-ink) 50%, var(--head)); --mastery-quiz: var(--accent-soft); --mastery-test: var(--head-ink);
-      background: var(--head); color: var(--ink); border-right: 0;
-    }
-    .cf-with-nav > .cf-learner-nav {
-      background: var(--head);
-      .cf-learner-group { color: color-mix(in srgb, var(--head-ink) 72%, var(--head)); }
-      a, a .icon { color: var(--head-ink); }
-      a { margin-right: 12px; }
-      a:hover { background: color-mix(in srgb, var(--head-ink) 13%, var(--head)); color: var(--head-ink); }
-      a.active, a.active .icon { background: var(--cta); color: var(--cta-ink); }
-    }
-  }
-}
-
-/* ================= Blueprint: one ink ================= */
-/* Everything is drawn in the same blue. Numbers sit in circles like the parts on a drawing, and
-   progress is a measured line. */
-:root[data-color-theme='blueprint']:not([data-area='games']) {
-  --tab-pill: var(--accent); --tab-pill-radius: 0;
-  --panel-border: 1px solid var(--ink);
-  .cf-brand { font-family: var(--display); font-weight: 600; font-size: 1.4rem; }
-  .cf-brand-mark { width: 20px; height: 20px; border: 1.5px solid var(--head-ink); border-radius: 0; background: linear-gradient(var(--head-ink) 0 0) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--head-ink) 0 0) 0 50% / 100% 1px no-repeat; }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title {
-    text-decoration: none; font-weight: 600; letter-spacing: -0.01em; font-size: clamp(2rem, 1.4rem + 1.9vw, 2.8rem);
-  }
-  h2 { font-size: 1.35rem; }
-  .cf-today { background: var(--surface); border-color: var(--ink); }
-  .cf-course-group header { border-bottom: 1px solid var(--ink); }
-  .cf-course-dot { border-radius: 0; background: var(--accent) !important; }
-  .cf-unit-dot { background: var(--bg) !important; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .cf-timeline li:not(:last-child)::before { width: 1px; left: 16px; border-radius: 0; background: var(--ink); }
-  .cf-progress { height: 9px; border: solid var(--ink); border-width: 0 1px; border-radius: 0; background: linear-gradient(var(--ink) 0 0) 0 50% / 100% 1px no-repeat; }
-  .cf-progress > span { border-radius: 0; background: var(--accent); }
-  .cf-learner-group { color: var(--ink); font: 600 1.05rem/1.3 var(--display); }
-  .cf-learner-nav a { border-radius: 0; }
-  .cf-learner-nav a.active { background: var(--accent); color: var(--accent-ink); }
-  .cf-main { border-left-color: var(--ink); }
-  .cf-unit-side, .cf-course-side { border-right-color: var(--ink); }
-  .cf-points { border-radius: 0; }
-  .btn, .cf-btn { border-color: var(--ink); }
-  .cf-btn-ghost { border-color: transparent; }
-  .btn.primary, .cf-btn-primary { border-color: var(--cta); }
-  .mastery-icon { border-radius: 0; }
-  .cf-tabbar { border-top-color: var(--ink); }
-  .cf-tabbar a.active .cf-tab-icon { color: var(--accent-ink); }
-}
-
-/* ================= Chalk: the blackboard ================= */
-/* Slate, white writing, headings in coloured chalk, a chalk ring round what is picked. */
-:root[data-color-theme='chalk']:not([data-area='games']) {
-  --tab-pill: none; --tab-pill-ring: inset 0 0 0 2px #ffe27a; --tab-dot: #ffe27a; --tab-bar: var(--head);
-  --panel-border: 2px solid var(--line);
-  .cf-brand-mark { width: 26px; height: 20px; border: 2px solid var(--head-ink); border-radius: 3px; background: linear-gradient(#ffe27a 0 0) 4px 4px / 12px 2px no-repeat, linear-gradient(#ffb3cb 0 0) 4px 9px / 8px 2px no-repeat; }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title {
-    font-weight: 600; letter-spacing: -0.025em; text-decoration-color: var(--second); text-decoration-thickness: 3px; text-underline-offset: 0.2em;
-  }
-  .cf-card h2, .cf-today h2, .cf-course-group h2, .cf-cal-home h2, .cf-coming h2, .cf-homework-day h2, .cf-cal-bar h2, .cf-cal-day > h2, .cf-cal-tests h2 { color: var(--second); letter-spacing: -0.02em; }
-  .cf-today { background: var(--surface); border-color: var(--line); }
-  .cf-course-group header { border-bottom: 2px solid var(--line); }
-  .cf-unit-dot { background: none !important; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
-  .cf-timeline li:not(:last-child)::before { width: 0; border-left: 3px dotted color-mix(in srgb, var(--ink) 40%, transparent); background: none; }
-  .cf-progress { height: 10px; border-radius: 5px; }
-  .cf-progress > span { border-radius: 5px; }
-  .cf-learner-nav a { margin: 2px 12px 2px 0; font-size: 0.95rem; }
-  .cf-learner-nav a.active { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--accent); }
-  .cf-main { border-left: 0; }
-  .cf-unit-side, .cf-course-side { border-right: 0; background: transparent; }
-  .btn, .cf-btn { font-weight: 600; font-size: 0.9rem; border-width: 2px; }
-  .cf-tabbar { background: var(--head); border-top: 0; }
-  .cf-tabbar a { color: color-mix(in srgb, var(--head-ink) 80%, var(--head)); }
-  .cf-tabbar a.active { color: var(--head-ink); }
-}
-
-/* ================= Citrus: a fruit market ================= */
-/* Lemon pages under a tangerine bar, leaf green for links, fat round shapes and no outlines. */
-:root[data-color-theme='citrus']:not([data-area='games']) {
-  --tab-pill: var(--head-ink); --tab-pill-radius: 999px; --tab-dot: var(--head-ink); --tab-bar: var(--head);
-  --panel-border: 0 solid transparent;
-  .cf-brand { font-family: var(--display); font-weight: 800; font-size: 1.45rem; }
-  .cf-brand-mark {
-    width: 24px; height: 24px; border: 3px solid var(--head-ink); border-radius: 50%;
-    background: repeating-conic-gradient(var(--head-ink) 0 8deg, #ffe24d 8deg 60deg);
-  }
-  :is(.page-head, .page-title-group, .cf-section-head, .cf-lesson-head, .lesson-heading, .cf-exercise-head, .cf-cards-head, .cf-sheet-head) h1, .cf-unit-title {
-    text-decoration: none; color: var(--second); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; font-size: clamp(2.05rem, 1.4rem + 2.2vw, 3rem);
-  }
-  h2 { font-weight: 800; letter-spacing: -0.01em; }
-  .cf-today { background: var(--surface); border: 0; }
-  .cf-course-group header { border-bottom: 0; }
-  .cf-course-group h2 { font-size: 1.35rem; }
-  .cf-timeline li:not(:last-child)::before { width: 6px; left: 13px; border-radius: 3px; }
-  .cf-progress { height: 12px; border-radius: 6px; }
-  .cf-progress > span { border-radius: 6px; background: var(--cta); }
-  .cf-learner-group { color: var(--second); font: 800 1.05rem/1.3 var(--display); }
-  .cf-learner-nav a { margin: 1px 12px 1px 0; border-radius: 999px; }
-  .cf-learner-nav a.active { background: var(--accent); color: var(--accent-ink); }
-  .cf-main { border-left: 0; }
-  .cf-unit-side, .cf-course-side { border-right: 0; background: transparent; }
-  .btn, .cf-btn { border-radius: 999px; padding-left: 20px; padding-right: 20px; border-width: 2px; }
-  .cf-cal-turn .cf-btn { padding-left: 0; padding-right: 0; }
-  .mastery-icon { border-radius: 7px; }
-  .cf-tabbar { background: var(--head); border-top: 0; }
-  .cf-tabbar a { color: var(--head-ink); }
-  .cf-tabbar a.active { color: var(--head-ink); }
-  .cf-tabbar a.active .cf-tab-icon { color: var(--head); }
-}
+/* Marble has no colour of its own, so its links are underlined to be seen. */
+:root[data-color-theme='marble']:not([data-area='games']) :is(.link, .cf-link):not(.cf-timeline *, .course-row *, h1 *, h2 *, h3 *) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* Dark letters on yellow take no shadow. */
+:root[data-color-theme='clock'] .btn.primary, :root[data-color-theme='clock'] .cf-btn-primary { text-shadow: none; }
 
 /* The reading font setting beats a theme's own reading font. */
 [data-reading-font='hyperlegible'] .lesson-content .prose,

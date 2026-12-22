@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.81.0';
+export const VERSION = '1.82.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.82.0',
+    date: '2026-12-22',
+    changes: [
+      'New themes, all built like the chess one: calm greys, solid buttons and a single colour. Sea, Walnut, Marble, Clock and Rosewood replace the seven old ones; Board stays as it was.',
+      'Small grey text is darker by day and brighter at night in every new theme.',
+      'If you used one of the old themes, the app moved you to the closest new one. You can pick another in Settings.'
+    ]
+  },
   {
     version: '1.81.0',
     date: '2026-12-22',

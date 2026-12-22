@@ -20,14 +20,13 @@ const TOKENS: (keyof Palette)[] = [
   'headInk',
   'cta',
   'ctaInk',
-  'second'
+  'tile',
+  'tileInk',
+  'square'
 ];
 
-test('the eight themes are present', () => {
-  assert.equal(COLOR_THEMES.length, 8);
-  for (const name of ['default', 'board', 'paper', 'ink', 'harbour', 'blueprint', 'chalk', 'citrus']) {
-    assert.ok((COLOR_THEMES as readonly string[]).includes(name), `missing theme ${name}`);
-  }
+test('the six themes are present, the chess one first', () => {
+  assert.deepEqual([...COLOR_THEMES], ['board', 'sea', 'walnut', 'marble', 'clock', 'rosewood']);
 });
 
 test('every theme defines a complete light and dark palette', () => {
@@ -45,14 +44,27 @@ test('every theme defines a complete light and dark palette', () => {
 });
 
 test('a saved old theme moves to the closest new one', () => {
-  const old = ['mono', 'slate', 'ocean', 'midnight', 'mint', 'forest', 'sunset', 'amber', 'rose', 'lavender'];
-  for (const name of old) assert.ok(normalizeColorTheme(name), `${name} has nowhere to go`);
-  assert.equal(normalizeColorTheme('forest'), 'board');
-  assert.equal(normalizeColorTheme('slate'), 'ink');
-  assert.equal(normalizeColorTheme('ocean'), 'harbour');
-  assert.equal(normalizeColorTheme('sunset'), 'paper');
-  assert.equal(normalizeColorTheme('paper'), 'paper');
+  const moved = { default: 'sea', paper: 'walnut', ink: 'marble', harbour: 'clock', blueprint: 'sea', chalk: 'board', citrus: 'clock', forest: 'board', slate: 'marble', ocean: 'sea', rose: 'rosewood' };
+  for (const [old, now] of Object.entries(moved)) assert.equal(normalizeColorTheme(old), now, old);
+  for (const old of ['mono', 'midnight', 'mint', 'sunset', 'amber', 'lavender']) assert.ok(normalizeColorTheme(old), `${old} has nowhere to go`);
+  for (const name of COLOR_THEMES) assert.equal(normalizeColorTheme(name), name);
   assert.equal(normalizeColorTheme('neon'), undefined);
+});
+
+/** How far a colour is from grey, 0 to 255. */
+const tint = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return Math.max(...c) - Math.min(...c);
+};
+
+test('the ground of every theme is a neutral grey or white; only the accent has a colour', () => {
+  for (const name of COLOR_THEMES) {
+    for (const mode of ['light', 'dark'] as const) {
+      const p = PALETTES[name][mode];
+      for (const token of ['bg', 'surface', 'line', 'muted'] as const) assert.ok(tint(p[token]) <= 32, `${name} ${mode}: ${token} is coloured (${tint(p[token])})`);
+      assert.ok(name === 'marble' ? tint(p.accent) === 0 : tint(p.accent) > 60, `${name} ${mode}: accent`);
+    }
+  }
 });
 
 test('every theme has its own type and corners in the CSS', () => {
@@ -62,7 +74,7 @@ test('every theme has its own type and corners in the CSS', () => {
     assert.ok(f.display && f.serif && f.sans, `${name} has no fonts`);
     assert.ok(css.includes(`:root[data-color-theme='${name}']{--sans:`), `${name} feel missing`);
   }
-  assert.ok(FEELS.paper.display.includes('Source Serif 4'));
+  assert.ok(FEELS.walnut.display.includes('Source Serif 4'));
   assert.ok(css.includes('--radius-ctl:'));
 });
 
@@ -75,13 +87,14 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-// WCAG AA: 4.5:1 for text, 3:1 for large text and the edges of controls. A new theme that misses
+// WCAG AA: 4.5:1 for text, 3:1 for large text and the edges of controls. Text that is read all day asks
+// for more: small grey lines are the first thing to go in sunlight. A new theme that misses
 // any of these fails here before it can ship.
 const TEXT_PAIRS: [keyof Palette, keyof Palette, number, string][] = [
-  ['ink', 'bg', 7, 'text on the page'],
-  ['ink', 'surface', 7, 'text on cards'],
-  ['muted', 'surface', 4.5, 'muted text on cards'],
-  ['muted', 'bg', 4.5, 'muted text on the page'],
+  ['ink', 'bg', 12, 'text on the page'],
+  ['ink', 'surface', 14, 'text on cards'],
+  ['muted', 'surface', 6.5, 'muted text on cards'],
+  ['muted', 'bg', 5.5, 'muted text on the page'],
   ['accent', 'surface', 4.5, 'links on cards'],
   ['accent', 'bg', 4.5, 'links on the page'],
   ['accentInk', 'accent', 4.5, 'button text'],
@@ -95,8 +108,7 @@ const TEXT_PAIRS: [keyof Palette, keyof Palette, number, string][] = [
   ['ink', 'marker', 4.5, 'selected text'],
   ['headInk', 'head', 7, 'top bar text'],
   ['ctaInk', 'cta', 4.5, 'main button text'],
-  ['second', 'bg', 4.5, 'coloured headings on the page'],
-  ['second', 'surface', 4.5, 'coloured headings on cards']
+  ['tileInk', 'tile', 3, 'the number of the day']
 ];
 
 test('text, links and feedback are readable in every theme (WCAG AA)', () => {
@@ -124,7 +136,8 @@ test('the contrast helper agrees with the WCAG formula', () => {
 
 test('a top bar in its own colour is recognised as a band, a page-coloured one is not', () => {
   const bands = COLOR_THEMES.flatMap((name) => (['light', 'dark'] as const).filter((mode) => isHeadBand(PALETTES[name][mode])).map((mode) => `${name} ${mode}`));
-  assert.deepEqual(bands, ['board light', 'board dark', 'harbour light', 'harbour dark', 'blueprint light', 'blueprint dark', 'chalk light', 'chalk dark', 'citrus light', 'citrus dark']);
+  assert.deepEqual(bands, COLOR_THEMES.flatMap((name) => [`${name} light`, `${name} dark`]));
+  assert.ok(!isHeadBand({ ...PALETTES.sea.light, head: PALETTES.sea.light.surface }));
 });
 
 test('the generated CSS covers every theme in light, dark and system', () => {

@@ -1,10 +1,7 @@
 /*
-  The Courseify look: a study notebook. Loaded after app.css, so these rules win.
-  Colours come from the theme tokens (core/themes.ts). The default theme is white paper, graphite
-  text and ballpoint blue for actions and mastery, with a yellow highlighter on page titles and red
-  pen for mistakes. Text is Source Sans 3, code in
-  JetBrains Mono, both bundled. Corners are soft (8px), number dots are round, and
-  sheets of paper (cards) have a hairline border and no heavy shadow.
+  The Courseify look. Loaded after app.css, so these rules win.
+  Colours, type and corners come from the theme (core/themes.ts), what all themes share from
+  themes.css and look.css. Code is set in JetBrains Mono.
 */
 
 :root {
@@ -25,7 +22,6 @@
   --marker: #ffe36e;
   --cta: var(--accent);
   --cta-ink: var(--accent-ink);
-  --second: var(--accent);
   --cf-band: var(--surface);
   --cf-blue-soft: var(--accent-soft);
   --cf-container: 1140px;
@@ -108,7 +104,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none;
   font-size: 1.3rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; white-space: nowrap;
 }
-/* A small notebook page: ruled lines in ballpoint blue, the top one marked with a highlighter. */
+/* The logo before a theme is known: a small page with ruled lines. */
 .cf-brand-mark {
   width: 20px; height: 24px; border-radius: 4px; border: 2px solid var(--accent);
   background: linear-gradient(var(--marker) 0 0) 3px 5px / 10px 4px no-repeat,
@@ -1365,17 +1361,6 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .np-crit td, .np-crit th { background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .np-sum { margin: 0; }
 
-/* ---------- the highlighter ---------- */
-/* Page titles get one yellow marker stroke under the lower half of each line, the way you mark the
-   heading of a page in a notebook. Only titles, so it keeps meaning something. Drawn as a thick
-   underline so it follows every line of a title that wraps. */
-.page-title-group h1, .cf-section-head h1, .cf-unit-title, .lesson-heading h1, .cf-lesson-head h1, .cf-sheet-head h1 {
-  text-decoration-line: underline; text-decoration-color: var(--marker);
-  text-decoration-thickness: 0.42em; text-underline-offset: -0.3em; text-decoration-skip-ink: none;
-}
-:root[data-theme='dark'] { --marker: #7a6612; }
-@media (prefers-color-scheme: dark) { :root[data-theme='system'] { --marker: #7a6612; } }
-
 /* ---------- flashcards page ---------- */
 .cf-cards-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }
 .cf-cards-head h1 { margin: 0; }
@@ -1468,8 +1453,6 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .cf-exercise-head h1, .cf-cards-head h1, .cf-sheet-head h1 {
   font-family: var(--display); font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.35rem); font-weight: 700;
   line-height: 1.15; letter-spacing: -0.015em; margin: 0;
-  text-decoration-line: underline; text-decoration-color: var(--marker);
-  text-decoration-thickness: 0.42em; text-underline-offset: -0.3em; text-decoration-skip-ink: none;
 }
 .page-head, .cf-section-head { margin-bottom: 24px; align-items: flex-end; }
 .page-head > p, .page-head .page-title-group p, .page-head > div > p, .cf-section-head p {

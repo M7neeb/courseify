@@ -35,8 +35,8 @@ test('haptics stay off until turned on, and only a true or false is kept', () =>
 
 test('a saved theme that no longer exists moves to the closest new one', () => {
   assert.equal(mergeSettings({ colorTheme: 'forest' }).colorTheme, 'board');
-  assert.equal(mergeSettings({ colorTheme: 'midnight' }).colorTheme, 'harbour');
-  assert.equal(mergeSettings({ colorTheme: 'paper' }).colorTheme, 'paper');
+  assert.equal(mergeSettings({ colorTheme: 'midnight' }).colorTheme, 'sea');
+  assert.equal(mergeSettings({ colorTheme: 'paper' }).colorTheme, 'walnut');
   assert.equal(mergeSettings({ colorTheme: 'neon' }).colorTheme, 'board');
 });
 
@@ -44,9 +44,9 @@ test('a first start is dark in the Board theme, and a saved choice is kept', () 
   const fresh = mergeSettings(undefined);
   assert.equal(fresh.theme, 'dark');
   assert.equal(fresh.colorTheme, 'board');
-  const chosen = mergeSettings({ theme: 'light', colorTheme: 'default' });
+  const chosen = mergeSettings({ theme: 'light', colorTheme: 'sea' });
   assert.equal(chosen.theme, 'light');
-  assert.equal(chosen.colorTheme, 'default');
+  assert.equal(chosen.colorTheme, 'sea');
   assert.equal(mergeSettings({ theme: 'system', colorTheme: 'paper' }).theme, 'system');
 });
 

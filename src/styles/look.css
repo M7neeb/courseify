@@ -1,5 +1,5 @@
-/* The frame every screen shares, and what each theme makes of it. Loaded last. The Games area keeps
-   its own look, so theme rules leave it out. */
+/* The frame every screen shares. Loaded last. The Games area keeps its own look, so these rules
+   leave it out. */
 
 /* ================= the frame ================= */
 .cf-page { padding-top: 20px; }
@@ -76,31 +76,13 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-lesson .cf-times-subject { font-size: 1.05rem; }
 .cf-now { margin-top: 0; }
 
-/* ================= Notebook: squared paper and a highlighter ================= */
-:root[data-color-theme='default']:not([data-area='games']) {
-  --check-radius: 3px; --subject-l: 0.82; --subject-c: 0.17; --subject-mix: 50%;
-  --squares: color-mix(in srgb, var(--accent) 13%, var(--bg));
-  .cf-mast {
-    position: relative; margin-inline: -16px; padding: 22px 16px 21px;
-    background: linear-gradient(var(--squares) 1px, transparent 1px) 0 -1px / 22px 22px, linear-gradient(90deg, var(--squares) 1px, transparent 1px) -1px 0 / 22px 22px;
-    border-bottom: 1px solid var(--second);
-  }
-  .cf-mast h1 { justify-self: start; background: linear-gradient(var(--marker) 0 0) 0 78% / 100% 0.42em no-repeat; padding: 0 0.15em; margin-left: -0.15em; }
-  .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now.on { border-radius: 2px; }
-  .cf-now:not(.on) { padding: 0; }
-  .cf-lessons .on .cf-lesson { box-shadow: inset 0 0 0 2px var(--ink); }
-  .cf-track-line, .cf-week-lane { border-radius: 0; box-shadow: inset 0 0 0 1px var(--line); }
-  .cf-homework-day h2 { color: var(--accent); }
-}
-@media (min-width: 901px) { :root[data-color-theme='default']:not([data-area='games']) .cf-mast { margin-inline: 0; padding-inline: 22px; } }
-
-/* ================= Board: squares and pieces ================= */
-:root[data-color-theme='board']:not([data-area='games']) {
+/* ================= squares and pieces ================= */
+:root[data-color-theme]:not([data-area='games']) {
   --subject-l: 0.66; --subject-c: 0.12; --subject-mix: 42%;
   --edge: inset 0 -3px 0 rgb(0 0 0 / 0.2);
   .cf-mast { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
   .cf-mast h1, .cf-mast-date { display: contents; }
-  .cf-mast-number { grid-row: 1 / span 3; grid-column: 1; display: grid; place-items: center; width: 5.4rem; height: 5.4rem; border-radius: 8px; background: #739552; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.22); color: #fff; font-size: 2.9rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .cf-mast-number { grid-row: 1 / span 3; grid-column: 1; display: grid; place-items: center; width: 5.4rem; height: 5.4rem; border-radius: 8px; background: var(--tile); box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.22); color: var(--tile-ink); font-size: 2.9rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
   .cf-mast-weekday, .cf-mast-month { grid-column: 2; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
   .cf-mast-weekday { grid-row: 1; font-size: 1.75rem; }
   .cf-mast-line { grid-column: 2; font-size: 1rem; }
@@ -113,177 +95,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-track .cf-block { border-radius: 3px; }
   .cf-ledger, .cf-ledger > div { border-color: var(--line); }
 }
-@media (min-width: 901px) { :root[data-color-theme='board']:not([data-area='games']) .cf-mast-weekday { font-size: 2.1rem; } }
-
-/* ================= Paper: the front page ================= */
-:root[data-color-theme='paper']:not([data-area='games']) {
-  --check-radius: 0; --subject-l: 0.58; --subject-c: 0.13; --subject-mix: 34%;
-  .cf-mast { justify-items: center; gap: 0; text-align: center; border-top: 4px solid var(--ink); }
-  .cf-mast h1 { padding: 12px 0 6px; font-size: clamp(2.35rem, 10.2vw, 3.9rem); line-height: 1; letter-spacing: -0.035em; }
-  .cf-mast-line { padding-bottom: 12px; font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
-  .cf-mast-tally { justify-content: center; width: 100%; padding: 6px 0; border: solid var(--ink); border-width: 1px 0; }
-  .cf-lessons, .cf-times { gap: 0; }
-  .cf-lessons li, .cf-times > li:not(.school) { border-top: 1px solid var(--line); }
-  .cf-lesson, .cf-times > li > .cf-times-what { position: relative; padding: 10px 0 10px 20px; border-radius: 0; background: none; box-shadow: none; }
-  .cf-lesson::before, .cf-times > .work > .cf-times-what::before { content: ''; position: absolute; left: 0; top: 1.05rem; width: 10px; height: 10px; background: var(--subject-full); }
-  .cf-lesson .cf-times-subject, .cf-times-steps > a, .cf-ahead a strong { font-family: var(--serif); font-size: 1.15rem; }
-  .cf-lessons .on .cf-lesson { padding-left: 30px; background: var(--ink); color: var(--bg); box-shadow: none; }
-  .cf-lessons .on .cf-lesson::before { left: 10px; }
-  .cf-lessons .past .cf-lesson, .cf-lessons .cancelled .cf-lesson { background: none; box-shadow: none; }
-  .cf-lessons .past .cf-lesson::before { opacity: 0.45; }
-  .cf-times > .fixed > .cf-times-what { background: none; }
-  .cf-now { padding: 0; background: none; }
-  .cf-now strong { font-family: var(--serif); font-size: 1.45rem; }
-  .cf-ahead ul { gap: 0; }
-  .cf-ahead a { border-top: 1px solid var(--ink); border-radius: 0; background: none; }
-  .cf-ahead-days strong { font-family: var(--serif); font-size: 2.2rem; color: var(--second); }
-  .cf-ahead a strong:only-child { font-size: 1rem; }
-  .cf-ledger { border-top: 3px solid var(--ink); }
-  .cf-homework-day { border-top-color: var(--ink); }
-}
-
-/* ================= Ink: type and one red ================= */
-:root[data-color-theme='ink']:not([data-area='games']) {
-  --check-radius: 0; --subject-c: 0; --subject-l: 0.6; --subject-mix: 14%;
-  .cf-mast { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: end; padding-bottom: 14px; border-bottom: 4px solid var(--ink); }
-  .cf-mast h1, .cf-mast-date { display: contents; }
-  .cf-mast-number { grid-column: 1; grid-row: 1 / span 4; align-self: end; font-size: clamp(7rem, 34vw, 11rem); font-weight: 800; line-height: 0.74; letter-spacing: -0.075em; padding: 0.06em 0.06em 0 0; }
-  .cf-mast-weekday, .cf-mast-month { grid-column: 2; font-size: 1.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
-  .cf-mast-weekday { grid-row: 1; }
-  .cf-mast-month { grid-row: 2; }
-  .cf-mast-line { grid-column: 2; font-size: 0.98rem; line-height: 1.3; }
-  .cf-mast-tally { grid-column: 2; font-size: 0.85rem; }
-  .cf-lessons, .cf-times { gap: 0; }
-  .cf-lessons li, .cf-times > li:not(.school) { border-top: 1px solid var(--ink); }
-  .cf-lesson, .cf-times > li > .cf-times-what { padding: 10px 0; border-radius: 0; background: none; box-shadow: none; }
-  .cf-lesson .cf-times-subject { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.025em; }
-  .cf-lessons .on .cf-lesson { padding: 10px 12px; background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-  .cf-lessons .on .cf-lesson-time { color: var(--accent); }
-  .cf-lessons .past .cf-lesson, .cf-lessons .cancelled .cf-lesson { background: none; box-shadow: none; }
-  .cf-times > .fixed > .cf-times-what { background: none; }
-  .cf-now { padding: 0; background: none; }
-  .cf-now strong { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
-  .cf-track-line { border-radius: 0; background: none; border: solid var(--ink); border-width: 2px 0; }
-  .cf-track .cf-block, .cf-week .cf-block { border-radius: 0; }
-  .cf-track .cf-block { background: var(--ink); color: var(--bg); }
-  .cf-track .cf-block.is-work { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .cf-track-now { width: 3px; background: var(--accent); }
-  .cf-ahead ul { gap: 0; }
-  .cf-ahead a { border-top: 1px solid var(--ink); border-radius: 0; background: none; }
-  .cf-ahead-days { justify-items: start; text-align: left; }
-  .cf-ahead-days strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.06em; line-height: 0.95; }
-  .cf-ahead a strong:only-child { font-size: 1.05rem; letter-spacing: -0.02em; }
-  .cf-dot { display: none; }
-  .cf-ledger { border-top: 4px solid var(--ink); }
-  .cf-ledger dd:not(.cf-ledger-note) { font-size: 1.9rem; letter-spacing: -0.045em; }
-  .cf-homework-day { border-top: 2px solid var(--ink); }
-  .cf-homework-day h2 { font-size: 1.35rem; letter-spacing: -0.03em; }
-}
-
-/* ================= Harbour: time plates and one yellow sign ================= */
-:root[data-color-theme='harbour']:not([data-area='games']) {
-  --check-radius: 4px; --subject-l: 0.62; --subject-c: 0.11; --subject-mix: 16%;
-  .cf-mast { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; margin: -18px -16px var(--space-5); padding: 16px; background: var(--head); color: var(--head-ink); }
-  .cf-mast h1, .cf-mast-date { display: contents; }
-  .cf-mast-number { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; min-width: 5.2rem; height: 5.2rem; border-radius: 6px; background: #ffc93c; color: #1f1700; font-size: 3.1rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-  .cf-mast-weekday { grid-column: 2; grid-row: 1; font-size: 1.7rem; font-weight: 700; line-height: 1.05; }
-  .cf-mast-line { grid-column: 2; font-size: 1rem; }
-  .cf-mast-tally { grid-column: 2; color: color-mix(in srgb, var(--head-ink) 80%, var(--head)); }
-  .cf-mast-tally a:hover { color: var(--head-ink); }
-  .cf-lessons li, .cf-times > li:not(.school) { grid-template-columns: 3.9rem minmax(0, 1fr); gap: 0; border-radius: 6px; overflow: hidden; background: var(--surface); }
-  .cf-lesson-time { padding: 0 8px; background: var(--head); color: var(--head-ink); }
-  .cf-lesson-time > span:last-child { color: color-mix(in srgb, var(--head-ink) 78%, var(--head)); }
-  .cf-lesson, .cf-times > li > .cf-times-what { border-radius: 0; }
-  .cf-lesson { background: none; }
-  .cf-lessons .on .cf-lesson { background: #ffc93c; color: #1f1700; box-shadow: none; }
-  .cf-lessons .past { opacity: 0.72; }
-  .cf-lessons .past .cf-lesson { background: none; }
-  .cf-lessons .past .cf-lesson-time { color: var(--head-ink); }
-  .cf-lessons .cancelled .cf-lesson { background: none; box-shadow: none; }
-  .cf-times > .home, .cf-times > .free { background: none; }
-  .cf-times > .home .cf-lesson-time, .cf-times > .free .cf-lesson-time { background: none; color: var(--muted); }
-  .cf-times > .work > .cf-times-what { background: none; }
-  .cf-times > .fixed > .cf-times-what { background: none; }
-  .cf-track .cf-block:not(.is-work, .cancelled) { background: var(--second); color: var(--bg); }
-  .cf-track-now { width: 3px; background: #e6a800; }
-  .cf-ahead a { background: var(--surface); }
-  .cf-ahead-days { align-content: center; align-self: stretch; margin: -8px 0; border-radius: 8px 0 0 8px; background: var(--head); color: var(--head-ink); }
-  .cf-ahead.tiles .cf-ahead-days { align-self: auto; margin: 0; background: none; color: inherit; }
-  .cf-now { border-radius: 6px; }
-  .cf-now.on { background: var(--surface); }
-}
-@media (min-width: 901px) { :root[data-color-theme='harbour']:not([data-area='games']) .cf-mast { margin: 0 0 var(--space-5); border-radius: 8px; padding: 20px; } }
-
-/* ================= Blueprint: drawn and measured ================= */
-:root[data-color-theme='blueprint']:not([data-area='games']) {
-  --check-radius: 0; --subject-l: 0.6; --subject-c: 0.02; --subject-mix: 10%;
-  --fine: color-mix(in srgb, var(--accent) 11%, var(--bg)); --coarse: color-mix(in srgb, var(--accent) 24%, var(--bg));
-  .cf-mast {
-    gap: 4px; margin-inline: -16px; padding: 20px 16px 16px; border: solid var(--ink); border-width: 0 0 1px;
-    background: linear-gradient(var(--coarse) 1px, transparent 1px) 0 0 / 50px 50px, linear-gradient(90deg, var(--coarse) 1px, transparent 1px) 0 0 / 50px 50px, linear-gradient(var(--fine) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, var(--fine) 1px, transparent 1px) 0 0 / 10px 10px;
-  }
-  /* A dimension line: as long as the date, with a tick at each end. */
-  .cf-mast h1 { justify-self: start; padding-bottom: 14px; font-size: 2.5rem; background: linear-gradient(var(--ink) 0 0) 0 calc(100% - 5px) / 100% 1px no-repeat, linear-gradient(var(--ink) 0 0) 0 100% / 1px 11px no-repeat, linear-gradient(var(--ink) 0 0) 100% 100% / 1px 11px no-repeat; }
-  .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now, .cf-week .cf-block { border-radius: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
-  .cf-lessons, .cf-times { gap: 5px; }
-  .cf-lesson .cf-times-subject { font-family: var(--display); font-size: 1.2rem; }
-  .cf-lessons .on .cf-lesson { background: var(--accent); color: var(--accent-ink); }
-  .cf-lessons .past .cf-lesson { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-  .cf-lessons .cancelled .cf-lesson { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-  .cf-times > .work > .cf-times-what { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink), inset 5px 0 0 var(--subject-full); }
-  .cf-times > :is(.home, .free) > .cf-times-what { background: none; box-shadow: none; }
-  .cf-track-line { border-radius: 0; background: none; border: 1px solid var(--ink); }
-  .cf-track .cf-block { border-radius: 0; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--ink); }
-  .cf-track .cf-block.is-work { background: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 5px); }
-  .cf-track-now { background: var(--accent); width: 3px; }
-  .cf-dot { background: var(--ink); }
-  .cf-ledger { border-top-color: var(--ink); }
-}
-@media (min-width: 901px) { :root[data-color-theme='blueprint']:not([data-area='games']) .cf-mast { margin-inline: 0; border-width: 1px; padding-inline: 22px; } }
-
-/* ================= Chalk: outlines in coloured chalk ================= */
-:root[data-color-theme='chalk']:not([data-area='games']) {
-  --check-radius: 6px; --subject-l: 0.72; --subject-c: 0.13; --subject-mix: 16%;
-  .cf-mast h1 { color: var(--ink); font-size: 2.15rem; }
-  .cf-mast-number { color: var(--accent); }
-  .cf-mast-month { color: var(--second); }
-  /* Drawn under the date in one stroke. */
-  .cf-mast h1::after { content: ''; display: block; height: 9px; margin-top: 4px; background: var(--second); clip-path: polygon(0 58%, 12% 34%, 27% 52%, 44% 22%, 63% 41%, 81% 12%, 100% 27%, 100% 52%, 82% 42%, 62% 72%, 45% 50%, 27% 84%, 12% 62%, 0 88%); max-width: 17rem; }
-  .cf-lessons li, .cf-times > li, .cf-ahead a, .cf-now, .cf-block { --chalk: color-mix(in oklab, var(--subject-full) 62%, var(--ink)); }
-  .cf-lesson, .cf-times > .work > .cf-times-what, .cf-ahead a, .cf-now, .cf-week .cf-block { background: none; box-shadow: inset 0 0 0 2px var(--chalk); }
-  .cf-lesson .cf-times-subject, .cf-times-steps > a, .cf-ahead a strong, .cf-now.on strong { color: var(--chalk) !important; }
-  .cf-lessons .on .cf-lesson { background: var(--chalk); color: var(--bg); box-shadow: none; }
-  .cf-lessons .on .cf-lesson .cf-times-subject { color: var(--bg) !important; }
-  .cf-lessons .past .cf-lesson { background: none; box-shadow: inset 0 0 0 2px var(--line); }
-  .cf-lessons .past .cf-lesson .cf-times-subject { color: var(--muted) !important; }
-  .cf-lessons .cancelled .cf-lesson { box-shadow: inset 0 0 0 2px var(--line); }
-  .cf-times > .fixed > .cf-times-what { background: none; box-shadow: inset 0 0 0 2px var(--muted); }
-  .cf-track-line { background: none; border-bottom: 3px solid var(--ink); border-radius: 0; }
-  .cf-track .cf-block { background: var(--chalk); color: var(--bg); box-shadow: none; border-radius: 4px 4px 0 0; }
-  .cf-track .cf-block.is-work { background: none; box-shadow: inset 0 0 0 2px var(--chalk); color: var(--ink); }
-  .cf-ledger, .cf-ledger > div { border-color: var(--line); border-width: 2px; }
-}
-
-/* ================= Citrus: ripe and round ================= */
-:root[data-color-theme='citrus']:not([data-area='games']) {
-  --check-radius: 8px; --subject-l: 0.78; --subject-c: 0.16; --subject-mix: 62%;
-  .cf-mast { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
-  .cf-mast h1, .cf-mast-date { display: contents; }
-  /* A slice: peel, pith, and the day on the flesh. */
-  .cf-mast-number { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 6rem; height: 6rem; border: 6px solid #ff8f33; border-radius: 50%; background: #ffe24d; box-shadow: inset 0 0 0 4px #fff8d9; color: #2a1200; font-size: 2.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-  .cf-mast-weekday { grid-column: 2; grid-row: 1; color: var(--second); font-size: 2.1rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
-  .cf-mast-line, .cf-mast-tally { grid-column: 2; }
-  .cf-mast-line { font-size: 1.02rem; }
-  .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now { border-radius: 18px; }
-  .cf-lesson, .cf-times > li > .cf-times-what { padding-inline: 16px; }
-  .cf-lesson .cf-times-subject, .cf-times-steps > a, .cf-ahead a strong { font-family: var(--display); font-size: 1.15rem; font-weight: 800; }
-  .cf-lessons .on .cf-lesson { box-shadow: inset 0 0 0 3px var(--ink); }
-  .cf-times > .work > .cf-times-what { background: color-mix(in oklab, var(--subject-full) 34%, var(--surface)); }
-  .cf-track-line { height: 3.4rem; border-radius: 999px; }
-  .cf-track .cf-block { border-radius: 12px; }
-  .cf-ahead-days strong { font-family: var(--display); font-size: 2.3rem; font-weight: 800; }
-  .cf-ahead a strong:only-child { font-size: 1.05rem; }
-}
+@media (min-width: 901px) { :root[data-color-theme]:not([data-area='games']) .cf-mast-weekday { font-size: 2.1rem; } }
 
 .cf-ledger .cf-ledger-note { grid-column: 1 / -1; margin: 0; font-size: 0.92rem; font-weight: 400; letter-spacing: normal; }
 
@@ -337,29 +149,17 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .course-list.going .muted { color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
 
 /* The week strip and the month follow the theme. */
-:root:is([data-color-theme='paper'], [data-color-theme='ink']):not([data-area='games']) {
-  .cf-cal-strip { border-width: 1px 0; border-color: var(--ink); border-radius: 0; background: none; }
-  .cf-cal-strip button { border-right-color: transparent; }
-  .cf-cal-strip button[aria-pressed='true'] { box-shadow: inset 0 -4px 0 var(--ink); background: none; }
-}
-:root:is([data-color-theme='paper'], [data-color-theme='ink'], [data-color-theme='blueprint'], [data-color-theme='default']):not([data-area='games']) {
-  .today .cf-cal-number { border-radius: 0 !important; }
-}
-:root[data-color-theme='board']:not([data-area='games']) {
+:root[data-color-theme]:not([data-area='games']) {
   .today .cf-cal-number { border-radius: 5px !important; }
   .cf-cal-strip { border: 0; background: none; gap: 3px; overflow: visible; }
   .cf-cal-strip button { border: 0; border-radius: 6px; background: var(--surface); box-shadow: var(--edge); }
   .cf-cal-strip button:nth-child(even) { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
   .cf-cal-strip button[aria-pressed='true'] { box-shadow: var(--edge), inset 0 0 0 2px var(--accent); }
 }
-:root[data-color-theme='citrus']:not([data-area='games']) {
-  .cf-cal-strip { border: 0; background: none; gap: 4px; overflow: visible; }
-  .cf-cal-strip button { border: 0; border-radius: 16px; background: var(--surface); }
-}
-/* Tiles carry the bare number; only dates written as a line need their comma and full stop. */
-:root:is([data-color-theme='board'], [data-color-theme='ink'], [data-color-theme='harbour'], [data-color-theme='citrus']):not([data-area='games']) .cf-mast-dot { display: none; }
+/* The tile carries the bare number, without the comma and full stop of a written date. */
+:root[data-color-theme]:not([data-area='games']) .cf-mast-dot { display: none; }
 /* Not shown on a tile, but read out. */
-:root:is([data-color-theme='board'], [data-color-theme='harbour'], [data-color-theme='citrus']):not([data-area='games']) .cf-mast-month { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-color-theme]:not([data-area='games']) .cf-mast-month { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Where you are, in one line. */
 @media (max-width: 700px) {
@@ -395,18 +195,10 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 /* The line for "now" runs behind the lessons, not through their names. */
 .cf-week-lane .cf-week-now { z-index: 0; }
 .cf-week-lane .cf-block { z-index: 1; }
-/* Ink has no boxes, so nothing is set in from an edge nobody sees. */
-:root[data-color-theme='ink']:not([data-area='games']) :is(fieldset, .cf-drill-list, .cf-lb-mine, .cf-prog-section .cf-subject-card, .empty-state) { padding-inline: 0; border-inline: 0; }
 
 /* Subjects carry their short form, as on the timetable. */
 .cf-subject-code { flex: none; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: var(--radius-ctl); background: var(--subject-soft); color: var(--ink); font-size: 0.95rem; font-weight: 700; overflow: hidden; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-subject-code { box-shadow: var(--edge); }
-:root[data-color-theme='paper']:not([data-area='games']) .cf-subject-code { font-family: var(--serif); font-size: 1.15rem; background: none; border: 1px solid var(--ink); }
-:root[data-color-theme='ink']:not([data-area='games']) .cf-subject-code { background: var(--ink); color: var(--bg); font-weight: 800; }
-:root[data-color-theme='harbour']:not([data-area='games']) .cf-subject-code { background: var(--head); color: var(--head-ink); }
-:root[data-color-theme='blueprint']:not([data-area='games']) .cf-subject-code { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
-:root[data-color-theme='chalk']:not([data-area='games']) .cf-subject-code { background: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--subject-full) 62%, var(--ink)); }
-:root[data-color-theme='citrus']:not([data-area='games']) .cf-subject-code { border-radius: 50%; font-family: var(--display); font-weight: 800; }
+:root[data-color-theme]:not([data-area='games']) .cf-subject-code { box-shadow: var(--edge); }
 
 /* A long row of filters scrolls instead of filling the screen. */
 @media (max-width: 700px) {
@@ -414,37 +206,19 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-gallery-filter button { flex: none; min-height: 40px; }
 }
 
-/* ---------- at night the colours step back, so the text on them stays readable ---------- */
-:root[data-color-theme='default'][data-theme='dark']:not([data-area='games']) { --subject-mix: 36%; }
-:root[data-color-theme='citrus'][data-theme='dark']:not([data-area='games']) { --subject-mix: 34%; }
-@media (prefers-color-scheme: dark) {
-  :root[data-color-theme='default'][data-theme='system']:not([data-area='games']) { --subject-mix: 36%; }
-  :root[data-color-theme='citrus'][data-theme='system']:not([data-area='games']) { --subject-mix: 34%; }
-}
 .cf-now.on p, .cf-subject-head .page-intro { color: color-mix(in srgb, var(--ink) 92%, var(--surface)); }
 .cf-subject-head h1 { color: var(--ink) !important; }
-:root[data-color-theme='chalk']:not([data-area='games']) :is(.cf-lessons li, .cf-times > li, .cf-ahead a, .cf-now, .cf-block) { --chalk: color-mix(in oklab, var(--subject-full) 50%, var(--ink)); }
 
 .cf-cal-home > .cf-muted { margin: 0 0 var(--space-3); }
 .cf-cal-home > .cf-small a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .cf-subject-name, .cf-subject-name h3 { min-width: 0; overflow-wrap: anywhere; }
-:root[data-color-theme='chalk']:not([data-area='games']) .cf-week .cf-block:not(.cancelled) { background: var(--bg); }
+
 /* Lexend runs wide: the longest tab name still has to fit. */
-:root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.64rem; letter-spacing: -0.02em; }
-@media (max-width: 359px) { :root[data-color-theme='chalk']:not([data-area='games']) .cf-tabbar a { font-size: 0.55rem; } }
+:root[data-color-theme='rosewood']:not([data-area='games']) .cf-tabbar a { font-size: 0.64rem; letter-spacing: -0.02em; }
+@media (max-width: 359px) { :root[data-color-theme='rosewood']:not([data-area='games']) .cf-tabbar a { font-size: 0.55rem; } }
 
 /* ---------- notes from school ---------- */
-:root[data-color-theme='default']:not([data-area='games']) .cf-notecards li { border-radius: 2px; }
-:root[data-color-theme='default']:not([data-area='games']) .cf-notecards .cf-note-text { background: linear-gradient(transparent calc(100% - 1px), color-mix(in oklab, var(--subject-full) 45%, transparent) 0) 0 0 / 100% 1.62rem; line-height: 1.62rem; }
-:root[data-color-theme='board']:not([data-area='games']) .cf-notecards li { box-shadow: var(--edge); }
-:root[data-color-theme='paper']:not([data-area='games']) .cf-notecards li { padding-inline: 0; border-top: 1px solid var(--ink); border-radius: 0; background: none; }
-:root[data-color-theme='paper']:not([data-area='games']) .cf-note-head a { color: color-mix(in oklab, var(--subject-full) 55%, var(--ink)); font-family: var(--serif); font-size: 1.05rem; }
-:root[data-color-theme='paper']:not([data-area='games']) .cf-note-text { font-family: var(--serif); }
-:root[data-color-theme='ink']:not([data-area='games']) .cf-notecards li { padding-inline: 0; border-top: 5px solid var(--ink); border-radius: 0; background: none; }
-:root[data-color-theme='harbour']:not([data-area='games']) .cf-notecards li { background: var(--surface); }
-:root[data-color-theme='blueprint']:not([data-area='games']) .cf-notecards li { border-radius: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
-:root[data-color-theme='chalk']:not([data-area='games']) .cf-notecards li { border: 2px solid color-mix(in oklab, var(--subject-full) 50%, var(--ink)); border-radius: 10px; background: none; }
-:root[data-color-theme='citrus']:not([data-area='games']) .cf-notecards li { padding: 18px; border-top: 0; border-radius: 20px; background: color-mix(in oklab, var(--subject-full) 34%, var(--surface)); }
+:root[data-color-theme]:not([data-area='games']) .cf-notecards li { box-shadow: var(--edge); }
 
 /* ---------- courses ---------- */
 .course-list .course-more summary.btn { border-color: transparent !important; background: none !important; box-shadow: none !important; }

@@ -19,7 +19,7 @@ import '@fontsource/source-serif-4/latin-700.css';
 import '@fontsource/source-serif-4/latin-ext-400.css';
 import '@fontsource/source-serif-4/latin-ext-600.css';
 import '@fontsource/source-serif-4/latin-ext-700.css';
-// The optional reading font (Settings > Reading) and the Harbour theme. Downloaded only when used.
+// The optional reading font (Settings > Reading). Downloaded only when used.
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '@fontsource/atkinson-hyperlegible/latin-ext-400.css';
@@ -30,8 +30,6 @@ import '@fontsource/barlow/latin-700.css';
 import '@fontsource/barlow/latin-ext-400.css';
 import '@fontsource/barlow/latin-ext-600.css';
 import '@fontsource/barlow/latin-ext-700.css';
-import '@fontsource/barlow-semi-condensed/latin-600.css';
-import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './styles/fonts.css';
 // Formulas (KaTeX): its fonts are bundled too, so maths shows offline.
 import 'katex/dist/katex.min.css';

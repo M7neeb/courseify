@@ -26,9 +26,9 @@
       `--p-muted:${p.muted}`,
       `--p-line:${p.line}`,
       `--p-accent:${p.accent}`,
-      `--p-marker:${p.marker}`,
       `--p-cta:${p.cta}`,
-      `--p-second:${p.second}`,
+      `--p-tile:${p.tile}`,
+      `--p-square:${p.square}`,
       `--p-head:${p.head}`,
       `--p-head-ink:${p.headInk}`,
       `--p-display:${f.display}`,
@@ -48,7 +48,7 @@
       aria-pressed={app.settings.colorTheme === theme}
       onclick={() => updateSettings({ colorTheme: theme })}
     >
-      <span class="cf-theme-sample" data-sample={theme} style={look(theme)} aria-hidden="true">
+      <span class="cf-theme-sample" style={look(theme)} aria-hidden="true">
         <span class="cf-theme-bar"><span></span></span>
         <span class="cf-theme-page">
           <span class="cf-theme-title">Aa</span>

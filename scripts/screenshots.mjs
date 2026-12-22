@@ -145,30 +145,30 @@ async function chat(page) {
 }
 
 const SHOTS = {
-  'desktop-home': ['default', 'light', false, (p) => go(p, 'home')],
-  'desktop-calendar': ['harbour', 'light', false, (p) => go(p, 'calendar')],
-  'desktop-plan': ['blueprint', 'light', false, (p) => go(p, 'homework/plan/t1')],
-  'desktop-lesson': ['citrus', 'light', false, async (p) => { await go(p, 'course/elektrotechnik-grundlagen/m3-l3'); }],
-  'desktop-drill': ['ink', 'light', false, async (p) => {
+  'desktop-home': ['board', 'dark', false, (p) => go(p, 'home')],
+  'desktop-calendar': ['sea', 'light', false, (p) => go(p, 'calendar')],
+  'desktop-plan': ['walnut', 'light', false, (p) => go(p, 'homework/plan/t1')],
+  'desktop-lesson': ['sea', 'dark', false, async (p) => { await go(p, 'course/elektrotechnik-grundlagen/m3-l3'); }],
+  'desktop-drill': ['marble', 'light', false, async (p) => {
     await go(p, 'drills/subnet');
   }],
-  'desktop-notes': ['default', 'light', false, (p) => go(p, 'notes')],
-  'desktop-courses': ['harbour', 'light', false, (p) => go(p, 'library')],
-  'desktop-chat': ['paper', 'light', false, chat],
+  'desktop-notes': ['board', 'light', false, (p) => go(p, 'notes')],
+  'desktop-courses': ['clock', 'dark', false, (p) => go(p, 'library')],
+  'desktop-chat': ['board', 'dark', false, chat],
   'desktop-games': ['board', 'dark', false, (p) => go(p, 'games')],
   'desktop-chess-review': ['board', 'dark', false, reviewed],
-  'phone-home': ['paper', 'light', true, (p) => go(p, 'home')],
-  'phone-plan': ['chalk', 'dark', true, (p) => go(p, 'homework/plan/t1')],
-  'phone-calendar': ['default', 'light', true, (p) => go(p, 'calendar')],
+  'phone-home': ['board', 'dark', true, (p) => go(p, 'home')],
+  'phone-plan': ['walnut', 'dark', true, (p) => go(p, 'homework/plan/t1')],
+  'phone-calendar': ['sea', 'light', true, (p) => go(p, 'calendar')],
   'phone-games': ['board', 'dark', true, async (p) => { await go(p, 'games'); await scrollTo(p, p.locator('.cf-arcade-cards').first(), 80); await p.waitForTimeout(200); }],
-  'phone-lesson': ['citrus', 'light', true, async (p) => {
+  'phone-lesson': ['rosewood', 'light', true, async (p) => {
     await go(p, 'course/elektrotechnik-grundlagen/m3-l3');
     await scrollTo(p, p.locator('.graph-block').first(), 80);
     await p.waitForTimeout(400);
   }]
 };
 
-const THEMES = [['default', 'light'], ['board', 'dark'], ['paper', 'light'], ['ink', 'light'], ['harbour', 'light'], ['blueprint', 'dark'], ['chalk', 'dark'], ['citrus', 'light']];
+const THEMES = [['board', 'dark'], ['sea', 'light'], ['walnut', 'dark'], ['marble', 'light'], ['clock', 'dark'], ['rosewood', 'light']];
 const font = readFileSync(new URL('../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2', import.meta.url)).toString('base64');
 const phone = (png, extra = '') => `<img style="${extra}" src="data:image/png;base64,${png}">`;
 const sheet = (width, height, css, body) => `<!doctype html><style>@font-face{font-family:H;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}*{box-sizing:border-box;margin:0}body{width:${width}px;height:${height}px;font-family:H,sans-serif;overflow:hidden}img{display:block}${css}</style>${body}`;
@@ -209,19 +209,20 @@ try {
   }));
 
   if (homes.length > 0) {
-    const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, deviceScaleFactor: 1 });
-    await page.setContent(sheet(1680, 1000, 'body{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,498px);gap:4px;background:#262522}div{overflow:hidden}img{width:100%}', homes.map((png) => `<div>${phone(png)}</div>`).join('')));
+    const page = await browser.newPage({ viewport: { width: 1680, height: 1200 }, deviceScaleFactor: 1 });
+    await page.setContent(sheet(1680, 1200, 'body{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,598px);gap:4px;background:#262522}div{overflow:hidden}img{width:100%}', homes.map((png) => `<div>${phone(png)}</div>`).join('')));
     await page.screenshot({ path: `${OUT}themes.png` });
     await page.setViewportSize({ width: 1600, height: 760 });
     await page.setContent(sheet(1600, 760, `
-      body{position:relative;background:linear-gradient(#e3eaf8 1px,transparent 1px) 0 -1px/32px 32px,linear-gradient(90deg,#e3eaf8 1px,transparent 1px) -1px 0/32px 32px,#fff;color:#14203d}
-            h1{position:absolute;left:84px;top:172px;font-size:112px;font-weight:750;letter-spacing:-0.045em;line-height:1;padding:0 12px;margin-left:-12px;background:linear-gradient(#ffe36e 0 0) 0 80%/100% .36em no-repeat}
+      body{position:relative;background:#302e2b;color:#fff}
+            h1{position:absolute;left:84px;top:172px;font-size:112px;font-weight:750;letter-spacing:-0.045em;line-height:1;font-weight:800}
+      i{position:absolute;left:88px;top:84px;width:64px;height:64px;border-radius:8px;background:conic-gradient(#ebecd0 25%,#739552 0 50%,#ebecd0 0 75%,#739552 0)}
       p{position:absolute;left:84px;top:334px;width:560px;font-size:34px;line-height:1.36;letter-spacing:-0.012em}
-      p+p{top:556px;font-size:24px;color:#55607a;width:600px}
+      p+p{top:556px;font-size:24px;color:#bab9b8;width:600px}
       img{position:absolute;object-fit:cover;object-position:top left}
-      .wide{left:760px;top:84px;width:1010px;height:700px;border:2px solid #14203d;border-radius:10px}
-      .small{left:730px;top:240px;width:236px;height:495px;border:7px solid #14203d;border-radius:26px}`,
-      `<h1>Courseify</h1><p>Your timetable, tests and homework in one place, with a plan for every evening and courses to learn from.</p><p>Free, works offline, English and German.</p><img class="wide" src="data:image/png;base64,${wide}"><img class="small" src="data:image/png;base64,${homes[6]}">`));
+      .wide{left:760px;top:84px;width:1010px;height:700px;border:2px solid #45423e;border-radius:10px}
+      .small{left:730px;top:240px;width:236px;height:495px;border:7px solid #141311;border-radius:26px}`,
+      `<i></i><h1>Courseify</h1><p>Your timetable, tests and homework in one place, with a plan for every evening and courses to learn from.</p><p>Free, works offline, English and German.</p><img class="wide" src="data:image/png;base64,${wide}"><img class="small" src="data:image/png;base64,${homes[1]}">`));
     await page.waitForTimeout(300);
     await page.screenshot({ path: new URL('../docs/banner.png', import.meta.url).pathname });
     console.log('themes, banner');
