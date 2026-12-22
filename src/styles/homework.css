@@ -49,3 +49,34 @@
 .cf-testplan .cf-homework-day > p { margin: var(--space-1) 0 0; }
 .cf-trials li { display: flex; gap: var(--space-4); min-height: 2.5rem; align-items: center; font-variant-numeric: tabular-nums; }
 .cf-trials li > span:first-child { min-width: 7rem; }
+
+/* Topics of a test, and how hard and how well known they are */
+.cf-homework ul.cf-topics { display: grid; gap: 0; margin: var(--space-3) 0; }
+.cf-topics > li { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.cf-topic-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.cf-topic-head .cf-link { flex: none; min-height: 2.75rem; }
+.cf-rate { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+.cf-rate fieldset { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; display: block; }
+.cf-rate legend { margin: 0; padding: 0; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+.cf-rate-row { display: flex; gap: 0; margin-top: 0.25rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); overflow: hidden; }
+.cf-rate-row label { position: relative; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; min-height: 0; font-weight: 400; cursor: pointer; }
+.cf-rate-row label + label { border-left: 1px solid var(--line); }
+.cf-rate-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cf-rate-row span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.8rem; }
+.cf-rate-row input:checked + span { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cf-rate-row input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--surface); }
+.cf-topic-add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin: var(--space-2) 0 var(--space-4); }
+.cf-topic-add .cf-field { flex: 1 1 9rem; margin: 0; }
+.cf-homework ul.cf-topic-ideas { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.cf-topic-ideas .cf-btn { max-width: 100%; white-space: normal; text-align: left; }
+.cf-rate-units { max-width: 44rem; border-top: 1px solid var(--line); }
+.cf-rate-units > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.cf-step-tick { width: 2.75rem; height: 2.75rem; margin: -0.35rem -0.7rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.cf-step-tick > span { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 1px solid var(--muted); border-radius: 50%; }
+.cf-steps .done .cf-step-tick { background: none; }
+.cf-steps .done .cf-step-tick > span { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.cf-steps .done .cf-step-title { color: var(--muted); }
+.cf-went { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; }
+.cf-went > span { width: 100%; font-weight: 600; }
+.cf-step-material { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.cf-step-material a { display: inline-flex; align-items: center; min-height: 2rem; }

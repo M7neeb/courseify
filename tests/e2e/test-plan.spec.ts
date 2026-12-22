@@ -161,6 +161,7 @@ test('from the days left on Home to a plan in two taps, or to a new course with 
   await page.goto('./#/home');
   await page.getByTestId('test-ahead').filter({ hasText: 'Weimar' }).click();
   await expect(page.getByRole('button', { name: /Learn with/ })).toHaveCount(0);
+  await page.getByText('Study with a course instead').click();
   await page.getByRole('button', { name: 'Create the course' }).click();
   await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('The Weimar Republic');
   await expect(page.locator('main')).toContainText('Subject');

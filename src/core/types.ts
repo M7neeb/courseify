@@ -387,6 +387,30 @@ export interface TestScope {
   moduleIds: string[];
   /** Oldest first. */
   trials?: TrialResult[];
+  /** By unit: how hard it is and how well it was known before. */
+  rate?: Record<string, Rating>;
+}
+
+/** Easy, medium, hard. */
+export type Hard = 1 | 2 | 3;
+/** Not yet, a little, mostly, well. */
+export type Known = 0 | 1 | 2 | 3;
+export interface Rating {
+  hard: Hard;
+  known: Known;
+}
+
+/** Something a test covers. */
+export interface Topic extends Rating {
+  id: string;
+  name: string;
+}
+
+/** A study session that was ticked off; an empty topic is the look over everything. */
+export interface StudyLog {
+  topic: string;
+  at: string;
+  went: 'bad' | 'ok' | 'good';
 }
 
 /** Homework or a test, with the day it is due. */
@@ -408,6 +432,13 @@ export interface Task {
   /** What the school app says about it, and where it is there. */
   detail?: string;
   link?: string;
+  /** Homework only: how much work it is. */
+  hard?: Hard;
+  /** Tests without a course: what they cover. Empty when nothing is to be planned; missing when nobody said yet. */
+  topics?: Topic[];
+  log?: StudyLog[];
+  /** Times of sessions that were ticked by mistake. */
+  unlogged?: string[];
   /** A test that never gets a mark. */
   noMark?: boolean;
   createdAt: string;

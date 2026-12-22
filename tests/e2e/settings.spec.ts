@@ -22,7 +22,7 @@ async function storedSettings(page: Page): Promise<Record<string, unknown>> {
 test('the section menu leads to each section', async ({ page }) => {
   await page.goto('./#/settings');
   const menu = page.getByRole('navigation', { name: 'Settings sections' });
-  await expect(menu.getByRole('button')).toHaveCount(8);
+  await expect(menu.getByRole('button')).toHaveCount(9);
   await menu.getByRole('button', { name: 'Your data' }).click();
   await expect(page.locator('#settings-data')).toBeInViewport();
   await expect(page.locator('#settings-data legend')).toBeFocused();

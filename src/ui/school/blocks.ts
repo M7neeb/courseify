@@ -28,7 +28,7 @@ export function blocksOf(info: DayInfo, today: string, now: number): Block[] {
     ...plan.entries.flatMap((e): Block[] => {
       const work = e.kind === 'work' ? plan.work.get(e.key) : undefined;
       if (e.kind !== 'work' || !work) return [];
-      const [title, subject] = 'task' in work ? [work.task.text || work.task.subject, work.task.subject] : [plannedName(work.study.planned), work.study.planned.task?.subject ?? work.study.planned.course.subject ?? ''];
+      const [title, subject] = 'task' in work ? [work.task.text || work.task.subject, work.task.subject] : [plannedName(work.study.planned), work.study.planned.task?.subject ?? work.study.planned.course?.subject ?? ''];
       return [{ key: `w${e.key}${e.from}`, kind: 'work', start: e.from, end: e.to, title, short: shortSubject(subject || title), sub: '', color: subjectColor(subject || title) }];
     })
   ];

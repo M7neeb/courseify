@@ -33,7 +33,7 @@
       return next;
     });
     const text = t('homework.added', { day: dayName(task.due, today) });
-    if (id && task.study) showToast(text, { actionLabel: t('testplan.open'), onAction: () => navigate({ name: 'homework', plan: id }) });
+    if (id && task.kind === 'test' && task.due >= today) showToast(text, { actionLabel: t('testplan.open'), onAction: () => navigate({ name: 'homework', plan: id }) });
     else showToast(text);
   }
   async function save(id: string, task: NewTask) {
@@ -62,7 +62,7 @@
     {:else}
       <TaskLine {task} {when}>
         <span class="cf-grades-do">
-          {#if task.study && !task.done}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
+          {#if task.kind === 'test' && !task.done && task.due >= today}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
           {#if task.kind === 'test' && (task.done || task.due < today)}<button type="button" class="cf-link" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button>
           {:else}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: task.text || task.subject })} onclick={() => (editing = task.id)}>{t('mycards.edit')}</button>{/if}
         </span>

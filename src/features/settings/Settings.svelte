@@ -27,6 +27,7 @@
   import { prefersLessMotion } from '../../ui/motion.ts';
   import CourseTools from './CourseTools.svelte';
   import ThemePicker from './ThemePicker.svelte';
+  import ReminderCard from '../../ui/reminders/ReminderCard.svelte';
   import SyncCard from '../../ui/sync/SyncCard.svelte';
   import { eraseDevice, sync } from '../../ui/sync/sync.svelte.ts';
 
@@ -52,6 +53,7 @@
       : [
           ['appearance', 'settings.appearance'],
           ['layout', 'settings.layout'],
+          ['reminders', 'reminder.title'],
           ['learning', 'settings.learning'],
           ['how', 'settings.howYouLearn'],
           ['motivation', 'settings.motivation'],
@@ -305,6 +307,13 @@
         </select>
       </label>
       <p class="muted small cf-hint">{t('settings.screenModeHint')}</p>
+    </fieldset>
+  {/if}
+
+  {#if !scope}
+    <fieldset id="settings-reminders" class="cf-settings-section">
+      <legend tabindex="-1">{t('reminder.title')}</legend>
+      <ReminderCard />
     </fieldset>
   {/if}
 

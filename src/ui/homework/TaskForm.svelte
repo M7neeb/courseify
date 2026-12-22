@@ -9,6 +9,7 @@
   import { nextLessonDay } from '../../core/timetable.ts';
   import { timetable } from '../../core/timetableStore.svelte.ts';
   import { allSubjects, loadSubjects } from '../subjects/list.ts';
+  import type { Hard } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { task, day, onSave, onCancel, onDelete }: { task?: NewTask; day?: string; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
@@ -19,6 +20,7 @@
   let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? tomorrow() })));
   // A test from school has no course yet; when one of the learner's fits, it is filled in.
   const guess = untrack(() => (task?.kind === 'test' && !task.study ? courseFor(task.subject || task.text, activeCourses().filter((c) => c.modules.length > 0)) : null));
+  let hard = $state<Hard | 0>(untrack(() => task?.hard ?? 0));
   let courseId = $state(untrack(() => task?.study?.courseId ?? guess?.id ?? ''));
   let units = $state<string[]>(untrack(() => [...(task?.study?.moduleIds ?? guess?.modules.map((m) => m.id) ?? [])]));
   // A test planned with a course that is archived now keeps it.
@@ -48,11 +50,12 @@
     if (!ready) return;
     // The course may only be missing for now (in the trash): what was picked stays.
     const study = courseId && units.length > 0 ? { courseId, moduleIds: $state.snapshot(units) } : undefined;
-    await onSave({ ...draft, ...(study ? { study } : {}) });
+    await onSave({ ...draft, ...(study ? { study } : {}), ...(draft.kind === 'homework' && hard ? { hard } : {}) });
     if (task) return;
     draft.text = '';
     units = [];
     courseId = '';
+    hard = 0;
     picked = false;
     textField?.focus();
   }
@@ -70,6 +73,14 @@
   <datalist id="{uid}-subjects">{#each subjects as s (s)}<option value={s}></option>{/each}</datalist>
   <label class="cf-field"><span>{t(draft.kind === 'test' ? 'homework.on' : 'homework.due')}</span><input type="date" required bind:value={draft.due} oninput={() => (picked = true)} /></label>
   {#if draft.kind === 'homework' && next && next === draft.due}<p class="cf-gradeform-wide cf-muted cf-small">{t('homework.nextLesson', { subject: draft.subject.trim() })}</p>{/if}
+  {#if draft.kind === 'homework'}
+    <label class="cf-field"><span>{t('homework.size')}</span>
+      <select bind:value={hard}>
+        <option value={0}>{t('homework.size.0')}</option>
+        {#each [1, 2, 3] as const as n (n)}<option value={n}>{t(`homework.size.${n}`)}</option>{/each}
+      </select>
+    </label>
+  {/if}
   {#if draft.kind === 'test' && courses.length > 0}
     <label class="cf-field cf-gradeform-wide"><span>{t('testplan.pickCourse')}</span>
       <select bind:value={courseId} onchange={() => (units = [])}>

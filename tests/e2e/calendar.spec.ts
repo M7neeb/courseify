@@ -70,9 +70,9 @@ test('a test with a course fills the days before it, and days off and study time
   await expect(page.getByLabel('On', { exact: true })).toHaveValue('2026-12-30');
   await page.getByRole('combobox', { name: 'Subject' }).fill('Physics');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  // Without a course there is nothing to spread; the page says how to change that.
-  await expect(page.getByText('No units picked')).toBeVisible();
-  await page.getByRole('button', { name: 'Pick them' }).click();
+  // Without a course it is planned by its topics; a course takes over once it is picked.
+  await expect(page.getByRole('region', { name: 'Your tests' })).toContainText(/ready, about/);
+  await day(page).getByRole('button', { name: 'Edit Physics' }).click();
   await page.getByLabel('Learn for it from a course').selectOption('Physics 10');
   await page.getByRole('checkbox', { name: 'All units' }).check();
   await page.getByRole('button', { name: 'Save' }).click();

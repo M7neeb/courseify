@@ -3,10 +3,10 @@
 import { dayKey } from './activity.ts';
 import { escapeText, icsStamp } from './habit.ts';
 import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
-import type { Task, TestScope, TrialResult } from './types.ts';
+import type { Hard, Known, Rating, StudyLog, Task, TestScope, Topic, TrialResult } from './types.ts';
 export type { Task } from './types.ts';
 
-export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study'>;
+export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study' | 'hard'>;
 
 /** Tests show on Home this many days ahead, homework from the day before. */
 const TEST_DAYS = 7;
@@ -23,7 +23,8 @@ const tidy = (task: NewTask): NewTask => ({
   text: task.text.trim(),
   kind: task.kind,
   due: task.due,
-  ...(task.kind === 'test' && task.study && task.study.moduleIds.length > 0 ? { study: task.study } : {})
+  ...(task.kind === 'test' && task.study && task.study.moduleIds.length > 0 ? { study: task.study } : {}),
+  ...(task.kind === 'homework' && task.hard ? { hard: task.hard } : {})
 });
 
 export const addTask = (tasks: readonly Task[], task: NewTask, now: Date = new Date()): Task[] => [...tasks, { ...tidy(task), ...dated(now) }];
@@ -31,10 +32,10 @@ export const addTask = (tasks: readonly Task[], task: NewTask, now: Date = new D
 export function editTask(tasks: readonly Task[], id: string, task: NewTask, now: Date = new Date()): Task[] {
   return tasks.map((t) => {
     if (t.id !== id) return t;
-    const { study: before, ...rest } = t;
+    const { study: before, hard: _, ...rest } = t;
     const next = { ...rest, ...tidy(task), changedAt: now.toISOString() };
     // Trial tests stay with their course, whatever units are picked now.
-    if (next.study && before?.trials && before.courseId === next.study.courseId) next.study = { ...next.study, trials: before.trials };
+    if (next.study && before && before.courseId === next.study.courseId) next.study = { ...next.study, ...(before.trials ? { trials: before.trials } : {}), ...(before.rate ? { rate: before.rate } : {}) };
     return next;
   });
 }
@@ -46,6 +47,22 @@ export function addTrial(tasks: readonly Task[], id: string, right: number, tota
 
 /** Gives a test a course to learn from. */
 export const setStudy = (tasks: readonly Task[], id: string, study: TestScope, now: Date = new Date()): Task[] => tasks.map((t) => (t.id === id && t.kind === 'test' ? { ...t, study, changedAt: now.toISOString() } : t));
+
+const changeTest = (tasks: readonly Task[], id: string, now: Date, change: (t: Task) => Task): Task[] => tasks.map((t) => (t.id === id && t.kind === 'test' ? { ...change(t), changedAt: now.toISOString() } : t));
+
+export const setTopics = (tasks: readonly Task[], id: string, topics: Topic[] | undefined, now: Date = new Date()): Task[] => changeTest(tasks, id, now, ({ topics: _, ...t }) => (topics ? { ...t, topics } : t));
+/** Back to learning without a course. */
+export const dropStudy = (tasks: readonly Task[], id: string, now: Date = new Date()): Task[] => changeTest(tasks, id, now, ({ study: _, ...t }) => t);
+export const rateUnit = (tasks: readonly Task[], id: string, unit: string, rating: Rating, now: Date = new Date()): Task[] =>
+  changeTest(tasks, id, now, (t) => (t.study ? { ...t, study: { ...t.study, rate: { ...t.study.rate, [unit]: rating } } } : t));
+export const logStudy = (tasks: readonly Task[], id: string, topic: string, went: StudyLog['went'], now: Date = new Date()): Task[] => changeTest(tasks, id, now, (t) => ({ ...t, log: [...(t.log ?? []), { topic, at: now.toISOString(), went }] }));
+/** Takes back what was ticked last for a topic on that day. */
+export const unlogStudy = (tasks: readonly Task[], id: string, topic: string, day: string, now: Date = new Date()): Task[] =>
+  changeTest(tasks, id, now, (t) => {
+    const at = (t.log ?? []).filter((x) => x.topic === topic && dayKey(new Date(x.at)) === day).at(-1)?.at;
+    // The other device may still know it, so it is struck off rather than left out.
+    return at ? { ...t, log: t.log!.filter((x) => x.at !== at), unlogged: [...(t.unlogged ?? []), at].slice(-50) } : t;
+  });
 
 export function setDone(tasks: readonly Task[], id: string, done: boolean, now: Date = new Date()): Task[] {
   return tasks.map((t) => {
@@ -145,7 +162,26 @@ function readStudy(raw: unknown): TestScope | undefined {
   if (!s || typeof s.courseId !== 'string' || !s.courseId || !Array.isArray(s.moduleIds)) return undefined;
   const moduleIds = [...new Set(s.moduleIds.filter((x): x is string => typeof x === 'string' && x !== ''))];
   const trials = readTrials(s.trials);
-  return moduleIds.length > 0 ? { courseId: s.courseId, moduleIds, ...(trials.length > 0 ? { trials } : {}) } : undefined;
+  const rate = Object.fromEntries(Object.entries(typeof s.rate === 'object' && s.rate ? s.rate : {}).filter(([, r]) => isRating(r)).map(([k, r]) => [k, { hard: r.hard, known: r.known }]));
+  return moduleIds.length > 0 ? { courseId: s.courseId, moduleIds, ...(trials.length > 0 ? { trials } : {}), ...(Object.keys(rate).length > 0 ? { rate } : {}) } : undefined;
+}
+
+const isHard = (v: unknown): v is Hard => v === 1 || v === 2 || v === 3;
+const isRating = (v: unknown): v is Rating => {
+  const r = v as Partial<Rating> | null | undefined;
+  return !!r && isHard(r.hard) && [0, 1, 2, 3].includes(r.known as Known);
+};
+const isTopic = (v: unknown): v is Topic => isRating(v) && typeof (v as Topic).id === 'string' && !!(v as Topic).id && typeof (v as Topic).name === 'string' && !!(v as Topic).name.trim();
+const readTopics = (raw: unknown[]): Topic[] =>
+  [...new Map(raw.filter(isTopic).map((x) => [x.id, { id: x.id, name: x.name.slice(0, 120), hard: x.hard, known: x.known }])).values()].slice(0, 40);
+const readLog = (raw: unknown): StudyLog[] =>
+  (Array.isArray(raw) ? (raw as (Partial<StudyLog> | null)[]) : []).flatMap((x) => (x && typeof x.topic === 'string' && isTime(x.at) && (x.went === 'bad' || x.went === 'ok' || x.went === 'good') ? [{ topic: x.topic, at: x.at, went: x.went }] : []));
+
+function readPlanning(item: Partial<Task>): Partial<Task> {
+  if (item.kind === 'homework') return isHard(item.hard) ? { hard: item.hard } : {};
+  const log = readLog(item.log);
+  const unlogged = Array.isArray(item.unlogged) ? item.unlogged.filter(isTime) : [];
+  return { ...(Array.isArray(item.topics) ? { topics: readTopics(item.topics) } : {}), ...(log.length > 0 ? { log } : {}), ...(unlogged.length > 0 ? { unlogged } : {}) };
 }
 
 export function readTasks(raw: unknown): Task[] {
@@ -159,14 +195,15 @@ export function readTasks(raw: unknown): Task[] {
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     const study = kind === 'test' ? readStudy(item.study) : undefined;
     const from = SCHOOL_APPS.find((a) => a === item.from);
-    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail } : {}), ...(typeof item.link === 'string' && /^https:\/\//.test(item.link) ? { link: item.link } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
+    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail } : {}), ...(typeof item.link === 'string' && /^https:\/\//.test(item.link) ? { link: item.link } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), ...readPlanning(item), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }
 
-/** The newer change of each task, with the trial tests of both devices. */
+/** The newer change of each task, with the trial tests and study sessions of both devices. */
 export function mergeTasks(mine: readonly Task[], theirs: readonly Task[], tombstones: Record<string, string>): Task[] {
-  return mergeList(mine, theirs, tombstones, 'task').map((task) => {
+  return mergeList(mine, theirs, tombstones, 'task').map((newer) => {
+    const task = withLogs(newer, [...mine, ...theirs]);
     const study = task.study;
     if (!study) return task;
     const trials = new Map<string, TrialResult>();
@@ -176,6 +213,14 @@ export function mergeTasks(mine: readonly Task[], theirs: readonly Task[], tombs
     if (trials.size === (study.trials?.length ?? 0)) return task;
     return { ...task, study: { ...study, trials: [...trials.values()].sort((a, b) => a.at.localeCompare(b.at)) } };
   });
+}
+
+function withLogs(task: Task, all: readonly Task[]): Task {
+  const same = all.filter((x) => x.id === task.id);
+  const gone = [...new Set(same.flatMap((x) => x.unlogged ?? []))].sort();
+  const log = [...new Map(same.flatMap((x) => x.log ?? []).filter((x) => !gone.includes(x.at)).map((x) => [`${x.at} ${x.topic}`, x])).values()].sort((a, b) => a.at.localeCompare(b.at));
+  const { log: _, unlogged: __, ...rest } = task;
+  return { ...rest, ...(log.length > 0 ? { log } : {}), ...(gone.length > 0 ? { unlogged: gone } : {}) };
 }
 
 export const touchTasks: (tasks: readonly Task[], now?: Date) => Task[] = touch;

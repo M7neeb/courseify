@@ -6,9 +6,9 @@ import type { D1, D1Statement } from './worker.ts';
 
 type Value = null | number | bigint | string;
 
-export function memoryDb(): D1 {
+export function memoryDb(schema = new URL('./schema.sql', import.meta.url)): D1 {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(schema, 'utf8'));
   const statement = (sql: string, values: Value[] = []): D1Statement & { exec(): unknown } => ({
     bind: (...v: unknown[]) => statement(sql, v.map((x) => (x === undefined ? null : typeof x === 'boolean' ? Number(x) : (x as Value)))),
     first: async <T>() => (db.prepare(sql).get(...values) as T | undefined) ?? null,

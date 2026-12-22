@@ -10,6 +10,7 @@
   import { PALETTES, isHeadBand, themeCss } from './core/themes.ts';
   import { startSync } from './ui/sync/sync.svelte.ts';
   import FinishShared from './ui/sync/FinishShared.svelte';
+  import { watchReminders } from './ui/reminders/reminders.svelte.ts';
   import SharedBar from './ui/sync/SharedBar.svelte';
   import Library from './features/library/Library.svelte';
   import Player from './features/player/Player.svelte';
@@ -121,6 +122,7 @@
     style.textContent = themeCss();
     document.head.appendChild(style);
     let leaveFocus = () => {};
+    let leaveReminders = () => {};
     void initApp().then(() => {
       leaveFocus = resumeFocus((kind) => {
         if (app.settings.sounds) playCelebrate();
@@ -132,12 +134,14 @@
       void loadSchool().catch(() => {});
       // Results played offline go out once the app is open again.
       void loadLeaderboard();
+      leaveReminders = watchReminders();
     });
     watchDiagrams();
     watchGlossary();
     return () => {
       style.remove();
       leaveFocus();
+      leaveReminders();
     };
   });
 

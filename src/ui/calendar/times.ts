@@ -1,15 +1,13 @@
 // The timed plan of a day, ready to show.
 
 import { dayTimes, type PlanEntry, type Work } from '../../core/dayPlan.ts';
-import { dayAfter, type Task } from '../../core/homework.ts';
+import type { Task } from '../../core/homework.ts';
+import { homeworkMinutes } from '../../core/homeworkPlan.ts';
 import { homework } from '../../core/homeworkStore.svelte.ts';
 import { timeOf } from '../../core/school/text.ts';
 import { app } from '../../core/state.svelte.ts';
 import type { StudyOn } from '../homework/plan.ts';
 import type { DayInfo } from './day.ts';
-
-/** Homework is planned the day before; how long it takes is a guess. */
-const HOMEWORK_MINUTES = 20;
 
 export interface TimedDay {
   entries: PlanEntry[];
@@ -22,12 +20,9 @@ export function timedDay(info: DayInfo, today: string, now: number): TimedDay {
   const work: Work[] = [];
   const by: TimedDay['work'] = new Map();
   if (info.day < today) return { entries: [], left: 0, work: by };
-  if (!info.free) {
-    const due = dayAfter(info.day);
-    for (const task of homework.tasks.filter((x) => x.kind === 'homework' && !x.done && x.due === due)) {
-      work.push({ key: `h:${task.id}`, minutes: HOMEWORK_MINUTES });
-      by.set(`h:${task.id}`, { task });
-    }
+  for (const task of homework.tasks.filter((x) => info.toDo.includes(x.id))) {
+    work.push({ key: `h:${task.id}`, minutes: homeworkMinutes(task) });
+    by.set(`h:${task.id}`, { task });
   }
   for (const study of info.study) {
     const minutes = study.steps.reduce((n, s) => n + (s.done ? 0 : s.minutes), 0);

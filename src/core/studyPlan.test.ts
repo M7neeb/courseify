@@ -59,7 +59,7 @@ test('two tests in the same course do not list a lesson twice', () => {
   assert.equal(p.get('final')!.shared, 3);
   // No lesson is on two lists of the same day.
   for (const { day } of p.get('unit')!.days) {
-    const ids = [...p.values()].flatMap((x) => x.days.filter((d) => d.day === day).flatMap((d) => d.steps.flatMap((s) => (s.kind === 'trial' ? [] : [s.lessonId]))));
+    const ids = [...p.values()].flatMap((x) => x.days.filter((d) => d.day === day).flatMap((d) => d.steps.flatMap((s) => ('lessonId' in s ? [s.lessonId] : []))));
     assert.equal(new Set(ids).size, ids.length, day);
   }
   // What is learned for the first test comes back for the second one.
@@ -69,7 +69,7 @@ test('two tests in the same course do not list a lesson twice', () => {
 test('today does not change for either test while it is worked through', () => {
   const c = course('x');
   const goals = [goal('unit', c, '2026-12-25', ['a']), goal('final', c, '2026-12-30'), goal('other', course('y'), '2026-12-29')];
-  const today = (p: ReturnType<typeof plans>) => goals.map((g) => p.get(g.key)!.days[0]!.steps.map((s) => (s.kind === 'trial' ? 'trial' : `${s.kind} ${s.lessonId}`)));
+  const today = (p: ReturnType<typeof plans>) => goals.map((g) => p.get(g.key)!.days[0]!.steps.map((s) => ('lessonId' in s ? `${s.kind} ${s.lessonId}` : s.kind)));
   const before = plans({ goals });
   const done = before.get('unit')!.days[0]!.steps.flatMap((s) => (s.kind === 'learn' ? [s.lessonId] : []));
   const progress = { x: { courseId: 'x', completedLessons: done, changed: Object.fromEntries(done.map((id) => [`completedLessons:${id}`, new Date(`${TODAY}T10:00:00`).toISOString()])) } as unknown as CourseProgress };

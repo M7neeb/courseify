@@ -40,20 +40,20 @@
   <div class="cf-cal-test" data-testid="calendar-test">
     <TaskLine {task}>
       <span class="cf-grades-do">
-        {#if task.study && !task.done}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
+        {#if !task.done && task.due >= today}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{/if}
         <button type="button" class="cf-link" aria-label={editLabel(taskName(task))} onclick={() => onTask(task)}>{t('mycards.edit')}</button>
       </span>
     </TaskLine>
   </div>
 {/each}
 {#each info.exams as exam (exam.key)}
-  <div class="cf-cal-test"><p><strong>{t('calendar.exam')}: <a href="#/course/{encodeURIComponent(exam.course.id)}">{plannedName(exam)}</a></strong></p></div>
+  <div class="cf-cal-test"><p><strong>{t('calendar.exam')}: <a href="#/course/{encodeURIComponent(exam.course?.id ?? '')}">{plannedName(exam)}</a></strong></p></div>
 {/each}
 
 {#if loose.length > 0}
   <ul>
     {#each loose as x (x.event.id)}
-      <li data-testid="calendar-event">{@render row(eventTime(x, info.day) || t('calendar.allDay'), x.event.title, [x.first === x.last ? '' : `${dateText(x.first)} – ${dateText(x.last)}`, x.event.free ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), isFetched(x.event) ? undefined : () => onEvent(x))}</li>
+      <li data-testid="calendar-event">{@render row(eventTime(x, info.day) || t('calendar.allDay'), x.event.title, [x.first === x.last ? '' : `${dateText(x.first)} – ${dateText(x.last)}`, x.event.free && !isFetched(x.event) ? t('calendar.freeNote') : '', x.event.note ?? ''].filter(Boolean).join('. '), isFetched(x.event) ? undefined : () => onEvent(x))}</li>
     {/each}
   </ul>
 {/if}
@@ -81,7 +81,7 @@
     {#each info.study as s (s.planned.key)}
       <div class="cf-cal-for">
         <p><strong>{plannedName(s.planned)}</strong> <span class="cf-muted">{whenText(s.planned.due, info.day)}, {duration(s.minutes)}</span></p>
-        <PlanSteps steps={s.steps} courseId={s.planned.course.id} taskId={s.planned.task?.id} linked={now} />
+        <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} linked={now} />
       </div>
     {/each}
   </section>

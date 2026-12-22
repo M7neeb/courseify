@@ -2,6 +2,7 @@
 // copy, merges it with this device's data (core/syncMerge.ts), saves the result here and uploads it.
 // It runs when the app opens, when it goes to the background after a change, and on "Sync now".
 
+import { stopReminders } from '../reminders/reminders.svelte.ts';
 import { storage } from '../../core/storage.ts';
 import { canonical, mergeSyncData, parseSyncFile, sameData, SYNC_FORMAT_VERSION, SYNCED_EVENT, type SyncData, type SyncFile } from '../../core/syncMerge.ts';
 import { USERDATA_SCHEMA_VERSION } from '../../core/types.ts';
@@ -127,6 +128,7 @@ export async function eraseDevice(): Promise<void> {
     if (unsaved() && !confirm(t('erase.unsavedConfirm'))) return;
   }
   await signOut();
+  await stopReminders();
   // Leaving the page must not start one more sync.
   sync.account = { connected: false };
   await storage.eraseAll();

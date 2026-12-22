@@ -19,13 +19,16 @@
     const open = steps.filter((s) => !s.done);
     const count = (kind: string) => open.filter((s) => s.kind === kind).length;
     const [learn, practise] = [count('learn'), count('practise')];
+    const topics = open.flatMap((s) => (s.kind === 'topic' ? [s.title] : []));
     return [
       learn > 0 ? t(learn === 1 ? 'times.lesson' : 'times.lessons', { n: learn }) : '',
       practise > 0 ? t(practise === 1 ? 'times.practiseOne' : 'times.practise', { n: practise }) : '',
+      topics.join(', '),
+      count('check') > 0 ? t('topics.check') : '',
       count('trial') > 0 ? t('testplan.trial') : ''
     ].filter(Boolean).join(', ') || plannedName(planned);
   }
-  const next = (study: StudyOn) => stepHref(study.steps.find((s) => !s.done) ?? study.steps[0]!, study.planned.course.id, study.planned.task?.id);
+  const next = (study: StudyOn) => stepHref(study.steps.find((s) => !s.done) ?? study.steps[0]!, study.planned.course?.id, study.planned.task?.id);
 </script>
 
 {#if plan.entries.length > 0}

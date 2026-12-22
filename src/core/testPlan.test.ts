@@ -22,7 +22,7 @@ const mastery = (skills: Record<string, { points: number; answers: Record<string
     updatedAt: ''
   }) as unknown as CourseMastery;
 const plan = (more: Partial<PlanInput> = {}): TestPlan => testPlan({ course: course(), scope: { courseId: 'c', moduleIds: ['a', 'b'] }, due: '2026-12-30', today: TODAY, ...more })!;
-const show = (p: TestPlan, day: number) => p.days[day]!.steps.map((s) => `${s.done ? '+' : ''}${s.kind}${s.kind === 'trial' ? '' : ` ${s.lessonId}`}`);
+const show = (p: TestPlan, day: number) => p.days[day]!.steps.map((s) => `${s.done ? '+' : ''}${s.kind}${'lessonId' in s ? ` ${s.lessonId}` : ''}`);
 
 test('only the units of the test count, in course order, and every lesson comes up once', () => {
   const p = plan();
@@ -39,7 +39,7 @@ test('the last day has a trial test and nothing new, and lessons come back on a 
   assert.equal(last.day, '2026-12-29');
   assert.ok(last.steps.some((s) => s.kind === 'trial'));
   assert.ok(!last.steps.some((s) => s.kind === 'learn'));
-  const dayOf = (kind: string, id: string) => p.days.find((d) => d.steps.some((s) => s.kind === kind && s.kind !== 'trial' && s.lessonId === id))?.day;
+  const dayOf = (kind: string, id: string) => p.days.find((d) => d.steps.some((s) => s.kind === kind && 'lessonId' in s && s.lessonId === id))?.day;
   for (const id of ['a1', 'a2', 'a3', 'b1']) assert.ok(dayOf('practise', id)! > dayOf('learn', id)!, id);
 });
 
@@ -121,4 +121,13 @@ test('lessons without questions are learned but never practised, and need no tri
   const reading = { id: 'c', title: 'C', modules: [{ id: 'a', title: 'a', lessons: [{ id: 'a1', title: 'Read', blocks: [{ id: 'b', type: 'text' }] }, { id: 'a2', title: 'Empty', blocks: [] }] }] } as unknown as Course;
   const p = plan({ course: reading, scope: { courseId: 'c', moduleIds: ['a'] } });
   assert.deepEqual(p.days.flatMap((d) => d.steps), [{ kind: 'learn', lessonId: 'a1', title: 'Read', done: false, minutes: 1 }]);
+});
+
+test('a hard unit takes longer, and one that is known well is only practised', () => {
+  const at = (rate = {}) => plan({ scope: { courseId: 'c', moduleIds: ['a', 'b'], rate }, minutesOf: () => 10 });
+  const steps = (p: TestPlan) => p.days.flatMap((d) => d.steps).filter((s) => 'lessonId' in s && s.lessonId.startsWith('a'));
+  assert.ok(steps(at()).some((s) => s.kind === 'learn' && s.minutes === 10));
+  assert.ok(steps(at({ a: { hard: 3, known: 0 } })).filter((s) => s.kind === 'learn').every((s) => s.minutes === 14));
+  const known = steps(at({ a: { hard: 2, known: 3 } }));
+  assert.ok(known.length > 0 && known.every((s) => s.kind === 'practise'));
 });

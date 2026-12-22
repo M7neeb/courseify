@@ -239,13 +239,13 @@
                   <span><strong>{plannedName(p)}</strong></span>
                   <span class="cf-muted cf-small">{[whenText(p.due, today), t('testplan.ready', { n: p.plan.ready }), pace(p)].filter(Boolean).join(', ')}</span>
                 </span>
-                <a class="cf-link" href={p.task ? `#/homework/plan/${encodeURIComponent(p.task.id)}` : `#/course/${encodeURIComponent(p.course.id)}`} aria-label={t('testplan.openFor', { test: plannedName(p) })}>{t(p.task ? 'testplan.link' : 'calendar.course')}</a>
+                <a class="cf-link" href={p.task ? `#/homework/plan/${encodeURIComponent(p.task.id)}` : `#/course/${encodeURIComponent(p.course?.id ?? '')}`} aria-label={t('testplan.openFor', { test: plannedName(p) })}>{t(p.task ? 'testplan.link' : 'calendar.course')}</a>
               </li>
             {/each}
             {#each loose as task (task.id)}
               <li>
-                <span class="cf-task-text"><span><strong>{taskName(task)}</strong></span><span class="cf-muted cf-small">{whenText(task.due, today)}. {t('calendar.noCourse')}</span></span>
-                <button type="button" class="cf-link" onclick={() => { pick(task.due); void open({ kind: 'task', task }); }}>{t('calendar.pickCourse')}</button>
+                <span class="cf-task-text"><span><strong>{taskName(task)}</strong></span><span class="cf-muted cf-small">{whenText(task.due, today)}. {t('topics.off')}</span></span>
+                <a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>
               </li>
             {/each}
           </ul>

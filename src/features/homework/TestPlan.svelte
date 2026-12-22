@@ -3,11 +3,19 @@
   import { dayKey } from '../../core/activity.ts';
   import { loadEvents } from '../../core/eventsStore.svelte.ts';
   import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
-  import { app, displayTitle, getCourse, updateCourseSettings } from '../../core/state.svelte.ts';
+  import { activeCourses, app, displayTitle, getCourse, updateCourseSettings } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dateText, dayName } from '../../ui/homework/days.ts';
   import { isBlocked, planOf, taskName, whenText } from '../../ui/homework/plan.ts';
+  import { dropStudy, rateUnit, setTopics } from '../../core/homework.ts';
+  import { changeTasks } from '../../core/homeworkStore.svelte.ts';
+  import { loadMarks } from '../../core/gradesStore.svelte.ts';
+  import { coursesFor } from '../../core/courseMatch.ts';
+  import { dayMinutes, minutesFor } from '../../core/studyPlan.ts';
+  import { duration } from '../../ui/calendar/day.ts';
+  import Rate from '../../ui/homework/Rate.svelte';
   import PickCourse from './PickCourse.svelte';
+  import Topics from './Topics.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { enterMark } from '../../ui/homework/tick.ts';
@@ -19,6 +27,8 @@
   // The days off come from the calendar.
   void loadTasks().catch(() => (blocked = true));
   void loadEvents().catch(() => {});
+  // How hard a subject is, is guessed from its marks.
+  void loadMarks().catch(() => {});
 
   const today = $derived(dayKey(new Date(clock.now)));
   const task = $derived(homework.tasks.find((x) => x.id === id && x.kind === 'test'));
@@ -28,8 +38,12 @@
   const units = $derived(course && task?.study ? course.modules.filter((m) => task.study?.moduleIds.includes(m.id)) : []);
   const now = $derived(found?.plan.days[0]?.steps ?? []);
   const later = $derived(found?.plan.days.slice(1) ?? []);
+  const left = $derived(found?.plan.days.reduce((n, d) => n + dayMinutes({ steps: d.steps.filter((s) => !s.done) }), 0) ?? 0);
+  const tight = $derived(found?.plan.days.some((d) => dayMinutes(d) > Math.max(15, minutesFor(app.settings.studyTime, d.day) * 1.25)) ?? false);
+  // A course that fits teaches more than a list of topics, so it is offered until topics were chosen.
+  const fits = $derived(!!task && !task.study && !task.topics && coursesFor(task, activeCourses().filter((c) => c.modules.length > 0)).length > 0);
   const trials = $derived([...(task?.study?.trials ?? [])].reverse());
-  const locked = $derived(!!found && isBlocked(now, found.course));
+  const locked = $derived(!!found?.course && isBlocked(now, found.course));
 </script>
 
 <section class="stack cf-homework cf-testplan">
@@ -52,39 +66,60 @@
     {#if over}
       <p>{t('testplan.over')}</p>
       <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => enterMark(task)}>{t('homework.enterMark')}</button></div>
-    {:else if !task.study}
+    {:else if !found && !task.study}
+      <p>{t('topics.off')}</p>
+      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => void changeTasks((all) => setTopics(all, task.id, undefined))}>{t('topics.on')}</button></div>
       <PickCourse {task} />
     {:else if !found}
       <p>{course ? t('testplan.unitsGone') : t('testplan.courseGone')}</p>
     {:else}
       {@const { plan } = found}
       <div class="cf-testplan-ready">
-        <p><strong>{t('testplan.ready', { n: plan.ready })}</strong> <span class="cf-muted">{t('testplan.lessons', { n: plan.lessonsDone, total: plan.lessonsTotal })}</span></p>
+        <p><strong>{t('testplan.ready', { n: plan.ready })}</strong> <span class="cf-muted">{t(found.course ? 'testplan.lessons' : 'topics.count', { n: plan.lessonsDone, total: plan.lessonsTotal })}</span></p>
         <span class="cf-progress cf-progress-wide" role="progressbar" aria-valuenow={plan.ready} aria-valuemin="0" aria-valuemax="100" aria-label={t('plan.readiness')}><span style:width={plan.ready + '%'}></span></span>
-        <p class="cf-muted cf-small">{displayTitle(found.course)}: {units.map((u) => u.title).join(', ')}</p>
+        {#if found.course}<p class="cf-muted cf-small">{displayTitle(found.course)}: {units.map((u) => u.title).join(', ')}</p>{/if}
+        {#if left > 0}<p>{t('topics.left', { time: duration(left) })}{#if tight}{' '}{t('topics.tight')} <a href="#/calendar">{t('topics.tightLink')}</a>{/if}</p>{/if}
       </div>
 
       {#if locked}
         <div class="cf-testplan-locked">
           <p>{t('testplan.locked')}</p>
-          <button type="button" class="cf-btn cf-btn-secondary" onclick={() => void updateCourseSettings(found.course.id, { gatingMode: 'free' })}>{t('testplan.unlock')}</button>
+          <button type="button" class="cf-btn cf-btn-secondary" onclick={() => found.course && void updateCourseSettings(found.course.id, { gatingMode: 'free' })}>{t('testplan.unlock')}</button>
         </div>
       {/if}
 
       <section class="cf-homework-day" aria-labelledby="plan-today">
         <h2 id="plan-today">{t('homework.today')}</h2>
-        {#if now.length > 0}<PlanSteps steps={now} courseId={found.course.id} taskId={task.id} linked />{/if}
+        {#if now.length > 0}<PlanSteps steps={now} courseId={found.course?.id} taskId={task.id} linked />{/if}
         {#if plan.daysLeft === 0}<p>{t('testplan.goodLuck')}</p>
         {:else if now.length === 0}<p>{t('testplan.free')}</p>
         {:else if now.every((s) => s.done)}<p>{t('testplan.allDone')}</p>{/if}
       </section>
+      {#if found.course}
+        <details class="cf-rate-units">
+          <summary>{t('topics.rateUnits')}</summary>
+          <ul class="cf-topics">
+            {#each units as u (u.id)}
+              {@const r = task.study?.rate?.[u.id] ?? { hard: 2, known: 0 }}
+              <li><strong>{u.title}</strong><Rate name={u.title} hard={r.hard} known={r.known} onchange={(next) => void changeTasks((all) => rateUnit(all, task.id, u.id, next))} /></li>
+            {/each}
+          </ul>
+          <button type="button" class="cf-link" onclick={() => void changeTasks((all) => dropStudy(all, task.id))}>{t('topics.withoutCourse')}</button>
+        </details>
+      {:else}
+        <Topics {task} />
+      {/if}
       {#each later as day (day.day)}
         <section class="cf-homework-day" aria-labelledby="plan-{day.day}">
           <h2 id="plan-{day.day}">{dayName(day.day, today)}</h2>
-          <PlanSteps steps={day.steps} courseId={found.course.id} taskId={task.id} />
+          <PlanSteps steps={day.steps} courseId={found.course?.id} taskId={task.id} />
         </section>
       {/each}
       {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if found.plan.shared > 0}{' '}{t('testplan.shared', { n: found.plan.shared })}{/if}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}
+    {/if}
+
+    {#if !over && found && !task.study}
+      <details class="cf-rate-units" open={fits}><summary>{t('topics.withCourse')}</summary><PickCourse {task} /></details>
     {/if}
 
     {#if trials.length > 0}

@@ -28,6 +28,7 @@
   import Awaiting from '../../ui/grades/Awaiting.svelte';
   import NewsAhead from '../../ui/school/NewsAhead.svelte';
   import TestsAhead from '../../ui/school/TestsAhead.svelte';
+  import ReminderOffer from '../../ui/reminders/ReminderOffer.svelte';
   import StudyToday from '../../ui/homework/StudyToday.svelte';
   import LearnerNav from '../../ui/LearnerNav.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
@@ -304,6 +305,7 @@
         <NewsAhead />
       </div>
     </div>
+    <ReminderOffer />
     <StudyToday />
     <div class="cf-section-head">
       <h1>{t('home.myCourses')}</h1>

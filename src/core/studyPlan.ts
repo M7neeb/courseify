@@ -3,14 +3,25 @@
 
 import { dayAfter } from './homework.ts';
 import { testPlan, type PlanDay, type TestPlan } from './testPlan.ts';
-import type { Course, CourseMastery, CourseProgress, TestScope } from './types.ts';
+import { topicPlan } from './topicPlan.ts';
+import type { Course, CourseMastery, CourseProgress, StudyLog, TestScope, Topic } from './types.ts';
 
-export interface StudyGoal {
+export interface CourseGoal {
   key: string;
   course: Course;
   scope: TestScope;
   due: string;
 }
+
+/** A test without a course. */
+export interface TopicGoal {
+  key: string;
+  due: string;
+  topics: readonly Topic[];
+  log?: readonly StudyLog[];
+}
+
+export type StudyGoal = CourseGoal | TopicGoal;
 
 export interface StudyInput {
   goals: readonly StudyGoal[];
@@ -22,8 +33,11 @@ export interface StudyInput {
   studyTime: readonly number[];
   freeDays?: ReadonlySet<string>;
   minutesOf: (course: Course, lessonId: string) => number;
-  trialMinutes: (goal: StudyGoal) => number;
+  trialMinutes: (goal: CourseGoal) => number;
 }
+
+/** Topics are not started earlier than this before the test: by then the first ones would be forgotten again. */
+const AHEAD = 14;
 
 export const dayMinutes = (day: Pick<PlanDay, 'steps'>): number => day.steps.reduce((n, s) => n + s.minutes, 0);
 export const minutesFor = (studyTime: readonly number[], day: string): number => studyTime[new Date(`${day}T12:00:00`).getDay()] ?? 0;
@@ -36,6 +50,14 @@ export function studyPlans({ goals, today, progress, mastery, restDays = [], stu
   const days = new Map<string, Set<string>>();
   const off = [...new Set([...restDays, ...studyTime.flatMap((n, day) => (n === 0 ? [day] : []))])];
   for (const goal of [...goals].sort((a, b) => a.due.localeCompare(b.due))) {
+    const room = (day: string) => minutesFor(studyTime, day) - (busy.get(day) ?? 0);
+    if (!('course' in goal)) {
+      const plan = topicPlan({ topics: goal.topics, log: goal.log, due: goal.due, today, restDays: off, freeDays, room, from: dayAfter(goal.due, -AHEAD) });
+      if (!plan) continue;
+      out.set(goal.key, plan);
+      for (const { day, steps } of plan.days) busy.set(day, (busy.get(day) ?? 0) + dayMinutes({ steps }));
+      continue;
+    }
     const id = goal.course.id;
     const mine = { learn: learn.get(id) ?? new Map<string, string>(), days: days.get(id) ?? new Set<string>() };
     const plan = testPlan({
@@ -49,7 +71,7 @@ export function studyPlans({ goals, today, progress, mastery, restDays = [], stu
       freeDays,
       minutesOf: (lessonId) => minutesOf(goal.course, lessonId),
       trialMinutes: trialMinutes(goal),
-      room: (day) => minutesFor(studyTime, day) - (busy.get(day) ?? 0),
+      room,
       taken: mine
     });
     if (!plan) continue;

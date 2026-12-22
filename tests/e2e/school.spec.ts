@@ -85,9 +85,10 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
 
   // The test found its course by the subject; one tap plans it.
   await page.goto('./#/calendar/2027-01-05');
-  await page.getByRole('button', { name: 'Pick them' }).click();
-  await expect(page.getByLabel('Learn for it from a course')).toHaveValue('physics-10');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByTestId('calendar-day').getByRole('link', { name: 'Plan for Physics' }).click();
+  await page.getByRole('button', { name: 'Learn with Physics 10' }).click();
+  await expect(page.getByRole('link', { name: 'Lesson a1' })).toBeVisible();
+  await page.goto('./#/calendar/2027-01-05');
 
   await page.getByText('How long do you want to study?').click();
   await page.getByLabel('Way home in minutes').fill('90');

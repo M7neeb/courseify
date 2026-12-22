@@ -1,6 +1,18 @@
-import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
+import { buildSync } from 'esbuild';
+import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/** The reminders' part of the service worker, one plain file that the offline worker loads. */
+const pushWorker = buildSync({ entryPoints: ['src/push/sw.ts'], bundle: true, format: 'iife', target: 'es2022', minify: true, write: false }).outputFiles[0]!.text;
+const pushFile = `push-${createHash('sha256').update(pushWorker).digest('hex').slice(0, 8)}.js`;
+const pushPlugin: Plugin = {
+  name: 'push-worker',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: pushFile, source: pushWorker });
+  }
+};
 
 // base './' lets the built app work from a GitHub Pages sub-path (user.github.io/courseify/).
 export default defineConfig({
@@ -17,12 +29,14 @@ export default defineConfig({
   },
   plugins: [
     svelte(),
+    pushPlugin,
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       // Fonts (the chess pieces among them) and the course chunks must work offline too.
       // The chess engine (7 MB) is too big to download with the app; it is kept once first used.
       workbox: {
+        importScripts: [pushFile],
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,wav}'],
         // Python (12 MB) is only downloaded by people who run Python code, then kept.
         // The start-up pictures are fetched by iOS once, when the app is added to the home screen.

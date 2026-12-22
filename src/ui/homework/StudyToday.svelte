@@ -20,7 +20,7 @@
     <h2 id="study-{task.id}">{t('testplan.studyFor', { test: taskName(task) })}</h2>
     <p class="cf-muted cf-small">{whenText(task.due, today)}, {t('testplan.ready', { n: plan.ready })}</p>
     <NoteLines test={task.id} />
-    {#if steps.length > 0}<PlanSteps {steps} courseId={course.id} taskId={task.id} linked />{/if}
+    {#if steps.length > 0}<PlanSteps {steps} courseId={course?.id} taskId={task.id} linked />{/if}
     {#if steps.length === 0}<p>{t('testplan.free')}</p>
     {:else if steps.every((s) => s.done)}<p>{t('testplan.allDone')}</p>{/if}
     <p class="cf-small"><a href="#/homework/plan/{encodeURIComponent(task.id)}">{t('testplan.open')}</a></p>

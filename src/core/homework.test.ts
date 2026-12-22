@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTask, addTrial, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, tasksIcs, touchTasks } from './homework.ts';
+import { addTask, addTrial, comingUp, editTask, groupTasks, logStudy, mergeTasks, rateUnit, readTasks, setDone, setTopics, tasksIcs, touchTasks, unlogStudy } from './homework.ts';
 import type { Task } from './types.ts';
 
 const at = '2026-12-01T10:00:00.000Z';
@@ -90,4 +90,34 @@ test('trial tests of two devices are both kept', () => {
   const both = [one('0', 5), one('1', 9), one('2', 12)];
   assert.deepEqual(mergeTasks([mine], [theirs], {})[0]!.study!.trials, both);
   assert.deepEqual(mergeTasks([theirs], [mine], {}), mergeTasks([mine], [theirs], {}));
+});
+
+test('topics, ratings and study sessions survive saving, editing and two devices', () => {
+  const at = (h: number) => new Date(Date.UTC(2027, 0, 11, h));
+  const [task] = addTask([], { subject: 'ET', text: 'Ohm', kind: 'test', due: '2027-01-20' }, at(8));
+  const topics = [{ id: 'a', name: 'Ohm', hard: 3 as const, known: 1 as const }];
+  let mine = setTopics([task!], task!.id, topics, at(9));
+  mine = logStudy(mine, task!.id, 'a', 'good', at(10));
+  const theirs = logStudy(setTopics([task!], task!.id, topics, at(9)), task!.id, 'a', 'bad', at(11));
+  const both = mergeTasks(mine, theirs, {});
+  assert.deepEqual(both[0]!.log!.map((x) => x.went), ['good', 'bad']);
+  assert.deepEqual(readTasks(JSON.parse(JSON.stringify(both))), both);
+  assert.deepEqual(editTask(both, task!.id, { subject: 'ET', text: 'Ohm 2', kind: 'test', due: '2027-01-21' })[0]!.topics, topics);
+  // Ticked by mistake on one device: a sync doesn't bring it back.
+  const undone = unlogStudy(both, task!.id, 'a', '2027-01-11', at(12));
+  assert.deepEqual(mergeTasks(undone, theirs, {})[0]!.log!.map((x) => x.went), ['good']);
+  assert.deepEqual(mergeTasks(theirs, undone, {})[0]!.log!.map((x) => x.went), ['good']);
+  // Nothing to plan is an answer as well.
+  assert.deepEqual(readTasks(setTopics([task!], task!.id, []))[0]!.topics, []);
+  assert.deepEqual(readTasks([{ ...task, topics: [{ id: 'x', name: 'y', hard: 9, known: 0 }, null], log: [{ topic: 1 }] }])[0]!.topics, []);
+});
+
+test('how hard a unit is stays with the test when it is edited, and homework keeps how much work it is', () => {
+  const study = { courseId: 'c', moduleIds: ['m'] };
+  const [t1] = addTask([], { subject: '', text: 'x', kind: 'test', due: '2027-01-20', study });
+  const rated = rateUnit([t1!], t1!.id, 'm', { hard: 3, known: 2 });
+  assert.deepEqual(readTasks(editTask(rated, t1!.id, { subject: '', text: 'x', kind: 'test', due: '2027-01-22', study }))[0]!.study!.rate, { m: { hard: 3, known: 2 } });
+  const [h] = addTask([], { subject: '', text: 'x', kind: 'homework', due: '2027-01-20', hard: 3 });
+  assert.equal(readTasks([h])[0]!.hard, 3);
+  assert.equal(readTasks(editTask([h!], h!.id, { subject: '', text: 'x', kind: 'homework', due: '2027-01-20' }))[0]!.hard, undefined);
 });

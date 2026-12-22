@@ -11,7 +11,7 @@ import { timetable } from '../../core/timetableStore.svelte.ts';
 import type { SchoolLesson } from '../../core/school/types.ts';
 import { fetchedEvents, fetchedLessons } from '../../core/schoolStore.svelte.ts';
 import { displayTitle } from '../../core/state.svelte.ts';
-import { studyOn, taskName, type Planned, type StudyOn } from '../homework/plan.ts';
+import { homeworkOn, studyOn, taskName, type Planned, type StudyOn } from '../homework/plan.ts';
 import { t } from '../../i18n/i18n.ts';
 
 export interface DayInfo {
@@ -22,10 +22,13 @@ export interface DayInfo {
   events: EventOn[];
   school: SchoolLesson[];
   homework: Task[];
+  /** Homework that is planned for this day. */
+  toDo: string[];
   study: StudyOn[];
   minutes: number;
   /** More than the learner has time for on this weekday. */
   full: boolean;
+  /** The learner took it off. */
   free: boolean;
 }
 
@@ -48,16 +51,18 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
     events,
     school: schoolOn(day, today),
     homework: due.filter((x) => x.kind === 'homework'),
+    toDo: homeworkOn(plans, day),
     study,
     minutes,
     full: minutes > minutesFor(app.settings.studyTime, day),
-    free: events.some((x) => x.event.free)
+    // School holidays are no reason not to study; days the learner took off are.
+    free: eventsOn(calendar.events, day).some((x) => x.event.free)
   };
 }
 
 export const isEmpty = (d: DayInfo): boolean => d.tests.length + d.exams.length + d.events.length + d.school.length + d.homework.length + d.study.length === 0;
 
-export const plannedName = (p: Planned): string => (p.task ? taskName(p.task) : displayTitle(p.course));
+export const plannedName = (p: Planned): string => (p.task ? taskName(p.task) : p.course ? displayTitle(p.course) : '');
 
 /** "16:00–17:30", "from 16:00" on the first of several days, or nothing for a whole day. */
 export function eventTime({ event, first, last }: EventOn, day: string): string {
