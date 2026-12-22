@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.61.0';
+export const VERSION = '1.62.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.62.0',
+    date: '2026-12-22',
+    changes: [
+      'A plan for your next test: add the test under Homework, pick the course and its units, and Courseify spreads the lessons, practice and mock exams over the days that are left.',
+      'Home shows what to do today for each test, and ticks it off as you learn.',
+      'Mock exams from a plan ask only about the units of the test, and their results are kept there.',
+      'Fixed: a message that followed right after another one could not be tapped.'
+    ]
+  },
   {
     version: '1.61.0',
     date: '2026-12-22',
