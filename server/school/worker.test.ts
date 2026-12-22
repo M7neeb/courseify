@@ -174,5 +174,26 @@ test('IServ: without the common feed each calendar is asked by its own address, 
   const { body } = await relay(server).call('/iserv/fetch', { server: 'schule.de', user: 'max', password: 'right', from: '2026-12-15', to: '2027-03-01' });
   assert.deepEqual(body.events.map((e: any) => e.title), ['Elternabend']);
   assert.ok(asked.every((x) => x.startsWith('https://schule.de/')));
-  assert.equal(body.parts.find((p: any) => p.part === 'calendars').shape, 'holiday');
+  assert.equal(body.parts.find((p: any) => p.part === 'calendars').shape, 'holiday | empty: holiday no address');
+});
+
+test('IServ: a calendar of its own that stays silent is asked the way its page does', async () => {
+  const at = (seen: Seen) => [seen.url.searchParams.get('start')!, seen.url.searchParams.get('end')!] as const;
+  const server = (seen: Seen) => {
+    if (seen.url.pathname === '/iserv/calendar/api/eventsources') return { body: [{ id: 'exam-plan', type: 'plugin', url: '/iserv/exam-plan/calendar/feed' }, { id: 'exercise', type: 'plugin' }] };
+    if (seen.url.pathname === '/iserv/exam-plan/calendar/feed') {
+      const [start, end] = at(seen);
+      // Local time, and no more than six weeks.
+      const weeks = (Date.parse(end) - Date.parse(start)) / 86_400_000;
+      return { body: start.endsWith('+01:00') && weeks <= 42 && start <= '2027-01-13' && end > '2027-01-13' ? [{ id: 'k', title: 'Klausur Deutsch', start: '2027-01-13T08:00:00+01:00', end: '2027-01-13T09:30:00+01:00' }] : [] };
+    }
+    if (seen.url.pathname === '/iserv/calendar/feed/plugin') return { body: [] };
+    return iservServer(seen);
+  };
+  const { body } = await relay(server).call('/iserv/fetch', { server: 'schule.de', user: 'max', password: 'right', from: '2026-11-24', to: '2027-04-21' });
+  assert.deepEqual(body.tasks.filter((x: any) => x.kind === 'test').map((x: any) => [x.text, x.due]), [['Klausur Deutsch', '2027-01-13']]);
+  const part = (name: string) => body.parts.find((p: any) => p.part === name);
+  assert.equal(part('calendars').n, 1);
+  assert.equal(part('calendars').shape, 'exam-plan exercise | empty: exercise no address');
+  assert.equal(part('examplan'), undefined);
 });

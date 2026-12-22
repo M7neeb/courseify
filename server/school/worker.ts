@@ -329,19 +329,49 @@ async function iservFetch(go: Fetch, input: Obj): Promise<SchoolData> {
     feedEntries,
     shape
   );
-  // Holidays, exam plans and the like are calendars of their own.
+  // Holidays, exam plans and the like are calendars of their own. They answer an unfamiliar question with
+  // an empty list, so an empty one is asked again the way IServ's own page does: with the school's local
+  // time, and for six weeks at a time.
   const extra = sources.then(async (list) => {
-    const plugins = list.filter((x) => x.type === 'plugin' && /^[\w-]{1,60}$/.test(text(x.id))).slice(0, 10);
+    const plugins = list.filter((x) => x.type === 'plugin' && /^[\w-]{1,60}$/.test(text(x.id))).slice(0, 6);
     if (plugins.length === 0) return [];
+    const tried: string[] = [];
+    const later = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+    const local = (day: string) => encodeURIComponent(`${day}T00:00:00+01:00`);
+    const windows = Array.from({ length: 4 }, (_, i) => [later(from, 14 + i * 42), later(from, 14 + (i + 1) * 42)] as const);
+    const ofPlugin = async (x: Obj): Promise<Obj[] | null> => {
+      const id = text(x.id);
+      const given = text(x.url, 600) && URL.canParse(text(x.url, 600), `${base}/`) ? new URL(text(x.url, 600), `${base}/`) : null;
+      const usual = `${base}/calendar/feed/plugin?plugin=${id}`;
+      const addresses = [...new Set([given && given.origin === origin && given.pathname.startsWith('/iserv/') ? given.href : usual, usual])];
+      const notes: string[] = [];
+      let answered = false;
+      const ask = async (address: string, start: string, end: string): Promise<Obj[]> => {
+        const raw = await visit.part(`${address}${address.includes('?') ? '&' : '?'}start=${start}&end=${end}`, ajax).then(isLogin, (e: unknown) => (notes.push(e instanceof NotThere ? e.message : 'x'), null));
+        const entries = feedEntries(raw);
+        if (entries) answered = true;
+        return entries ?? [];
+      };
+      for (const address of addresses) {
+        for (const [start, end] of [[from, input.to!.toString()], [since!, until!], [local(from), local(input.to!.toString())]] as const) {
+          const found = await ask(address, start, end);
+          if (found.length > 0) return found;
+        }
+        const pieces = (await Promise.all(windows.map(([start, end]) => ask(address, local(start), local(end))))).flat();
+        if (pieces.length > 0) return pieces;
+      }
+      tried.push([id, given ? given.pathname.replace(/\/iserv\//, '') : 'no address', ...new Set(notes)].join(' '));
+      return answered ? [] : null;
+    };
     const found = await parts.take(
       'calendars',
-      async () => (await Promise.all(plugins.map((x) => feed(`${base}/calendar/feed/plugin?plugin=${text(x.id)}`)))).filter((x) => x !== null),
-      (feeds) => (feeds.length > 0 && feeds.every((x) => feedEntries(x) === null) ? null : feeds.flatMap((x) => feedEntries(x) ?? [])),
-      (feeds) => shape(feeds[0])
+      async () => (await Promise.all(plugins.map((x) => ofPlugin(x).catch(() => null)))).filter((x) => x !== null),
+      (feeds) => feeds.flat()
     );
     const own = parts.list.find((x) => x.part === 'calendars');
-    // The names of IServ's own parts ("holiday", "exam"), the same at every school.
-    if (own && own.n === 0) own.shape = plugins.map((x) => text(x.id)).join(' ');
+    if (own && tried.length > 0) own.shape = `${plugins.map((x) => text(x.id)).join(' ')} | empty: ${tried.join(', ')}`;
+    // The exam plan has a page as well. Its form is not known yet, so for now only that is noted.
+    if (tried.some((x) => x.startsWith('exam-plan'))) await parts.take('examplan', async () => pageAt(`${base}/exam-plan`).then((body) => { if (body === null) throw new NotThere('no page'); return body; }), () => null, pageShape);
     return found;
   });
   const notices = parts.take('notices', async () => isLogin(await visit.part(`${base}/user/api/notifications`)), (raw) => readNotices(raw, origin), shape);

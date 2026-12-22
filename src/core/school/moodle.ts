@@ -233,6 +233,14 @@ export async function moodleFetch(login: MoodleLogin, now: Date, go: Fetch = fet
       return s ? { ...x, ...(s.done ? { done: true } : {}), ...(s.mark && !x.mark ? { mark: s.mark } : {}) } : x;
     });
   }
+  // Where the report of a course is closed to apps, the list of all courses may still say how each stands.
+  if (reports === 0) {
+    const over = new Map(list(field(await ask('gradereport_overview_get_course_grades', { userid: me }), 'grades')).map((g) => [`moodle-c${g.courseid}`, plain(g.grade, 20)]));
+    for (const c of read) {
+      const mark = over.get(c.id);
+      if (mark && mark !== '-') c.mark = mark;
+    }
+  }
   const marks = read.reduce((n, c) => n + c.items.filter((x) => x.mark).length + (c.mark ? 1 : 0), 0);
   parts.list.push({ part: 'marks', state: 'ok', n: marks, ...(marks === 0 ? { shape: `reports ${reports} submissions ${states.size} sent ${[...states.values()].filter((x) => x.done).length}` } : {}) });
   const news = await parts.take('notices', () => must('message_popup_get_popup_notifications', { useridto: me, newestfirst: '1', limit: '25', offset: '0' }), readPopups);
