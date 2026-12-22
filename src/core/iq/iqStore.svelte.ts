@@ -6,6 +6,7 @@ import { readIq, type IqRecord } from './syncIq.ts';
 import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
 import type { ReactionRun } from '../tests/reaction.ts';
+import type { SureRun } from '../tests/sure.ts';
 import type { TypingRun } from '../tests/typing.ts';
 import type { IqAttempt } from './attempt.ts';
 
@@ -47,6 +48,10 @@ export async function saveTyping(run: TypingRun): Promise<void> {
 
 export async function saveReaction(run: ReactionRun): Promise<void> {
   await save({ ...iq.record, reaction: [...(iq.record.reaction ?? []), run] });
+}
+
+export async function saveSure(run: SureRun): Promise<void> {
+  await save({ ...iq.record, sure: [...(iq.record.sure ?? []), run] });
 }
 
 /** Saves a questionnaire, new or updated. */

@@ -578,3 +578,15 @@ test('homework survives a sync file and a restored backup, and a deletion stays'
   const restored = syncDataFrom(asRestoredAt(backup.backup, NOW), {});
   assert.equal(mergeSyncData(restored, deleted, NOW).tasks.length, 1);
 });
+
+test('"How sure are you?" runs survive a sync file and a backup, and both devices keep theirs', () => {
+  const run = (id: string) => ({ id, at: '2026-12-22T10:00:00.000Z', answers: [{ q: 'rome', sure: 70, right: true }] });
+  const iq = (id: string) => ({ attempts: [], seen: [], sure: [run(id)] });
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ iq: iq('a') }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(mergeSyncData(data({ iq: iq('b') }), sync.file.data, NOW).iq?.sure, [run('a'), run('b')]);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], iq: iq('a') }));
+  assert.ok(backup.kind === 'backup');
+  assert.deepEqual(syncDataFrom(asRestoredAt(backup.backup, NOW), {}).iq?.sure, [run('a')]);
+});

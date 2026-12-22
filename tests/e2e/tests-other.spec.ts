@@ -242,3 +242,47 @@ test('reaction time: two rounds, an early tap repeats the try, the result is sav
   await page.reload();
   await expect(page.getByTestId('reaction-card')).toContainText(`Your best: ${ms} ms`);
 });
+
+test('how sure are you: a paused run goes on, the result compares both numbers and shows the answers', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/tests/sure');
+  await page.getByRole('link', { name: 'Start the test' }).click();
+  const question = page.getByRole('heading', { level: 1 });
+  const answers = page.getByRole('group', { name: 'Answers' }).getByRole('button');
+  const sure = page.getByRole('group', { name: 'How sure are you?' });
+  await expect(sure.getByRole('button', { name: '100 %' })).toBeDisabled();
+  const asked: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    asked.push(await question.innerText());
+    await answers.first().click();
+    await sure.getByRole('button', { name: '50 %' }).click();
+    await expect(page.getByText(`${i + 2} of 30`)).toBeVisible();
+  }
+  // One step back asks the same question again.
+  await page.getByRole('button', { name: 'Back to the last question' }).click();
+  await expect(question).toHaveText(asked[9]!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await page.goto('./#/tests/sure');
+  await page.reload();
+  await page.getByRole('link', { name: 'Carry on (9 of 30)' }).click();
+  await expect(question).toHaveText(asked[9]!);
+  for (let i = 9; i < 30; i++) {
+    await expect(page.getByText(`${i + 1} of 30`)).toBeVisible();
+    await answers.first().click();
+    await sure.getByRole('button', { name: i < 20 ? '50 %' : '100 %' }).click();
+  }
+  await expect(page.getByText(/On average you were 67 % sure, and \d+ % of your answers were right/)).toBeVisible();
+  await expect(page.locator('.cf-sure-levels li')).toHaveCount(2);
+  await expect(page.locator('.cf-sure-facts li')).toHaveCount(30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.reload();
+  await expect(page.locator('.cf-sure-levels li')).toHaveCount(2);
+
+  // The next run starts fresh, with questions that were not asked yet.
+  await page.getByRole('link', { name: 'Take the test again' }).click();
+  await expect(page.getByText('1 of 30')).toBeVisible();
+  expect(asked).not.toContain(await question.innerText());
+  await page.goto('./#/tests');
+  await expect(page.getByTestId('sure-card')).toContainText('On average you were 67 % sure');
+});

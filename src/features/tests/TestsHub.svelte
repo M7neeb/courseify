@@ -9,6 +9,7 @@
   import { bestSpeed, speedScore } from '../../core/tests/speed.ts';
   import { bestReaction } from '../../core/tests/reaction.ts';
   import { bestTyping } from '../../core/tests/typing.ts';
+  import { summary } from '../../core/tests/sure.ts';
   import { dateText, scoreText } from './format.ts';
   import TestEntry from './TestEntry.svelte';
 
@@ -20,6 +21,7 @@
   const fastest = $derived(bestSpeed(iq.record.speed ?? []));
   const quickest = $derived(bestReaction(iq.record.reaction ?? []));
   const typed = $derived((['keyboard', 'touch'] as const).map((on) => bestTyping(iq.record.typing ?? [], on)).filter((r) => r !== undefined));
+  const judged = $derived(iq.record.sure?.length ? summary(iq.record.sure.flatMap((r) => r.answers)) : undefined);
   /** The questionnaires, with their newest result and whether one is still open. */
   const questionnaires = $derived(
     (['personality', 'interests'] as const).map((id) => {
@@ -54,6 +56,12 @@
       <p>{t('tests.typing.text')}</p>
       {#each typed as r (r.on)}<p class="cf-tests-result">{t(`tests.typing.on.${r.on}`)}: {t('tests.typing.score', { n: Math.round(r.wpm) })}</p>{/each}
       <p class="cf-tests-meta">{t('tests.typing.meta')}</p>
+    </li>
+    <li class="cf-tests-entry" data-testid="sure-card">
+      <h2><a href="#/tests/sure">{t('tests.sure.title')}</a></h2>
+      <p>{t('tests.sure.text')}</p>
+      {#if judged}<p class="cf-tests-result">{t('tests.sure.line', { sure: judged.sure, right: judged.right })}</p>{/if}
+      <p class="cf-tests-meta">{t('tests.sure.meta')}</p>
     </li>
     {#each questionnaires as q (q.id)}
       <li class="cf-tests-entry" data-testid="{q.id}-card">

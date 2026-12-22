@@ -2,6 +2,7 @@ import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
 import type { ReactionRun } from '../tests/reaction.ts';
 import type { TypingRun } from '../tests/typing.ts';
+import type { SureRun } from '../tests/sure.ts';
 import type { IqAttempt } from './attempt.ts';
 
 /** Everything the Tests pages save. */
@@ -15,6 +16,7 @@ export interface IqRecord {
   interests?: QuestionRun[];
   typing?: TypingRun[];
   reaction?: ReactionRun[];
+  sure?: SureRun[];
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -40,18 +42,23 @@ const looksLikeTyping = (v: unknown): v is TypingRun =>
 const looksLikeReaction = (v: unknown): v is ReactionRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && [v.simple, v.side, v.wrong].every(Number.isFinite);
 
+const looksLikeSure = (v: unknown): v is SureRun =>
+  isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && Array.isArray(v.answers) &&
+  v.answers.every((a) => isObject(a) && typeof a.q === 'string' && typeof a.sure === 'number' && a.sure >= 50 && a.sure <= 100 && typeof a.right === 'boolean');
+
 const looksLikeAnswers = (v: unknown): v is QuestionRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.startedAt === 'string' && Array.isArray(v.answers);
 
 const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(ok) : []);
 
-type Extras = Pick<IqRecord, 'speed' | 'personality' | 'interests' | 'typing' | 'reaction'>;
-const extras = ({ speed, personality, interests, typing, reaction }: Extras): Extras => ({
+type Extras = Pick<IqRecord, 'speed' | 'personality' | 'interests' | 'typing' | 'reaction' | 'sure'>;
+const extras = ({ speed, personality, interests, typing, reaction, sure }: Extras): Extras => ({
   ...(speed?.length ? { speed } : {}),
   ...(personality?.length ? { personality } : {}),
   ...(interests?.length ? { interests } : {}),
   ...(typing?.length ? { typing } : {}),
-  ...(reaction?.length ? { reaction } : {})
+  ...(reaction?.length ? { reaction } : {}),
+  ...(sure?.length ? { sure } : {})
 });
 
 /** One of each id, sorted; the first list wins where both have it, unless only the other is finished. */
@@ -72,7 +79,8 @@ const mergeExtras = (mine: IqRecord, theirs: IqRecord) =>
     personality: answered(mine.personality, theirs.personality),
     interests: answered(mine.interests, theirs.interests),
     typing: union(mine.typing ?? [], theirs.typing ?? []),
-    reaction: union(mine.reaction ?? [], theirs.reaction ?? [])
+    reaction: union(mine.reaction ?? [], theirs.reaction ?? []),
+    sure: union(mine.sure ?? [], theirs.sure ?? [])
   });
 
 export function readIq(raw: unknown): IqRecord {
@@ -87,7 +95,8 @@ export function readIq(raw: unknown): IqRecord {
       personality: list(raw.personality, looksLikeAnswers),
       interests: list(raw.interests, looksLikeAnswers),
       typing: list(raw.typing, looksLikeTyping),
-      reaction: list(raw.reaction, looksLikeReaction)
+      reaction: list(raw.reaction, looksLikeReaction),
+      sure: list(raw.sure, looksLikeSure)
     })
   };
 }

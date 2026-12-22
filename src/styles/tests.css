@@ -303,3 +303,35 @@
 .cf-react-dot.right { left: 75%; }
 .cf-react-note { min-height: 1.6em; margin: var(--space-3) 0 0; font-variant-numeric: tabular-nums; }
 .cf-react-note.bad { font-weight: 700; }
+
+/* How sure are you? */
+.cf-sure-ask { min-height: 4.8em; display: flex; align-items: end; }
+.cf-sure-ask:focus { outline: none; }
+.cf-sure-advice { margin-top: var(--space-4) !important; }
+.cf-sure-answers { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+.cf-sure-answers button, .cf-sure-how button {
+  min-height: 3.25rem; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.cf-sure-answers button { text-align: left; overflow-wrap: anywhere; }
+.cf-sure-answers button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700; }
+.cf-sure-how { margin-top: var(--space-6); }
+.cf-sure-how > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.cf-sure-how button { padding-inline: 0; font-variant-numeric: tabular-nums; }
+.cf-sure-how.waiting { opacity: 0.45; }
+.cf-sure-how button:disabled { cursor: default; opacity: 1; }
+.cf-sure-ends { display: flex; justify-content: space-between; padding-top: var(--space-1); }
+.cf-sure-back { min-height: 2.75rem; margin-top: var(--space-3); }
+@media (max-width: 26rem) { .cf-sure-how > div { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.cf-sure-levels, .cf-sure-facts { list-style: none; margin: 0; padding: 0; }
+.cf-sure-levels li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 5.5rem; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.cf-sure-was { text-align: right; color: var(--muted); }
+.cf-sure-bar { position: relative; height: 0.8rem; border-bottom: 1px solid var(--tests-rule); }
+.cf-sure-bar span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.cf-sure-bar i { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 2px; margin-left: -1px; background: var(--ink); }
+.cf-sure-facts li { padding: var(--space-3) 0; border-bottom: 1px solid var(--tests-rule); }
+.cf-sure-facts p { margin: 0; }
+.cf-sure-known { margin: var(--space-4) 0; }
+.cf-sure-known summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; }
+@media (max-width: 26rem) { .cf-sure-levels li { grid-template-columns: 4rem minmax(0, 1fr) 4.6rem; gap: var(--space-2); } }

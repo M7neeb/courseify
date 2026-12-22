@@ -827,7 +827,7 @@ export type ArcadeGame = 'minesweeper' | 'sudoku' | '2048' | 'memory' | 'wordsea
 export const TEST_IDS = ['iq', 'short', 'figures', 'spatial', 'memory'] as const;
 export type TestId = (typeof TEST_IDS)[number];
 /** Tests with pages of their own, not scored like the ones above. */
-export const OTHER_TESTS = ['speed', 'reaction', 'typing', 'personality', 'interests'] as const;
+export const OTHER_TESTS = ['speed', 'reaction', 'typing', 'sure', 'personality', 'interests'] as const;
 export type OtherTest = (typeof OTHER_TESTS)[number];
 export type TestView = 'run' | 'result' | 'about';
 
