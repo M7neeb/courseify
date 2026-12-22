@@ -139,6 +139,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   position: absolute; left: 0; top: calc(100% + 10px); z-index: 50;
   width: min(720px, 92vw); padding: 24px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); color: var(--ink);
+  max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain;
 }
 .cf-explore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 28px; }
 .cf-explore-grid h2 { margin: 0 0 8px; font-size: 1.02rem; }
@@ -185,6 +186,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-user-menu {
   position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; min-width: 220px; padding: 8px 0;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+  /* Ends above the tab bar on phones, and scrolls. */
+  max-height: calc(100dvh - 164px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
 }
 .cf-user-menu a { display: block; padding: 8px 16px; color: var(--ink); text-decoration: none; }
 .cf-user-menu a:hover { background: var(--accent-soft); color: var(--accent); }

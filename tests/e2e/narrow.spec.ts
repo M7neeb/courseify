@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 // The smallest phones still in use are 360 px wide (320 with large text). Nothing may hide off
@@ -32,4 +34,31 @@ test('every chess tab is fully on screen on a 360 px phone, in English and Germa
     const nav = page.locator('.cf-chess-tabs');
     expect(await nav.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test('every entry of the profile menu can be reached on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./#/homework');
+  await page.locator('.cf-user summary').click();
+  // A real click fails while the bottom bar covers the entry.
+  await page.locator('.cf-user-menu').getByRole('link', { name: 'Trash' }).click({ timeout: 5000 });
+  await expect(page).toHaveURL(/#\/trash$/);
+});
+
+test('the Explore menu fits a laptop screen and scrolls to its last course', async ({ page }) => {
+  const sample = JSON.parse(await readFile(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)), 'utf8')) as object;
+  const courses = Array.from({ length: 40 }, (_, i) => ({ ...sample, id: `course-${i}`, title: `Course ${i}`, subject: `Subject ${i}` }));
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await page.goto('./#/import');
+  await page.getByLabel('Or paste it here').fill(JSON.stringify({ kind: 'course-app-backup', schemaVersion: 2, courses }));
+  await page.getByRole('button', { name: 'Check' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByRole('main').getByText('Backup restored.')).toBeVisible();
+  await page.locator('.cf-explore summary').click();
+  const panel = page.locator('.cf-explore-panel');
+  await expect.poll(() => panel.evaluate((el) => el.scrollHeight)).toBeGreaterThan(700);
+  await panel.hover({ position: { x: 100, y: 100 } });
+  await page.mouse.wheel(0, 9000);
+  await expect(panel.getByRole('button', { name: 'Create a course' })).toBeInViewport();
 });
