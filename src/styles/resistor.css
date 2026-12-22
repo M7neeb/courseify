@@ -1,0 +1,22 @@
+/* Resistor colour codes, on the drills page */
+.resistor { display: block; width: min(100%, 26rem); height: auto; }
+.resistor-mode { margin-top: var(--space-2); }
+.resistor-mode, .drill-card > .cf-segmented { justify-self: start; }
+.resistor-value { margin: 0; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.resistor-names { margin: 0; color: var(--muted); }
+.resistor-chip { flex: none; display: inline-block; width: 1.15rem; height: 1.15rem; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 3px; }
+.resistor-slots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-1); max-width: 34rem; }
+.resistor-slots button, .resistor-palette button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: var(--radius-ctl); cursor: pointer; }
+.resistor-slots button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: var(--space-2) 0; font-size: 0.82rem; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
+.resistor-slots .small { color: var(--muted); font-size: 0.7rem; }
+.resistor-slots button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.resistor-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--space-1); max-width: 34rem; }
+.resistor-palette button { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-2); font-size: 0.92rem; text-align: left; }
+.resistor-palette button:hover:not(:disabled), .resistor-slots button:hover { background: var(--accent-soft); }
+.resistor-palette button:disabled { opacity: 0.35; cursor: default; }
+.resistor-slots button:focus-visible, .resistor-palette button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.resistor-table > summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
+.resistor-table table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.resistor-table th, .resistor-table td { padding: 0.35rem 0.9rem 0.35rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
+.resistor-table thead th { color: var(--muted); font-size: 0.85rem; }
+.resistor-table .resistor-chip { margin-right: 0.5rem; vertical-align: -0.2rem; }

@@ -6,6 +6,7 @@
   import { app } from '../../core/state.svelte.ts';
   import DrillRunner from '../../ui/drills/DrillRunner.svelte';
   import SubnetDrill from '../../ui/drills/SubnetDrill.svelte';
+  import ResistorColors from '../../ui/drills/ResistorColors.svelte';
   import BitTiles from '../../ui/drills/BitTiles.svelte';
   import PacketWalk from '../../ui/lab/PacketWalk.svelte';
   import FakeTerminal from '../../ui/lab/FakeTerminal.svelte';
@@ -21,7 +22,11 @@
   onMount(() => void loadDrillStats());
 
   /** Hand-built drills (several boxes, tiles, a terminal): not in the one-answer list of DRILLS. */
-  const CUSTOM = ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'];
+  const HAND_MADE: Partial<Record<DrillGroup, string[]>> = {
+    it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
+    electric: ['resistor']
+  };
+  const CUSTOM = Object.values(HAND_MADE).flat();
   const groups: { group: DrillGroup; key: string }[] = [
     { group: 'it', key: 'drills.group.it' },
     { group: 'electric', key: 'drills.group.electric' },
@@ -95,6 +100,8 @@
       <FakeTerminal lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && drillId === 'capture'}
       <CaptureReader lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
+    {:else if drillStats.loaded && drillId === 'resistor'}
+      <ResistorColors {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && drillId === 'bits'}
       <BitTiles {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && def}
@@ -110,17 +117,15 @@
     {#each groups as g (g.group)}
       <h2 class="drills-group">{t(g.key)}</h2>
       <ul class="drills-list">
-        {#if g.group === 'it'}
-          {#each CUSTOM as cid (cid)}
-            <li>
-              <a class="drills-item" href={`#/drills/${cid}`}>
-                <span class="drills-name">{t(`drill.${cid}.name`)}</span>
-                <span class="drills-desc muted small">{t(`drill.${cid}.desc`)}</span>
-                {#if statFor(cid).solved > 0}<span class="drills-count small">{t('drills.solved', { n: statFor(cid).solved })}</span>{/if}
-              </a>
-            </li>
-          {/each}
-        {/if}
+        {#each HAND_MADE[g.group] ?? [] as cid (cid)}
+          <li>
+            <a class="drills-item" href={`#/drills/${cid}`}>
+              <span class="drills-name">{t(`drill.${cid}.name`)}</span>
+              <span class="drills-desc muted small">{t(`drill.${cid}.desc`)}</span>
+              {#if statFor(cid).solved > 0}<span class="drills-count small">{t('drills.solved', { n: statFor(cid).solved })}</span>{/if}
+            </a>
+          </li>
+        {/each}
         {#each DRILLS.filter((d) => d.group === g.group) as d (d.id)}
           {@const s = statFor(d.id)}
           <li>

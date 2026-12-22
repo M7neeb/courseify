@@ -138,3 +138,38 @@ test('electrical drills: German writes decimal commas and takes them as an answe
   await expect(page.locator('.drill-steps .katex-error')).toHaveCount(0);
   await expect(page.locator('.drill-steps')).toContainText('0,0178');
 });
+
+test('resistor colours: read, pick the bands, and look one up', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/drills/resistor');
+  const task = page.getByTestId('resistor-task');
+  const noSideways = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  const DIGITS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+  const bands = (await task.getAttribute('data-bands'))!.split(' ');
+  const ohms = Number(DIGITS.indexOf(bands[0]!) + '' + DIGITS.indexOf(bands[1]!)) * 10 ** DIGITS.indexOf(bands[2]!);
+
+  const answer = page.getByRole('textbox', { name: 'Your answer' });
+  await answer.fill('lots');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText("That can't be read as a value.", { exact: false })).toBeVisible();
+  await answer.fill(String(ohms));
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('Right!')).toBeVisible();
+  await expect(page.getByText('Run: 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next problem' }).click();
+  await expect(answer).toBeFocused();
+
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  const want = (await task.getAttribute('data-bands'))!.split(' ');
+  for (const color of want) await page.getByRole('group', { name: /^Colours for/ }).getByRole('button', { name: color, exact: true }).click();
+  expect(await noSideways()).toBe(true);
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('Right!')).toBeVisible();
+  await expect(page.getByText('Run: 1', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Look up' }).click();
+  await expect(page.getByTestId('resistor-value')).toHaveText('4.7 kΩ ± 5 %');
+  await page.getByRole('button', { name: '5 bands' }).click();
+  await expect(page.getByTestId('resistor-value')).toHaveText('47 kΩ ± 1 %');
+  expect(await noSideways()).toBe(true);
+});

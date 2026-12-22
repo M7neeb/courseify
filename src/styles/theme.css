@@ -1123,7 +1123,7 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .drill-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }
 .drill-tag { font-size: 0.78rem; font-weight: 800; color: var(--accent); }
 .drill-title { margin: 0; font-size: 1.05rem; }
-.drill-card { display: grid; gap: 0.6rem; }
+.drill-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .drills-page .drill-card { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
 .drill-count { margin: 0; }
 .drill-prompt { display: grid; gap: 0.35rem; font-size: 1.05rem; }
