@@ -251,6 +251,8 @@ test('how sure are you: a paused run goes on, the result compares both numbers a
   const answers = page.getByRole('group', { name: 'Answers' }).getByRole('button');
   const sure = page.getByRole('group', { name: 'How sure are you?' });
   await expect(sure.getByRole('button', { name: '100 %' })).toBeDisabled();
+  // The question stays readable while the buttons wait for an answer.
+  await expect(sure).toHaveCSS('opacity', '1');
   const asked: string[] = [];
   for (let i = 0; i < 10; i++) {
     asked.push(await question.innerText());

@@ -320,8 +320,8 @@
 .cf-sure-how { margin-top: var(--space-6); }
 .cf-sure-how > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .cf-sure-how button { padding-inline: 0; font-variant-numeric: tabular-nums; }
-.cf-sure-how.waiting { opacity: 0.45; }
-.cf-sure-how button:disabled { cursor: default; opacity: 1; }
+.cf-sure-how.waiting button { opacity: 0.45; }
+.cf-sure-how button:disabled { cursor: default; }
 .cf-sure-ends { display: flex; justify-content: space-between; padding-top: var(--space-1); }
 .cf-sure-back { min-height: 2.75rem; margin-top: var(--space-3); }
 @media (max-width: 26rem) { .cf-sure-how > div { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
