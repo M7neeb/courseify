@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.64.0';
+export const VERSION = '1.65.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.65.0',
+    date: '2026-12-22',
+    changes: [
+      'New looks for seven of the eight themes: Notebook, Paper, Ink, Harbour, Blueprint, Chalk and Citrus each have their own typeface, colours and shapes, by day and by night. Board stays as it was.',
+      'Themes: the course menu, the tab bar on phones, the Tests area and the calendar now follow the theme you picked.',
+      'Lessons: leaving right after "Mark done and continue" no longer pulls you into the next lesson.'
+    ]
+  },
   {
     version: '1.64.0',
     date: '2026-12-22',

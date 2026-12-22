@@ -27,6 +27,8 @@
       `--p-line:${p.line}`,
       `--p-accent:${p.accent}`,
       `--p-marker:${p.marker}`,
+      `--p-cta:${p.cta}`,
+      `--p-second:${p.second}`,
       `--p-head:${p.head}`,
       `--p-head-ink:${p.headInk}`,
       `--p-display:${f.display}`,

@@ -249,10 +249,13 @@
     if (!current) return;
     const id = current.id;
     const alreadyDone = completed.has(id);
+    const here = location.hash;
     await updateProgress(courseId, (p) => {
       if (!p.completedLessons.includes(id)) p.completedLessons.push(id);
     });
     if (!alreadyDone) void recordActivity('lesson');
+    // Whoever left while it was being saved is not pulled back into the course.
+    if (location.hash !== here) return;
     if (next) go(next.id);
     else window.scrollTo({ top: 0 });
   }

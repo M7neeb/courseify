@@ -17,8 +17,8 @@ test('picking a theme recolours the app, changes its type and is kept after a re
 
   await page.locator('[data-theme-tile="paper"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-color-theme', 'paper');
-  expect(await page.evaluate(css, '--bg')).toBe('#f3eee3');
-  expect(await page.evaluate(css, '--radius-ctl')).toBe('4px');
+  expect(await page.evaluate(css, '--bg')).toBe('#ffe7d8');
+  expect(await page.evaluate(css, '--radius-ctl')).toBe('2px');
   await page.goto('./#/');
   await expect(page.locator('h1').first()).toHaveCSS('font-family', /Source Serif 4/);
 
@@ -28,11 +28,11 @@ test('picking a theme recolours the app, changes its type and is kept after a re
   await expect(page.locator('[data-theme-tile="paper"]')).toHaveAttribute('aria-pressed', 'true');
 
   await page.locator('[data-theme-tile="harbour"]').click();
-  expect(await page.evaluate(css, '--accent')).toBe('#0d5c6b');
+  expect(await page.evaluate(css, '--accent')).toBe('#07596a');
   await expect(page.locator('h1').first()).toHaveCSS('font-family', /Atkinson Hyperlegible/);
-  // The phone's status bar follows the header, which in Harbour is a sea-green band.
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0d4f5c');
-  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(13, 79, 92)');
+  // The phone's status bar follows the header, which in Harbour is a petrol band.
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#063a47');
+  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(6, 58, 71)');
 });
 
 test('the themes differ in shape, not only in colour', async ({ page }) => {
@@ -43,18 +43,21 @@ test('the themes differ in shape, not only in colour', async ({ page }) => {
     await page.locator(`[data-theme-tile="${theme}"]`).click();
     await page.goto('./#/stats');
   };
-  // Ink: a black top bar, square corners and heavy outlines.
+  // Ink: a heavy black rule under the bar, square corners, no boxes.
   await pick('ink');
-  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(20, 20, 20)');
-  await expect(page.locator('.cf-card').first()).toHaveCSS('border-top-width', '2px');
+  await expect(page.locator('.cf-header')).toHaveCSS('border-bottom', '4px solid rgb(10, 10, 10)');
+  await expect(page.locator('.cf-card').first()).toHaveCSS('border-left-width', '0px');
   await expect(page.locator('.cf-card').first()).toHaveCSS('border-top-left-radius', '0px');
+  await expect(page.locator('h1').first()).toHaveCSS('font-family', /Archivo/);
   // Paper: the bar is the page, with a double rule under it; no highlighter on titles.
   await pick('paper');
   await expect(page.locator('.cf-header')).toHaveCSS('border-bottom-style', 'double');
   await expect(page.locator('h1').first()).toHaveCSS('text-decoration-line', 'none');
-  // Harbour: no outlines, a soft shadow and round buttons.
-  await pick('harbour');
-  await expect(page.locator('.cf-card').first()).toHaveCSS('box-shadow', /10px 28px/);
+  // Citrus: a tangerine bar with dark letters, round buttons.
+  await pick('citrus');
+  await expect(page.locator('.cf-header')).toHaveCSS('background-color', 'rgb(255, 143, 51)');
+  await expect(page.locator('.cf-header .cf-brand')).toHaveCSS('color', 'rgb(42, 18, 0)');
+  await expect(page.locator('.cf-card').first()).toHaveCSS('border-top-left-radius', '22px');
   // Notebook keeps its highlighter.
   await pick('default');
   await expect(page.locator('h1').first()).toHaveCSS('text-decoration-line', 'underline');
@@ -83,9 +86,9 @@ test('the light or dark setting gives each theme its dark palette', async ({ pag
   await page.goto('./#/settings');
   await page.locator('[data-theme-tile="ink"]').click();
   await page.getByLabel('Light or dark').selectOption('light');
-  expect(await page.evaluate(css, '--bg')).toBe('#f8f8f6');
+  expect(await page.evaluate(css, '--bg')).toBe('#ffffff');
   await page.getByLabel('Light or dark').selectOption('dark');
-  expect(await page.evaluate(css, '--bg')).toBe('#0e0e0e');
+  expect(await page.evaluate(css, '--bg')).toBe('#000000');
   // The tiles preview the dark palettes too.
-  await expect(page.locator('[data-theme-tile="ink"] .cf-theme-sample')).toHaveCSS('background-color', 'rgb(14, 14, 14)');
+  await expect(page.locator('[data-theme-tile="ink"] .cf-theme-sample')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });

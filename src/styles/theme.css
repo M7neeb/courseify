@@ -23,6 +23,9 @@
   --panel-shadow: none;
   --shadow-float: 0 12px 32px rgb(29 36 51 / 0.16), 0 2px 6px rgb(29 36 51 / 0.08);
   --marker: #ffe36e;
+  --cta: var(--accent);
+  --cta-ink: var(--accent-ink);
+  --second: var(--accent);
   --cf-band: var(--surface);
   --cf-blue-soft: var(--accent-soft);
   --cf-container: 1140px;
@@ -67,8 +70,8 @@ input, textarea { caret-color: var(--accent); }
   transition: background 120ms ease, border-color 120ms ease; box-shadow: none; transform: none;
 }
 .btn:hover:not(:disabled), .cf-btn-secondary:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); transform: none; box-shadow: none; }
-.btn.primary, .cf-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
-.btn.primary:hover:not(:disabled), .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 86%, #000); border-color: transparent; filter: none; }
+.btn.primary, .cf-btn-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); box-shadow: none; }
+.btn.primary:hover:not(:disabled), .cf-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--cta) 88%, #000); border-color: transparent; filter: none; }
 .btn.danger { color: var(--bad); }
 .cf-btn-small { min-height: 32px; padding: 0 12px; font-size: 0.88rem; }
 .btn:disabled, .cf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -497,7 +500,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px;
   border: 1.5px solid currentColor; border-radius: var(--radius-ctl); color: var(--ink);
 }
-.cf-outline-icon.done { border-color: var(--good); background: var(--good); color: #fff; }
+.cf-outline-icon.done { border-color: var(--good); background: var(--good); color: var(--surface); }
 .cf-outline-label { min-width: 0; }
 .cf-outline-sub { margin: 12px 8px 4px; font-size: 0.85rem; color: var(--muted); }
 .cf-outline-more { margin-top: 12px; border-top: 1px solid var(--line); }
@@ -576,7 +579,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 /* the bottom bar under a question set */
 .quiz-bar {
   margin: 16px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--surface); border-top: 1px solid var(--line); backdrop-filter: none;
+  background: var(--bg); border-top: 1px solid var(--line); backdrop-filter: none;
 }
 .quiz-dot { width: 10px; height: 10px; }
 .quiz-dot.done { background: var(--good); }
@@ -963,7 +966,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-reflect-checks { margin: 0.5rem 0; padding-left: 1.2rem; color: var(--muted); }
 .cf-jargon { margin: 0.4rem 0; padding: 0.4rem 0.7rem; border-radius: var(--radius-ctl); background: var(--accent-soft); }
 .cf-pre { white-space: pre-wrap; margin: 0.4rem 0; }
-.in-a-row { margin-left: 0.6rem; padding: 0 0.5rem; border-radius: var(--radius-ctl); background: #594094; color: #fff; font-weight: 700; font-size: 0.8rem; }
+.in-a-row { margin-left: 0.6rem; padding: 0 0.5rem; border-radius: var(--radius-ctl); background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.8rem; }
 .recall-first { display: grid; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
 .recall-first textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); }
 .recall-first .btn { justify-self: start; }
@@ -1269,7 +1272,7 @@ p.code-error { color: var(--bad); font-weight: 700; }
   flex: 1 1 0; min-width: 0; display: grid; gap: 0.15rem; justify-items: center; padding: 0.6rem 0.1rem; cursor: pointer;
   border: 2px solid var(--line); border-radius: var(--radius-ctl); background: var(--bg); color: var(--ink);
 }
-.bit-tile.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.bit-tile.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .bit-value { font: 700 1rem/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
 .bit-digit { font: 600 0.85rem/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; opacity: 0.8; }
 .bit-sum { display: flex; gap: 0.8rem; align-items: baseline; margin: 0; }

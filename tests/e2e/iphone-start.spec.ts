@@ -28,6 +28,6 @@ test('a light header gets a dark strip behind the clock, a dark one does not', a
   await page.getByLabel('Light or dark').selectOption('light');
   await page.locator('[data-theme-tile="default"]').click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null)).toBe('dark');
-  await page.locator('[data-theme-tile="ink"]').click();
+  await page.locator('[data-theme-tile="blueprint"]').click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.statusStrip ?? null)).toBeNull();
 });

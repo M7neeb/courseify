@@ -17,7 +17,10 @@ const TOKENS: (keyof Palette)[] = [
   'markInk',
   'marker',
   'head',
-  'headInk'
+  'headInk',
+  'cta',
+  'ctaInk',
+  'second'
 ];
 
 test('the eight themes are present', () => {
@@ -90,7 +93,10 @@ const TEXT_PAIRS: [keyof Palette, keyof Palette, number, string][] = [
   ['bad', 'bg', 4.5, 'wrong answers on the page'],
   ['markInk', 'mark', 4.5, 'highlighted key points'],
   ['ink', 'marker', 4.5, 'selected text'],
-  ['headInk', 'head', 7, 'top bar text']
+  ['headInk', 'head', 7, 'top bar text'],
+  ['ctaInk', 'cta', 4.5, 'main button text'],
+  ['second', 'bg', 4.5, 'coloured headings on the page'],
+  ['second', 'surface', 4.5, 'coloured headings on cards']
 ];
 
 test('text, links and feedback are readable in every theme (WCAG AA)', () => {
@@ -116,18 +122,9 @@ test('the contrast helper agrees with the WCAG formula', () => {
   }
 });
 
-test('a dark top bar is recognised as a band, a page-coloured one is not', () => {
-  const band = (name: (typeof COLOR_THEMES)[number], mode: 'light' | 'dark') => isHeadBand(PALETTES[name][mode]);
-  assert.equal(band('board', 'light'), true);
-  assert.equal(band('board', 'dark'), true);
-  assert.equal(band('ink', 'light'), true);
-  assert.equal(band('harbour', 'light'), true);
-  assert.equal(band('harbour', 'dark'), false);
-  assert.equal(band('blueprint', 'light'), true);
-  assert.equal(band('default', 'light'), false);
-  assert.equal(band('default', 'dark'), false);
-  assert.equal(band('paper', 'dark'), false);
-  assert.equal(band('citrus', 'light'), false);
+test('a top bar in its own colour is recognised as a band, a page-coloured one is not', () => {
+  const bands = COLOR_THEMES.flatMap((name) => (['light', 'dark'] as const).filter((mode) => isHeadBand(PALETTES[name][mode])).map((mode) => `${name} ${mode}`));
+  assert.deepEqual(bands, ['board light', 'board dark', 'harbour light', 'harbour dark', 'blueprint light', 'blueprint dark', 'chalk light', 'chalk dark', 'citrus light', 'citrus dark']);
 });
 
 test('the generated CSS covers every theme in light, dark and system', () => {

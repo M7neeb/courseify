@@ -40,6 +40,11 @@ export interface Palette {
   /** The top bar, and the text on it. */
   head: string;
   headInk: string;
+  /** The main button, where it is not the accent. */
+  cta: string;
+  ctaInk: string;
+  /** The theme's other colour, for headings and ornament. */
+  second: string;
 }
 
 /** Type and shape: what makes a theme feel different, not only look a different colour. */
@@ -60,116 +65,136 @@ export interface Feel {
   headWeight: number;
 }
 
-/** Semantic colours are shared by every theme so feedback stays instantly readable. */
-const SEMANTIC_LIGHT = { good: '#1f7a45', bad: '#b3372f', mark: '#ffe08a', markInk: '#3b2e00' } as const;
-const SEMANTIC_DARK = { good: '#58c489', bad: '#f08a82', mark: '#6b560f', markInk: '#ffeaa8' } as const;
-
 const SANS = "'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif";
 const SERIF = "'Source Serif 4', Charter, 'Iowan Old Style', Georgia, serif";
+const HANKEN = `'Hanken Grotesk', ${SANS}`;
+const ARCHIVO = `'Archivo', ${SANS}`;
+const BARLOW = `'Barlow', ${SANS}`;
+const BARLOW_NARROW = `'Barlow Semi Condensed', 'Barlow', ${SANS}`;
+const LEXEND = `'Lexend', ${SANS}`;
+const GABARITO = `'Gabarito', ${SANS}`;
 const ATKINSON = "'Atkinson Hyperlegible', 'Source Sans 3', system-ui, -apple-system, Arial, sans-serif";
 
 export const PALETTES: Record<ColorTheme, { light: Palette; dark: Palette }> = {
-  // Notebook: white paper, graphite text, ballpoint blue and a yellow highlighter. The Courseify look.
+  // Notebook: an exercise book. White pages with blue rules, a red margin, ballpoint blue and a yellow
+  // highlighter.
   default: {
     light: {
-      bg: '#f7f8fa', surface: '#ffffff', ink: '#1d2433', muted: '#586174', line: '#dde2ea',
-      head: '#ffffff', headInk: '#1d2433', accent: '#2346b5', accentInk: '#ffffff', accentSoft: '#e9eefc', marker: '#ffe36e', ...SEMANTIC_LIGHT
+      bg: '#ffffff', surface: '#ffffff', ink: '#14203d', muted: '#55607a', line: '#cfdaf0', head: '#ffffff',
+      headInk: '#14203d', accent: '#1d3fb8', accentInk: '#ffffff', accentSoft: '#e6edff', marker: '#ffe36e', second: '#d2293f',
+      cta: '#1d3fb8', ctaInk: '#ffffff', good: '#1b6f3e', bad: '#b02a24', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#11141b', surface: '#191e28', ink: '#e6e9f0', muted: '#9ba4b6', line: '#2b3242',
-      head: '#191e28', headInk: '#e6e9f0', accent: '#8fa8ff', accentInk: '#0b1638', accentSoft: '#1f2a4b', marker: '#7a6612', ...SEMANTIC_DARK
+      bg: '#101a33', surface: '#17233f', ink: '#edf1fb', muted: '#a6b3cf', line: '#2d3d64', head: '#101a33',
+      headInk: '#edf1fb', accent: '#8bbcff', accentInk: '#071a3d', accentSoft: '#243860', marker: '#7a6612', second: '#ff7d8a',
+      cta: '#8bbcff', ctaInk: '#071a3d', good: '#6bd49a', bad: '#ff9b92', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
   // Board: the Games area everywhere. Charcoal and felt-green at night, the light squares by day.
   board: {
     light: {
       bg: '#efeee6', surface: '#ffffff', ink: '#262421', muted: '#5f5b54', line: '#dad7cb',
-      head: '#262421', headInk: '#ffffff', accent: '#45752a', accentInk: '#ffffff', accentSoft: '#e4eed8', marker: '#d9e8b8', ...SEMANTIC_LIGHT
+      head: '#262421', headInk: '#ffffff', accent: '#45752a', accentInk: '#ffffff', accentSoft: '#e4eed8', marker: '#d9e8b8', cta: '#45752a', ctaInk: '#ffffff', second: '#45752a', good: '#1f7a45', bad: '#b3372f', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
       bg: '#302e2b', surface: '#262522', ink: '#ffffff', muted: '#bab9b8', line: '#45423e',
-      head: '#1f1e1b', headInk: '#ffffff', accent: '#81b64c', accentInk: '#152209', accentSoft: '#33402a', marker: '#4b5f2f',
+      head: '#1f1e1b', headInk: '#ffffff', accent: '#81b64c', accentInk: '#152209', accentSoft: '#33402a', marker: '#4b5f2f', cta: '#81b64c', ctaInk: '#152209', second: '#81b64c',
       good: '#81b64c', bad: '#f07a72', mark: '#5c4b14', markInk: '#ffeaa8'
     }
   },
-  // Paper: a printed book. Warm pages, serif headings and reading text, oxblood for actions.
+  // Paper: a newspaper on salmon newsprint. Serif headlines, black rules, petrol links and claret.
   paper: {
     light: {
-      bg: '#f3eee3', surface: '#fbf8f1', ink: '#29231e', muted: '#695f54', line: '#e0d6c4',
-      head: '#f3eee3', headInk: '#29231e', accent: '#8b2e24', accentInk: '#ffffff', accentSoft: '#f2e1d9', marker: '#efd795', ...SEMANTIC_LIGHT
+      bg: '#ffe7d8', surface: '#fff4ec', ink: '#221713', muted: '#6a5147', line: '#e3bfa9', head: '#ffe7d8',
+      headInk: '#221713', accent: '#0a5763', accentInk: '#ffffff', accentSoft: '#f9d7c3', marker: '#ffc98a', second: '#96183a',
+      cta: '#221713', ctaInk: '#fff4ec', good: '#17653a', bad: '#a5231d', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#1b1814', surface: '#24201b', ink: '#ece4d6', muted: '#ab9f8d', line: '#3a342c',
-      head: '#1b1814', headInk: '#ece4d6', accent: '#e3967f', accentInk: '#2a120c', accentSoft: '#3d2620', marker: '#6d5521', ...SEMANTIC_DARK
+      bg: '#241a16', surface: '#2f231e', ink: '#ffeadd', muted: '#c9ab9b', line: '#4d3a31', head: '#241a16',
+      headInk: '#ffeadd', accent: '#85d3d3', accentInk: '#06292b', accentSoft: '#3f3029', marker: '#704a1c', second: '#ff9db0',
+      cta: '#ffeadd', ctaInk: '#241a16', good: '#6bd49a', bad: '#ff9b92', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
-  // Ink: black on white with nothing else but the highlighter. Quiet, for long sessions.
+  // Ink: a Swiss poster. Black on white, one red, no boxes, very large headings.
   ink: {
     light: {
-      bg: '#f8f8f6', surface: '#ffffff', ink: '#141414', muted: '#5a5a57', line: '#d8d8d4',
-      head: '#141414', headInk: '#ffffff', accent: '#141414', accentInk: '#ffffff', accentSoft: '#ebebe8', marker: '#ffe36e', ...SEMANTIC_LIGHT
+      bg: '#ffffff', surface: '#ffffff', ink: '#0a0a0a', muted: '#595959', line: '#d4d4d4', head: '#ffffff',
+      headInk: '#0a0a0a', accent: '#cf1f0a', accentInk: '#ffffff', accentSoft: '#f3f3f3', marker: '#ffd0c8', second: '#cf1f0a',
+      cta: '#0a0a0a', ctaInk: '#ffffff', good: '#1b6f3e', bad: '#b02a24', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#0e0e0e', surface: '#181818', ink: '#f1f1ee', muted: '#a5a5a1', line: '#303030',
-      head: '#000000', headInk: '#f1f1ee', accent: '#f1f1ee', accentInk: '#141414', accentSoft: '#2a2a2a', marker: '#6b5a14', ...SEMANTIC_DARK
+      bg: '#000000', surface: '#0c0c0c', ink: '#ffffff', muted: '#a8a8a8', line: '#363636', head: '#000000',
+      headInk: '#ffffff', accent: '#ff705a', accentInk: '#240600', accentSoft: '#1f1f1f', marker: '#6e1c10', second: '#ff705a',
+      cta: '#ffffff', ctaInk: '#0a0a0a', good: '#6bd49a', bad: '#ff9b92', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
-  // Harbour: sea-green and brass, round shapes and a very legible typeface.
+  // Harbour: signs on a quay. A petrol bar and rail, buoy yellow for the button that matters, and a
+  // typeface made for reading at a distance.
   harbour: {
     light: {
-      bg: '#eaf0f1', surface: '#ffffff', ink: '#112a33', muted: '#4b626b', line: '#d0dde0',
-      head: '#0d4f5c', headInk: '#ffffff', accent: '#0d5c6b', accentInk: '#ffffff', accentSoft: '#dcebee', marker: '#f2cd78', ...SEMANTIC_LIGHT
+      bg: '#eaf3f3', surface: '#ffffff', ink: '#08272f', muted: '#456067', line: '#bfd4d7', head: '#063a47',
+      headInk: '#ffffff', accent: '#07596a', accentInk: '#ffffff', accentSoft: '#d3e9ed', marker: '#ffdf82', second: '#07596a',
+      cta: '#ffc93c', ctaInk: '#1f1700', good: '#1b6f3e', bad: '#b02a24', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#0c1a20', surface: '#13252d', ink: '#e4eef0', muted: '#97adb4', line: '#23404a',
-      head: '#13252d', headInk: '#e4eef0', accent: '#e5b55c', accentInk: '#221804', accentSoft: '#3a321f', marker: '#6e5420', ...SEMANTIC_DARK
+      bg: '#06222a', surface: '#0b2f39', ink: '#eaf5f5', muted: '#9dbcc2', line: '#1f4b57', head: '#04181e',
+      headInk: '#eaf5f5', accent: '#ffd054', accentInk: '#221a00', accentSoft: '#16434e', marker: '#6b5410', second: '#7fd8e6',
+      cta: '#ffd054', ctaInk: '#221a00', good: '#6bd49a', bad: '#ff9b92', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
-  // Blueprint: a technical drawing. Navy band, squared-paper page, a red drafting pencil for actions.
-  // At night the page itself turns blueprint blue.
+  // Blueprint: a drawing in one ink. Every line and letter is the same blue on white; at night the
+  // sheet itself is blue and the lines are white.
   blueprint: {
     light: {
-      bg: '#edf2f7', surface: '#ffffff', ink: '#0f2240', muted: '#4a5a72', line: '#d3dce8',
-      head: '#133a69', headInk: '#ffffff', accent: '#b8361b', accentInk: '#ffffff', accentSoft: '#f8e4de', marker: '#ffd27a', ...SEMANTIC_LIGHT
+      bg: '#f3f7ff', surface: '#ffffff', ink: '#0b2a78', muted: '#4059a0', line: '#a9c0ee', head: '#0b2a78',
+      headInk: '#ffffff', accent: '#0b3fc0', accentInk: '#ffffff', accentSoft: '#dde8ff', marker: '#bcd2ff', second: '#0b3fc0',
+      cta: '#0b3fc0', ctaInk: '#ffffff', good: '#1b6f3e', bad: '#b02a24', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#0b2340', surface: '#102d52', ink: '#eaf2fb', muted: '#a3b8d2', line: '#24466f',
-      head: '#081a31', headInk: '#eaf2fb', accent: '#ffb08a', accentInk: '#2b0f04', accentSoft: '#21426b', marker: '#7a4a2a', ...SEMANTIC_DARK
+      bg: '#0d3a8a', surface: '#12449b', ink: '#ffffff', muted: '#c3d6fb', line: '#4b79cf', head: '#0a2d6e',
+      headInk: '#ffffff', accent: '#d6e4ff', accentInk: '#0a2a66', accentSoft: '#2458b4', marker: '#2a5cb8', second: '#ffffff',
+      cta: '#ffffff', ctaInk: '#0a2a66', good: '#93f2bd', bad: '#ffc2ba', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
-  // Chalk: a green chalkboard at night with yellow chalk, a whiteboard and green marker by day.
+  // Chalk: the school blackboard. Green slate with white, yellow and pink chalk; by day a mint page
+  // under a slate bar.
   chalk: {
     light: {
-      bg: '#f3f5f1', surface: '#ffffff', ink: '#1b2420', muted: '#55605a', line: '#d9ddd6',
-      head: '#ffffff', headInk: '#1b2420', accent: '#17674a', accentInk: '#ffffff', accentSoft: '#e1efe8', marker: '#ffe36e', ...SEMANTIC_LIGHT
+      bg: '#def0e4', surface: '#f7fcf8', ink: '#10291f', muted: '#456056', line: '#aed0bb', head: '#14392c',
+      headInk: '#f7f5e6', accent: '#0d5a3f', accentInk: '#ffffff', accentSoft: '#c5e5d1', marker: '#ffe66d', second: '#a01f56',
+      cta: '#0d5a3f', ctaInk: '#ffffff', good: '#17653a', bad: '#a5231d', mark: '#ffe08a', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#1e2a26', surface: '#25332e', ink: '#f0efe6', muted: '#aab6af', line: '#3a4a44',
-      head: '#18221f', headInk: '#f0efe6', accent: '#f3d36b', accentInk: '#241d02', accentSoft: '#3b3d2a', marker: '#6a5c1d', ...SEMANTIC_DARK
+      bg: '#17392c', surface: '#1e4536', ink: '#f7f5e6', muted: '#b5cbbd', line: '#3a6552', head: '#0f271e',
+      headInk: '#f7f5e6', accent: '#ffe27a', accentInk: '#2a2200', accentSoft: '#2d5843', marker: '#6b5f22', second: '#ffb3cb',
+      cta: '#ffe27a', ctaInk: '#2a2200', good: '#8fe6b4', bad: '#ffb0a6', mark: '#6b560f', markInk: '#ffeaa8'
     }
   },
-  // Citrus: warm and friendly. Cream page, orange for actions, round corners and heavy headings.
+  // Citrus: a fruit market. Lemon pages, a tangerine bar and button, leaf green for links, round and
+  // loud headings.
   citrus: {
     light: {
-      bg: '#fff8ef', surface: '#ffffff', ink: '#2b1d12', muted: '#6b5848', line: '#f0dfcb',
-      head: '#ffffff', headInk: '#2b1d12', accent: '#b04306', accentInk: '#ffffff', accentSoft: '#fdebd8', marker: '#ffd166', ...SEMANTIC_LIGHT
+      bg: '#ffedaa', surface: '#fffbe9', ink: '#2a1c05', muted: '#675012', line: '#e0c052', head: '#ff8f33',
+      headInk: '#2a1200', accent: '#0f5735', accentInk: '#ffffff', accentSoft: '#fbe187', marker: '#ffb84d', second: '#a83400',
+      cta: '#ff8f33', ctaInk: '#2a1200', good: '#17653a', bad: '#a5231d', mark: '#ffc65c', markInk: '#3b2e00'
     },
     dark: {
-      bg: '#1c1510', surface: '#261d16', ink: '#f6ece2', muted: '#bca896', line: '#3d3026',
-      head: '#261d16', headInk: '#f6ece2', accent: '#ff9f5a', accentInk: '#2a1203', accentSoft: '#43291a', marker: '#6b4a12', ...SEMANTIC_DARK
+      bg: '#2b1503', surface: '#3a2009', ink: '#fff2cf', muted: '#dcb98b', line: '#63401b', head: '#1c0d00',
+      headInk: '#fff2cf', accent: '#ffd447', accentInk: '#2b1a00', accentSoft: '#573514', marker: '#75480f', second: '#ff9a5c',
+      cta: '#ff9a3d', ctaInk: '#2a1200', good: '#6bd49a', bad: '#ff9b92', mark: '#6b560f', markInk: '#ffeaa8'
     }
   }
 };
 
 export const FEELS: Record<ColorTheme, Feel> = {
-  default: { sans: SANS, display: SANS, serif: SANS, radiusXs: '6px', radiusCtl: '8px', radiusSm: '6px', radiusMd: '10px', radiusLg: '14px', headWeight: 700 },
+  default: { sans: HANKEN, display: HANKEN, serif: HANKEN, radiusXs: '3px', radiusCtl: '4px', radiusSm: '3px', radiusMd: '4px', radiusLg: '4px', headWeight: 700 },
   board: { sans: SANS, display: SANS, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '10px', headWeight: 800 },
-  paper: { sans: SANS, display: SERIF, serif: SERIF, radiusXs: '3px', radiusCtl: '4px', radiusSm: '4px', radiusMd: '6px', radiusLg: '8px', headWeight: 600 },
-  ink: { sans: SANS, display: SANS, serif: SANS, radiusXs: '0px', radiusCtl: '0px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 800 },
-  harbour: { sans: ATKINSON, display: ATKINSON, serif: ATKINSON, radiusXs: '8px', radiusCtl: '12px', radiusSm: '10px', radiusMd: '16px', radiusLg: '22px', headWeight: 700 },
-  blueprint: { sans: SANS, display: SANS, serif: SANS, radiusXs: '2px', radiusCtl: '3px', radiusSm: '2px', radiusMd: '4px', radiusLg: '6px', headWeight: 700 },
-  chalk: { sans: SANS, display: SERIF, serif: SANS, radiusXs: '4px', radiusCtl: '6px', radiusSm: '6px', radiusMd: '8px', radiusLg: '12px', headWeight: 600 },
-  citrus: { sans: SANS, display: SANS, serif: SANS, radiusXs: '8px', radiusCtl: '12px', radiusSm: '12px', radiusMd: '18px', radiusLg: '24px', headWeight: 800 }
+  paper: { sans: SANS, display: SERIF, serif: SERIF, radiusXs: '0px', radiusCtl: '2px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 700 },
+  ink: { sans: ARCHIVO, display: ARCHIVO, serif: ARCHIVO, radiusXs: '0px', radiusCtl: '0px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 800 },
+  harbour: { sans: ATKINSON, display: ATKINSON, serif: ATKINSON, radiusXs: '4px', radiusCtl: '6px', radiusSm: '4px', radiusMd: '8px', radiusLg: '8px', headWeight: 700 },
+  blueprint: { sans: BARLOW, display: BARLOW_NARROW, serif: BARLOW, radiusXs: '0px', radiusCtl: '1px', radiusSm: '0px', radiusMd: '0px', radiusLg: '0px', headWeight: 600 },
+  chalk: { sans: LEXEND, display: LEXEND, serif: LEXEND, radiusXs: '6px', radiusCtl: '8px', radiusSm: '6px', radiusMd: '10px', radiusLg: '12px', headWeight: 600 },
+  citrus: { sans: SANS, display: GABARITO, serif: SANS, radiusXs: '8px', radiusCtl: '14px', radiusSm: '10px', radiusMd: '18px', radiusLg: '22px', headWeight: 800 }
 };
 
 /** Themes that were renamed or folded into another one. */
@@ -208,13 +233,13 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /**
- * Whether the top bar is a dark band of its own (Board, Ink, Harbour by day) rather than part of
- * the page. Everything on a band turns light, so a new theme gets a readable header without a
- * stylesheet rule naming it.
+ * Whether the top bar is a band in its own colour rather than part of the page. Everything on a band
+ * takes the bar's text colour, so a new theme gets a readable header without a stylesheet rule
+ * naming it.
  */
 export function isHeadBand(p: Palette): boolean {
-  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-  return hexLuminance(p.head) < 0.2 && hexLuminance(p.headInk) > 0.5 && !same(p.head, p.bg) && !same(p.head, p.surface);
+  const head = p.head.toLowerCase();
+  return head !== p.bg.toLowerCase() && head !== p.surface.toLowerCase();
 }
 
 function declarations(p: Palette): string {
@@ -234,6 +259,9 @@ function declarations(p: Palette): string {
     `--marker:${p.marker}`,
     `--head:${p.head}`,
     `--head-ink:${p.headInk}`,
+    `--cta:${p.cta}`,
+    `--cta-ink:${p.ctaInk}`,
+    `--second:${p.second}`,
     `--focus:${p.accent}`
   ].join(';');
 }
@@ -311,7 +339,7 @@ const ramp = (mastered: string, proficient: string, familiar: string, attempted:
 
 /**
  * Each theme fills its squares in its own ink: ballpoint blue in Notebook, felt green on the Board,
- * oxblood in Paper, black in Ink, and sea-green in Harbour. From empty to Proficient a square gets
+ * claret in Paper, red and then black in Ink, petrol in Harbour. From empty to Proficient a square gets
  * darker (in dark mode, brighter); Mastered is the darkest step everywhere except Harbour, where it
  * turns brass, and it always carries the crown.
  */
@@ -322,28 +350,28 @@ export const MASTERY_RAMPS: Record<ColorTheme, { light: MasteryRamp; dark: Maste
     dark: ramp('#b8e48c', '#81b64c', '#4f6e31', '#8b8883', '#4a4743', '#3a3835', '#bab9b8', '#1f1e1b')
   },
   paper: {
-    light: ramp('#5e1a13', '#9c4133', '#d39a86', '#a39684', '#d6cbb8', '#ece4d4', '#695f54', '#ffffff'),
-    dark: ramp('#f6cdbd', '#e3967f', '#8d5444', '#8c8170', '#4a4238', '#2e2923', '#ab9f8d', '#1b1814')
+    light: ramp('#5c0f24', '#96183a', '#d98f8f', '#a5897b', '#dcc0b0', '#f4dccd', '#6a5147', '#ffffff'),
+    dark: ramp('#ffd3dc', '#ff9db0', '#94505f', '#a08679', '#57433a', '#3c2d27', '#c9ab9b', '#241a16')
   },
   ink: {
-    light: ramp('#000000', '#454545', '#85857f', '#aaaaa6', '#d0d0cc', '#ececea', '#5a5a57', '#ffffff'),
-    dark: ramp('#ffffff', '#bdbdb9', '#6d6d69', '#7a7a76', '#3a3a3a', '#232323', '#a5a5a1', '#0e0e0e')
+    light: ramp('#000000', '#cf1f0a', '#f2a194', '#9a9a9a', '#d0d0d0', '#efefef', '#595959', '#ffffff'),
+    dark: ramp('#ffffff', '#ff705a', '#8a3a2e', '#7d7d7d', '#3a3a3a', '#1f1f1f', '#a8a8a8', '#0a0a0a')
   },
   harbour: {
-    light: ramp('#a8761a', '#0d5c6b', '#6ea4af', '#8aa0a7', '#c4d3d6', '#e2ecee', '#4b626b', '#ffffff'),
-    dark: ramp('#e5b55c', '#4fb3c4', '#2f6a76', '#7b939a', '#2c4650', '#1a3039', '#97adb4', '#0c1a20')
+    light: ramp('#8a5a00', '#07596a', '#6ba5b0', '#829aa1', '#c0d1d5', '#dfebed', '#456067', '#ffffff'),
+    dark: ramp('#ffd054', '#4fb8ca', '#2f6c79', '#7b979e', '#284e59', '#133b46', '#9dbcc2', '#04181e')
   },
   blueprint: {
-    light: ramp('#7a1d0c', '#c2411f', '#eba08a', '#93a1b5', '#c7d1de', '#e6edf5', '#4a5a72', '#ffffff'),
-    dark: ramp('#ffd2bd', '#ff9a72', '#9c4a33', '#7d8fa8', '#2c4a70', '#163660', '#a3b8d2', '#0b2340')
+    light: ramp('#081f5c', '#0b3fc0', '#86a5ee', '#8a9cc6', '#c5d3f2', '#e6eeff', '#4059a0', '#ffffff'),
+    dark: ramp('#ffffff', '#b5cdff', '#5f8ce0', '#8fabdf', '#2f5db5', '#1a4ea8', '#c3d6fb', '#0a2d6e')
   },
   chalk: {
-    light: ramp('#0b3d2b', '#1f7a56', '#8cc4ab', '#959e98', '#cdd3cd', '#e9ece6', '#55605a', '#ffffff'),
-    dark: ramp('#fff1b8', '#f3d36b', '#8c7a35', '#87938c', '#3d4c46', '#2c3b35', '#aab6af', '#1e2a26')
+    light: ramp('#083826', '#14784f', '#7fc29f', '#8fa398', '#bcd6c6', '#dcebe1', '#456056', '#ffffff'),
+    dark: ramp('#fff3b8', '#ffe27a', '#988a45', '#8fa99b', '#38614f', '#2a5342', '#b5cbbd', '#0f271e')
   },
   citrus: {
-    light: ramp('#7a2e02', '#d4600f', '#f4b47e', '#a8968a', '#e5d6c6', '#fbefe2', '#6b5848', '#ffffff'),
-    dark: ramp('#ffd9b8', '#ff9f5a', '#94532a', '#8f7d6e', '#4a3a2e', '#33271e', '#bca896', '#1c1510')
+    light: ramp('#0a3d25', '#1c7a4c', '#e59a35', '#a8925a', '#ecd48a', '#fbeeb8', '#675012', '#ffffff'),
+    dark: ramp('#ffe891', '#ffb52e', '#a1601c', '#a58863', '#5a3a19', '#4a2b10', '#dcb98b', '#1c0d00')
   }
 };
 

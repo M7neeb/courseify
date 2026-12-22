@@ -47,7 +47,7 @@
 /* The daily puzzle is still open. */
 .cf-tab-dot {
   position: absolute; top: 1px; right: 13px; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 2px var(--surface);
+  background: var(--tab-dot, var(--accent)); box-shadow: 0 0 0 2px var(--tab-bar, var(--surface));
   animation: cf-dot-in 260ms var(--tab-ease);
 }
 @keyframes cf-dot-in { from { transform: scale(0); } }
