@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTask, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, tasksIcs, touchTasks } from './homework.ts';
+import { addTask, addTrial, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, tasksIcs, touchTasks } from './homework.ts';
 import type { Task } from './types.ts';
 
 const at = '2026-12-01T10:00:00.000Z';
@@ -62,4 +62,32 @@ test('long calendar lines are folded at 75 bytes and stay whole', () => {
   const ics = tasksIcs([task('a', '2026-12-31', { text })], '2026-12-22', (t) => t.text)!;
   for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   assert.ok(ics.replace(/\r\n /g, '').includes(`SUMMARY:${text}`));
+});
+
+test('what a test covers is kept, checked on reading and dropped from homework', () => {
+  const study = { courseId: 'c', moduleIds: ['m1', 'm2'] };
+  let list = addTask([], { subject: 'Physics', text: '', kind: 'test', due: '2026-12-30', study });
+  const id = list[0]!.id;
+  assert.deepEqual(list[0]!.study, study);
+  list = addTrial(list, id, 14, 20, new Date('2026-12-22T12:00:00.000Z'));
+  const trials = [{ at: '2026-12-22T12:00:00.000Z', right: 14, total: 20 }];
+  assert.deepEqual(readTasks(JSON.parse(JSON.stringify(list)))[0]!.study, { ...study, trials });
+  // Other units keep the trial tests, another course does not.
+  const change = (next: Task['study'], kind: Task['kind'] = 'test') => editTask(list, id, { subject: 'Physics', text: 'x', kind, due: '2026-12-30', study: next })[0]!;
+  assert.deepEqual(change({ courseId: 'c', moduleIds: ['m1'] }).study, { courseId: 'c', moduleIds: ['m1'], trials });
+  assert.deepEqual(change({ courseId: 'd', moduleIds: ['m1'] }).study, { courseId: 'd', moduleIds: ['m1'] });
+  for (const gone of [change(undefined), change(study, 'homework'), change({ courseId: 'c', moduleIds: [] })]) assert.ok(!('study' in gone));
+  const broken = (s: unknown) => readTasks([{ ...task('a', '2026-12-24', { kind: 'test' }), study: s }])[0]!.study;
+  for (const s of [null, 3, {}, { courseId: 'c' }, { courseId: 'c', moduleIds: [] }, { courseId: 'c', moduleIds: [4] }]) assert.equal(broken(s), undefined);
+  assert.deepEqual(broken({ ...study, trials: [null, { at: 'x', right: 1, total: 2 }, { at, right: 3, total: 2 }, { at, right: 0, total: 0 }] }), study);
+});
+
+test('trial tests of two devices are both kept', () => {
+  const one = (time: string, right: number) => ({ at: `2026-12-2${time}T10:00:00.000Z`, right, total: 20 });
+  const on = (changed: string, trials: ReturnType<typeof one>[]) => task('a', '2026-12-30', { kind: 'test', changedAt: `2026-12-2${changed}T10:00:00.000Z`, study: { courseId: 'c', moduleIds: ['m1'], trials } });
+  const mine = on('1', [one('0', 5), one('1', 9)]);
+  const theirs = on('2', [one('0', 5), one('2', 12)]);
+  const both = [one('0', 5), one('1', 9), one('2', 12)];
+  assert.deepEqual(mergeTasks([mine], [theirs], {})[0]!.study!.trials, both);
+  assert.deepEqual(mergeTasks([theirs], [mine], {}), mergeTasks([mine], [theirs], {}));
 });

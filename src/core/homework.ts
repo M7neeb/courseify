@@ -3,10 +3,10 @@
 import { dayKey } from './activity.ts';
 import { escapeText, icsStamp } from './habit.ts';
 import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
-import type { Task } from './types.ts';
+import type { Task, TestScope, TrialResult } from './types.ts';
 export type { Task } from './types.ts';
 
-export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due'>;
+export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study'>;
 
 /** Tests show on Home this many days ahead, homework from the day before. */
 const TEST_DAYS = 7;
@@ -18,12 +18,30 @@ export function dayAfter(day: string, days = 1): string {
 }
 
 const byDue = (a: Task, b: Task) => a.due.localeCompare(b.due) || a.createdAt.localeCompare(b.createdAt);
-const tidy = (task: NewTask): NewTask => ({ subject: task.subject.trim(), text: task.text.trim(), kind: task.kind, due: task.due });
+const tidy = (task: NewTask): NewTask => ({
+  subject: task.subject.trim(),
+  text: task.text.trim(),
+  kind: task.kind,
+  due: task.due,
+  ...(task.kind === 'test' && task.study && task.study.moduleIds.length > 0 ? { study: task.study } : {})
+});
 
 export const addTask = (tasks: readonly Task[], task: NewTask, now: Date = new Date()): Task[] => [...tasks, { ...tidy(task), ...dated(now) }];
 
 export function editTask(tasks: readonly Task[], id: string, task: NewTask, now: Date = new Date()): Task[] {
-  return tasks.map((t) => (t.id === id ? { ...t, ...tidy(task), changedAt: now.toISOString() } : t));
+  return tasks.map((t) => {
+    if (t.id !== id) return t;
+    const { study: before, ...rest } = t;
+    const next = { ...rest, ...tidy(task), changedAt: now.toISOString() };
+    // Trial tests stay with their course, whatever units are picked now.
+    if (next.study && before?.trials && before.courseId === next.study.courseId) next.study = { ...next.study, trials: before.trials };
+    return next;
+  });
+}
+
+export function addTrial(tasks: readonly Task[], id: string, right: number, total: number, now: Date = new Date()): Task[] {
+  const at = now.toISOString();
+  return tasks.map((t) => (t.id === id && t.study ? { ...t, study: { ...t.study, trials: [...(t.study.trials ?? []), { at, right, total }] }, changedAt: at } : t));
 }
 
 export function setDone(tasks: readonly Task[], id: string, done: boolean, now: Date = new Date()): Task[] {
@@ -102,6 +120,22 @@ export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Ta
 
 // ---------- reading and merging ----------
 
+const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+function readTrials(raw: unknown): TrialResult[] {
+  return (Array.isArray(raw) ? (raw as (Partial<TrialResult> | null)[]) : []).flatMap((x) =>
+    x && isTime(x.at) && count(x.right) && count(x.total) && x.total > 0 && x.right <= x.total ? [{ at: x.at, right: x.right, total: x.total }] : []
+  );
+}
+
+function readStudy(raw: unknown): TestScope | undefined {
+  const s = raw as Partial<TestScope> | null | undefined;
+  if (!s || typeof s.courseId !== 'string' || !s.courseId || !Array.isArray(s.moduleIds)) return undefined;
+  const moduleIds = [...new Set(s.moduleIds.filter((x): x is string => typeof x === 'string' && x !== ''))];
+  const trials = readTrials(s.trials);
+  return moduleIds.length > 0 ? { courseId: s.courseId, moduleIds, ...(trials.length > 0 ? { trials } : {}) } : undefined;
+}
+
 export function readTasks(raw: unknown): Task[] {
   const out = new Map<string, Task>();
   for (const item of Array.isArray(raw) ? (raw as (Partial<Task> | null)[]) : []) {
@@ -111,11 +145,24 @@ export function readTasks(raw: unknown): Task[] {
     if (!text.trim() && kind === 'homework') continue;
     if ((kind !== 'homework' && kind !== 'test') || !isDay(due)) continue;
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
-    out.set(id, { id, subject, text, kind, due, ...(isTime(done) ? { done } : {}), createdAt, changedAt });
+    const study = kind === 'test' ? readStudy(item.study) : undefined;
+    out.set(id, { id, subject, text, kind, due, ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }
 
-export const mergeTasks = (mine: readonly Task[], theirs: readonly Task[], tombstones: Record<string, string>): Task[] => mergeList(mine, theirs, tombstones, 'task');
+/** The newer change of each task, with the trial tests of both devices. */
+export function mergeTasks(mine: readonly Task[], theirs: readonly Task[], tombstones: Record<string, string>): Task[] {
+  return mergeList(mine, theirs, tombstones, 'task').map((task) => {
+    const study = task.study;
+    if (!study) return task;
+    const trials = new Map<string, TrialResult>();
+    for (const other of [...mine, ...theirs]) {
+      if (other.id === task.id && other.study?.courseId === study.courseId) for (const trial of other.study.trials ?? []) trials.set(trial.at, trial);
+    }
+    if (trials.size === (study.trials?.length ?? 0)) return task;
+    return { ...task, study: { ...study, trials: [...trials.values()].sort((a, b) => a.at.localeCompare(b.at)) } };
+  });
+}
 
 export const touchTasks: (tasks: readonly Task[], now?: Date) => Task[] = touch;

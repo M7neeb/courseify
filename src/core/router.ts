@@ -39,7 +39,7 @@ export function formatHash(route: Route): string {
     case 'timetable':
       return '#/timetable';
     case 'homework':
-      return '#/homework';
+      return route.plan ? `#/homework/plan/${encodeURIComponent(route.plan)}` : '#/homework';
     case 'grades':
       return '#/grades';
     case 'mycards':
@@ -63,7 +63,7 @@ export function formatHash(route: Route): string {
         ? `#/sheet/${encodeURIComponent(route.courseId)}/${encodeURIComponent(route.moduleId)}`
         : `#/sheet/${encodeURIComponent(route.courseId)}`;
     case 'exam':
-      return `#/exam/${encodeURIComponent(route.courseId)}`;
+      return `#/exam/${encodeURIComponent(route.courseId)}${route.taskId ? `/${encodeURIComponent(route.taskId)}` : ''}`;
     case 'unit':
       return `#/unit/${encodeURIComponent(route.courseId)}/${encodeURIComponent(route.moduleId)}`;
     case 'player': {
@@ -88,7 +88,7 @@ export function parseHash(hash: string): Route {
   if (first === 'review') return { name: 'review' };
   if (first === 'focus') return { name: 'focus' };
   if (first === 'timetable') return { name: 'timetable' };
-  if (first === 'homework') return { name: 'homework' };
+  if (first === 'homework') return second === 'plan' && third ? { name: 'homework', plan: decodeURIComponent(third) } : { name: 'homework' };
   if (first === 'grades') return { name: 'grades' };
   if (first === 'my-cards') {
     const deck = third ? { deck: decodeURIComponent(third) } : {};
@@ -134,7 +134,7 @@ export function parseHash(hash: string): Route {
     const courseId = decodeURIComponent(second);
     return third ? { name: 'sheet', courseId, moduleId: decodeURIComponent(third) } : { name: 'sheet', courseId };
   }
-  if (first === 'exam' && second) return { name: 'exam', courseId: decodeURIComponent(second) };
+  if (first === 'exam' && second) return { name: 'exam', courseId: decodeURIComponent(second), ...(third ? { taskId: decodeURIComponent(third) } : {}) };
   if (first === 'unit' && second && third) {
     return { name: 'unit', courseId: decodeURIComponent(second), moduleId: decodeURIComponent(third) };
   }

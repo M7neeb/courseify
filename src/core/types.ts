@@ -371,6 +371,22 @@ export interface OwnCard {
   review?: ReviewCard;
 }
 
+/** One trial test taken for a school test. */
+export interface TrialResult {
+  at: string;
+  right: number;
+  total: number;
+}
+
+/** The part of a course a school test covers. */
+export interface TestScope {
+  courseId: string;
+  /** Never empty. */
+  moduleIds: string[];
+  /** Oldest first. */
+  trials?: TrialResult[];
+}
+
 /** Homework or a test, with the day it is due. */
 export interface Task {
   id: string;
@@ -383,6 +399,8 @@ export interface Task {
   due: string;
   /** When it was ticked off. */
   done?: string;
+  /** Tests only: what to learn for it. Optional: older entries have none. */
+  study?: TestScope;
   createdAt: string;
   changedAt: string;
 }
@@ -832,6 +850,8 @@ export interface BlockContext {
    * showing right or wrong, there are no hints, and the results come at the end.
    */
   examDeadline?: number;
+  /** Called once when a mock exam is handed in. */
+  onExamDone?(right: number, total: number): void;
 }
 
 // ---------- Routing ----------
@@ -871,7 +891,7 @@ export type Route =
   | { name: 'trash' }
   | { name: 'notes' }
   | { name: 'grades' }
-  | { name: 'homework' }
+  | { name: 'homework'; plan?: string }
   | { name: 'timetable' }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
@@ -880,6 +900,6 @@ export type Route =
   | { name: 'challenge'; courseId: string }
   | { name: 'cards'; courseId: string }
   | { name: 'sheet'; courseId: string; moduleId?: string }
-  | { name: 'exam'; courseId: string }
+  | { name: 'exam'; courseId: string; taskId?: string }
   /** The Tests section: #/tests, then each test's intro, run and result, and the IQ test's About page. */
   | { name: 'tests'; test?: TestId | OtherTest; view?: TestView; id?: string };

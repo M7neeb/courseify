@@ -566,7 +566,7 @@ test('school marks survive a sync file and a restored backup, and a deletion sta
 
 test('homework survives a sync file and a restored backup, and a deletion stays', () => {
   const at = '2026-10-20T10:00:00.000Z';
-  const task = { id: 't1', subject: 'Maths', text: 'Page 43', kind: 'homework' as const, due: '2026-10-22', done: at, createdAt: at, changedAt: at };
+  const task = { id: 't1', subject: 'Maths', text: 'Page 43', kind: 'test' as const, due: '2026-10-22', done: at, study: { courseId: 'c', moduleIds: ['m1'], trials: [{ at, right: 7, total: 10 }] }, createdAt: at, changedAt: at };
   const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ tasks: [task] }) };
   const sync = parseSyncFile(JSON.stringify(file));
   assert.ok(sync.ok);
