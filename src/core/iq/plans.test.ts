@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer, answerSpan, currentItemId, currentSpanKind, isMain, longestSpans, mainAttempt, resume, showItem, startAttempt, testOf, testResult, typeCounts, unfinishedAttempt, type IqAttempt } from './attempt.ts';
+import { answer, answerSpan, currentItemId, currentSpanKind, isMain, longestSpans, mainAttempt, resume, showItem, startAttempt, testOf, testResult, together, typeCounts, unfinishedAttempt, type IqAttempt } from './attempt.ts';
 import { loadBank } from './bank.ts';
 import { decodeKey } from './key.ts';
 import { expectedReply, nextSequence } from './memory.ts';
@@ -76,4 +76,38 @@ test('a single-part test left on its last puzzle ends when it is opened again', 
   while (a.current!.index < 17) a = answer(a, bank, null, 0);
   a = resume(showItem(a, currentItemId(a)!, 0), bank);
   assert.ok(a.finishedAt);
+});
+
+const DAY = 86_400_000;
+const T0 = Date.UTC(2026, 11, 1);
+const everyThird = (n: number) => n % 3 !== 0;
+
+test('tests taken together give one sharper score', () => {
+  const first = take('iq', everyThird, 1, T0);
+  const second = take('iq', everyThird, 2, T0 + DAY);
+  assert.equal(together([first], bank), null);
+  const both = together([second, first], bank)!;
+  assert.equal(both.tests, 2);
+  const width = (d: { low: number; high: number }) => d.high - d.low;
+  assert.ok(width(both.result.overall) < width(testResult(first, bank).overall!) * 0.9);
+  assert.deepEqual(Object.keys(both.result.parts), PLANS.iq.order);
+});
+
+test('a smaller test only counts once there is a full one, and unreliable or under-16 tests never do', () => {
+  const iq = take('iq', everyThird, 1, T0);
+  const figures = take('figures', everyThird, 2, T0 + DAY);
+  assert.equal(together([figures, take('memory', everyThird, 3, T0)], bank), null);
+  assert.equal(together([iq, figures], bank)!.tests, 2);
+  assert.equal(together([iq, { ...figures, flags: { tabSwitches: 5, fastCorrect: 0 } }], bank), null);
+  assert.equal(together([iq, { ...figures, age: 'under16' }], bank), null);
+});
+
+test('a puzzle seen twice counts once, and gains from practice are taken off', () => {
+  const iq = take('iq', everyThird, 1, T0);
+  const again = { ...iq, id: 'again', finishedAt: new Date(T0 + DAY).toISOString(), spans: {} };
+  const same = together([iq, again], bank)!.result.overall;
+  assert.deepEqual({ low: same.low, high: same.high }, { low: testResult(iq, bank).overall!.low, high: testResult(iq, bank).overall!.high });
+  // The same rows given back in a second test are worth a little less than in the first.
+  const twice = together([iq, { ...iq, id: 'again', finishedAt: again.finishedAt }], bank)!.result.parts.memory!;
+  assert.ok(twice.iq <= testResult(iq, bank).parts.memory!.iq + 1);
 });

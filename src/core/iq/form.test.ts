@@ -29,7 +29,7 @@ test('kinds take turns, starting with the one that was practised', () => {
   const form = emptyForm(bank, 'en', PLANS.iq.counts);
   assert.deepEqual(form.parts.reasoning.kinds!.slice(0, 5), ['grid', 'steps', 'overlay', 'grid', 'steps']);
   for (const [part, p] of Object.entries(form.parts)) {
-    assert.equal(p.kinds!.length, 12, part);
+    assert.equal(p.kinds!.length, 15, part);
     if (part !== 'words') assert.equal(byId.get(p.practice)!.type, p.kinds![0], part);
   }
 });
@@ -50,7 +50,7 @@ test('no puzzle comes twice in a test, and only the places so far are picked', (
   const a = startAttempt(bank, 'en', '25-39', new Set(), makeRng(1), new Date(0));
   assert.equal(a.form.parts.reasoning.items.length, 1);
   assert.equal(a.form.parts.numbers.items.length, 0);
-  assert.equal(partLength(a, 'reasoning'), 12);
+  assert.equal(partLength(a, 'reasoning'), 15);
 });
 
 test('a retake mostly brings new puzzles', () => {

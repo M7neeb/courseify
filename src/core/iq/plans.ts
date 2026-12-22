@@ -19,13 +19,13 @@ export const PLANS: Record<TestId, TestPlan> = {
   iq: {
     order: ['reasoning', 'numbers', 'spatial', 'memory', 'words'],
     counts: {
-      reasoning: { grid: 5, steps: 4, overlay: 3 },
-      numbers: { series: 4, balance: 4, numberGrid: 4 },
-      spatial: { rotation: 4, cubeNet: 4, fold: 4 },
-      words: { analogy: 6, vocab: 6 }
+      reasoning: { grid: 5, steps: 5, overlay: 5 },
+      numbers: { series: 5, balance: 5, numberGrid: 5 },
+      spatial: { rotation: 5, cubeNet: 5, fold: 5 },
+      words: { analogy: 8, vocab: 7 }
     },
-    spans: ['digitSpan', 'spatialSpan'],
-    minutes: { reasoning: 10, numbers: 10, spatial: 10, memory: 8, words: 6 }
+    spans: ['digitForward', 'digitSpan', 'spatialSpan', 'letterNumber'],
+    minutes: { reasoning: 12, numbers: 12, spatial: 12, memory: 12, words: 8 }
   },
   short: {
     order: ['reasoning', 'numbers', 'spatial', 'words'],
