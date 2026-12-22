@@ -42,6 +42,8 @@ test('a run stopped early counts from ten minutes on, and a break never does', a
 
   await page.getByRole('button', { name: '10 min', exact: true }).click();
   await page.goto('./#/library');
+  // The timer page itself shows no message, so be off it first.
+  await expect(page.getByRole('heading', { name: 'Your courses' })).toBeVisible();
   await page.clock.fastForward(10 * MIN + 1000);
   await expect(page.getByText('The break is over.')).toBeVisible();
   await page.goto('./#/focus');
