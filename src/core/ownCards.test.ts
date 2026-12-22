@@ -105,7 +105,7 @@ test('the export has one line per card', () => {
 });
 
 test('a typed answer is compared by its words, not its marks or case', () => {
-  const same: [string, string][] = [['the dog', 'The dog.'], ['dog', 'the dog, dog'], ['hound', 'dog / hound'], ['Hund', '**der Hund**; Hund'], ['to go', 'to go (somewhere)'], ['größe', 'Größe'], ['x = 2', '$x = 2$'], ['3,5', '3,5']];
+  const same: [string, string][] = [['the dog', 'The dog.'], ['dog', 'the dog, dog'], ['hound', 'dog / hound'], ['Hund', '**der Hund**; Hund'], ['to go', 'to go (somewhere)'], ['größe', 'Größe'], ['x = 2', '$x = 2$'], ['3,5', '3,5'], ['3,5 V', '3.5 V'], ['2.4', '2,4']];
   for (const [given, back] of same) assert.equal(compareTyped(given, back), 'right', `${given} | ${back}`);
   assert.equal(compareTyped('conducter', 'conductor'), 'close');
   assert.equal(compareTyped('cat', 'car'), 'different');

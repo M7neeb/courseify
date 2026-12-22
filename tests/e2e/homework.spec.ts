@@ -22,6 +22,9 @@ test('homework: sorted by day, late after its day, ticked off from Home, still t
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Tomorrow', 'Fri 18 Dec']);
   expect(await sideways(page)).toBe(false);
 
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Put these in my calendar' }).click()]);
+  expect(file.suggestedFilename()).toBe('courseify-homework.ics');
+
   await page.goto('./#/home');
   const soon = page.getByRole('region', { name: 'Coming up' });
   await expect(soon.getByTestId('task')).toHaveCount(1);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTask, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, touchTasks } from './homework.ts';
+import { addTask, comingUp, editTask, groupTasks, mergeTasks, readTasks, setDone, tasksIcs, touchTasks } from './homework.ts';
 import type { Task } from './types.ts';
 
 const at = '2026-12-01T10:00:00.000Z';
@@ -40,4 +40,26 @@ test('broken entries are dropped and the newer change wins', () => {
   const tomb = { 'task:a': '2026-12-06T10:00:00.000Z' };
   assert.deepEqual(mergeTasks([newer], [], tomb), []);
   assert.equal(mergeTasks(touchTasks([newer], new Date('2026-12-07T10:00:00.000Z')), [], tomb).length, 1);
+});
+
+test('the calendar file has every open task as a whole day with a reminder the evening before', () => {
+  const now = new Date('2026-12-22T12:00:00.000Z');
+  const list = [task('a', '2026-12-31', { text: 'Page 43, 2; 5' }), task('b', '2026-12-28', { kind: 'test', text: '', changedAt: '2026-12-01T10:01:00.000Z' }), task('done', '2026-12-28', { done: at }), task('late', '2026-12-21')];
+  const ics = tasksIcs(list, '2026-12-22', (t) => [t.subject, t.text].filter(Boolean).join(': '), now)!;
+  assert.equal(ics.match(/BEGIN:VEVENT/g)!.length, 2);
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101\r\n'));
+  assert.ok(ics.includes('SUMMARY:Maths: Page 43\\, 2\\; 5\r\n'));
+  // The same id each time, and a higher number after a change, so a second import moves the event.
+  assert.ok(ics.includes('UID:task-b@courseify\r\n') && ics.includes('SEQUENCE:60\r\n'));
+  // Homework reminds once, a test also three days before.
+  assert.equal(ics.match(/TRIGGER:-PT7H/g)!.length, 2);
+  assert.equal(ics.match(/TRIGGER:-P2DT7H/g)!.length, 1);
+  assert.equal(tasksIcs([task('late', '2026-12-21')], '2026-12-22', (t) => t.text, now), null);
+});
+
+test('long calendar lines are folded at 75 bytes and stay whole', () => {
+  const text = 'Übung für die Prüfung '.repeat(8).trim();
+  const ics = tasksIcs([task('a', '2026-12-31', { text })], '2026-12-22', (t) => t.text)!;
+  for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
+  assert.ok(ics.replace(/\r\n /g, '').includes(`SUMMARY:${text}`));
 });

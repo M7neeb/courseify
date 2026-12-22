@@ -1,6 +1,7 @@
 // Homework and tests with the day they are due.
 
 import { dayKey } from './activity.ts';
+import { escapeText, icsStamp } from './habit.ts';
 import type { Task } from './types.ts';
 export type { Task } from './types.ts';
 
@@ -59,6 +60,47 @@ export function comingUp(tasks: readonly Task[], today: string): Task[] {
   const tomorrow = dayAfter(today);
   const week = dayAfter(today, TEST_DAYS);
   return tasks.filter((t) => !t.done && t.due <= (t.kind === 'test' ? week : tomorrow)).sort(byDue);
+}
+
+// ---------- calendar ----------
+
+/** Calendar lines may be 75 bytes long; the rest goes on, after a space, in the next line. */
+function fold(line: string): string {
+  const bytes = new TextEncoder();
+  const parts: string[] = [];
+  let part = '';
+  for (const char of line) {
+    if (bytes.encode(part + char).length > 75) {
+      parts.push(part);
+      part = ' ';
+    }
+    part += char;
+  }
+  return [...parts, part].join('\r\n');
+}
+
+/** Open tasks as whole-day events, with a reminder at 17:00 the day before. Null when there are none. */
+export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Task) => string, now: Date = new Date()): string | null {
+  const open = tasks.filter((t) => !t.done && t.due >= today).sort(byDue);
+  if (open.length === 0) return null;
+  const alarm = (before: string, text: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text}`, `TRIGGER:-${before}`, 'END:VALARM'];
+  const events = open.flatMap((task) => {
+    const text = escapeText(title(task));
+    return [
+      'BEGIN:VEVENT',
+      `UID:task-${task.id}@courseify`,
+      `SEQUENCE:${Math.max(0, Math.round((Date.parse(task.changedAt) - Date.parse(task.createdAt)) / 1000))}`,
+      `DTSTAMP:${icsStamp(now)}`,
+      `DTSTART;VALUE=DATE:${task.due.replace(/-/g, '')}`,
+      `DTEND;VALUE=DATE:${dayAfter(task.due).replace(/-/g, '')}`,
+      `SUMMARY:${text}`,
+      'TRANSP:TRANSPARENT',
+      ...alarm('PT7H', text),
+      ...(task.kind === 'test' ? alarm('P2DT7H', text) : []),
+      'END:VEVENT'
+    ];
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Courseify//Homework//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 
 // ---------- reading and merging ----------

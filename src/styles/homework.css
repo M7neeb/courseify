@@ -11,6 +11,9 @@
 .cf-homework-day h2 { margin: 0 0 var(--space-1); font-size: 1.1rem; }
 .cf-homework-day h2.late { color: var(--bad); }
 .cf-homework ul, .cf-coming ul { margin: 0; padding: 0; list-style: none; }
+.cf-homework-calendar { max-width: 44rem; padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.cf-homework-calendar .cf-link { min-height: 2.75rem; }
+.cf-homework-calendar p { margin: 0; }
 .cf-homework-done { max-width: 44rem; border-top: 1px solid var(--line); }
 .cf-homework .cf-gradeform { margin-bottom: var(--space-2); }
 .cf-coming { margin-bottom: var(--space-6); }

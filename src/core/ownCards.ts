@@ -117,7 +117,7 @@ export function cardMarkdown(text: string): string {
   return text.split(/(\$\$[\s\S]+?\$\$|```[\s\S]*?```)/).map((part, i) => (i % 2 ? part : part.replace(/(?<!\n)\n(?!\n)/g, '  \n'))).join('');
 }
 
-const words = (text: string) => plainText(text).normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{N}=+<>%.,-]+/gu, ' ').replace(/[.,]+(?=\s|$)/g, '').trim();
+const words = (text: string) => plainText(text).normalize('NFC').replace(/(\d),(?=\d)/g, '$1.').toLocaleLowerCase().replace(/[^\p{L}\p{N}=+<>%.,-]+/gu, ' ').replace(/[.,]+(?=\s|$)/g, '').trim();
 
 /**
  * Compares what the learner typed with the other side of a card. That side may list several answers

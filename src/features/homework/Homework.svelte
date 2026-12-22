@@ -1,8 +1,9 @@
 <script lang="ts">
   // Homework and tests, sorted by the day they are due.
   import { dayKey } from '../../core/activity.ts';
-  import { addTask, editTask, groupTasks, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
+  import { addTask, editTask, groupTasks, tasksIcs, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
   import { bringBackTask, changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import { downloadFile } from '../../core/download.ts';
   import { showToast } from '../../core/state.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dateText, dayName } from '../../ui/homework/days.ts';
@@ -36,6 +37,8 @@
     await changeTasks((all) => all.filter((x) => x.id !== copy.id));
     showToast(t('homework.deleted'), { actionLabel: t('common.undo'), onAction: () => void bringBackTask(copy) });
   }
+  const calendar = $derived(tasksIcs(homework.tasks, today, (x) => [x.kind === 'test' ? t('homework.kind.test') : '', x.subject, x.text].filter(Boolean).join(': ')));
+
   async function clearDone() {
     const copies = $state.snapshot(groups.done) as Task[];
     await changeTasks((all) => all.filter((x) => !x.done));
@@ -87,6 +90,12 @@
         <ul>{#each day.tasks as task (task.id)}{@render line(task)}{/each}</ul>
       </section>
     {/each}
+    {#if calendar}
+      <div class="cf-homework-calendar">
+        <button type="button" class="cf-link" onclick={() => calendar && downloadFile('courseify-homework.ics', calendar, 'text/calendar;charset=utf-8')}>{t('homework.calendar')}</button>
+        <p class="muted small">{t('homework.calendarHint')}</p>
+      </div>
+    {/if}
     {#if open === 0 && groups.done.length > 0}<p class="muted">{t('homework.nothing')}</p>{/if}
 
     {#if groups.done.length > 0}
