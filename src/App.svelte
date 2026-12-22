@@ -300,20 +300,11 @@
               <a href="#/stats" onclick={closeProfileMenu}>{t('home.nav.progress')}</a>
               <a href="#/settings" onclick={closeProfileMenu}>{t('nav.settings')}</a>
               <hr />
-              <a href="#/import" onclick={closeProfileMenu}>{t('home.nav.import')}</a>
-              <a href="#/prompt" onclick={closeProfileMenu}>{t('home.nav.create')}</a>
-              <a href="#/my-cards" onclick={closeProfileMenu}>{t('mycards.title')}</a>
-              <a href="#/notes" onclick={closeProfileMenu}>{t('mynotes.title')}</a>
-              <a href="#/subjects" onclick={closeProfileMenu}>{t('subjects.title')}</a>
               <a href="#/calendar" onclick={closeProfileMenu}>{t('calendar.title')}</a>
-              <a href="#/school" onclick={closeProfileMenu}>{t('school.title')}</a>
-              <a href="#/timetable" onclick={closeProfileMenu}>{t('timetable.title')}</a>
               <a href="#/homework" onclick={closeProfileMenu}>{t('homework.title')}</a>
-              <a href="#/grades" onclick={closeProfileMenu}>{t('grades.title')}</a>
-              <a href="#/focus" onclick={closeProfileMenu}>{t('focus.title')}</a>
-              <a href="#/drills" onclick={closeProfileMenu}>{t('drills.nav')}</a>
-              <a href="#/games" onclick={closeProfileMenu}>{t('games.nav')}</a>
-              <a href="#/tests" onclick={closeProfileMenu}>{t('tests.nav')}</a>
+              <a href="#/subjects" onclick={closeProfileMenu}>{t('subjects.title')}</a>
+              <a href="#/school" onclick={closeProfileMenu}>{t('school.title')}</a>
+              <hr />
               <a href="#/trash" onclick={closeProfileMenu}>{t('nav.trash')}</a>
             </div>
           </details>

@@ -29,7 +29,6 @@
   import NewsAhead from '../../ui/school/NewsAhead.svelte';
   import TestsAhead from '../../ui/school/TestsAhead.svelte';
   import ReminderOffer from '../../ui/reminders/ReminderOffer.svelte';
-  import StudyToday from '../../ui/homework/StudyToday.svelte';
   import LearnerNav from '../../ui/LearnerNav.svelte';
   import Celebrate from '../../ui/Celebrate.svelte';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
@@ -53,6 +52,8 @@
 
   /** Unit rows shown before "See all" reveals the rest. */
   const MODULE_LIMIT = 5;
+  /** The rest is one tap away on the page with all courses. */
+  const COURSE_LIMIT = 4;
 
   const layout = $derived(app.settings.layout);
   const today = $derived(dayKey(new Date(clock.now)));
@@ -306,7 +307,6 @@
       </div>
     </div>
     <ReminderOffer />
-    <StudyToday />
     <div class="cf-section-head">
       <h1>{t('home.myCourses')}</h1>
       {#if courses.length > 0}
@@ -437,7 +437,7 @@
     {:else}
       {#if split.full.length > 0}
       <div class="cf-course-grid">
-        {#each split.full as course (course.id)}
+        {#each split.full.slice(0, COURSE_LIMIT) as course (course.id)}
           {@const entryId = entryModuleId(course, app.progress[course.id])}
           {@const accent = courseAccent(course.id)}
           {@const pct = coursePercent(course)}
@@ -497,7 +497,7 @@
             <span class="cf-muted cf-small">{t(split.compact.length === 1 ? 'home.coursesOne' : 'home.coursesMany', { n: split.compact.length })}</span>
           </div>
           <ul class="cf-waiting-grid">
-            {#each split.compact as course (course.id)}
+            {#each split.compact.slice(0, COURSE_LIMIT) as course (course.id)}
               {@const first = course.modules[0]}
               <li class="cf-waiting-card" style:--course-accent={courseAccent(course.id)}>
                 <span class="cf-waiting-subject"><span class="cf-waiting-dot" aria-hidden="true"></span>{course.subject || t('home.noSubject')}</span>
@@ -514,6 +514,7 @@
         </section>
       {/if}
     {/if}
+    {#if split.full.length > COURSE_LIMIT || split.compact.length > COURSE_LIMIT}<p class="cf-home-all"><a class="cf-btn cf-btn-secondary" href="#/library">{t('home.allCourses', { n: courses.length })}</a></p>{/if}
     <CourseCatalog onlyMissing compact />
   </main>
 </div>

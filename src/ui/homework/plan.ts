@@ -159,10 +159,6 @@ export function planOf(task: Task, today: string): { course?: Course; plan: Test
   return plan ? { ...('course' in goal ? { course: goal.course } : {}), plan } : null;
 }
 
-/** Tests still to come that have something to learn from a course, the nearest first. */
-export const plannedTests = (tasks: readonly Task[], today: string): (Planned & { task: Task })[] =>
-  allPlans(tasks, today).filter((p): p is Planned & { task: Task } => !!p.task && p.due > today);
-
 export interface StudyOn {
   planned: Planned;
   steps: PlanStep[];

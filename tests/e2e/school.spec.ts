@@ -105,7 +105,7 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await expect(rows.nth(2)).toContainText('Page 43');
   await expect(rows.nth(3)).toContainText('18:30');
   await expect(rows.nth(3)).toContainText('Physics');
-  await expect(rows.nth(3)).toContainText('1 lesson');
+  await expect(rows.nth(3).getByRole('link', { name: 'Lesson a1' })).toBeVisible();
   await expect(rows.last()).toContainText('Free time');
   await expect(rows.nth(0)).toContainText('Cancelled');
 
@@ -147,6 +147,8 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   // Two steps, to tell a lost tap from a lost message.
   await expect.poll(() => state.sent.length).toBeGreaterThan(before);
   await expect(page.getByTestId('school-app')).toContainText('refused the sign-in');
+  // The button comes back once it is written down.
+  await expect(page.getByRole('button', { name: 'Refresh now' })).toBeEnabled();
   const tries = state.sent.length;
   await page.reload();
   await expect(page.getByTestId('school-app')).toContainText('refused the sign-in');

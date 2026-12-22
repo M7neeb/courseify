@@ -568,10 +568,10 @@ test('the result still opens after switching the app language', async ({ page })
   await expect(result(page).getByTestId('iq-part')).toHaveCount(5);
 });
 
-// ---------- The Tests tab ----------
+// ---------- The way to the tests ----------
 
 for (const lang of ['en', 'de'] as const) {
-  test(`six tabs fit a 320 px phone in ${lang === 'en' ? 'English' : 'German'}, Tests lit on its pages`, async ({ page }) => {
+  test(`six tabs fit a 320 px phone in ${lang === 'en' ? 'English' : 'German'}, and the menu leads to Tests`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     if (lang === 'de') {
       await page.goto('./#/settings');
@@ -584,13 +584,9 @@ for (const lang of ['en', 'de'] as const) {
     for (const link of await links.all()) await expect(link).toBeInViewport();
     const cut = await bar.locator('.cf-tab-label').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
     expect(cut).toEqual([]);
-    const tests = bar.getByRole('link', { name: 'Tests' });
-    await tests.click();
+    await page.locator('.cf-menu-btn').click();
+    await page.locator('.cf-drawer').getByRole('link', { name: 'Tests' }).click();
     await expect(page).toHaveURL(/#\/tests$/);
-    for (const hash of ['#/tests', '#/tests/iq', '#/tests/iq/about']) {
-      await page.goto('./' + hash);
-      await expect(tests, hash).toHaveAttribute('aria-current', 'page');
-    }
   });
 }
 

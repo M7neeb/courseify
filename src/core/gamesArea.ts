@@ -13,9 +13,10 @@ export function hidesTabBar(route: Route): boolean {
   return route.name === 'play' && (route.view === 'game' || route.view === 'review' || route.view === 'endgame' || (route.view === 'friend' && !!route.id));
 }
 
-/** The tab bar's tab for a route: every Games screen lights up Games, other pages light nothing. */
+/** The tab bar's tab for a route: every Games screen lights up Games, the timetable is part of the calendar, other pages light nothing. */
 export function currentTab(route: Route): string | undefined {
   if (isGamesRoute(route)) return 'games';
+  if (route.name === 'timetable') return 'calendar';
   return route.name;
 }
 

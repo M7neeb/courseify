@@ -43,8 +43,8 @@ test('a test with units gets a plan: the lesson is ticked on Home and in the pla
   await expect(steps(page, 'Sun 27 Dec').filter({ hasText: 'Mock exam' })).toHaveCount(1);
 
   await page.goto('./#/home');
-  const home = page.getByRole('region', { name: 'Today for Physics: Circuits' });
-  await expect(home).toContainText('Test in 6 days');
+  const home = page.getByTestId('home-calendar');
+  await expect(page.getByTestId('test-ahead')).toContainText(/6\s*days/);
   await home.getByRole('link', { name: 'Lesson a1' }).click();
   await page.getByRole('button', { name: 'Mark done and continue' }).click();
   await page.goto('./#/home');
@@ -112,7 +112,7 @@ test('without its course, or after its day, the plan says so', async ({ page }) 
   await page.reload();
   await expect(page.getByText('This test is over.')).toBeVisible();
   await page.goto('./#/home');
-  await expect(page.getByRole('region', { name: /Today for/ })).toHaveCount(0);
+  await expect(page.getByTestId('home-calendar').getByTestId('plan-step')).toHaveCount(0);
   await page.goto('./#/homework/plan/nothing');
   await expect(page.getByRole('heading', { name: 'Test not found' })).toBeVisible();
 });
@@ -127,7 +127,7 @@ test('the plan and the form fit a narrow phone', async ({ page }) => {
   await expect(steps(page, 'Today').first()).toBeVisible();
   expect(await sideways()).toBe(false);
   await page.goto('./#/home');
-  await expect(page.getByRole('region', { name: /Today for/ })).toBeVisible();
+  await expect(page.getByTestId('home-calendar').getByTestId('plan-step').first()).toBeVisible();
   expect(await sideways()).toBe(false);
 });
 

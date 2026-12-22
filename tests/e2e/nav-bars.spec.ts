@@ -10,15 +10,15 @@ test('the bottom bar has a Games tab that stays lit on every Games screen', asyn
   test.skip(!isMobile, 'phone only');
   await page.goto('./#/home');
   const tabs = page.getByRole('navigation', { name: 'Main screens' });
-  await expect(tabs.locator('.cf-tab-label')).toHaveText(['Courses', 'Review', 'Games', 'Tests', 'Library', 'Progress']);
-  await expect(tabs.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
+  await expect(tabs.locator('.cf-tab-label')).toHaveText(['Today', 'Calendar', 'Homework', 'Courses', 'Games', 'Review']);
+  await expect(tabs.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute('aria-current', 'page');
 
   await tabs.getByRole('link', { name: /^Games/ }).click();
   await expect(page).toHaveURL(/#\/games$/);
   await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
   const games = tabs.getByRole('link', { name: /^Games/ });
   await expect(games).toHaveAttribute('aria-current', 'page');
-  await expect(tabs.getByRole('link', { name: 'Courses' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(tabs.getByRole('link', { name: 'Today', exact: true })).not.toHaveAttribute('aria-current', 'page');
 
   for (const hash of ['#/play/puzzles', '#/games/leaderboard', '#/games/sudoku']) {
     await page.goto('./' + hash);
@@ -47,10 +47,10 @@ test('the pill moves to the tab that was tapped', async ({ page, isMobile }) => 
   const tabs = page.getByRole('navigation', { name: 'Main screens' });
   const pill = tabs.locator('.cf-tab-pill');
   const pillX = () => pill.evaluate((el) => el.getBoundingClientRect().x);
-  const tabX = (name: RegExp | string) => tabs.getByRole('link', { name }).evaluate((el) => el.getBoundingClientRect().x);
+  const tabX = (name: RegExp | string) => tabs.getByRole('link', { name, exact: true }).evaluate((el) => el.getBoundingClientRect().x);
+  await expect.poll(pillX).toBeCloseTo(await tabX('Today'), 0);
+  await tabs.getByRole('link', { name: 'Courses' }).click();
   await expect.poll(pillX).toBeCloseTo(await tabX('Courses'), 0);
-  await tabs.getByRole('link', { name: 'Library' }).click();
-  await expect.poll(pillX).toBeCloseTo(await tabX('Library'), 0);
 });
 
 test('computers get Games in the top bar, lit while a Games screen is open', async ({ page, isMobile }) => {

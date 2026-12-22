@@ -86,8 +86,8 @@ test('phones get a tab bar and no sideways scrolling', async ({ page, isMobile }
   }
   await page.goto('./#/home');
   const tabs = page.getByRole('navigation', { name: 'Main screens' });
-  await tabs.getByRole('link', { name: 'Progress' }).click();
-  await expect(page.getByRole('heading', { name: 'Progress', exact: true })).toBeVisible();
+  await tabs.getByRole('link', { name: 'Homework' }).click();
+  await expect(page.getByRole('heading', { name: 'Homework', exact: true })).toBeVisible();
   // Fields are at least 16px so the iPhone does not zoom in when one is tapped.
   await page.goto('./#/library');
   const size = await page.locator('#course-search').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));

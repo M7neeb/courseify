@@ -12,10 +12,10 @@
     {
       key: 'home.nav.myStuff',
       links: [
-        { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.courses' },
-        { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
-        { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
-        { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
+        { route: 'home', href: '#/home', icon: 'home', key: 'home.nav.today' },
+        { route: 'calendar', href: '#/calendar', icon: 'calendar', key: 'calendar.title' },
+        { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
+        { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.courses' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' }
       ]
     },
@@ -23,18 +23,18 @@
       key: 'home.nav.school',
       links: [
         { route: 'subjects', href: '#/subjects', icon: 'subjects', key: 'subjects.title' },
-        { route: 'calendar', href: '#/calendar', icon: 'calendar', key: 'calendar.title' },
         { route: 'timetable', href: '#/timetable', icon: 'timetable', key: 'timetable.title' },
-        { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
-        { route: 'school', href: '#/school', icon: 'link', key: 'school.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },
-        { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' }
+        { route: 'school', href: '#/school', icon: 'link', key: 'school.title' }
       ]
     },
     {
       key: 'home.nav.practice',
       links: [
+        { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
+        { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
+        { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
         { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
         { route: 'tests', href: '#/tests', icon: 'tests', key: 'tests.nav' }
       ]

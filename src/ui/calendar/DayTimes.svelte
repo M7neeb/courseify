@@ -1,18 +1,32 @@
 <script lang="ts">
   // A day by the clock: school, home, what is fixed, what to do and when it is over.
   import type { EventOn } from '../../core/events.ts';
+  import { homework } from '../../core/homeworkStore.svelte.ts';
   import { isFetched } from '../../core/schoolStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { stepHref, type StudyOn } from '../homework/plan.ts';
   import { timeOf } from '../../core/school/text.ts';
+  import PlanSteps from '../homework/PlanSteps.svelte';
+  import TaskLine from '../homework/TaskLine.svelte';
+  import NoteLines from '../subjects/NoteLines.svelte';
   import Lessons from '../school/Lessons.svelte';
   import { subjectColor } from '../subjects/color.svelte.ts';
   import { duration, plannedName, type DayInfo } from './day.ts';
   import { timedDay, timedEvents } from './times.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { info, today, onEvent }: { info: DayInfo; today: string; onEvent?: (event: EventOn) => void } = $props();
+  /** `ticks`: what is planned can be ticked off right here, with its steps. */
+  let { info, today, onEvent, ticks = false }: { info: DayInfo; today: string; onEvent?: (event: EventOn) => void; ticks?: boolean } = $props();
   const plan = $derived(timedDay(info, today, clock.now));
+  const shownKeys = $derived(new Set(plan.entries.flatMap((e) => (e.kind === 'work' ? [e.key] : []))));
+  /** Done already, or without a place in the day any more. */
+  const rest = $derived(ticks ? info.study.filter((s) => !shownKeys.has(`s:${s.planned.key}`)) : []);
+  const late = $derived(ticks ? homework.tasks.filter((x) => info.toDo.includes(x.id) && !shownKeys.has(`h:${x.id}`)) : []);
+  /** A piece that is split shows its steps once. */
+  const firstOf = (key: string, i: number) => plan.entries.findIndex((e) => e.kind === 'work' && e.key === key) === i;
+  /** Only on today, where what is over steps back. */
+  const time = $derived(info.day === today ? timeOf(new Date(clock.now)) : '');
+  const lessons = $derived(info.school.filter((l) => l.state !== 'cancelled').length);
   const events = $derived(timedEvents(info));
 
   function what({ steps, planned }: StudyOn): string {
@@ -28,6 +42,7 @@
       count('trial') > 0 ? t('testplan.trial') : ''
     ].filter(Boolean).join(', ') || plannedName(planned);
   }
+  const planHref = ({ planned }: StudyOn) => (planned.task ? `#/homework/plan/${encodeURIComponent(planned.task.id)}` : `#/course/${encodeURIComponent(planned.course?.id ?? '')}`);
   const next = (study: StudyOn) => stepHref(study.steps.find((s) => !s.done) ?? study.steps[0]!, study.planned.course?.id, study.planned.task?.id);
 </script>
 
@@ -38,18 +53,32 @@
       <li class={e.kind} style={work ? subjectColor('task' in work ? work.task.subject : (work.study.planned.task?.subject ?? '')) : ''}>
         {#if e.kind !== 'school'}<span class="cf-lesson-time">{e.from}{#if 'to' in e}<span class="sr-only">{t('timetable.until')}</span><span>{e.to}</span>{/if}</span>{/if}
         {#if e.kind === 'school'}
-          <div><span class="sr-only">{t('times.school')}</span><Lessons lessons={info.school} time={info.day === today ? timeOf(new Date(clock.now)) : ''} /></div>
+          {#if e.to <= time}
+            <details class="cf-school-over"><summary>{t(lessons === 1 ? 'times.schoolOverOne' : 'times.schoolOver', { from: e.from, to: e.to, n: lessons })}<span class="cf-caret" aria-hidden="true"></span></summary><Lessons lessons={info.school} {time} /></details>
+          {:else}
+            <div><span class="sr-only">{t('times.school')}</span><Lessons lessons={info.school} {time} /></div>
+          {/if}
         {:else if e.kind === 'home'}<div class="cf-times-what"><span>{t('times.home')}</span></div>
         {:else if e.kind === 'free'}<div class="cf-times-what"><span>{t('times.free')}</span></div>
         {:else if e.kind === 'fixed'}
           {@const x = events[e.index]!}
           <div class="cf-times-what"><span><span>{x.event.title}</span>{#if x.event.note}<span class="cf-muted cf-small">{x.event.note}</span>{/if}</span>{#if onEvent && !isFetched(x.event)}<button type="button" class="cf-link" aria-label={t('mycards.editLabel', { card: x.event.title })} onclick={() => onEvent(x)}>{t('mycards.edit')}</button>{/if}</div>
         {:else}
-          <div class="cf-times-what">{#if work && 'task' in work}<span><a href="#/homework">{work.task.text || work.task.subject}</a><span class="cf-muted cf-small">{[t('homework.kind.homework'), work.task.text ? work.task.subject : ''].filter(Boolean).join(', ')}</span></span>
+          <div class="cf-times-what">{#if work && 'task' in work && ticks}<TaskLine task={work.task} />
+          {:else if work && 'study' in work && ticks}<div class="cf-times-steps"><a href={planHref(work.study)}>{plannedName(work.study.planned)}</a>{#if e.kind === 'work' && firstOf(e.key, i)}{#if work.study.planned.task}<NoteLines test={work.study.planned.task.id} />{/if}<PlanSteps steps={work.study.steps} courseId={work.study.planned.course?.id} taskId={work.study.planned.task?.id} linked />{/if}</div>
+          {:else if work && 'task' in work}<span><a href="#/homework">{work.task.text || work.task.subject}</a><span class="cf-muted cf-small">{[t('homework.kind.homework'), work.task.text ? work.task.subject : ''].filter(Boolean).join(', ')}</span></span>
           {:else if work}<span>{#if info.day === today}<a href={next(work.study)}>{plannedName(work.study.planned)}</a>{:else}<span class="cf-times-subject">{plannedName(work.study.planned)}</span>{/if}<span class="cf-muted cf-small">{what(work.study)}. {t('calendar.study', { time: duration(work.minutes) })}</span></span>{/if}</div>
         {/if}
       </li>
     {/each}
   </ol>
 {/if}
+{#each late as task (task.id)}<div class="cf-times-rest"><TaskLine {task} /></div>{/each}
+{#each rest as s (s.planned.key)}
+  <div class="cf-times-rest" style={subjectColor(s.planned.task?.subject ?? '')}>
+    <a href={planHref(s)}>{plannedName(s.planned)}</a>
+    <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} linked />
+    {#if s.steps.every((x) => x.done)}<p class="cf-muted cf-small">{t('testplan.allDone')}</p>{/if}
+  </div>
+{/each}
 {#if plan.left > 0}<p class="cf-cal-full">{t('times.left', { time: duration(plan.left) })}</p>{/if}

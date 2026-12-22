@@ -60,6 +60,16 @@
 .cf-times { display: grid; gap: var(--space-1); }
 .cf-times > li { grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-3); align-items: stretch; padding: 0; border-top: 0; }
 .cf-times > .school { display: block; }
+.cf-school-over > summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--muted); cursor: pointer; }
+.cf-school-over > summary { gap: var(--space-2); }
+.cf-times-steps { width: 100%; min-width: 0; padding: var(--space-2) 0; }
+.cf-times-steps > a { font-weight: 600; }
+.cf-times-steps .cf-steps { font-weight: 400; }
+.cf-times .cf-task { font-weight: 600; }
+.cf-times-rest { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.cf-times-rest > a { color: var(--ink); font-weight: 600; }
+.cf-times-rest p { margin: 0; }
+.cf-home-all { margin: var(--space-5) 0; }
 .cf-times > li > .cf-times-what { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border-radius: var(--radius-ctl); }
 .cf-times > .work > .cf-times-what { background: repeating-linear-gradient(135deg, var(--subject-soft) 0 7px, color-mix(in oklab, var(--subject-soft) 60%, var(--surface)) 7px 14px); }
 .cf-times > .work a { color: var(--ink); }

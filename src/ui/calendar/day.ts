@@ -60,7 +60,7 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
   };
 }
 
-export const isEmpty = (d: DayInfo): boolean => d.tests.length + d.exams.length + d.events.length + d.school.length + d.homework.length + d.study.length === 0;
+export const isEmpty = (d: DayInfo): boolean => d.tests.length + d.exams.length + d.events.length + d.school.length + d.homework.length + d.toDo.length + d.study.length === 0;
 
 export const plannedName = (p: Planned): string => (p.task ? taskName(p.task) : p.course ? displayTitle(p.course) : '');
 

@@ -26,20 +26,24 @@ test('homework: sorted by day, late after its day, ticked off from Home, still t
   expect(file.suggestedFilename()).toBe('courseify-homework.ics');
 
   await page.goto('./#/home');
+  // Due tomorrow, so it is on today's plan and only there.
+  const plan = page.getByTestId('home-calendar');
   const soon = page.getByRole('region', { name: 'Coming up' });
-  await expect(soon.getByTestId('task')).toHaveCount(1);
-  await expect(soon).toContainText('Maths, Tomorrow');
+  await expect(plan.getByTestId('task')).toHaveCount(1);
+  await expect(plan.getByTestId('task')).toContainText('Page 43');
+  await expect(soon).toHaveCount(0);
 
   await page.clock.setFixedTime(new Date(2026, 11, 17, 8));
   await page.reload();
-  await expect(soon.getByTestId('task')).toHaveCount(2);
+  await expect(soon.getByTestId('task')).toHaveCount(1);
+  await expect(plan.getByTestId('task')).toContainText('Read chapter 4');
   await expect(soon).toContainText('since Tue 15 Dec');
   await soon.getByRole('checkbox', { name: /Page 43/ }).click();
-  await expect(soon.getByTestId('task')).toHaveCount(1);
+  await expect(soon).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(soon.getByTestId('task')).toHaveCount(2);
-  await soon.getByRole('checkbox', { name: /Page 43/ }).click();
   await expect(soon.getByTestId('task')).toHaveCount(1);
+  await soon.getByRole('checkbox', { name: /Page 43/ }).click();
+  await expect(soon).toHaveCount(0);
 
   await page.goto('./#/homework');
   await page.reload();

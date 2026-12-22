@@ -1,11 +1,12 @@
 <script lang="ts">
-  // Home: homework due by tomorrow and late homework. Tests have their own place (school/TestsAhead).
+  // Home: late homework, and what is due by tomorrow without being on today's plan (calendar/DayTimes). Tests have their own place (school/TestsAhead).
   import { onMount } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
   import { comingUp } from '../../core/homework.ts';
   import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dayName } from './days.ts';
+  import { allPlans, homeworkOn } from './plan.ts';
   import TaskLine from './TaskLine.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -15,7 +16,8 @@
     void loadTasks().catch(() => {});
   });
   const today = $derived(dayKey(new Date(clock.now)));
-  const tasks = $derived(comingUp(homework.tasks, today).filter((x) => x.kind === 'homework'));
+  const planned = $derived(homeworkOn(allPlans(homework.tasks, today), today));
+  const tasks = $derived(comingUp(homework.tasks, today).filter((x) => x.kind === 'homework' && !planned.includes(x.id)));
 </script>
 
 {#if tasks.length > 0}

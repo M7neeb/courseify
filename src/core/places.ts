@@ -45,9 +45,9 @@ const game = (id: string, key: string, words?: string): Place => ({ href: `#/gam
 const chess = (view: string, key: string, words?: string): Place => ({ href: view ? `#/play/${view}` : '#/play', key, area: view ? 'play.title' : 'games.nav', words });
 
 export const PLACES: readonly Place[] = [
-  { href: '#/home', key: 'home.nav.courses', words: 'home start startseite' },
+  { href: '#/home', key: 'home.nav.today', words: 'home start dashboard startseite übersicht' },
   { href: '#/review', key: 'home.nav.review', words: 'mistakes repeat fehler wiederholen' },
-  { href: '#/library', key: 'home.nav.library' },
+  { href: '#/library', key: 'home.nav.courses', words: 'library bibliothek regal' },
   { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
   { href: '#/calendar', key: 'calendar.title', words: 'calendar dates events appointments month week plan study time kalender termine monat woche lernplan lernzeit' },
@@ -65,7 +65,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/gallery', key: 'gallery.title', words: 'ready-made fertige' },
   { href: '#/stats', key: 'home.nav.progress', words: 'statistics streak level statistik serie' },
   { href: '#/profile', key: 'home.nav.profile', words: 'name avatar' },
-  { href: '#/settings', key: 'home.nav.settings', words: 'dark light theme language backup sync font size design dunkel hell sprache sicherung schrift' },
+  { href: '#/settings', key: 'home.nav.settings', words: 'reminders notifications push erinnerungen mitteilungen benachrichtigungen dark light theme language backup sync font size design dunkel hell sprache sicherung schrift' },
   { href: '#/trash', key: 'trash.title', words: 'deleted gelöscht' },
   ...Object.values(HAND_MADE).flat().map(drill),
   ...DRILLS.map((d) => drill(d.id)),

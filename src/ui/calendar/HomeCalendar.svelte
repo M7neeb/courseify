@@ -51,6 +51,6 @@
     {/each}
   </div>
   <div aria-live="polite">
-    {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}{#if drawn}<DayTrack info={shown} {today} />{/if}<DayLines info={shown} untimed /><DayTimes info={shown} {today} />{/if}
+    {#if isEmpty(shown)}<p class="cf-muted">{t('calendar.nothing')}</p>{:else}{#if drawn}<DayTrack info={shown} {today} />{/if}<DayLines info={shown} untimed /><DayTimes info={shown} {today} ticks={shown.day === today} />{/if}
   </div>
 </section>

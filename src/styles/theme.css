@@ -867,7 +867,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .clip .video-offline { background: rgb(0 0 0 / 0.72); }
 .clip-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; }
 .clip-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.clip-map { position: relative; height: 6px; margin: 14px 6px 4px; border-radius: 3px; background: var(--line); }
+.clip-map { position: relative; height: 6px; margin: 14px 18px 4px; border-radius: 3px; background: var(--line); }
 .clip-map-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .clip-map-stop {
   position: absolute; top: 50%; width: 14px; height: 14px; padding: 0; transform: translate(-50%, -50%);
@@ -1828,3 +1828,8 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-recall-head h2 { margin: 0; font-size: 1.1rem; }
 .cf-recall > p { margin: var(--space-1) 0 var(--space-3); }
 .cf-recall .block { margin-bottom: 0; }
+
+/* A lesson never gets wider than the screen: long code scrolls in its own box, long words break. */
+.cf-lesson, .lesson-content { grid-template-columns: minmax(0, 1fr); }
+.lesson-content > .block { min-width: 0; }
+.cf-unit-title, .cf-lesson-head h1, .cf-exercise-head h1, .cf-cards-head h1, .cf-sheet-head h1 { overflow-wrap: anywhere; hyphens: auto; }

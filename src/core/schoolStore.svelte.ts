@@ -220,8 +220,9 @@ export async function refreshSchool(force = false): Promise<void> {
         const state = school.state[login.id];
         if (state) state.problem = code;
       }
+      // One by one: whoever closes the app during a slow one keeps what the others said.
+      await save();
     }
-    await save();
   } finally {
     school.busy = false;
   }

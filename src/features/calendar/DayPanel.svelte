@@ -58,7 +58,7 @@
   </ul>
 {/if}
 {#if info.day >= today}
-  <DayTimes {info} {today} {onEvent} />
+  <DayTimes {info} {today} {onEvent} ticks={now} />
 {:else if info.school.length > 0}
   <Lessons lessons={info.school} />
 {/if}
@@ -74,14 +74,16 @@
   </section>
 {/if}
 
-{#if info.study.length > 0}
+{#if now && info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day)) })}</p>{/if}
+<!-- Today's steps are in the plan by the clock already. -->
+{#if info.study.length > 0 && !now}
   <section class="cf-cal-part" aria-labelledby="cal-study" data-testid="calendar-study">
     <h3 id="cal-study">{t('calendar.toLearn')} <span>{t('calendar.about', { time: duration(info.minutes) })}</span></h3>
     {#if info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day)) })}</p>{/if}
     {#each info.study as s (s.planned.key)}
       <div class="cf-cal-for">
         <p><strong>{plannedName(s.planned)}</strong> <span class="cf-muted">{whenText(s.planned.due, info.day)}, {duration(s.minutes)}</span></p>
-        <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} linked={now} />
+        <PlanSteps steps={s.steps} courseId={s.planned.course?.id} taskId={s.planned.task?.id} />
       </div>
     {/each}
   </section>

@@ -18,7 +18,7 @@
 Courseify is a free study app that turns any topic, or your own handouts and notes, into a
 course: short lessons, plenty of practice, skills that level up from *Attempted* to *Mastered*, and a
 review that brings back exactly what you got wrong. Everything runs in your browser, works offline
-and stays on your device. No account, no subscription, no tracking.
+and your data stays on your device. No subscription, no tracking.
 
 <div align="center">
 <img src="docs/screenshots/desktop-home.png" alt="The start page with today's goal and the courses in progress" width="900" />
@@ -27,6 +27,25 @@ and stays on your device. No account, no subscription, no tracking.
 ## Features
 
 <table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Plan school</h3>
+      <ul>
+        <li>Connect WebUntis, IServ or Moodle once: timetable, changes, homework, tests, course rooms and dates come in by themselves.</li>
+        <li>A calendar that plans your day by the clock: school, the way home, your own dates, homework and studying.</li>
+        <li>Every test gets a study plan. Say how hard each topic is and how well you know it, and the days up to the test are planned by that.</li>
+        <li>Homework, marks with averages and what you need for the next one, notes and files, all by subject.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Be reminded</h3>
+      <ul>
+        <li>In the evening what tomorrow brings, before school whether a lesson is off, and when it is time to study. Also when the app is closed.</li>
+        <li>The text is written on your phone. The server only knows when to wake it.</li>
+        <li>On the iPhone, add Courseify to the Home Screen first.</li>
+      </ul>
+    </td>
+  </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>Learn</h3>
@@ -84,9 +103,9 @@ and stays on your device. No account, no subscription, no tracking.
       <h3>Yours</h3>
       <ul>
         <li>Works offline and installs on your phone's home screen.</li>
-        <li>Private: no server, no analytics. Backups are one click.</li>
+        <li>Private: no analytics, and your data stays on your device or in your own Google Drive. What the optional parts send is on the <a href="https://m7neeb.github.io/courseify/privacy.html">privacy page</a>. Backups are one click.</li>
         <li>Share a course as a single file.</li>
-        <li>Five themes, each with its own fonts and colours, in light and dark.</li>
+        <li>Eight themes, each with its own fonts and colours, in light and dark.</li>
       </ul>
     </td>
   </tr>
