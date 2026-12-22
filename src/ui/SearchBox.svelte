@@ -1,11 +1,15 @@
 <script lang="ts">
-  // The header search. It looks through the LOCAL library live: typing lists the matching courses
-  // and the lessons that mention the words. Enter opens the best match (or the Library when
-  // nothing matches). No network, no dependency.
+  // The header search. It looks through this device live: typing lists the matching courses, the
+  // app's own pages, drills, games and tests, glossary terms, lessons, notes and own cards. Enter
+  // opens the best match (or the Library when nothing matches). No network, no dependency.
   import { app, courseSettings, displayTitle, navigate } from '../core/state.svelte.ts';
-  import { courseMatches, searchLessons, searchTerms, type LessonHit, type TermHit } from '../core/search.ts';
+  import { loadOwnCards, own } from '../core/ownCardsStore.svelte.ts';
+  import { findPlaces } from '../core/places.ts';
+  import { formatHash } from '../core/router.ts';
+  import { courseMatches, searchLessons, searchNotes, searchOwnCards, searchTerms, type LessonHit, type TermHit } from '../core/search.ts';
   import type { Course } from '../core/types.ts';
   import { courseTags } from '../core/course-utils.ts';
+  import { canPlayBlocky } from './blockyDevice.ts';
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
@@ -38,7 +42,25 @@
     return searchTerms(app.courses.filter((course) => !app.meta[course.id]?.archived), query, 3, (id) => courseSettings(id).explanationLanguage);
   });
 
+  const places = $derived(open ? findPlaces(query, t).filter((p) => p.href !== '#/games/blocky' || canPlayBlocky()) : []);
+  const notes = $derived(open ? searchNotes(app.courses.filter((course) => !app.meta[course.id]?.archived), app.progress, query) : []);
+  const cards = $derived(open ? searchOwnCards(own.cards, query) : []);
+  const nothing = $derived([results, places, terms, lessons, notes, cards].every((list) => list.length === 0));
+
   const showList = $derived(open && query.trim() !== '');
+
+  // Also on typing: after Enter the box keeps the cursor with the list closed.
+  function openList() {
+    open = true;
+    // Without storage there are no own cards to find.
+    void loadOwnCards().catch(() => {});
+  }
+
+  function openHref(href: string) {
+    location.hash = href;
+    query = '';
+    open = false;
+  }
 
   function openTerm(hit: TermHit) {
     navigate(hit.lessonId ? { name: 'player', courseId: hit.courseId, lessonId: hit.lessonId } : { name: 'player', courseId: hit.courseId });
@@ -67,6 +89,7 @@
     event.preventDefault();
     const first = results[0];
     if (first) openCourse(first);
+    else if (places[0]) openHref(places[0].href);
     else if (lessons[0]) openLesson(lessons[0]);
     else navigate({ name: 'library' });
     open = false;
@@ -90,7 +113,8 @@
     autocomplete="off"
     placeholder={t('shell.searchPlaceholder')}
     bind:value={query}
-    onfocus={() => (open = true)}
+    onfocus={openList}
+    oninput={openList}
   />
   {#if showList}
     <ul class="kh-results">
@@ -102,6 +126,40 @@
           </button>
         </li>
       {/each}
+      {#if places.length > 0}
+        <li class="kh-results-head" role="presentation">{t('shell.searchPlaces')}</li>
+        {#each places as place (place.href)}
+          <li>
+            <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openHref(place.href)}>
+              <span class="kh-result-title">{t(place.key)}</span>
+              {#if place.area}<span class="kh-result-sub muted small">{t(place.area)}</span>{/if}
+            </button>
+          </li>
+        {/each}
+      {/if}
+      {#if notes.length > 0}
+        <li class="kh-results-head" role="presentation">{t('mynotes.title')}</li>
+        {#each notes as hit (hit.courseId + '/' + hit.lessonId)}
+          <li>
+            <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openLesson(hit)}>
+              <span class="kh-result-title">{hit.title}</span>
+              <span class="kh-result-sub muted small">{courseTitle(hit.courseId)}</span>
+              <span class="kh-result-snippet small">{hit.snippet}</span>
+            </button>
+          </li>
+        {/each}
+      {/if}
+      {#if cards.length > 0}
+        <li class="kh-results-head" role="presentation">{t('mycards.title')}</li>
+        {#each cards as hit (hit.id)}
+          <li>
+            <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openHref(formatHash({ name: 'mycards', deck: hit.deck }))}>
+              <span class="kh-result-title">{hit.front}</span>
+              <span class="kh-result-sub muted small">{hit.deck}</span>
+            </button>
+          </li>
+        {/each}
+      {/if}
       {#if terms.length > 0}
         <li class="kh-results-head" role="presentation">{t('shell.searchTerms')}</li>
         {#each terms as hit (hit.courseId + '/' + hit.term)}
@@ -126,7 +184,7 @@
           </li>
         {/each}
       {/if}
-      {#if results.length === 0 && lessons.length === 0 && terms.length === 0}
+      {#if nothing}
         <li class="kh-no-results muted small">{t('shell.searchNothing')}</li>
       {/if}
     </ul>

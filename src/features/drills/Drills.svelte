@@ -2,6 +2,7 @@
   // The Drills section: endless generated practice for IT and maths, plus a graph plotter.
   import { onMount } from 'svelte';
   import { DRILLS, drillById, type DrillGroup, type Level } from '../../core/drills.ts';
+  import { HAND_MADE } from '../../core/places.ts';
   import { drillStats, loadDrillStats, recordDrill, setDrillLevel, statFor } from '../../core/drillsStore.svelte.ts';
   import { app } from '../../core/state.svelte.ts';
   import DrillRunner from '../../ui/drills/DrillRunner.svelte';
@@ -22,11 +23,8 @@
   onMount(() => void loadDrillStats());
 
   /** Hand-built drills (several boxes, tiles, a terminal): not in the one-answer list of DRILLS. */
-  const HAND_MADE: Partial<Record<DrillGroup, string[]>> = {
-    it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
-    electric: ['resistor']
-  };
-  const CUSTOM = Object.values(HAND_MADE).flat();
+  const handMade: Partial<Record<DrillGroup, readonly string[]>> = HAND_MADE;
+  const CUSTOM = Object.values(HAND_MADE).flat() as string[];
   const groups: { group: DrillGroup; key: string }[] = [
     { group: 'it', key: 'drills.group.it' },
     { group: 'electric', key: 'drills.group.electric' },
@@ -117,7 +115,7 @@
     {#each groups as g (g.group)}
       <h2 class="drills-group">{t(g.key)}</h2>
       <ul class="drills-list">
-        {#each HAND_MADE[g.group] ?? [] as cid (cid)}
+        {#each handMade[g.group] ?? [] as cid (cid)}
           <li>
             <a class="drills-item" href={`#/drills/${cid}`}>
               <span class="drills-name">{t(`drill.${cid}.name`)}</span>

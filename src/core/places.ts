@@ -1,0 +1,101 @@
+// Every page, drill, game and test by name, so the search can open them.
+
+import { DRILLS } from './drills.ts';
+import { OTHER_TESTS, TEST_IDS } from './types.ts';
+
+export interface Place {
+  href: string;
+  /** UI text with the page's name. */
+  key: string;
+  /** UI text with the section it belongs to. */
+  area?: string;
+  /** Other words people look for, in English and German. */
+  words?: string;
+}
+
+/** Drills with their own page, by the section they are listed under. */
+export const HAND_MADE = {
+  it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
+  electric: ['resistor']
+} as const;
+
+const DRILL_WORDS: Record<string, string> = {
+  subnet: 'ip cidr network netzwerk',
+  bits: 'binary binär dual',
+  walk: 'osi packet paket',
+  terminal: 'linux bash shell command befehl konsole',
+  capture: 'wireshark',
+  hash: 'sha md5 encryption verschlüsselung',
+  password: 'passwort kennwort',
+  netzplan: 'gantt critical path kritischer pfad project projekt',
+  resistor: 'ohm colour color code farbringe widerstand electronics elektronik'
+};
+
+const drill = (id: string): Place => ({ href: `#/drills/${id}`, key: `drill.${id}.name`, area: 'drills.nav', words: DRILL_WORDS[id] });
+const game = (id: string, key: string, words?: string): Place => ({ href: `#/games/${id}`, key, area: 'games.nav', words });
+const chess = (view: string, key: string, words?: string): Place => ({ href: view ? `#/play/${view}` : '#/play', key, area: view ? 'play.title' : 'games.nav', words });
+
+export const PLACES: readonly Place[] = [
+  { href: '#/home', key: 'home.nav.courses', words: 'home start startseite' },
+  { href: '#/review', key: 'home.nav.review', words: 'mistakes repeat fehler wiederholen' },
+  { href: '#/library', key: 'home.nav.library' },
+  { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
+  { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
+  { href: '#/focus', key: 'focus.title', words: 'pomodoro break pause' },
+  { href: '#/drills', key: 'drills.nav', words: 'practice training üben' },
+  { href: '#/games', key: 'games.nav' },
+  { href: '#/tests', key: 'tests.nav' },
+  { href: '#/prompt', key: 'home.nav.create', words: 'prompt new neu' },
+  { href: '#/import', key: 'home.nav.import', words: 'json file datei' },
+  { href: '#/gallery', key: 'gallery.title', words: 'ready-made fertige' },
+  { href: '#/stats', key: 'home.nav.progress', words: 'statistics streak level statistik serie' },
+  { href: '#/profile', key: 'home.nav.profile', words: 'name avatar' },
+  { href: '#/settings', key: 'home.nav.settings', words: 'dark light theme language backup sync font size design dunkel hell sprache sicherung schrift' },
+  { href: '#/trash', key: 'trash.title', words: 'deleted gelöscht' },
+  ...Object.values(HAND_MADE).flat().map(drill),
+  ...DRILLS.map((d) => drill(d.id)),
+  { href: '#/drills/graph', key: 'graph.plotter', area: 'drills.nav', words: 'function funktion' },
+  ...TEST_IDS.map((id): Place => ({ href: `#/tests/${id}`, key: `tests.${id}.title`, area: 'tests.nav', words: id === 'iq' || id === 'short' ? 'intelligence intelligenz' : 'iq' })),
+  ...OTHER_TESTS.map((id): Place => ({ href: `#/tests/${id}`, key: `tests.${id}.title`, area: 'tests.nav' })),
+  chess('', 'play.title', 'bot'),
+  chess('puzzles', 'play.tab.puzzles'),
+  chess('rush', 'rush.title'),
+  chess('daily', 'daily.title'),
+  chess('friend', 'friend.title'),
+  chess('analysis', 'play.tab.analysis'),
+  chess('games', 'play.tab.games'),
+  chess('endgames', 'play.tab.endgames'),
+  chess('achievements', 'achievements.title'),
+  game('minesweeper', 'mines.title'),
+  game('sudoku', 'sudoku.title'),
+  game('2048', 'g2048.title'),
+  game('five', 'five.title', 'wordle'),
+  game('blocky', 'blocky.title', 'minecraft blocks'),
+  game('memory', 'memory.title', 'pairs paare'),
+  game('wordsearch', 'words.title'),
+  game('wordguess', 'guess.title'),
+  game('hangman', 'hangman.title', 'galgenmännchen'),
+  game('course', 'cday.title'),
+  game('boss', 'boss.title'),
+  game('duel', 'duel.title'),
+  game('leaderboard', 'lb.title', 'ranking rangliste')
+];
+
+/** Places whose name holds every word typed. Names that start with it come first, other words last. */
+export function findPlaces(query: string, name: (key: string) => string, limit = 5): Place[] {
+  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const q = words.join(' ');
+  if (q.length < 2) return [];
+  const rank = (p: Place): number => {
+    const title = name(p.key).toLocaleLowerCase();
+    if (title.startsWith(q)) return 0;
+    if (words.every((w) => title.includes(w))) return 1;
+    const extra = (p.words ?? '').split(' ');
+    return words.every((w) => title.includes(w) || (w.length > 1 && extra.some((x) => x.startsWith(w)))) ? 2 : 3;
+  };
+  return PLACES.map((p) => ({ p, r: rank(p) }))
+    .filter((x) => x.r < 3)
+    .sort((a, b) => a.r - b.r)
+    .slice(0, limit)
+    .map((x) => x.p);
+}

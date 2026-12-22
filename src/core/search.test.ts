@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { courseHaystack, courseMatches, plainText, searchLessons } from './search.ts';
+import { courseHaystack, courseMatches, plainText, searchLessons, searchNotes, searchOwnCards } from './search.ts';
+import { newProgress } from './progress.ts';
 import type { Course } from './types.ts';
 
 const course: Course = {
@@ -141,4 +142,26 @@ test('inline formulas read as plain text in results, and dollar amounts are left
   const { plainText } = await import('./search.ts');
   assert.equal(plainText('Der Kehrwert: $G = \\frac{1}{R}$, Einheit Siemens.'), 'Der Kehrwert: G = 1 / R, Einheit Siemens.');
   assert.equal(plainText('It costs $5 and $10 later.'), 'It costs $5 and $10 later.');
+});
+
+test('own cards are found by either side, and only the front is shown', () => {
+  const cards = [
+    { id: '1', front: 'der **Hund**', back: 'the dog', deck: 'German' },
+    { id: '2', front: 'die Katze', back: 'the cat', deck: 'German' }
+  ];
+  assert.deepEqual(searchOwnCards(cards, 'dog'), [{ id: '1', front: 'der Hund', deck: 'German' }]);
+  assert.equal(searchOwnCards(cards, 'the').length, 2);
+  assert.equal(searchOwnCards(cards, 'the', 1).length, 1);
+  assert.deepEqual(searchOwnCards(cards, 't'), []);
+});
+
+test('notes and own explanations are found with a few words around the match', () => {
+  const lesson = (id: string, title: string) => ({ id, title, blocks: [] });
+  const withLessons: Course = { ...course, modules: [{ id: 'm', title: 'M', lessons: [lesson('l1', 'Ohm'), lesson('l2', 'Kirchhoff'), lesson('l3', 'Power')] }] };
+  const progress = { c1: { ...newProgress('c1'), notes: { l1: 'Ask about\nthe multimeter', l3: 'nothing' }, reflections: { l2: { explain: 'Like water, a multimeter shows it' } } } };
+  assert.deepEqual(searchNotes([withLessons], progress, 'multimeter'), [
+    { courseId: 'c1', lessonId: 'l1', title: 'Ohm', snippet: 'Ask about the multimeter' },
+    { courseId: 'c1', lessonId: 'l2', title: 'Kirchhoff', snippet: 'Like water, a multimeter shows it' }
+  ]);
+  assert.deepEqual(searchNotes([withLessons], {}, 'multimeter'), []);
 });

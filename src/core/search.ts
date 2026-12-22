@@ -1,7 +1,7 @@
 // Pure course search, shared by the header search box and the Library filter, so the two always
 // agree on what "matches". No storage and no DOM, so it is unit tested directly.
 
-import type { Course, GlossaryEntry, Lesson } from './types.ts';
+import type { Course, CourseProgress, GlossaryEntry, Lesson } from './types.ts';
 import { courseGlossary, glossaryTerms, termPattern } from './glossary.ts';
 import { LANGS, type Lang } from './localize.ts';
 import { plainTex } from './speech.ts';
@@ -60,6 +60,12 @@ export function lessonText(lesson: Lesson): string {
   return plainText(parts.join(' \n '));
 }
 
+/** The words of a query, or none when they are all single letters. */
+function searchWords(query: string): string[] {
+  const words = query.toLocaleLowerCase().split(/\s+/).filter((word) => word.length > 0);
+  return words.every((word) => word.length < 2) ? [] : words;
+}
+
 function snippetAround(text: string, at: number, length: number): string {
   let start = Math.max(0, at - 40);
   let end = Math.min(text.length, at + length + 60);
@@ -73,8 +79,8 @@ function snippetAround(text: string, at: number, length: number): string {
  * every word of the query has to appear somewhere in the lesson.
  */
 export function searchLessons(courses: readonly Course[], query: string, limit = 8): LessonHit[] {
-  const words = query.toLocaleLowerCase().split(/\s+/).filter((word) => word.length > 0);
-  if (words.length === 0 || words.every((word) => word.length < 2)) return [];
+  const words = searchWords(query);
+  if (words.length === 0) return [];
   const inTitle: LessonHit[] = [];
   const inText: LessonHit[] = [];
   for (const course of courses) {
@@ -156,4 +162,49 @@ export function lessonUsing(course: Course, words: readonly string[]): string | 
     }
   }
   return undefined;
+}
+
+export interface CardHit {
+  id: string;
+  front: string;
+  deck: string;
+}
+
+/** The learner's own cards with every word on them. Only the front is shown, so the answer stays hidden. */
+export function searchOwnCards(cards: readonly { id: string; front: string; back: string; deck: string }[], query: string, limit = 4): CardHit[] {
+  const words = searchWords(query);
+  if (words.length === 0) return [];
+  const hits: CardHit[] = [];
+  for (const card of cards) {
+    if (hits.length >= limit) break;
+    const text = `${card.front} ${card.back}`.toLocaleLowerCase();
+    if (words.every((word) => text.includes(word))) hits.push({ id: card.id, front: plainText(card.front), deck: card.deck });
+  }
+  return hits;
+}
+
+export interface NoteHit {
+  courseId: string;
+  lessonId: string;
+  title: string;
+  snippet: string;
+}
+
+/** Notes and own explanations with every word in them. */
+export function searchNotes(courses: readonly Course[], progress: Record<string, CourseProgress>, query: string, limit = 4): NoteHit[] {
+  const words = searchWords(query);
+  if (words.length === 0) return [];
+  const hits: NoteHit[] = [];
+  for (const course of courses) {
+    const p = progress[course.id];
+    if (!p) continue;
+    for (const lesson of course.modules.flatMap((m) => m.lessons)) {
+      const text = [p.notes?.[lesson.id], p.reflections?.[lesson.id]?.explain].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+      const lower = text.toLocaleLowerCase();
+      if (!text || !words.every((word) => lower.includes(word))) continue;
+      hits.push({ courseId: course.id, lessonId: lesson.id, title: lesson.title, snippet: snippetAround(text, lower.indexOf(words[0]!), words[0]!.length) });
+      if (hits.length >= limit) return hits;
+    }
+  }
+  return hits;
 }

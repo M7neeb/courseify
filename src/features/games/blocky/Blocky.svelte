@@ -2,7 +2,7 @@
   // Blocky: the list of saved worlds, making a new one, and the open world.
   import ArcadeHead from '../ArcadeHead.svelte';
   import BlockyGame from './BlockyGame.svelte';
-  import { canPlayBlocky } from './device.ts';
+  import { canPlayBlocky } from '../../../ui/blockyDevice.ts';
   import { arcadeRecord, saveArcade } from '../../play/chessStore.svelte.ts';
   import { MAX_WORLDS, deleteWorld, emptyBlocky, newWorld, seedFrom, upsertWorld, type BlockyMode, type BlockyRecord, type BlockyWorld } from '../../../core/blocky/save.ts';
   import { app } from '../../../core/state.svelte.ts';

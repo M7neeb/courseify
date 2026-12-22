@@ -12,7 +12,7 @@
   import { formatTime } from '../../core/arcade.ts';
   import { isOver } from '../../core/minesweeper.ts';
   import { isOver as isFiveOver, isWon as isFiveWon } from '../../core/fiveLetters.ts';
-  import { canPlayBlocky } from './blocky/device.ts';
+  import { canPlayBlocky } from '../../ui/blockyDevice.ts';
   import { score } from '../../core/dailyChallenge.ts';
   import { weekStart } from '../../core/goals.ts';
 
