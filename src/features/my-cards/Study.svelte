@@ -1,10 +1,10 @@
 <script lang="ts">
   // One sitting: today's cards of all decks or of one. A missed card comes back a few cards later
   // and again tomorrow. With nothing left for today, a deck can still be gone through for free.
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { app } from '../../core/state.svelte.ts';
   import { afterAnswer, shuffleDeck } from '../../core/cards.ts';
-  import { cardMarkdown, gradeCard, todaysCards, type CardGrade, type OwnCard } from '../../core/ownCards.ts';
+  import { cardMarkdown, compareTyped, gradeCard, todaysCards, type CardGrade, type OwnCard } from '../../core/ownCards.ts';
   import { gradeOwnCard, own } from '../../core/ownCardsStore.svelte.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -17,6 +17,30 @@
   let revealed = $state(false);
   // A run outside the schedule: it neither moves dates nor counts.
   let free = $state(false);
+
+  // How this device likes to study: typing the answer, and asking from the back.
+  const PREFS = 'courseify:ownCardsStudy';
+  let typing = $state(false);
+  let swapped = $state(false);
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS) ?? '{}') as { typing?: unknown; swapped?: unknown };
+    typing = saved.typing === true;
+    swapped = saved.swapped === true;
+  } catch {
+    /* the defaults will do */
+  }
+  function keepPrefs() {
+    revealed = false;
+    typed = '';
+    try {
+      localStorage.setItem(PREFS, JSON.stringify({ typing, swapped }));
+    } catch {
+      /* not kept */
+    }
+  }
+  let typed = $state('');
+  let field = $state<HTMLInputElement>();
+  let grades = $state<HTMLElement>();
 
   const mine = $derived(own.cards.filter((c) => deck === undefined || c.deck === deck));
   const back = $derived(deck === undefined ? '#/my-cards' : `#/my-cards/deck/${encodeURIComponent(deck)}`);
@@ -34,6 +58,11 @@
   });
 
   const card = $derived(queue[0]);
+  const asked = $derived(card ? (swapped ? card.back : card.front) : '');
+  const wanted = $derived(card ? (swapped ? card.front : card.back) : '');
+  const verdict = $derived(typing && revealed && typed.trim() ? compareTyped(typed, wanted) : null);
+  /** The button to lead with: what the typed answer suggests, else "got it". */
+  const lead = $derived<CardGrade>(verdict === null ? (typing ? 'again' : 'good') : ({ right: 'good', close: 'hard', different: 'again' } as const)[verdict]);
   const done = $derived(runSize - new Set(queue.map((c) => c.id)).size);
   const dateLocale = $derived(new Intl.RelativeTimeFormat(app.settings.uiLanguage, { numeric: 'auto' }));
 
@@ -57,6 +86,16 @@
     if (grade === 'again') missed = new Set([...missed, card.id]);
     queue = afterAnswer(queue, grade !== 'again');
     revealed = false;
+    typed = '';
+    if (typing) void tick().then(() => field?.focus());
+  }
+
+  async function reveal(event?: Event) {
+    event?.preventDefault();
+    revealed = true;
+    if (!typing) return;
+    await tick();
+    grades?.querySelector<HTMLElement>('.cf-btn-primary')?.focus();
   }
 
   function onKey(event: KeyboardEvent) {
@@ -86,21 +125,32 @@
       <span class="cf-muted cf-small">{t('cards.progress', { done, total: runSize })}</span>
     </div>
     {#key card.id + ':' + queue.length}
-      <button type="button" class="flashcard cf-cards-card" class:revealed onclick={() => (revealed = !revealed)} aria-live="polite">
-        <span class="flashcard-face-label">{revealed ? t('flashcards.back') : t('flashcards.front')}</span>
-        <span class="prose flashcard-copy" dir="auto">{@html renderMarkdown(cardMarkdown(revealed ? card.back : card.front))}</span>
+      <button type="button" class="flashcard cf-cards-card" class:short={typing} class:revealed onclick={() => (revealed ? (revealed = false) : void reveal())} aria-live="polite">
+        <span class="flashcard-face-label">{revealed !== swapped ? t('flashcards.back') : t('flashcards.front')}</span>
+        <span class="prose flashcard-copy" dir="auto">{@html renderMarkdown(cardMarkdown(revealed ? wanted : asked))}</span>
         {#if deck === undefined}<span class="cf-cards-from cf-muted cf-small">{card.deck}</span>{/if}
       </button>
     {/key}
-    {#if !revealed}
+    {#if !revealed && typing}
+      <form class="cf-mycards-type" onsubmit={reveal}>
+        <!-- svelte-ignore a11y_autofocus -->
+        <input bind:this={field} bind:value={typed} type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autofocus aria-label={t('drill.answer')} placeholder={t('drill.answer')} />
+        <button type="submit" class="cf-btn cf-btn-primary">{typed.trim() ? t('drill.check') : t('flashcards.reveal')}</button>
+      </form>
+    {:else if !revealed}
       <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => (revealed = true)}>{t('flashcards.reveal')}</button></div>
     {:else}
-      <div class="cf-mycards-grades">
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => answer('again')}>{t('mycards.again')}{#if next}<small>{next.again}</small>{/if}</button>
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => answer('hard')}>{t('mycards.hard')}{#if next}<small>{next.hard}</small>{/if}</button>
-        <button type="button" class="cf-btn cf-btn-primary" onclick={() => answer('good')}>{t('mycards.good')}{#if next}<small>{next.good}</small>{/if}</button>
+      {#if verdict}<p class="cf-mycards-verdict" role="status">{t(`mycards.typed.${verdict}`)} <span class="cf-muted">{t('mycards.youWrote', { text: typed.trim() })}</span></p>{/if}
+      <div class="cf-mycards-grades" bind:this={grades}>
+        <button type="button" class="cf-btn {lead === 'again' ? 'cf-btn-primary' : 'cf-btn-secondary'}" onclick={() => answer('again')}>{t('mycards.again')}{#if next}<small>{next.again}</small>{/if}</button>
+        <button type="button" class="cf-btn {lead === 'hard' ? 'cf-btn-primary' : 'cf-btn-secondary'}" onclick={() => answer('hard')}>{t('mycards.hard')}{#if next}<small>{next.hard}</small>{/if}</button>
+        <button type="button" class="cf-btn {lead === 'good' ? 'cf-btn-primary' : 'cf-btn-secondary'}" onclick={() => answer('good')}>{t('mycards.good')}{#if next}<small>{next.good}</small>{/if}</button>
       </div>
     {/if}
+    <div class="cf-mycards-how">
+      <label class="check"><input type="checkbox" bind:checked={typing} onchange={keepPrefs} />{t('mycards.typeIt')}</label>
+      <label class="check"><input type="checkbox" bind:checked={swapped} onchange={keepPrefs} />{t('mycards.swap')}</label>
+    </div>
     <p class="cf-cards-keys cf-muted cf-small">{t('mycards.keys')}</p>
     {#if free}<p class="cf-muted cf-small">{t('mycards.freeRun')}</p>{/if}
   {:else}

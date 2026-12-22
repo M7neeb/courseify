@@ -134,3 +134,32 @@ test('Home says how many own cards wait today', async ({ page }) => {
   await page.getByRole('link', { name: 'Study them' }).click();
   await expect(page).toHaveURL(/#\/my-cards\/study$/);
 });
+
+test('type the answer, ask from the back, and keep both choices', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/my-cards');
+  await addCard(page, 'der Leiter', 'conductor');
+  await page.goto('./#/my-cards/study');
+  await page.getByLabel('Type the answer').check();
+  const answer = page.getByRole('textbox', { name: 'Your answer' });
+  await answer.fill('conducter');
+  await answer.press('Enter');
+  await expect(page.getByText('Almost, check the spelling.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Barely/ })).toBeFocused();
+  expect(await noSideways(page)).toBe(true);
+  // Missed on purpose: the card comes back with an empty field.
+  await page.getByRole('button', { name: /^Not yet/ }).click();
+  await expect(answer).toHaveValue('');
+  await page.getByLabel('Ask from the back').check();
+  await expect(page.locator('.flashcard')).toContainText('conductor');
+
+  await page.reload();
+  await expect(page.getByText('No cards left for today.')).toBeVisible();
+  await page.getByRole('button', { name: 'Go through all cards' }).click();
+  await expect(page.locator('.flashcard')).toContainText('conductor');
+  await answer.fill('Der Leiter');
+  await answer.press('Enter');
+  await expect(page.getByText('Right.', { exact: false })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('1 of 1 cards known', { exact: false })).toBeVisible();
+});

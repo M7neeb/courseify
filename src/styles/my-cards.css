@@ -34,6 +34,11 @@
 .cf-mycards-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .cf-mycards-grades .cf-btn { flex-direction: column; gap: 0; height: auto; min-height: 3.5rem; padding: var(--space-2); line-height: 1.3; }
 .cf-mycards-grades small { font-weight: 400; font-size: 0.8rem; }
+.cf-mycards-type { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-mycards-type input { flex: 1 1 12rem; min-width: 0; font-weight: 400; }
+.cf-mycards-verdict { margin: 0; overflow-wrap: anywhere; }
+.cf-mycards-how { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin-top: var(--space-4); }
+.cf-mycards-how .check { min-height: 2.75rem; }
 .cf-mycards-study .cf-mycards-back { margin-bottom: var(--space-4); }
 .cf-mycards-done h2 { margin-top: 0; }
 .cf-review-own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
@@ -44,3 +49,6 @@
 .cf-ahead-count { font-weight: 700; font-variant-numeric: tabular-nums; }
 .cf-ahead-bar { display: flex; align-items: flex-end; height: 4.5rem; border-bottom: 1px solid var(--line); }
 .cf-ahead-bar span { flex: 1; margin: 0 18%; border-radius: 3px 3px 0 0; background: var(--accent); }
+/* Typing brings up the phone's keyboard, so the card gives way. */
+.cf-mycards-study .cf-cards-card.short { min-height: 9rem; }
+@media (pointer: coarse) { .cf-cards-keys { display: none; } }

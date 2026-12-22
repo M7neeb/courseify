@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
+import { addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, compareTyped, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
 
 const T0 = new Date('2026-12-22T10:00:00.000Z');
 const later = (days: number, hours = 0) => new Date(T0.getTime() + days * 86_400_000 + hours * 3_600_000);
@@ -102,4 +102,15 @@ test('typed line breaks stay, except inside a formula or a code block', () => {
 test('the export has one line per card', () => {
   const cards = add([], [{ front: 'a\nb', back: '**c**' }]);
   assert.ok(cardsToText(cards).includes('a b\tc\tWords'));
+});
+
+test('a typed answer is compared by its words, not its marks or case', () => {
+  const same: [string, string][] = [['the dog', 'The dog.'], ['dog', 'the dog, dog'], ['hound', 'dog / hound'], ['Hund', '**der Hund**; Hund'], ['to go', 'to go (somewhere)'], ['größe', 'Größe'], ['x = 2', '$x = 2$'], ['3,5', '3,5']];
+  for (const [given, back] of same) assert.equal(compareTyped(given, back), 'right', `${given} | ${back}`);
+  assert.equal(compareTyped('conducter', 'conductor'), 'close');
+  assert.equal(compareTyped('cat', 'car'), 'different');
+  assert.equal(compareTyped('12', '13'), 'different');
+  assert.equal(compareTyped('1000 volt', '1001 volt'), 'different');
+  assert.equal(compareTyped('', 'x'), 'different');
+  assert.equal(compareTyped('.', '!'), 'different');
 });

@@ -1,6 +1,8 @@
 // Flashcards the learner writes themselves: named decks, spaced with the same scheduler as the
 // questions, a small portion of new cards a day. Pure logic; ownCardsStore keeps them.
 
+import { editDistance } from './grade.ts';
+import { plainText } from './search.ts';
 import { deckToText } from './cards.ts';
 import { dayKey } from './activity.ts';
 import { isCardDue, scheduleCard } from './srs.ts';
@@ -113,6 +115,22 @@ export function deckList(cards: readonly OwnCard[], now: Date = new Date()): Dec
 /** A card's text as Markdown that keeps the line breaks the learner typed. */
 export function cardMarkdown(text: string): string {
   return text.split(/(\$\$[\s\S]+?\$\$|```[\s\S]*?```)/).map((part, i) => (i % 2 ? part : part.replace(/(?<!\n)\n(?!\n)/g, '  \n'))).join('');
+}
+
+const words = (text: string) => plainText(text).normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{N}=+<>%.,-]+/gu, ' ').replace(/[.,]+(?=\s|$)/g, '').trim();
+
+/**
+ * Compares what the learner typed with the other side of a card. That side may list several answers
+ * ("dog / hound", "dog, hound") or add a note in brackets. It only suggests how the card went.
+ */
+export function compareTyped(given: string, wanted: string): 'right' | 'close' | 'different' {
+  const typed = words(given);
+  if (!typed) return 'different';
+  const whole = plainText(wanted);
+  const answers = [whole, ...whole.split(/\s*[;/]\s*|,\s+/)].flatMap((a) => [a, a.replace(/\([^)]*\)/g, ' ')]).map(words).filter(Boolean);
+  if (answers.includes(typed)) return 'right';
+  const near = (a: string) => a.length >= 5 && !/\d/.test(a) && editDistance(typed, a) <= (a.length >= 12 ? 2 : 1);
+  return answers.some(near) ? 'close' : 'different';
 }
 
 /** The cards as a text file that Anki, Quizlet and this app's own import read. */
