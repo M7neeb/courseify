@@ -241,6 +241,8 @@ export interface Course {
   glossary?: GlossaryEntry[];
   /** A language course: the voice for the language it teaches, such as "de-DE". */
   voice?: string;
+  /** How many recorded voices its file came with; they are kept apart from the course (core/clips.ts). */
+  clipCount?: number;
 }
 
 // ---------- User data (stored separately from content) ----------

@@ -1,6 +1,6 @@
 <script lang="ts">
   // A conversation to listen to: by ear first, then with the text, then with one part spoken by
-  // the learner. The device's own voices read it, so it works offline and adds nothing to a course.
+  // the learner. The course's recordings are played, or the device's own voices read it: both work offline.
   import { onDestroy } from 'svelte';
   import type { Block, BlockContext } from '../../core/types.ts';
   import { dialogueLines, sayAll, spoken } from '../../core/say.ts';
@@ -41,7 +41,7 @@
     speak(
       id,
       lang,
-      lines.slice(from, to).map((l) => ({ text: spoken(l.text), rate: slow ? SLOW_RATE : NORMAL_RATE, speaker: Math.max(0, people.indexOf(l.who)) })),
+      lines.slice(from, to).map((l) => ({ text: spoken(l.text), rate: slow ? SLOW_RATE : NORMAL_RATE, speaker: Math.max(0, people.indexOf(l.who)), who: l.who })),
       onDone
     );
   }
@@ -111,7 +111,7 @@
     <ol class="dialogue-lines">
       {#each lines as line, i (i)}
         <li class:now={now === i} class:own={part !== null && line.who === part} class:waiting={turn === i}>
-          <SayButton text={sayAll(line.text) ? spoken(line.text) : ''} {lang} />
+          <SayButton text={sayAll(line.text) ? spoken(line.text) : ''} {lang} who={line.who} />
           <div>
             {#if line.who}<span class="dialogue-who">{line.who}</span>{/if}
             {#if textShown(i)}

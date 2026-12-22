@@ -4,6 +4,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ActivityDay } from './activity.ts';
 import { readArcade } from './arcade.ts';
+import { clipBytes, clipText, type Clips } from './clips.ts';
 import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, OwnCard, SavedGame, Settings, SubjectNote, Task, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
@@ -30,10 +31,12 @@ interface CourseAppDB extends DBSchema {
   trash: { key: string; value: TrashedCourse };
   mastery: { key: string; value: CourseMastery };
   games: { key: string; value: SavedGame };
+  /** Recorded voices, one MP3 per text, keyed by course and `clipKey`. Kept on this device only. */
+  clips: { key: [string, string]; value: ArrayBuffer };
   kv: { key: string; value: unknown };
 }
 
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
 type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer';
@@ -45,7 +48,7 @@ let writes = 0;
 
 function db(): Promise<IDBPDatabase<CourseAppDB>> {
   // Version 2 added the `activity` store; version 3 added `trash`; version 4 added `mastery`;
-  // version 5 added `games` (chess games against the bots).
+  // version 5 added `games` (chess games against the bots); version 6 added `clips` (recorded voices).
   // Existing databases keep their data and each new store is created only when the old database
   // predates it.
   // The database keeps its original name so existing progress survives the rename to Courseify.
@@ -69,6 +72,9 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
       }
       if (oldVersion < 5) {
         database.createObjectStore('games', { keyPath: 'id' });
+      }
+      if (oldVersion < 6) {
+        database.createObjectStore('clips');
       }
     },
     // A newer version opened in another tab: let it upgrade, and open again next time.
@@ -114,6 +120,31 @@ export const storage = {
   async saveCourse(course: Course): Promise<void> {
     writes++;
     await (await db()).put('courses', course);
+  },
+  /** Replaces a course's recordings, all or none: a full device keeps the ones it had. */
+  async saveClips(courseId: string, clips: Clips): Promise<void> {
+    // Decoded first: a broken recording must fail before the old ones are cleared.
+    const sounds = Object.entries(clips).map(([key, data]) => [key, clipBytes(data).buffer] as const);
+    const tx = (await db()).transaction('clips', 'readwrite');
+    const jobs: Promise<unknown>[] = [tx.done, tx.store.delete(IDBKeyRange.bound([courseId], [courseId, []]))];
+    for (const [key, sound] of sounds) jobs.push(tx.store.put(sound, [courseId, key]));
+    await Promise.all(jobs);
+  },
+  async clipKeys(): Promise<[string, string][]> {
+    return (await db()).getAllKeys('clips');
+  },
+  async getClip(courseId: string, key: string): Promise<ArrayBuffer | undefined> {
+    return (await db()).get('clips', [courseId, key]);
+  },
+  /** A course's recordings as they were in its file, to send the course on with its sound. */
+  async exportClips(courseId: string): Promise<Clips | null> {
+    const range = IDBKeyRange.bound([courseId], [courseId, []]);
+    const tx = (await db()).transaction('clips');
+    const [keys, values] = await Promise.all([tx.store.getAllKeys(range), tx.store.getAll(range)]);
+    return keys.length === 0 ? null : Object.fromEntries(keys.map((k, i) => [k[1], clipText(new Uint8Array(values[i]!))]));
+  },
+  async deleteClips(courseId: string): Promise<void> {
+    await (await db()).delete('clips', IDBKeyRange.bound([courseId], [courseId, []]));
   },
   async deleteCourse(id: string): Promise<void> {
     writes++;

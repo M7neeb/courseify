@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 // A course that teaches German in Urdu: its German can be heard everywhere it is shown.
@@ -184,4 +185,95 @@ test('a narrow table never cuts a word in two', async ({ page }) => {
     return lines;
   });
   expect(cut).toBe(1);
+});
+
+// Two short tones: which one was played shows in its length.
+const SHORT = '//MYxAAFIALeYUMAAbayBSasPDw8PfA+s93mfuOHh//4hUkv//MYxAIFeGrEAZAwAS8Y12HJBvAM4FsSHAri0ZN3iN40/9Ip//MYxAMFqF6IAdQAABWHJAcJA4QID+igAQAYlC+I+yq1/mTh//MYxAMFcGJwAAG4JDAS+RGFDGXKNHiJcsWLqu3IrPW1upK3//MYxAQF+GJsAAB4IEFVwYGjJ/4NiCwDANU4IAzWovY691Jw//MYxAMFoF5oAAJ4Jfwhi5EEANUhOCBgfSrIBEn9Q3KqzGCh//MYxAMFIFp4AAC4JaUukIgOYtpJn4ItelKNz6ToytXakTbg//MYxAUE0Fp4AAY4RSqzEFfMxhdMRyEh4dnFqv9bTM+TAXoA//MYxAgE+FqQAVQAANUFA7IMQDH2H7kqb6Skqyn/sSt9Yl/s//MYxAsHoGasAZlgAKzhAk6VP+DJfdpcumCEFQl5Y8AVTEFN//MYxAMAAANIAcAAAEUzLjEwMFVVVVVVVVVVVVVVVVVVVVVV';
+const LONG = '//MYxAAFIALeYUMAAbayBSasPDw8PfA+s93mfuOHh//4hUkv//MYxAIFeGrEAZAwAS8Y12HJBvAM4FsSHAri0ZN3iN40/9Ip//MYxAMFqF6IAdQAABWHJAcJA4QID+igAQAYlC+I+yq1/mTh//MYxAMFcGJwAAG4JDAS+RGFDGXKNHiJcsWLqu3IrPW1upK3//MYxAQF+GJsAAB4IEFVwYGjJ/4NiCwDANU4IAzWovY691Jw//MYxAMFoF5oAAJ4Jfwhi5EEANUhOCBgfSrIBEn9Q3KqzGCh//MYxAMFIFp4AAC4JaUukIgOYtpJn4ItelKNz6ToytXakTbg//MYxAUE0Fp4AAY4RSqzEFfMxhdMRyEh4dnFquUhxEXdREc2//MYxAgE+Fp0AAD2JWTQ33EgBgA6HtFqVfVWCypwRCBDG0uN//MYxAsFCFp4AAD4JSoOZLNF9X3nhardyvHG5jCjCdsMjBhQ//MYxA0E0Fp4AAY4RTctQSHp9Wqt2FxRxy+BssYB+gOA1zjA//MYxBAE6Fp0AAC2JWM+r034yhqV2kBJmvaccCs2kqM0AWcl//MYxBMEoF58AAD2JN0GhUfZ4Og0wFdzE4ZVsdxXcVollaWO//MYxBcFEFp4AAF4JQEba4W3NgxT7QUOAFyCoa3WkLLiqwDG//MYxBkFKFp0AAC2JZyQaADKkWNqghPGCBQEtzlwuof///////MYxBsFYFp0AAD4JTPO2+i5DAAwK9Ba6Vu+7sWd8fX/pKSr//MYxBwF2FqEIVsAAyn6tiVvrEkOxiisrOECTpUmEcgyX3aX//MYxBsJIHKsAZlgAC6ZQ4VBVnljwBVjiRIlRoKAdIhKLVpp//MYxA0FQE44AcYAABrLA0oGolOrTEFNRTMuMTAwVVVVVVVV';
+type Played = { length: 'short' | 'long'; rate: number };
+const played = (page: Page) => page.evaluate(() => (window as unknown as { played: Played[] }).played);
+
+async function startRecorded(page: Page, clips: Record<string, string>) {
+  await page.addInitScript(() => {
+    const list: Played[] = [];
+    Object.assign(window, { played: list });
+    const NativeAudio = window.Audio;
+    window.Audio = function () {
+      const audio = new NativeAudio();
+      audio.addEventListener('ended', () => {
+        if (audio.src.startsWith('blob:')) list.push({ length: audio.duration > 0.5 ? 'long' : 'short', rate: audio.playbackRate });
+      });
+      return audio;
+    } as unknown as typeof Audio;
+  });
+  await start(page, { ...course, clips });
+}
+
+test('a course with recorded voices plays them, slower the second time, and still after a restart', async ({ page }) => {
+  await startRecorded(page, { 'guten morgen, frau khan': LONG });
+  const word = page.locator('.block.text .cf-say', { hasText: 'Morgen' });
+  await word.click();
+  await expect(word).toHaveClass(/speaking/);
+  await expect.poll(() => played(page)).toEqual([{ length: 'long', rate: 1 }]);
+  await expect(word).not.toHaveClass(/speaking/);
+  await word.click();
+  await expect.poll(() => played(page)).toEqual([{ length: 'long', rate: 1 }, { length: 'long', rate: 0.7 }]);
+  expect(await said(page)).toEqual([]);
+  // The course itself stays small: its recordings lie beside it and no backup or sync carries them.
+  const saved = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => { const r = indexedDB.open('course-app'); r.onsuccess = () => ok(r.result); });
+    const c = await new Promise<Record<string, unknown>>((ok) => { const r = db.transaction('courses').objectStore('courses').get('say-demo'); r.onsuccess = () => ok(r.result); });
+    db.close();
+    return { clips: 'clips' in c, count: c.clipCount };
+  });
+  expect(saved).toEqual({ clips: false, count: 1 });
+
+  await page.reload();
+  await page.locator('.block.text .cf-say', { hasText: 'Morgen' }).click();
+  await expect.poll(() => played(page)).toEqual([{ length: 'long', rate: 1 }]);
+});
+
+test('each person of a conversation has their own recording, and a missing one is read by the device', async ({ page }) => {
+  await startRecorded(page, { 'guten tag': SHORT, 'ali> guten tag': LONG, 'was möchten sie?': SHORT });
+  const talk = page.locator('.block.dialogue');
+  await talk.getByRole('button', { name: 'Listen', exact: true }).first().click();
+  await expect.poll(async () => (await said(page)).map((s) => s.text)).toEqual(['Ein Brot, bitte.']);
+  expect(await played(page)).toEqual([{ length: 'long', rate: 1 }, { length: 'short', rate: 1 }]);
+  await expect(talk.getByRole('button', { name: 'Stop' })).toBeVisible();
+  await finish(page);
+  await expect(talk.getByRole('button', { name: 'Listen', exact: true }).first()).toBeVisible();
+
+  // Stopping halfway stays stopped, and the next one is not cut off by it.
+  await talk.getByRole('button', { name: 'Listen', exact: true }).first().click();
+  await talk.getByRole('button', { name: 'Stop' }).click();
+  const quizBlock = page.locator('.block.quiz').last();
+  await page.locator('.block.text .cf-say', { hasText: 'Morgen' }).click();
+  expect((await said(page)).at(-1)!.text).toBe('Guten Morgen, Frau Khan!');
+  await expect(quizBlock).toBeVisible();
+  await page.waitForTimeout(900);
+  expect((await played(page)).length).toBe(2);
+});
+
+test('a course file sent on carries its voices, and a deleted course leaves none behind', async ({ page }) => {
+  await startRecorded(page, { 'guten tag': SHORT });
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); });
+  const names = () => page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => { const r = indexedDB.open('course-app'); r.onsuccess = () => ok(r.result); });
+    const keys = await new Promise<unknown[]>((ok) => { const r = db.transaction('clips').objectStore('clips').getAllKeys(); r.onsuccess = () => ok(r.result); });
+    db.close();
+    return keys;
+  });
+  expect(await names()).toEqual([['say-demo', 'guten tag']]);
+  await page.goto('./#/settings/say-demo');
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Share course', exact: true }).click();
+  const sent = JSON.parse(await readFile(await (await file).path(), 'utf8'));
+  expect(sent.clips).toEqual({ 'guten tag': SHORT });
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => { const r = indexedDB.open('course-app'); r.onsuccess = () => ok(r.result); });
+    await new Promise<void>((ok) => { const tx = db.transaction('courses', 'readwrite'); tx.objectStore('courses').delete('say-demo'); tx.oncomplete = () => ok(); });
+    db.close();
+  });
+  await page.reload();
+  await expect.poll(names).toEqual([]);
 });

@@ -3,6 +3,7 @@
 // Import. Only the course travels, never your progress.
 
 import { downloadJson } from '../core/download.ts';
+import { storage } from '../core/storage.ts';
 import { courseLink } from '../core/courseLink.ts';
 import { shareText, type ShareTextResult } from './shareText.ts';
 import type { Course } from '../core/types.ts';
@@ -11,7 +12,9 @@ export type ShareResult = 'shared' | 'downloaded' | 'cancelled';
 
 export async function shareCourse(course: Course, text: string): Promise<ShareResult> {
   const name = `${course.id}.json`;
-  const file = new File([JSON.stringify(course, null, 2)], name, { type: 'application/json' });
+  const clips = await storage.exportClips(course.id).catch(() => null);
+  const whole = clips ? { ...course, clips } : course;
+  const file = new File([JSON.stringify(whole, null, clips ? undefined : 2)], name, { type: 'application/json' });
   try {
     if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: course.title, text });
@@ -20,7 +23,7 @@ export async function shareCourse(course: Course, text: string): Promise<ShareRe
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled';
   }
-  downloadJson(name, course);
+  downloadJson(name, whole);
   return 'downloaded';
 }
 

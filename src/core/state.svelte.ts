@@ -15,6 +15,7 @@ import { withFocus, type FocusRun } from './focus.ts';
 import { dayKey, emptyDay, withActivity, type ActivityDay } from './activity.ts';
 import { applyReview } from './exercise.ts';
 import { applyCard, daysRightFromLog } from './srs.ts';
+import { splitClips } from './clips.ts';
 import { makeTrashed, purgeExpired } from './trash.ts';
 import { CATALOG } from './catalog.ts';
 import { validateCourse } from './validate.ts';
@@ -67,6 +68,8 @@ export const app = $state({
   mastery: {} as Record<string, CourseMastery>,
   activity: {} as Record<string, ActivityDay>,
   trash: {} as Record<string, TrashedCourse>,
+  /** Recorded voices on this device: course id -> the names of its recordings. A plain Map, read only when something is said. */
+  clips: new Map<string, Set<string>>(),
   toast: null as Toast | null,
   persisted: false,
   /** Local storage could not be opened at start: nothing loads and nothing will be saved. */
@@ -170,6 +173,7 @@ export async function initApp(): Promise<void> {
     await loadAll();
     // Drop anything that has sat in the trash past the grace period.
     await purgeTrash();
+    await dropLooseClips();
     // A shared computer shows what is in Drive. Its memory is new each time, so removed courses would come back.
     if (!isShared()) await installCatalog();
   } catch {
@@ -267,6 +271,26 @@ async function loadAll(): Promise<void> {
   app.mastery = Object.fromEntries(mastery.map((m) => [m.courseId, m]));
 }
 
+/** Which recordings are on this device, by course. Known ahead, because a phone wants the sound to start in the tap itself. */
+async function loadClips(): Promise<void> {
+  const byCourse = new Map<string, Set<string>>();
+  for (const [courseId, key] of await storage.clipKeys()) {
+    if (!byCourse.has(courseId)) byCourse.set(courseId, new Set());
+    byCourse.get(courseId)!.add(key);
+  }
+  app.clips = byCourse;
+}
+
+/** Removes the recordings of courses that are gone for good. A course in the trash keeps its own. */
+async function dropLooseClips(): Promise<void> {
+  await loadClips();
+  for (const id of [...app.clips.keys()]) {
+    if (getCourse(id) || app.trash[id]) continue;
+    await storage.deleteClips(id);
+    app.clips.delete(id);
+  }
+}
+
 export function getCourse(id: string): Course | undefined {
   return app.courses.find((c) => c.id === id);
 }
@@ -330,8 +354,17 @@ export function saveQuestionEdit(courseId: string, questionId: string, lang: str
   return null;
 }
 
-export async function saveCourse(course: Course): Promise<void> {
+export async function saveCourse(added: Course): Promise<void> {
+  const { course, clips } = splitClips(added);
   await storage.saveCourse(course);
+  if (clips) {
+    try {
+      await storage.saveClips(course.id, clips);
+      await loadClips();
+    } catch {
+      showToast(t('say.noRoom'));
+    }
+  }
   // The course is back: an old copy in the trash must not overwrite it later. When the library had
   // no copy, the trash holds its progress, and adding the course again should pick that up.
   const trashed = app.trash[course.id];

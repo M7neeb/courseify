@@ -4298,6 +4298,8 @@
   "say.hint": "Tippe auf fremde Wörter, um sie zu hören. Noch einmal tippen: langsam.",
   "say.slowHint": "Noch einmal tippen: langsam.",
   "say.showText": "Nichts zu hören? Text zeigen",
+  "say.noRoom": "Die aufgenommenen Stimmen konnten nicht gespeichert werden: Der Speicher ist voll. Der Kurs selbst ist gespeichert.",
+  "say.notHere": "Zu diesem Kurs gibt es aufgenommene Stimmen, aber nicht auf diesem Gerät. Importiere hier die Kursdatei, um sie zu hören.",
   "say.noVoice": "Dieses Gerät hat keine Stimme für {language}. Auf dem iPhone: Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen.",
   "dialogue.title": "Gespräch",
   "dialogue.listen": "Anhören",

@@ -45,13 +45,13 @@
   }
   const warnings = $derived(analysis && analysis.kind !== 'error' ? analysis.warnings : []);
 
-  function check() {
+  function check(content = text) {
     done = null;
     mergeErrors = [];
-    analysis = analyzeImport(text);
+    analysis = analyzeImport(content);
     termList = null;
     if (analysis.kind === 'error') {
-      const list = parseTermList(text);
+      const list = content.length > 2_000_000 ? { terms: [], separator: '', skipped: [], duplicates: [] } as unknown as TermList : parseTermList(content);
       if (list.terms.length >= MIN_TERMS) {
         termList = list;
         analysis = null;
@@ -76,8 +76,15 @@
       await readAnki(file);
       return;
     }
-    text = await file.text();
-    check();
+    const content = await file.text();
+    // A course with recorded voices is many megabytes: too much for a text box on a phone.
+    if (content.length > 2_000_000) {
+      text = '';
+      check(content);
+    } else {
+      text = content;
+      check();
+    }
   }
 
   async function readAnki(file: File) {
@@ -191,7 +198,7 @@
   <label for="import-text">{t('import.paste')}</label>
   <textarea id="import-text" rows="10" bind:value={text} spellcheck="false" placeholder={t('import.pasteHint')}></textarea>
   <div class="row">
-    <button type="button" class="btn primary" disabled={text.trim() === ''} onclick={check}>{t('import.check')}</button>
+    <button type="button" class="btn primary" disabled={text.trim() === ''} onclick={() => check()}>{t('import.check')}</button>
   </div>
 
   {#if errors.length > 0}

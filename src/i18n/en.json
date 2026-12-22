@@ -4298,6 +4298,8 @@
   "say.hint": "Tap foreign words to hear them. Tap again for slow.",
   "say.slowHint": "Tap again for slow.",
   "say.showText": "Can't hear it? Show the text",
+  "say.noRoom": "The recorded voices could not be saved: this device is out of space. The course itself is saved.",
+  "say.notHere": "This course has recorded voices, but not on this device. Import the course file here to hear them.",
   "say.noVoice": "This device has no voice for {language}. On an iPhone: Settings, Accessibility, Spoken Content, Voices.",
   "dialogue.title": "Conversation",
   "dialogue.listen": "Listen",

@@ -3,10 +3,10 @@
 // single lines. A second tap on the same words says them slowly.
 
 import { sayRuns } from '../core/say.ts';
-import { canSpeak, hush, sayAgainSlower, voice } from './voice.svelte.ts';
+import { canSpeak, deviceSpeaks, hush, sayAgainSlower, voice } from './voice.svelte.ts';
 
 const LINES = 'p, li, td, th, dt, dd, h1, h2, h3, h4, h5, h6';
-const SCOPE = '[data-voice] .prose, .prose[data-voice], .cf-sheet[data-voice]';
+const SCOPE = '[data-voice] .prose, .prose[data-voice], [data-voice] .cf-sheet-lesson, [data-voice] .cf-sheet-terms';
 const SKIP = 'button:not(.cf-term), code, pre, a, .katex, .cf-diagram, .cf-drawing, .cf-say, input, textarea, select';
 
 /** Marks one line. Its runs are found over the whole line, so a bold word inside a sentence says the sentence. */
@@ -58,6 +58,7 @@ function markLine(line: HTMLElement, lang: string): void {
 }
 
 function scan(): void {
+  if (!canSpeak()) return;
   for (const prose of document.querySelectorAll<HTMLElement>(SCOPE)) {
     // A card is a button itself and has its own speaker.
     if (prose.closest('button')) continue;
@@ -87,9 +88,9 @@ function tap(el: HTMLElement): void {
 
 /** Watches course text for foreign words. Call once at start-up. */
 export function watchSay(): void {
-  if (typeof MutationObserver === 'undefined' || !canSpeak()) return;
+  if (typeof MutationObserver === 'undefined') return;
   // Safari fills its list of voices only after it was asked once.
-  window.speechSynthesis.getVoices();
+  if (deviceSpeaks()) window.speechSynthesis.getVoices();
   let queued = false;
   const queue = () => {
     if (queued) return;

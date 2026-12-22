@@ -29,7 +29,7 @@
   import NavIcon from '../../ui/NavIcon.svelte';
   import ReadAloud from '../../ui/ReadAloud.svelte';
   import { lessonSpeech } from '../../core/speech.ts';
-  import { canSpeak, inlineVoice } from '../../ui/voice.svelte.ts';
+  import { deviceSpeaks, inlineVoice } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { courseId, lessonId }: { courseId: string; lessonId?: string } = $props();
@@ -41,7 +41,7 @@
   const upNext = $derived(items.find((i) => !completed.has(i.id)));
 
   // Lessons unlock in order but any lesson can be opened: the URL decides, then the saved position.
-  const speechAvailable = canSpeak();
+  const speechAvailable = deviceSpeaks();
   // In a course that explains German in Urdu, one voice can't read the page; its German words are tapped instead.
   const tapVoice = $derived(inlineVoice(courseId));
   const current = $derived(
