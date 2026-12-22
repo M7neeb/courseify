@@ -4,6 +4,7 @@
   import { resolveCalloutMarkdown } from '../../core/localize.ts';
   import { tierForPoints } from '../../core/mastery.ts';
   import { hiddenSteps, splitWorked } from '../../core/worked.ts';
+  import { inlineVoice } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { block, ctx }: { block: Block; ctx: BlockContext } = $props();
@@ -19,7 +20,7 @@
   const isHidden = (i: number): boolean => split !== null && i >= split.steps.length - hidden && !shown.includes(i);
 </script>
 
-<section class="block example" lang={ctx.explanationLanguage} data-course={ctx.courseId}>
+<section class="block example" lang={ctx.explanationLanguage} data-course={ctx.courseId} data-voice={inlineVoice(ctx.courseId)}>
   <p class="example-label">{t('example.label')}</p>
   {#if split && hidden > 0}
     <div class="prose">

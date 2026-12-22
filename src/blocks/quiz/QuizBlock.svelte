@@ -18,11 +18,25 @@
   import Celebrate from '../../ui/Celebrate.svelte';
   import { formatLine } from '../../core/chess.ts';
   import ChessPuzzle from '../../ui/chess/ChessPuzzle.svelte';
+  import SayLine from '../../ui/SayLine.svelte';
+  import SayButton from '../../ui/SayButton.svelte';
+  import { canSpeak, hush, inlineVoice, NORMAL_RATE, speak, voiceLang } from '../../ui/voice.svelte.ts';
+  import { isAllTaught, rightSentence, spoken } from '../../core/say.ts';
   import { t } from '../../i18n/i18n.ts';
   import { shake } from '../../ui/motion.ts';
   import { buzz } from '../../ui/haptics.ts';
 
   let { block, ctx }: { block: Block; ctx: BlockContext } = $props();
+
+  // A language course: its voice, and whether single words in the text can be tapped.
+  const said = $derived(voiceLang(ctx.courseId));
+  const tapLang = $derived(inlineVoice(ctx.courseId));
+  let heardText = $state<Record<string, boolean>>({});
+
+  /** Choosing an answer in the taught language says it; not in a listening question, where that would be the answer. */
+  function sayOption(q: Question, option: string) {
+    if (tapLang && !q.say && isAllTaught(option)) speak(`option-${q.id}`, tapLang, [{ text: spoken(option), rate: NORMAL_RATE }]);
+  }
 
   // Questions are resolved for the chosen question language before anything is rendered or graded.
   const questions = $derived(resolveQuestions(block, ctx.questionLanguage));
@@ -485,13 +499,9 @@
   }
 
   function advance() {
+    if (said) hush();
     index += 1;
     void toQuestion();
-  }
-
-  /** An option's text cut at its backticks, so `code` in an answer is set as code. */
-  function codeParts(text: string): { text: string; code: boolean }[] {
-    return text.split('`').map((part, i) => ({ text: part, code: i % 2 === 1 })).filter((part) => part.text !== '');
   }
 
   /** A lesson can hold several quizzes; the keyboard belongs to the one that fills most of the screen. */
@@ -573,10 +583,10 @@
 <svelte:window onkeydown={onKey} />
 
 {#snippet optionText(text: string)}
-  <span class="option-text">{#each codeParts(text) as part, i (i)}{#if part.code}<code>{part.text}</code>{:else}{part.text}{/if}{/each}</span>
+  <span class="option-text"><SayLine {text} /></span>
 {/snippet}
 
-<section class="block quiz" class:has-attachments={attachments.length > 0} {lang} bind:this={root}>
+<section class="block quiz" class:has-attachments={attachments.length > 0} {lang} data-voice={tapLang} bind:this={root}>
   {#if attachments.length > 0 && !hidden}<QuizAttachments items={attachments} />{/if}
   <div class="quiz-main">
   {#if hidden}
@@ -645,9 +655,9 @@
         <ol class="results-mistakes">
           {#each unanswered as q (q.id)}
             <li>
-              <p class="mistake-prompt">{q.prompt}</p>
+              <p class="mistake-prompt"><SayLine text={q.prompt} lang={tapLang} /></p>
               <p class="mistake-correct">{t('quiz.correctAnswer', { answer: answerText(q) })}</p>
-              {#if q.explanation}<p class="mistake-explanation">{q.explanation}</p>{/if}
+              {#if q.explanation}<p class="mistake-explanation"><SayLine text={q.explanation} lang={tapLang} /></p>{/if}
             </li>
           {/each}
         </ol>
@@ -658,10 +668,10 @@
         <ol class="results-mistakes">
           {#each mistakeList as m, mi (mi)}
             <li>
-              <p class="mistake-prompt">{m.question.prompt}</p>
+              <p class="mistake-prompt"><SayLine text={m.question.prompt} lang={tapLang} /></p>
               <p class="mistake-given">{t('quiz.yourAnswer')}: {givenText(m.question, m.given)}</p>
-              <p class="mistake-correct">{t('quiz.correctAnswer', { answer: answerText(m.question) })}</p>
-              {#if m.question.explanation}<p class="mistake-explanation">{m.question.explanation}</p>{/if}
+              <p class="mistake-correct"><SayLine text={t('quiz.correctAnswer', { answer: answerText(m.question) })} /></p>
+              {#if m.question.explanation}<p class="mistake-explanation"><SayLine text={m.question.explanation} lang={tapLang} /></p>{/if}
             </li>
           {/each}
         </ol>
@@ -694,6 +704,21 @@
 
     <article class="question" bind:this={card} data-state={answeredCorrect ? 'right' : showWrong ? 'wrong' : 'open'}>
       <div class="prose question-prompt">{@html renderMarkdown(current.prompt)}</div>
+      {#if current.say && !answeredCorrect}
+        {#key current.id}
+          <div class="question-listen">
+            {#if said && canSpeak()}
+              <SayButton text={spoken(current.say)} lang={said} big>{t('say.listen')}</SayButton>
+              <span class="cf-muted cf-small">{t('say.slowHint')}</span>
+            {/if}
+            {#if heardText[current.id] || !said || !canSpeak()}
+              <p class="question-heard" dir="ltr" lang={said}>{current.say}</p>
+            {:else if !exam}
+              <button type="button" class="cf-link cf-small" onclick={() => (heardText[current.id] = true)}>{t('say.showText')}</button>
+            {/if}
+          </div>
+        {/key}
+      {/if}
       {#if current.kind === 'chess'}
         {#key current.id + ':' + drillRound}
           <ChessPuzzle
@@ -760,7 +785,7 @@
           {#if currentRationale}
             <p class="rationale" role="status">
               <span class="rationale-label">{t('quiz.rationale')}:</span>
-              {currentRationale}
+              <SayLine text={currentRationale} lang={tapLang} />
             </p>
           {/if}
           {#if confidentMiss}
@@ -790,7 +815,7 @@
                   <li>
                     <label class="written-point">
                       <input type="checkbox" checked={(ticks[current.id] ?? []).includes(pi)} onchange={() => toggleTick(current, pi)} />
-                      <span>{point}</span>
+                      <span><SayLine text={point} /></span>
                     </label>
                   </li>
                 {/each}
@@ -807,7 +832,10 @@
                 role="radio"
                 aria-checked={drafts[current.id] === oi}
                 class:selected={drafts[current.id] === oi}
-                onclick={() => (drafts[current.id] = oi)}>{@render optionText(option)}</button
+                onclick={() => {
+                  drafts[current.id] = oi;
+                  sayOption(current, option);
+                }}>{@render optionText(option)}</button
               >
             {/each}
           </div>
@@ -847,7 +875,7 @@
           <ul class="matching">
             {#each current.pairs ?? [] as pair, li (li)}
               <li class="match-row">
-                <span class="match-left">{pair.left}</span>
+                <span class="match-left"><SayLine text={pair.left} lang={tapLang} /></span>
                 <select
                   class="match-select"
                   aria-label={pair.left}
@@ -867,7 +895,7 @@
           <ol class="ordering">
             {#each orderOf(current) as itemIndex, position (itemIndex)}
               <li class="order-row">
-                <span class="order-text">{current.items?.[itemIndex] ?? ''}</span>
+                <span class="order-text"><SayLine text={current.items?.[itemIndex] ?? ''} lang={tapLang} /></span>
                 <span class="order-controls">
                   <button
                     type="button"
@@ -920,7 +948,7 @@
 
         {#if shownHints.length > 0}
           <ol class="hint-list">
-            {#each shownHints as hint, hi (hi)}<li class="hint">{hint}</li>{/each}
+            {#each shownHints as hint, hi (hi)}<li class="hint"><SayLine text={hint} lang={tapLang} /></li>{/each}
           </ol>
         {/if}
         {#if !pretest && hintsAllowed && !needsRecall(current)}
@@ -943,6 +971,9 @@
             <p class="verdict guess">{t('quiz.guessWrong')}</p>
           {/if}
           <p class="given">{t('quiz.yourAnswer')}: {givenText(current, currentRecord.given)}</p>
+          {#if said && (tapLang || current.say) && rightSentence(current)}
+            <p class="right-sentence">{#key current.id}<SayButton text={rightSentence(current)} lang={said}><span dir="ltr" lang={said}>{rightSentence(current)}</span></SayButton>{/key}</p>
+          {/if}
           {#if typoOf[current.id]}<p class="typo-note">{t('quiz.typo', { answer: typoOf[current.id] ?? '' })}</p>{/if}
           {#if recalled[current.id]?.trim()}<p class="given muted">{t('quiz.youRecalled', { text: recalled[current.id]?.trim() ?? '' })}</p>{/if}
           {#if !currentRecord.correct}<p class="given">{t('quiz.correctAnswer', { answer: answerText(current) })}</p>{/if}
@@ -955,7 +986,7 @@
               </div>
             {:else}
               {#if whyText[current.id]?.trim()}<p class="given muted">{t('quiz.youExplained', { text: whyText[current.id]?.trim() ?? '' })}</p>{/if}
-              <p class="explanation">{current.explanation}</p>
+              <p class="explanation"><SayLine text={current.explanation} lang={tapLang} /></p>
             {/if}
           {/if}
           <div class="row">

@@ -9,12 +9,17 @@
   import { entryModuleId } from '../../core/home.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import SayButton from '../../ui/SayButton.svelte';
+  import { sayAll } from '../../core/say.ts';
+  import { voiceLang } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { courseId }: { courseId: string } = $props();
 
   const course = $derived(getCourse(courseId));
   const lang = $derived(courseSettings(courseId).explanationLanguage);
+  const said = $derived(voiceLang(courseId));
+  let swapped = $state(false);
   let unit = $state('');
   let seed = $state(Math.floor(Math.random() * 2 ** 31));
 
@@ -70,7 +75,7 @@
   async function copyToOwn() {
     if (!course) return;
     const name = displayTitle(course);
-    const { added } = await addOwnCards(deck, name);
+    const { added } = await addOwnCards(deck, name, said);
     showToast(added === 0 ? t('mycards.copiedNone') : t('mycards.copied', { n: added }), {
       actionLabel: t('mycards.open'),
       onAction: () => navigate({ name: 'mycards', deck: name })
@@ -142,10 +147,11 @@
       </div>
       {#key card.id + ':' + queue.length}
         <button type="button" class="flashcard cf-cards-card" class:revealed onclick={() => (revealed = !revealed)} aria-live="polite">
-          <span class="flashcard-face-label">{revealed ? t('flashcards.back') : t('flashcards.front')}</span>
-          <span class="prose flashcard-copy" {lang}>{@html renderMarkdown(revealed ? card.back : card.front)}</span>
+          <span class="flashcard-face-label">{revealed === swapped ? t('flashcards.front') : t('flashcards.back')}</span>
+          <span class="prose flashcard-copy" {lang}>{@html renderMarkdown(revealed === swapped ? card.front : card.back)}</span>
           <span class="cf-cards-from cf-muted cf-small">{card.lessonTitle}</span>
         </button>
+        {#if said && revealed === swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={said} big>{t('say.listen')}</SayButton></p>{/if}
       {/key}
       {#if !revealed}
         <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={() => (revealed = true)}>{t('flashcards.reveal')}</button></div>
@@ -155,6 +161,7 @@
           <button type="button" class="cf-btn cf-btn-primary" onclick={() => answer(true)}>{t('flashcards.knowIt')}</button>
         </div>
       {/if}
+      {#if said}<label class="check"><input type="checkbox" bind:checked={swapped} onchange={() => (revealed = false)} />{t('mycards.swap')}</label>{/if}
       <p class="cf-cards-keys cf-muted cf-small">{t('cards.keys')}</p>
     {:else}
       <div class="cf-card cf-cards-done" role="status">

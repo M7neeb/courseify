@@ -71,6 +71,7 @@
   import { buzz } from './ui/haptics.ts';
   import { watchDiagrams } from './ui/diagrams.ts';
   import { watchGlossary } from './ui/glossaryLayer.ts';
+  import { watchSay } from './ui/sayLayer.ts';
 
   const route = $derived(app.route);
   // The Tests pages carry the puzzle bank, so they load only when opened.
@@ -138,6 +139,7 @@
     });
     watchDiagrams();
     watchGlossary();
+    watchSay();
     return () => {
       style.remove();
       leaveFocus();

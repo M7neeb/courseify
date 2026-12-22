@@ -2,6 +2,7 @@
   import type { Block, BlockContext, ExplanationLevel } from '../../core/types.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import { resolveTextLevels } from '../../core/localize.ts';
+  import { inlineVoice } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { block, ctx }: { block: Block; ctx: BlockContext } = $props();
@@ -17,7 +18,7 @@
   );
 </script>
 
-<section class="block text" lang={ctx.explanationLanguage} data-course={ctx.courseId}>
+<section class="block text" lang={ctx.explanationLanguage} data-course={ctx.courseId} data-voice={inlineVoice(ctx.courseId)}>
   {#if available.length > 1}
     <div class="level-switch" role="group" aria-label={t('text.level')}>
       {#each available as l (l)}

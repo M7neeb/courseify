@@ -38,6 +38,9 @@
   {:else if name === 'review'}
     <circle cx="12" cy="12" r="9" />
     <path d="M8.3 12.4l2.5 2.5 4.9-5.3" />
+  {:else if name === 'volume'}
+    <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="currentColor" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />
   {:else if name === 'check'}
     <path d="M5 12.5l4.5 4.5L19 7" />
   {:else if name === 'globe'}

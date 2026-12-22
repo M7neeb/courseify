@@ -6,6 +6,7 @@
   import { entryModuleId } from '../../core/home.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import { inlineVoice } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { courseId, moduleId }: { courseId: string; moduleId?: string } = $props();
@@ -31,7 +32,7 @@
   }
 </script>
 
-<section class="cf-sheet">
+<section class="cf-sheet" data-voice={inlineVoice(courseId)}>
   {#if !course || !sheet}
     <div class="cf-empty">
       <h1>{t('exercise.noCourse')}</h1>

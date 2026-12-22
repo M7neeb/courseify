@@ -287,7 +287,8 @@ legend { font-weight: 700; padding: 0 0.4rem; }
   .prose pre code { font-size: 0.8em; }
 }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; }
-.prose th, .prose td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; }
+/* break-word keeps a whole word as the narrowest a column may get; a wide table scrolls instead. */
+.prose th, .prose td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; overflow-wrap: break-word; }
 .prose img { max-width: 100%; height: auto; }
 .level-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-ctl); overflow: hidden; margin-bottom: 0.9rem; }
 .level-switch button { font: inherit; font-size: 0.9rem; cursor: pointer; background: var(--surface); color: var(--muted); border: 0; padding: 0.4rem 0.9rem; }

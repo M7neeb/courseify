@@ -8,6 +8,7 @@
 // Screens ask `shows(layout, part)` instead of comparing layout names, so what a layout contains
 // is decided in one table.
 
+import { dialogueLines } from './say.ts';
 import { resolveCalloutMarkdown, resolveTextLevels, type Lang } from './localize.ts';
 import { isPretest } from './mastery.ts';
 import type { Block, LayoutMode } from './types.ts';
@@ -65,6 +66,8 @@ export function readingMinutes(lesson: WithBlocks, lang: Lang, level: 'simple' |
     if (block.type === 'text') {
       const levels = resolveTextLevels(block as Block, lang);
       words += wordCount(levels[level] ?? levels.normal ?? '');
+    } else if (block.type === 'dialogue') {
+      for (const line of dialogueLines(block.lines)) words += wordCount(line.text) * 2;
     } else if (block.type === 'callout' || block.type === 'example') {
       words += wordCount(resolveCalloutMarkdown(block as Block, lang));
     }

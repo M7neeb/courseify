@@ -5,6 +5,7 @@ import { app, getCourse } from '../core/state.svelte.ts';
 import { courseGlossary, glossaryTerms, termFor, termPattern, type GlossaryTerm } from '../core/glossary.ts';
 import { renderMarkdown } from '../core/markdown.ts';
 import type { Lang } from '../core/localize.ts';
+import { inlineVoice } from './voice.svelte.ts';
 import { t } from '../i18n/i18n.ts';
 
 const SKIP = 'code, pre, a, button, h1, h2, h3, h4, h5, h6, .katex, .cf-term, .cf-diagram, .cf-drawing, input, textarea, select, label';
@@ -114,6 +115,7 @@ function openPop(button: HTMLElement): void {
   }
   const body = document.createElement('div');
   body.className = 'prose cf-term-def';
+  body.dataset.voice = inlineVoice(courseId) ?? '';
   body.innerHTML = renderMarkdown(term.definition);
   const close = document.createElement('button');
   close.type = 'button';

@@ -7,6 +7,8 @@
   import { cardMarkdown, compareTyped, gradeCard, todaysCards, type CardGrade, type OwnCard } from '../../core/ownCards.ts';
   import { gradeOwnCard, own } from '../../core/ownCardsStore.svelte.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
+  import SayButton from '../../ui/SayButton.svelte';
+  import { sayAll } from '../../core/say.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { deck }: { deck?: string } = $props();
@@ -130,6 +132,7 @@
         <span class="prose flashcard-copy" dir="auto">{@html renderMarkdown(cardMarkdown(revealed ? wanted : asked))}</span>
         {#if deck === undefined}<span class="cf-cards-from cf-muted cf-small">{card.deck}</span>{/if}
       </button>
+      {#if card.voice && revealed === swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={card.voice} big>{t('say.listen')}</SayButton></p>{/if}
     {/key}
     {#if !revealed && typing}
       <form class="cf-mycards-type" onsubmit={reveal}>

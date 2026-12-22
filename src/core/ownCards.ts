@@ -28,7 +28,7 @@ function newId(now: Date, index: number): string {
 }
 
 /** Adds cards to a deck. Cards with an empty side are left out, exact repeats in the deck are counted. */
-export function addCards(cards: readonly OwnCard[], list: readonly CardText[], deck: string, now: Date = new Date()): { cards: OwnCard[]; added: OwnCard[]; repeats: number } {
+export function addCards(cards: readonly OwnCard[], list: readonly CardText[], deck: string, now: Date = new Date(), voice?: string): { cards: OwnCard[]; added: OwnCard[]; repeats: number } {
   const name = deck.trim();
   const known = new Set(cards.filter((c) => c.deck === name).map(key));
   const added: OwnCard[] = [];
@@ -43,7 +43,7 @@ export function addCards(cards: readonly OwnCard[], list: readonly CardText[], d
       continue;
     }
     known.add(key(item));
-    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at });
+    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at, ...(voice ? { voice } : {}) });
   }
   return { cards: [...cards, ...added], added, repeats };
 }
@@ -159,6 +159,7 @@ export function readOwnCards(raw: unknown): OwnCard[] {
       deck: c.deck,
       createdAt: c.createdAt,
       changedAt: c.changedAt,
+      ...(typeof c.voice === 'string' && c.voice ? { voice: c.voice } : {}),
       ...(isDate(c.startedAt) ? { startedAt: c.startedAt } : {}),
       ...(looksLikeReview(c.review) ? { review: c.review } : {})
     });

@@ -50,7 +50,7 @@ function strings(value: unknown, out: string[]): void {
 }
 
 // Questions are left out on purpose: a search result must not give an answer away.
-const READING_BLOCKS = new Set(['text', 'callout', 'example', 'flashcards']);
+const READING_BLOCKS = new Set(['text', 'callout', 'example', 'flashcards', 'dialogue']);
 
 /** Everything there is to read in a lesson, in every language it was written in. */
 export function lessonText(lesson: Lesson): string {
@@ -58,7 +58,7 @@ export function lessonText(lesson: Lesson): string {
   if (lesson.goal) parts.push(lesson.goal);
   for (const block of lesson.blocks) {
     if (!READING_BLOCKS.has(block.type)) continue;
-    strings([block.markdown, block.levels, block.cards, block.i18n], parts);
+    strings([block.markdown, block.levels, block.cards, block.lines, block.i18n], parts);
   }
   return plainText(parts.join(' \n '));
 }

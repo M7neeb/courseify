@@ -125,6 +125,8 @@ export interface Question {
   /** Per-option "why that is not right" texts, parallel to `options`. */
   rationales?: string[];
   explanation?: string;
+  /** A listening question: a sentence in the course's `voice`, played instead of shown. */
+  say?: string;
   /** Optional nudge the learner can reveal before retrying. */
   hint?: string;
   /**
@@ -237,6 +239,8 @@ export interface Course {
   finalExam?: Block;
   /** Key terms of the whole course. */
   glossary?: GlossaryEntry[];
+  /** A language course: the voice for the language it teaches, such as "de-DE". */
+  voice?: string;
 }
 
 // ---------- User data (stored separately from content) ----------
@@ -368,6 +372,8 @@ export interface OwnCard {
   createdAt: string;
   /** When the text or the deck last changed. */
   changedAt: string;
+  /** The voice for the card's foreign side ("de-DE"), when it was copied from a language course. */
+  voice?: string;
   /** When it was first studied. */
   startedAt?: string;
   review?: ReviewCard;

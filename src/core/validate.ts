@@ -32,7 +32,7 @@ const QUESTION_KINDS: QuestionKind[] = [
 const CODE_LANGUAGES = ['python', 'javascript'];
 const QUIZ_TYPES = ['quiz', 'module-test', 'final-exam'];
 /** Block types the player can render today. */
-export const RENDERED_BLOCK_TYPES = ['text', 'callout', 'video', 'image', 'diagram', 'example', 'flashcards', 'code', 'drill', 'graph', 'occlusion', ...QUIZ_TYPES];
+export const RENDERED_BLOCK_TYPES = ['text', 'callout', 'video', 'image', 'diagram', 'example', 'flashcards', 'code', 'drill', 'graph', 'occlusion', 'dialogue', ...QUIZ_TYPES];
 /** Block types the schema reserves for later features; they validate but show a placeholder. */
 export const PLANNED_BLOCK_TYPES = ['exercise'];
 
@@ -128,6 +128,9 @@ export function validateCourse(input: unknown): ValidationResult {
     }
     if (q.hints !== undefined && (!Array.isArray(q.hints) || !q.hints.every((h) => typeof h === 'string'))) {
       errors.push(`${path}.hints: must be a list of text.`);
+    }
+    if (q.say !== undefined && typeof q.say !== 'string') {
+      errors.push(`${path}.say: must be text.`);
     }
     if (q.skillId !== undefined && !isNonEmptyString(q.skillId)) {
       errors.push(`${path}.skillId: must be text.`);
@@ -335,6 +338,10 @@ export function validateCourse(input: unknown): ValidationResult {
         errors.push(`${path}: a text block needs "levels" (with "normal"), "markdown" or "i18n".`);
       }
       if (b.i18n !== undefined) checkI18nText(b.i18n, `${path}.i18n`);
+    } else if (type === 'dialogue') {
+      if (!Array.isArray(b.lines) || b.lines.length === 0 || !b.lines.every((l) => isObject(l) && isNonEmptyString(l.text))) {
+        errors.push(`${path}.lines: a list of { "who", "text", "translation" }, each with a "text".`);
+      }
     } else if (type === 'callout') {
       if (!isNonEmptyString(b.markdown)) errors.push(`${path}.markdown: required text.`);
     } else if (type === 'example') {

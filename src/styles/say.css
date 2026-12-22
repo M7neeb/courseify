@@ -1,0 +1,48 @@
+/* Hearing the language a course teaches: words to tap, speaker buttons, conversations. */
+.cf-say {
+  cursor: pointer; border-radius: 3px; -webkit-tap-highlight-color: transparent;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+}
+.cf-say:hover { text-decoration-color: var(--accent); }
+.cf-say:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cf-say.speaking { background: var(--accent); color: var(--accent-ink); text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cf-say-hint { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+
+.cf-say-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--radius-ctl); background: var(--surface); color: var(--accent);
+  font: inherit; font-weight: 700; text-align: start; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+.cf-say-btn svg { flex: none; }
+.cf-say-btn:hover { background: var(--accent-soft); }
+.cf-say-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cf-say-btn.active { background: var(--accent); color: var(--accent-ink); }
+.cf-say-btn.active .wave { animation: say-wave 700ms var(--ease-out) infinite alternate; }
+@keyframes say-wave { from { opacity: 0.35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cf-say-btn.active .wave { animation: none; } }
+.flashcard > .cf-say-btn { justify-self: start; margin-top: 1rem; }
+.flashcard-swap { margin-top: var(--space-3); }
+.cf-cards-say { display: flex; justify-content: center; margin: var(--space-3) 0 0; }
+
+.question-listen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-4); }
+.question-listen .cf-link { flex-basis: 100%; text-align: start; min-height: 2rem; }
+.question-heard { flex-basis: 100%; margin: 0; font-weight: 600; }
+.right-sentence { margin: 0 0 0.7rem; }
+.right-sentence .cf-say-btn { max-width: 100%; padding-block: 0.4rem; }
+
+.dialogue { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.dialogue-title { margin: 0 0 var(--space-3); font-weight: 700; font-size: 1.1rem; }
+.dialogue-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.dialogue .check { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin: 0; }
+.dialogue-lines { list-style: none; margin: var(--space-3) 0 0; padding: 0; direction: ltr; }
+.dialogue-lines > li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0 var(--space-3); align-items: start; margin: 0; padding: var(--space-2); border-radius: var(--radius-ctl); }
+.dialogue-lines > li + li { border-top: 1px solid var(--line); }
+.dialogue-lines > li.now, .dialogue-lines > li.waiting { background: var(--accent-soft); }
+.dialogue-who { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.dialogue-text { margin: 0; font-size: 1.08rem; }
+.dialogue-translation { margin: 0.15rem 0 0; color: var(--muted); }
+.dialogue-hidden { margin: 0.45rem 0 0.35rem; }
+.dialogue-hidden span { display: block; height: 0.55rem; border-radius: 0.3rem; background: var(--line); }
+.dialogue-turn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-2); }
+.dialogue-turn p { margin: 0; font-weight: 700; }
+.dialogue-part { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }

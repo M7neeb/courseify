@@ -27,8 +27,9 @@
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import UnknownBlock from '../../blocks/unknown/UnknownBlock.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
-  import ReadAloud, { canReadAloud } from '../../ui/ReadAloud.svelte';
+  import ReadAloud from '../../ui/ReadAloud.svelte';
   import { lessonSpeech } from '../../core/speech.ts';
+  import { canSpeak, inlineVoice } from '../../ui/voice.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { courseId, lessonId }: { courseId: string; lessonId?: string } = $props();
@@ -40,7 +41,9 @@
   const upNext = $derived(items.find((i) => !completed.has(i.id)));
 
   // Lessons unlock in order but any lesson can be opened: the URL decides, then the saved position.
-  const speechAvailable = canReadAloud();
+  const speechAvailable = canSpeak();
+  // In a course that explains German in Urdu, one voice can't read the page; its German words are tapped instead.
+  const tapVoice = $derived(inlineVoice(courseId));
   const current = $derived(
     items.find((i) => i.id === lessonId) ??
       items.find((i) => i.id === progress?.position?.lessonId) ??
@@ -340,7 +343,7 @@
           <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practiseSkill(skill.id)}>{t('exercise.practise')}</button>
         {/if}
         <a class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={16} />{t('course.settings')}</a>
-        {#if speechAvailable}
+        {#if speechAvailable && !tapVoice}
           {#key current.id}<ReadAloud markdown={lessonSpeech(current, cs.explanationLanguage, cs.explanationLevel)} lang={cs.explanationLanguage} />{/key}
         {/if}
         {#if current.kind === 'lesson'}
@@ -351,6 +354,8 @@
         </button>
       </div>
     </div>
+
+    {#if tapVoice && speechAvailable}<p class="cf-muted cf-small cf-say-hint"><NavIcon name="volume" size={16} />{t('say.hint')}</p>{/if}
 
     {#if gate.recommended}
       <p class="cf-recommend">

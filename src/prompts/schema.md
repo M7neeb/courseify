@@ -39,6 +39,7 @@ Diagram: { "id": "m1-l1-b5", "type": "diagram", "svg": "<svg viewBox=\"0 0 480 2
 Video: { "id": "m1-l1-b6", "type": "video", "searchTerm": "precise YouTube search words", "title": "What to look for" }
   You cannot check that a YouTube link exists, so give "searchTerm" and the app shows a YouTube search. Add "url" only for a video you are certain exists.
 
+Conversation to listen to (language courses only; the app reads it aloud): { "id": "m1-l1-b8", "type": "dialogue", "title": "At the baker's", "lines": [ { "who": "Ali", "text": "Guten Morgen!", "translation": "Good morning!" } ] }. A language course also sets "voice" on the course ("de-DE", "fr-FR", ...), and a question may carry "say": a sentence played instead of shown.
 Flashcards: { "id": "m1-l1-b7", "type": "flashcards", "cards": [ { "front": "cue", "back": "answer" } ] }
 
 Quiz (last block of every lesson): { "id": "m1-l1-b8", "type": "quiz", "questions": [ Question ] }
