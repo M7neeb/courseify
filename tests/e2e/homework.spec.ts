@@ -39,6 +39,7 @@ test('homework: sorted by day, late after its day, ticked off from Home, still t
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(soon.getByTestId('task')).toHaveCount(2);
   await soon.getByRole('checkbox', { name: /Page 43/ }).click();
+  await expect(soon.getByTestId('task')).toHaveCount(1);
 
   await page.goto('./#/homework');
   await page.reload();

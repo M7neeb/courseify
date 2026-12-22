@@ -18,6 +18,7 @@
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.library' },
         { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' },
+        { route: 'timetable', href: '#/timetable', icon: 'timetable', key: 'timetable.title' },
         { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
         { route: 'grades', href: '#/grades', icon: 'grades', key: 'grades.title' },
         { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },

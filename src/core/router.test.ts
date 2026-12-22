@@ -97,6 +97,7 @@ test('the Tests pages have their own addresses', () => {
     { name: 'notes' },
     { name: 'grades' },
     { name: 'homework' },
+    { name: 'timetable' },
     { name: 'mycards' },
     { name: 'mycards', study: true },
     { name: 'mycards', deck: 'Lektion 3/4 & Übung' },

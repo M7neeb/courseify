@@ -15,6 +15,7 @@ import type {
   Reflection,
   Mark,
   Task,
+  ClassHour,
   OwnCard,
   ReviewCard,
   SavedGame,
@@ -37,6 +38,8 @@ import { mergeAchievements } from './achievements.ts';
 import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, type SyncDrillStat } from './smallRecords.ts';
 import { mergeMarks, readMarks, touchMarks } from './grades.ts';
 import { mergeTasks, readTasks, touchTasks } from './homework.ts';
+import { touch } from './listRecords.ts';
+import { mergeTimetable, readTimetable } from './timetable.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -66,6 +69,7 @@ export interface SyncData {
   ownCards: OwnCard[];
   marks: Mark[];
   tasks: Task[];
+  timetable: ClassHour[];
 }
 
 export interface SyncFile {
@@ -130,7 +134,8 @@ export function parseSyncFile(text: string): ParsedSync {
         iq: readIq(b.iq),
         ownCards: readOwnCards(b.ownCards),
         marks: readMarks(b.marks),
-        tasks: readTasks(b.tasks)
+        tasks: readTasks(b.tasks),
+        timetable: readTimetable(b.timetable)
       }
     }
   };
@@ -149,6 +154,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
     ...(backup.ownCards ? { ownCards: touchCards(backup.ownCards, now) } : {}),
     ...(backup.marks ? { marks: touchMarks(backup.marks, now) } : {}),
     ...(backup.tasks ? { tasks: touchTasks(backup.tasks, now) } : {}),
+    ...(backup.timetable ? { timetable: touch(backup.timetable, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -178,7 +184,8 @@ export function syncDataFrom(
     iq: readIq(backup.iq),
     ownCards: readOwnCards(backup.ownCards),
     marks: readMarks(backup.marks),
-    tasks: readTasks(backup.tasks)
+    tasks: readTasks(backup.tasks),
+    timetable: readTimetable(backup.timetable)
   };
 }
 
@@ -203,7 +210,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     iq: mergeIq(local.iq, remote.iq),
     ownCards: mergeOwnCards(local.ownCards, remote.ownCards, tombstones),
     marks: mergeMarks(local.marks, remote.marks, tombstones),
-    tasks: mergeTasks(local.tasks, remote.tasks, tombstones)
+    tasks: mergeTasks(local.tasks, remote.tasks, tombstones),
+    timetable: mergeTimetable(local.timetable, remote.timetable, tombstones)
   };
   return canonical(out);
 }

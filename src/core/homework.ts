@@ -2,6 +2,7 @@
 
 import { dayKey } from './activity.ts';
 import { escapeText, icsStamp } from './habit.ts';
+import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
 import type { Task } from './types.ts';
 export type { Task } from './types.ts';
 
@@ -19,11 +20,7 @@ export function dayAfter(day: string, days = 1): string {
 const byDue = (a: Task, b: Task) => a.due.localeCompare(b.due) || a.createdAt.localeCompare(b.createdAt);
 const tidy = (task: NewTask): NewTask => ({ subject: task.subject.trim(), text: task.text.trim(), kind: task.kind, due: task.due });
 
-export function addTask(tasks: readonly Task[], task: NewTask, now: Date = new Date()): Task[] {
-  const at = now.toISOString();
-  const id = `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  return [...tasks, { ...tidy(task), id, createdAt: at, changedAt: at }];
-}
+export const addTask = (tasks: readonly Task[], task: NewTask, now: Date = new Date()): Task[] => [...tasks, { ...tidy(task), ...dated(now) }];
 
 export function editTask(tasks: readonly Task[], id: string, task: NewTask, now: Date = new Date()): Task[] {
   return tasks.map((t) => (t.id === id ? { ...t, ...tidy(task), changedAt: now.toISOString() } : t));
@@ -105,8 +102,6 @@ export function tasksIcs(tasks: readonly Task[], today: string, title: (task: Ta
 
 // ---------- reading and merging ----------
 
-const isTime = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
-
 export function readTasks(raw: unknown): Task[] {
   const out = new Map<string, Task>();
   for (const item of Array.isArray(raw) ? (raw as (Partial<Task> | null)[]) : []) {
@@ -114,21 +109,13 @@ export function readTasks(raw: unknown): Task[] {
     const { id, subject, text, kind, due, done, createdAt, changedAt } = item;
     if (!text.trim() && !subject.trim()) continue;
     if (!text.trim() && kind === 'homework') continue;
-    if ((kind !== 'homework' && kind !== 'test') || typeof due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(due) || !isTime(due)) continue;
+    if ((kind !== 'homework' && kind !== 'test') || !isDay(due)) continue;
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     out.set(id, { id, subject, text, kind, due, ...(isTime(done) ? { done } : {}), createdAt, changedAt });
   }
-  return [...out.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return byId([...out.values()]);
 }
 
-export function mergeTasks(mine: readonly Task[], theirs: readonly Task[], tombstones: Record<string, string>): Task[] {
-  const out = new Map(mine.map((t) => [t.id, t]));
-  for (const other of theirs) {
-    const own = out.get(other.id);
-    if (!own || other.changedAt > own.changedAt) out.set(other.id, other);
-  }
-  return readTasks([...out.values()].filter((t) => (tombstones[`task:${t.id}`] ?? '') < t.changedAt));
-}
+export const mergeTasks = (mine: readonly Task[], theirs: readonly Task[], tombstones: Record<string, string>): Task[] => mergeList(mine, theirs, tombstones, 'task');
 
-/** Dates tasks as changed now, so they win over an older deletion on another device. */
-export const touchTasks = (tasks: readonly Task[], now: Date = new Date()): Task[] => tasks.map((t) => ({ ...t, changedAt: now.toISOString() }));
+export const touchTasks: (tasks: readonly Task[], now?: Date) => Task[] = touch;

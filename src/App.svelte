@@ -19,6 +19,7 @@
   import Stats from './features/stats/Stats.svelte';
   import Review from './features/review/Review.svelte';
   import Focus from './features/focus/Focus.svelte';
+  import Timetable from './features/timetable/Timetable.svelte';
   import Homework from './features/homework/Homework.svelte';
   import Grades from './features/grades/Grades.svelte';
   import MyCards from './features/my-cards/MyCards.svelte';
@@ -370,6 +371,8 @@
           <Profile />
         {:else if route.name === 'focus'}
           <Focus />
+        {:else if route.name === 'timetable'}
+          <Timetable />
         {:else if route.name === 'homework'}
           <Homework />
         {:else if route.name === 'grades'}

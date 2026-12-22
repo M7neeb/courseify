@@ -52,6 +52,9 @@
   {:else if name === 'notes'}
     <path d="M6 3.5h8.5L19 8v12.5H6Z" />
     <path d="M14 3.5V8.5h5M9 12.5h7M9 16h5" />
+  {:else if name === 'timetable'}
+    <rect x="4" y="5" width="16" height="15" rx="1.5" />
+    <path d="M4 10h16M9.5 10v10M14.5 10v10M4 15h16" />
   {:else if name === 'homework'}
     <rect x="4" y="5" width="16" height="15.5" rx="1.5" />
     <path d="M8 3v4M16 3v4M8.5 13.5l2.5 2.5 4.5-4.5" />

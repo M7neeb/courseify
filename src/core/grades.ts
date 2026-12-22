@@ -1,5 +1,6 @@
 // School marks: averages per subject and the mark needed next.
 
+import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
 import type { Mark, MarkScale } from './types.ts';
 export type { Mark, MarkScale } from './types.ts';
 
@@ -23,11 +24,7 @@ export function parseMark(input: string, scale: MarkScale): number | null {
   return m && inRange(Number(m[1]), scale) ? Number(m[1]) : null;
 }
 
-export function addMark(marks: readonly Mark[], mark: NewMark, now: Date = new Date()): Mark[] {
-  const at = now.toISOString();
-  const id = `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  return [...marks, { ...mark, subject: mark.subject.trim(), name: mark.name.trim(), id, createdAt: at, changedAt: at }];
-}
+export const addMark = (marks: readonly Mark[], mark: NewMark, now: Date = new Date()): Mark[] => [...marks, { ...mark, subject: mark.subject.trim(), name: mark.name.trim(), ...dated(now) }];
 
 export function editMark(marks: readonly Mark[], id: string, mark: NewMark, now: Date = new Date()): Mark[] {
   return marks.map((m) => (m.id === id ? { ...m, ...mark, subject: mark.subject.trim(), name: mark.name.trim(), changedAt: now.toISOString() } : m));
@@ -96,8 +93,6 @@ export function defaultTarget(now: number, scale: MarkScale): number {
 
 // ---------- reading and merging ----------
 
-const isDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
-
 export function readMarks(raw: unknown): Mark[] {
   const out = new Map<string, Mark>();
   for (const item of Array.isArray(raw) ? (raw as (Partial<Mark> | null)[]) : []) {
@@ -105,20 +100,12 @@ export function readMarks(raw: unknown): Mark[] {
     const { id, subject, name, value, scale, weight, date, createdAt, changedAt } = item;
     if (!scale || !SCALES.includes(scale) || typeof value !== 'number' || !inRange(value, scale)) continue;
     if (typeof weight !== 'number' || !(weight > 0 && weight <= 100)) continue;
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !isDate(createdAt) || !isDate(changedAt)) continue;
+    if (!isDay(date) || !isTime(createdAt) || !isTime(changedAt)) continue;
     out.set(id, { id, subject, name, value, scale, weight, date, createdAt, changedAt });
   }
-  return [...out.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return byId([...out.values()]);
 }
 
-export function mergeMarks(mine: readonly Mark[], theirs: readonly Mark[], tombstones: Record<string, string>): Mark[] {
-  const out = new Map(mine.map((m) => [m.id, m]));
-  for (const other of theirs) {
-    const own = out.get(other.id);
-    if (!own || other.changedAt > own.changedAt) out.set(other.id, other);
-  }
-  return readMarks([...out.values()].filter((m) => (tombstones[`mark:${m.id}`] ?? '') < m.changedAt));
-}
+export const mergeMarks = (mine: readonly Mark[], theirs: readonly Mark[], tombstones: Record<string, string>): Mark[] => mergeList(mine, theirs, tombstones, 'mark');
 
-/** Dates marks as changed now, so they win over an older deletion on another device. */
-export const touchMarks = (marks: readonly Mark[], now: Date = new Date()): Mark[] => marks.map((m) => ({ ...m, changedAt: now.toISOString() }));
+export const touchMarks: (marks: readonly Mark[], now?: Date) => Mark[] = touch;

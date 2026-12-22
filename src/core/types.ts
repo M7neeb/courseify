@@ -387,6 +387,21 @@ export interface Task {
   changedAt: string;
 }
 
+/** One lesson in the weekly timetable. */
+export interface ClassHour {
+  id: string;
+  /** 1 for Monday to 7 for Sunday. */
+  day: number;
+  /** HH:MM */
+  start: string;
+  end: string;
+  subject: string;
+  /** May be empty. */
+  room: string;
+  createdAt: string;
+  changedAt: string;
+}
+
 export type MarkScale = 'marks' | 'points' | 'percent';
 
 /** A mark from school. */
@@ -619,6 +634,8 @@ export interface Backup {
   marks?: Mark[];
   /** Homework and tests. Optional: older backups have none. */
   tasks?: Task[];
+  /** The weekly timetable. Optional: older backups have none. */
+  timetable?: ClassHour[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -853,6 +870,7 @@ export type Route =
   | { name: 'notes' }
   | { name: 'grades' }
   | { name: 'homework' }
+  | { name: 'timetable' }
   | { name: 'mycards'; deck?: string; study?: boolean }
   | { name: 'focus' }
   | { name: 'gallery'; id?: string }

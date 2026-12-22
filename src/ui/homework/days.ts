@@ -11,3 +11,6 @@ export function dayName(day: string, today: string): string {
   if (day === dayAfter(today)) return t('homework.tomorrow');
   return day < today ? t('homework.since', { date: dateText(day) }) : dateText(day);
 }
+
+/** The name of a weekday, 1 for Monday to 7 for Sunday. 4 January 2027 is a Monday. */
+export const weekdayName = (day: number): string => new Date(2027, 0, 3 + day, 12).toLocaleDateString(app.settings.uiLanguage === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long' });
