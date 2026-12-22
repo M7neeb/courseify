@@ -26,6 +26,7 @@
   import ComingUp from '../../ui/homework/ComingUp.svelte';
   import HomeCalendar from '../../ui/calendar/HomeCalendar.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
+  import CatchUp from '../../ui/school/CatchUp.svelte';
   import NewsAhead from '../../ui/school/NewsAhead.svelte';
   import TestsAhead from '../../ui/school/TestsAhead.svelte';
   import ReminderOffer from '../../ui/reminders/ReminderOffer.svelte';
@@ -303,6 +304,7 @@
         <Awaiting limit={2} />
         <TestsAhead />
         <ComingUp />
+        <CatchUp />
         <NewsAhead />
       </div>
     </div>
@@ -333,7 +335,7 @@
           {#if app.settings.habitCue}
             <p class="cf-small cf-habit">{t('home.habitPlan', { cue: app.settings.habitCue })}</p>
           {:else}
-            <p class="cf-muted cf-small"><a href="#/settings">{t('home.habitMake')}</a></p>
+            <p class="cf-muted cf-small"><a href="#/settings/section/motivation">{t('home.habitMake')}</a></p>
           {/if}
           {#if stats.freezes > 0}<p class="cf-muted cf-small">{t(stats.freezes === 1 ? 'home.freezeOne' : 'home.freezeMany', { n: stats.freezes })}</p>{/if}
           {#if goal > 0}

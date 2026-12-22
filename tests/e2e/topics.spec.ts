@@ -101,3 +101,49 @@ test('homework is planned by how much work it is, in the holidays as well', asyn
   await page.getByRole('button', { name: 'Edit Essay' }).click();
   await expect(page.getByLabel('How much work')).toHaveValue('3');
 });
+
+test('a study session runs with the timer and asks how it went at the end', async ({ page }) => {
+  await page.clock.install({ time: new Date(2027, 0, 12, 15) });
+  await put(page, { tasks: [test1] });
+  await page.goto('./#/homework/plan/t1');
+  await page.reload();
+  const start = page.getByRole('button', { name: /^Start with timer: / }).first();
+  const topic = (await start.getAttribute('aria-label'))!.split(': ')[1]!;
+  await start.click();
+  await expect(page.getByTestId('focus-clock')).toBeVisible();
+  await expect(page.locator('.cf-focus-now')).toContainText(`Electronics: ${topic}`);
+  // The app may be closed meanwhile.
+  await page.reload();
+  await expect(page.getByTestId('focus-clock')).toBeVisible();
+  await page.clock.fastForward('01:30:00');
+  await page.getByRole('button', { name: 'Well', exact: true }).click();
+  await expect(page.getByText('Noted. The plan follows.')).toBeVisible();
+  await page.goto('./#/homework/plan/t1');
+  await expect(page.getByRole('button', { name: `Not done after all: ${topic}` })).toBeVisible();
+});
+
+test('what was missed while away is planned with one tap, and offered only once', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 14, 15));
+  const lesson = (day: string, subject: string, start: string, end: string) => ({ day, subject, start, end, room: '' });
+  const now = new Date(2027, 0, 14, 15).toISOString();
+  await put(page, {
+    schoolLogins: [{ id: 'u', app: 'link', name: 'x', url: 'https://x.example/a.ics', lessons: true }],
+    schoolData: { u: { at: now, data: { lessons: [lesson('2027-01-12', 'Maths', '07:30', '09:00'), lesson('2027-01-12', 'Physics', '09:20', '10:50'), lesson('2027-01-19', 'Maths', '07:30', '09:00')], tasks: [], events: [] } } },
+    schoolPrivate: { u: { news: [], parts: [], absences: [{ id: 'a', day: '2027-01-12', start: '07:30', endTime: '14:30', reason: 'Ill', excused: true }] } }
+  });
+  await page.goto('./#/calendar');
+  await page.goto('./#/home');
+  await page.reload();
+  const card = page.getByTestId('catch-up');
+  await expect(card.getByRole('listitem')).toHaveCount(2);
+  await card.getByRole('button', { name: 'Not needed: Physics' }).click();
+  await card.getByRole('button', { name: 'Plan it: Maths' }).click();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('home-calendar')).toBeVisible();
+  await expect(card).toHaveCount(0);
+  // Due with the next lesson, planned before it.
+  await page.goto('./#/homework');
+  await expect(page.getByRole('heading', { name: 'Tue 19 Jan' })).toBeVisible();
+  await expect(page.getByTestId('task')).toContainText('Catch up on Tue 12 Jan');
+});

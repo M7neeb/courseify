@@ -4,4 +4,4 @@ export const PUSH_URL = 'https://courseify-push.muneebmussawer.workers.dev';
 export const PUSH_KEY = 'BBj5EUTABvWO2bGfImoba6VfuiAss6Rj2gevzwzExfsSASct6X5HdCoM38juWuFTOj6K6vksMpVtSqprjlZDAxA';
 
 export const planWakes = (sub: PushSubscriptionJSON, wakes: number[], go: typeof fetch = fetch): Promise<boolean> =>
-  go(`${PUSH_URL}/plan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: { endpoint: sub.endpoint, keys: sub.keys }, wakes }), signal: AbortSignal.timeout(12_000) }).then((r) => r.ok, () => false);
+  go(`${PUSH_URL}/plan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: { endpoint: sub.endpoint, keys: sub.keys }, wakes }), keepalive: true, signal: AbortSignal.timeout(12_000) }).then((r) => r.ok, () => false);

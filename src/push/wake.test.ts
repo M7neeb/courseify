@@ -55,3 +55,17 @@ test('study time and the evening on the same minute are one reminder, not two', 
   assert.match(notes[0]!.body, /Still 25 min/);
   assert.deepEqual((await wake(s, new Date(evening.getTime() + 60_000))).notes, []);
 });
+
+test('the end of a timer is told at once, without asking school first, and a coming one is kept as a wake-up', async () => {
+  const at = new Date(`${D}T16:00:00`).getTime();
+  const s = store({ reminderTimer: { at, kind: 'work', title: 'ET: Ohm' }, reminders: { ...plan, words: { ...words, timerOver: 'Time is up', timerAsk: 'How did it go?' } } });
+  let asked = 0;
+  const look = async () => { asked += 1; return { lessons: [], tasks: [], events: [] }; };
+  const before = await wake(s, new Date(at - 10 * 60_000), look);
+  assert.ok(before.wakes.includes(at));
+  asked = 0;
+  const { notes } = await wake(s, new Date(at + 20_000), look);
+  assert.deepEqual(notes.map((n) => [n.title, n.body, n.href]), [['Time is up', 'ET: Ohm. How did it go?', '#/focus']]);
+  assert.equal(asked, 0);
+  assert.deepEqual((await wake(s, new Date(at + 60_000), look)).notes, []);
+});

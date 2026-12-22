@@ -979,7 +979,7 @@ export type Route =
   /** A course carried in the link itself (see courseLink.ts). */
   | { name: 'add'; data: string }
   | { name: 'prompt' }
-  | { name: 'settings'; courseId?: string }
+  | { name: 'settings'; courseId?: string; section?: string }
   | { name: 'games'; game?: ArcadeGame; daily?: boolean }
   | { name: 'leaderboard'; board?: string }
   | { name: 'gamer'; id: string }

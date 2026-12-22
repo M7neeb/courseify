@@ -54,7 +54,7 @@ export function takeRedirect(): void {
   const notes = shared ? tabStore() : localStorage;
   const pending = readJson<Pending>(notes, PENDING_KEY);
   remove(notes, PENDING_KEY);
-  const back = pending?.returnHash && pending.returnHash.startsWith('#/') ? pending.returnHash : '#/settings';
+  const back = pending?.returnHash && pending.returnHash.startsWith('#/') ? pending.returnHash : '#/settings/section/data';
   history.replaceState(null, '', location.pathname + back);
   // Only an answer to a request this app made counts.
   if (!pending || params.get('state') !== pending.nonce) return;

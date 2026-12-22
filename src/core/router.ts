@@ -14,6 +14,7 @@ export function formatHash(route: Route): string {
     case 'prompt':
       return '#/prompt';
     case 'settings':
+      if (route.section) return `#/settings/section/${encodeURIComponent(route.section)}`;
       return route.courseId ? `#/settings/${encodeURIComponent(route.courseId)}` : '#/settings';
     case 'profile':
       return '#/profile';
@@ -89,6 +90,7 @@ export function parseHash(hash: string): Route {
   if (first === 'import') return { name: 'import' };
   if (first === 'add') return second ? { name: 'add', data: second } : { name: 'import' };
   if (first === 'prompt') return { name: 'prompt' };
+  if (first === 'settings' && second === 'section' && third) return { name: 'settings', section: decodeURIComponent(third) };
   if (first === 'settings') return second ? { name: 'settings', courseId: decodeURIComponent(second) } : { name: 'settings' };
   if (first === 'profile') return { name: 'profile' };
   if (first === 'stats') return { name: 'stats' };

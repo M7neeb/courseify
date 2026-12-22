@@ -124,14 +124,14 @@ async function importFile(page: Page, path: string, title: string) {
 }
 
 async function syncNow(page: Page) {
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/section/data');
   const card = page.getByTestId('sync-card');
   await card.getByRole('button', { name: 'Sync now' }).click();
   await expect(card.getByRole('button', { name: 'Sync now' })).toBeEnabled();
 }
 
 async function connect(page: Page) {
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/section/data');
   await page.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByTestId('sync-card').getByText('Connected to Google Drive as learner@example.com.')).toBeVisible();
   await expect(page.getByTestId('sync-last')).toContainText('Last synced');
@@ -157,13 +157,13 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
     serviceWorkers: 'block',
     storageState: {
       cookies: [],
-      origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) }] }]
+      origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) }, { name: 'courseify.settingsWhole', value: '1' }] }]
     }
   });
   await fakeGoogle(phoneContext, drive);
   const phone = await phoneContext.newPage();
   phone.on('pageerror', (err) => errors.push(err.message));
-  await phone.goto('./#/settings');
+  await phone.goto('./#/settings/section/data');
   await connect(phone);
   await phone.goto('./#/library');
   await expect(phone.getByRole('heading', { name: 'Networking basics' }).first()).toBeVisible();
@@ -207,7 +207,7 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
   await expect.poll(() => drive.helper.slice(helperBefore)).toEqual(['/refresh']);
   await expect(phone).toHaveURL(/#\/home$/);
   expect(drive.prompts.length).toBe(promptsBefore);
-  await phone.goto('./#/settings');
+  await phone.goto('./#/settings/section/data');
   await expect(phone.getByTestId('sync-card').getByText('Connected to Google Drive as learner@example.com.')).toBeVisible();
 
   // Google stops accepting the sign-in (access removed in the Google account): the card asks to sign
@@ -218,7 +218,7 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
   const syncCard = phone.getByTestId('sync-card');
   await expect(syncCard.getByText('Google wants you to sign in again. Tap Sync now.')).toBeVisible();
   await syncCard.getByRole('button', { name: 'Sync now' }).click();
-  await expect(phone).toHaveURL(/#\/settings$/);
+  await expect(phone).toHaveURL(/#\/settings\/section\/data$/);
   await expect(syncCard.getByText('Google wants you to sign in again.')).toHaveCount(0);
   await expect(phone.getByTestId('sync-last')).toContainText('Last synced');
   expect(drive.prompts.length).toBe(promptsBefore + 1);
@@ -275,7 +275,7 @@ test('on a shared computer nothing is written down, and the work still reaches D
   await fakeGoogle(school, drive);
   const pc = await school.newPage();
   pc.on('pageerror', (e) => errors.push(e.message));
-  await pc.goto('./#/settings');
+  await pc.goto('./#/settings/section/data');
   await pc.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
   await expect(pc.getByText('Shared computer: nothing is saved here.')).toBeVisible();
   await expect(pc.getByTestId('sync-last')).toContainText('Last synced');
@@ -283,7 +283,7 @@ test('on a shared computer nothing is written down, and the work still reaches D
   await expect(pc.getByRole('heading', { name: 'Networking basics' }).first()).toBeVisible();
 
   // A backup file would stay behind on it.
-  await pc.goto('./#/settings');
+  await pc.goto('./#/settings/section/data');
   await expect(pc.getByRole('button', { name: 'Open trash' })).toBeVisible();
   await expect(pc.getByRole('button', { name: 'Download full backup' })).toHaveCount(0);
 
@@ -307,7 +307,7 @@ test('on a shared computer nothing is written down, and the work still reaches D
   await expect(pc.getByRole('link', { name: 'Sign out of Google' })).toBeVisible();
   await pc.goto('./#/library');
   await expect(pc.getByRole('main').getByRole('heading', { name: 'New question kinds' })).toHaveCount(0);
-  await pc.goto('./#/settings');
+  await pc.goto('./#/settings/section/data');
   await expect(pc.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   const after = await keptBy(school);
   for (const mine of ['networking-basics', 'new-kinds', 'learner@example.com', 'fake-token']) expect(after.rows + after.notes).not.toContain(mine);
@@ -319,9 +319,9 @@ test('a reload on a shared computer signs out, and an idle one empties itself', 
   const drive = newDrive();
   await fakeGoogle(context, drive);
   await page.clock.install();
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/section/data');
   const shared = async () => {
-    await page.goto('./#/settings');
+    await page.goto('./#/settings/section/data');
     await page.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
     await expect(page.getByTestId('sync-last')).toContainText('Last synced');
   };
@@ -344,13 +344,13 @@ test('a computer used without thinking of it can be emptied later', async ({ con
   await connect(page);
   await page.evaluate(() => localStorage.setItem('other-page', 'stays'));
   await importFile(page, kindsCourse, 'New question kinds');
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/section/data');
   page.on('dialog', (d) => void d.accept());
   await Promise.all([page.waitForEvent('load'), page.getByTestId('sync-card').getByRole('button', { name: 'Disconnect and delete everything here' }).click()]);
   await expect(page).toHaveURL(/#\/home$/);
   // The last course was saved to Drive first.
   expect(driveCourses(drive)).toEqual(['networking-basics', 'new-kinds']);
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/section/data');
   await expect(page.getByTestId('sync-card').getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   const kept = await keptBy(context);
   for (const mine of ['networking-basics', 'new-kinds', 'learner@example.com', 'fake-token']) expect(kept.rows + kept.notes).not.toContain(mine);
@@ -420,7 +420,7 @@ test('a school connected on the PC works on the phone with the code, and Drive n
 
   // The school's computer shows the day, but neither the sign-in nor a place for the code.
   const pc = await other();
-  await pc.p.goto('./#/settings');
+  await pc.p.goto('./#/settings/section/data');
   await pc.p.getByTestId('sync-card').getByRole('button', { name: 'Connect on a school or shared computer' }).click();
   await expect(pc.p.getByTestId('sync-last')).toContainText('Last synced');
   await pc.p.goto(`./#/calendar/${day}`);

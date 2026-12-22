@@ -44,3 +44,10 @@ test('no screen writes "XP" into its markup, past the translations', async () =>
     assert.doesNotMatch(markup, /[}>]\s*XP\b/, file);
   }
 });
+
+test('no text key is there twice: the second would silently replace the first', () => {
+  for (const lang of ['en', 'de']) {
+    const keys = [...readFileSync(new URL(`./${lang}.json`, import.meta.url), 'utf8').matchAll(/^\s*"([^"]+)":/gm)].map((m) => m[1]!);
+    assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], lang);
+  }
+});

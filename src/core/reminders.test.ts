@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dueNow, REMINDER_PREFS, remindersFor, WORDS, type ReminderPlan, type Word } from './reminders.ts';
+import { dueNow, readPlan, REMINDER_PREFS, remindersFor, WORDS, type ReminderPlan, type Word } from './reminders.ts';
 
 const words = Object.fromEntries(WORDS.map((w) => [w, w])) as Record<Word, string>;
 Object.assign(words, { tomorrowSchool: 'Tomorrow {from}–{to}, {first}', tomorrowFree: 'Tomorrow no school', todaySchool: '{from} {first}{room}', todayOff: 'No school', starts: 'Starts {now}, not {usual}', cancelled: 'Off: {lessons}', test: 'Test: {tests}', due: 'Due: {tasks}', inDays: 'In {n}: {test}', toStudy: 'Still {n} min {what}', study: 'Study {what}', studyFor: '{n} min' });
@@ -57,4 +57,19 @@ test('the day before a test the study reminder says tomorrow, not "in 1 days"', 
   const p = plan({ ahead: [{ name: 'ET: Circuits', day: N }] });
   p.words = { ...words, oneDay: 'Tomorrow: {test}' };
   assert.equal(list(p).find((r) => r.id.startsWith('s:'))!.body, '20 min\nTomorrow: ET: Circuits');
+});
+
+test('on Sunday evening the week ahead comes in one line', () => {
+  const S = '2027-01-10';
+  const p = plan({ ahead: [{ name: 'D: Essay', day: N }, { name: 'ET: Circuits', day: '2027-01-14' }, { name: 'M: far', day: '2027-01-30' }] });
+  p.words = { ...words, week: 'Week: {tests}, {h} h' };
+  const evening = remindersFor(p, () => null, new Date(`${S}T05:00:00`), 1).find((r) => r.id.startsWith('e:'))!;
+  assert.equal(evening.body, 'Week: D: Essay, ET: Circuits, 1 h');
+});
+
+test('a plan saved before an update, without the newest words, still reminds', () => {
+  const old = JSON.parse(JSON.stringify(plan())) as ReminderPlan;
+  delete (old.words as Partial<typeof old.words>).week;
+  assert.ok(readPlan(old));
+  assert.ok(remindersFor(readPlan(old)!, () => null, new Date('2027-01-10T05:00:00'), 1).every((r) => !r.body.includes('undefined')));
 });

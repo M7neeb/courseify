@@ -428,7 +428,7 @@
             <TestsArea test={route.test} view={route.view} id={route.id} />
           {/await}
         {:else}
-          <Settings courseId={route.courseId} />
+          <Settings section={route.section} courseId={route.courseId} />
         {/if}
       </main>
     </div>

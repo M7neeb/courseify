@@ -1,9 +1,13 @@
 <script lang="ts">
   // The focus timer: pick a length, study, take a break. The clock also shows in the header.
-  import { app } from '../../core/state.svelte.ts';
+  import { app, navigate, showToast } from '../../core/state.svelte.ts';
+  import { logStudy } from '../../core/homework.ts';
+  import { changeTasks, loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import type { StudyLog } from '../../core/types.ts';
+  import HowWasIt from '../../ui/homework/HowWasIt.svelte';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dayKey, lastDays } from '../../core/activity.ts';
-  import { BREAK_LENGTHS, clockText, focusBySubject, KEEP_MINUTES, WORK_LENGTHS } from '../../core/focus.ts';
+  import { BREAK_LENGTHS, clockText, focusBySubject, KEEP_MINUTES, WORK_LENGTHS, type FocusStep } from '../../core/focus.ts';
   import { focus, startFocus, stopFocus } from '../../core/focusStore.svelte.ts';
   import { subjectKey } from '../../core/subjects.ts';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
@@ -11,6 +15,13 @@
 
   loadSubjects();
   const subjects = $derived(allSubjects());
+
+  async function answer(step: FocusStep, went: StudyLog['went']) {
+    await loadTasks();
+    await changeTasks((all) => logStudy(all, step.task, step.topic, went));
+    if (focus.ended) focus.ended = { kind: focus.ended.kind, kept: focus.ended.kept };
+    showToast(t('topics.logged'), { actionLabel: t('testplan.open'), onAction: () => navigate({ name: 'homework', plan: step.task }) });
+  }
 
   const today = $derived(dayKey(new Date(clock.now)));
   const days = $derived(lastDays(today, 7).map((d) => app.activity[d]));
@@ -30,7 +41,7 @@
 
   {#if focus.run}
     <div class="cf-focus-now">
-      <p class="muted">{focus.run.subject ? t('focus.workingFor', { subject: focus.run.subject }) : t(focus.run.kind === 'work' ? 'focus.working' : 'focus.resting')}</p>
+      <p class="muted">{focus.run.step ? [focus.run.subject, focus.run.step.title].filter(Boolean).join(': ') : focus.run.subject ? t('focus.workingFor', { subject: focus.run.subject }) : t(focus.run.kind === 'work' ? 'focus.working' : 'focus.resting')}</p>
       <p class="cf-focus-clock" role="timer" data-testid="focus-clock">{clockText(focus.left)}</p>
       <div class="cf-focus-line" aria-hidden="true"><span style:transform="scaleX({1 - focus.left / (focus.run.minutes * 60_000)})"></span></div>
       <button type="button" class="btn" onclick={stopFocus}>{t(focus.run.kind === 'work' ? 'focus.stop' : 'focus.endBreak')}</button>
@@ -40,6 +51,10 @@
       <p role="status" class="cf-focus-ended">
         {focus.ended.kind === 'break' ? t('focus.breakOver') : focus.ended.kept > 0 ? t('focus.kept', { n: focus.ended.kept }) : t('focus.tooShort', { n: KEEP_MINUTES })}
       </p>
+    {/if}
+    {#if focus.ended?.step}
+      {@const step = focus.ended.step}
+      <div class="cf-focus-step"><strong>{step.title}</strong><HowWasIt onpick={(went) => void answer(step, went)} /></div>
     {/if}
     {#if breaks}
       <div class="cf-focus-pick" role="group" aria-label={t('focus.takeBreak')}>

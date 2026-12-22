@@ -80,3 +80,5 @@
 .cf-went > span { width: 100%; font-weight: 600; }
 .cf-step-material { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .cf-step-material a { display: inline-flex; align-items: center; min-height: 2rem; }
+.cf-step-start { min-height: 2.25rem; }
+.cf-focus-step { display: grid; gap: var(--space-1); }

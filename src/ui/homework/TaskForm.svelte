@@ -5,9 +5,7 @@
   import { dayAfter, type NewTask } from '../../core/homework.ts';
   import { activeCourses, app, displayTitle, getCourse } from '../../core/state.svelte.ts';
   import { courseFor } from '../../core/courseMatch.ts';
-  import { fetchedLessons } from '../../core/schoolStore.svelte.ts';
-  import { nextLessonDay } from '../../core/timetable.ts';
-  import { timetable } from '../../core/timetableStore.svelte.ts';
+  import { nextLessonOf } from './next.ts';
   import { allSubjects, loadSubjects } from '../subjects/list.ts';
   import type { Hard } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -31,15 +29,7 @@
   const subjects = $derived(allSubjects().map((s) => s.name));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
   let picked = $state(untrack(() => task !== undefined || day !== undefined));
-  const next = $derived.by(() => {
-    const today = dayKey(new Date());
-    const subject = draft.subject.trim().toLocaleLowerCase();
-    for (let i = 1; subject && i <= 21; i++) {
-      const day = dayAfter(today, i);
-      if (fetchedLessons(day)?.some((l) => l.state !== 'cancelled' && l.subject.toLocaleLowerCase() === subject)) return day;
-    }
-    return nextLessonDay(timetable.hours, draft.subject, today, app.settings.schoolBack);
-  });
+  const next = $derived(nextLessonOf(draft.subject));
   function suggestDay() {
     if (!picked && draft.kind === 'homework') draft.due = next ?? tomorrow();
   }

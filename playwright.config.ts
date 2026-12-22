@@ -17,7 +17,11 @@ export default defineConfig({
     // offered, so they are not installed on start (catalog.spec.ts checks that install itself).
     storageState: {
       cookies: [],
-      origins: [{ origin: ORIGIN, localStorage: [{ name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) }] }]
+      origins: [{ origin: ORIGIN, localStorage: [
+        { name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) },
+        // Phones start Settings with a list (settings.spec.ts checks it); the tests want it all on one page.
+        { name: 'courseify.settingsWhole', value: '1' }
+      ] }]
     },
     // The PWA service worker would cache the app shell between runs; tests always want the fresh build.
     serviceWorkers: 'block',

@@ -21,7 +21,7 @@ function depth(route: Route): number {
     case 'subjects':
       return route.key ? 1 : 0;
     case 'settings':
-      return route.courseId ? 1 : 0;
+      return route.courseId || route.section ? 1 : 0;
     default:
       return 0;
   }

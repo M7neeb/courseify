@@ -2,7 +2,7 @@
 // second tab; the minutes go into the day's activity.
 
 import { dayKey } from './activity.ts';
-import { endOf, leftMs, minutesToKeep, readRun, type FocusRun } from './focus.ts';
+import { endOf, leftMs, minutesToKeep, readRun, type FocusRun, type FocusStep } from './focus.ts';
 import { recordFocus } from './state.svelte.ts';
 
 const KEY = 'cf-focus';
@@ -13,7 +13,7 @@ export const focus = $state({
   /** What the next run is for; stays picked for the one after the break. */
   subject: '',
   /** What just ran out while the app was open or closed, for the timer page. */
-  ended: null as { kind: FocusRun['kind']; kept: number } | null
+  ended: null as { kind: FocusRun['kind']; kept: number; step?: FocusStep } | null
 });
 
 // False when the browser blocks storage; then there is no other tab to share the timer with.
@@ -61,12 +61,13 @@ function finish(run: FocusRun, at: number) {
   show(null);
   const kept = minutesToKeep(run, at);
   if (mine && kept > 0) void recordFocus(dayKey(new Date(at)), kept, run);
-  focus.ended = { kind: run.kind, kept };
+  // Only worth asking how it went when something was studied.
+  focus.ended = { kind: run.kind, kept, ...(run.step && (kept > 0 || at === endOf(run)) ? { step: run.step } : {}) };
   if (mine && at === endOf(run)) onEnd(run.kind);
 }
 
-export function startFocus(minutes: number, kind: FocusRun['kind'] = 'work'): void {
-  const run: FocusRun = { startedAt: Date.now(), minutes, kind, ...(kind === 'work' && focus.subject ? { subject: focus.subject } : {}) };
+export function startFocus(minutes: number, kind: FocusRun['kind'] = 'work', step?: FocusStep): void {
+  const run: FocusRun = { startedAt: Date.now(), minutes, kind, ...(kind === 'work' && focus.subject ? { subject: focus.subject } : {}), ...(step ? { step } : {}) };
   focus.ended = null;
   store(run);
   show(run);

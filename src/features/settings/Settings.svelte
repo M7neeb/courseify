@@ -31,7 +31,7 @@
   import SyncCard from '../../ui/sync/SyncCard.svelte';
   import { eraseDevice, sync } from '../../ui/sync/sync.svelte.ts';
 
-  let { courseId }: { courseId?: string } = $props();
+  let { courseId, section }: { courseId?: string; section?: string } = $props();
 
   const course = $derived(courseId ? getCourse(courseId) : undefined);
   /** The course whose own settings are edited, or null for the app settings. */
@@ -64,7 +64,32 @@
   );
   let activeSection = $state('');
 
+  // On a phone everything at once is a very long page, so it starts with a list and shows one part at a time.
+  const WHOLE = 'courseify.settingsWhole';
+  const phone = matchMedia('(max-width: 699px)');
+  let narrow = $state(phone.matches);
+  $effect(() => {
+    const update = () => (narrow = phone.matches);
+    phone.addEventListener('change', update);
+    return () => phone.removeEventListener('change', update);
+  });
+  let whole = $state(localStorage.getItem(WHOLE) !== null);
+  const list = $derived(narrow && !whole && !scope);
+  const part = $derived(section && (section === 'whats-new' || sections.some(([id]) => id === section)) ? section : '');
+  const visible = (id: string) => !list || part === id;
+  function showWhole(on: boolean) {
+    whole = on;
+    if (on) localStorage.setItem(WHOLE, '1');
+    else localStorage.removeItem(WHOLE);
+    navigate({ name: 'settings' });
+  }
+  // A link to one part also works where the whole page shows.
+  $effect(() => {
+    if (part && !list) requestAnimationFrame(() => jumpTo(part));
+  });
+
   function jumpTo(id: string) {
+    if (list) return navigate({ name: 'settings', section: id });
     const el = document.getElementById('settings-' + id);
     if (!el) return;
     el.scrollIntoView({ behavior: prefersLessMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -188,6 +213,16 @@
     {/if}
   </div>
 
+  {#if list && !part}
+    <nav aria-label={t('settings.sections')}>
+      <ul class="cf-settings-list">
+        {#each sections as [id, key] (id)}<li><a href="#/settings/section/{id}"><strong>{t(key)}</strong><span class="cf-muted cf-small">{t(`settings.about.${id}`)}</span></a></li>{/each}
+      </ul>
+    </nav>
+    <p><button type="button" class="link small" onclick={() => showWhole(true)}>{t('settings.allSections')}</button></p>
+  {:else if list}
+    <p class="cf-settings-back"><a href="#/settings">{t('settings.back')}</a></p>
+  {:else}
   <nav class="cf-settings-nav" aria-label={t('settings.sections')}>
     <ul>
       {#each sections as [id, key] (id)}
@@ -197,8 +232,10 @@
       {/each}
     </ul>
   </nav>
+  {#if narrow && !scope}<p><button type="button" class="link small" onclick={() => showWhole(false)}>{t('settings.asList')}</button></p>{/if}
+  {/if}
 
-  {#if app.courses.length > 0}
+  {#if app.courses.length > 0 && !(list && part)}
     <div class="cf-scope">
       <label for="settings-scope">{t('settings.scope')}</label>
       <select id="settings-scope" value={scope ?? ''} onchange={(e) => pickScope(e.currentTarget.value)}>
@@ -221,7 +258,7 @@
   {/if}
 
   {#if scope}
-    <fieldset id="settings-exam" class="cf-settings-section">
+    <fieldset id="settings-exam" class="cf-settings-section" hidden={!visible('exam')}>
       <legend tabindex="-1">{t('plan.examDate')}</legend>
       <label for="exam-date">{t('plan.examDateLabel')}</label>
       <div class="row">
@@ -236,7 +273,7 @@
   {/if}
 
   {#if !scope}
-    <fieldset id="settings-appearance" class="cf-settings-section">
+    <fieldset id="settings-appearance" class="cf-settings-section" hidden={!visible('appearance')}>
       <legend tabindex="-1">{t('settings.appearance')}</legend>
       <div class="theme-picker">
         <span class="theme-picker-label">{t('settings.colorTheme')}</span>
@@ -286,7 +323,7 @@
       </label>
     </fieldset>
 
-    <fieldset id="settings-layout" class="cf-settings-section">
+    <fieldset id="settings-layout" class="cf-settings-section" hidden={!visible('layout')}>
       <legend tabindex="-1">{t('settings.layout')}</legend>
       <p class="muted small cf-hint">{t('settings.layoutHint')}</p>
       <div class="cf-layouts" role="group" aria-label={t('settings.layout')}>
@@ -311,13 +348,13 @@
   {/if}
 
   {#if !scope}
-    <fieldset id="settings-reminders" class="cf-settings-section">
+    <fieldset id="settings-reminders" class="cf-settings-section" hidden={!visible('reminders')}>
       <legend tabindex="-1">{t('reminder.title')}</legend>
       <ReminderCard />
     </fieldset>
   {/if}
 
-  <fieldset id="settings-learning" class="cf-settings-section">
+  <fieldset id="settings-learning" class="cf-settings-section" hidden={!visible('learning')}>
     <legend tabindex="-1">{t('settings.learning')}</legend>
     <label>{t('settings.explanation')}
       <select value={s.explanationLevel} onchange={(e) => set({ explanationLevel: e.currentTarget.value as ExplanationLevel })}>
@@ -356,7 +393,7 @@
     <p class="muted small cf-hint">{t('settings.gatingHint')}</p>
   </fieldset>
 
-  <fieldset id="settings-how" class="cf-settings-section">
+  <fieldset id="settings-how" class="cf-settings-section" hidden={!visible('how')}>
     <legend tabindex="-1">{t('settings.howYouLearn')}</legend>
     <p class="muted small cf-hint">{t('settings.learningHint')}</p>
     <div class="cf-study-styles" role="group" aria-label={t('settings.studyStyle')}>
@@ -441,7 +478,7 @@
     <p class="muted small cf-hint">{t('settings.showReflectHint')}</p>
   </fieldset>
 
-  <fieldset id="settings-motivation" class="cf-settings-section">
+  <fieldset id="settings-motivation" class="cf-settings-section" hidden={!visible('motivation')}>
     <legend tabindex="-1">{t('settings.motivation')}</legend>
     {#if !scope}
       <label>{t('settings.dailyGoal')}
@@ -509,7 +546,7 @@
   </fieldset>
 
   {#if !scope}
-    <fieldset id="settings-courses" class="cf-settings-section">
+    <fieldset id="settings-courses" class="cf-settings-section" hidden={!visible('courses')}>
       <legend tabindex="-1">{t('settings.courseSection')}</legend>
       <p class="muted small cf-hint">{t('settings.courseSectionHint')}</p>
       {#if customCourses.length === 0}
@@ -526,7 +563,7 @@
       {/if}
     </fieldset>
 
-    <fieldset id="settings-library" class="cf-settings-section">
+    <fieldset id="settings-library" class="cf-settings-section" hidden={!visible('library')}>
       <legend tabindex="-1">{t('settings.library')}</legend>
       <label class="check">
         <input type="checkbox" checked={app.settings.libraryShowProgress} onchange={(e) => updateSettings({ libraryShowProgress: e.currentTarget.checked })} />
@@ -538,9 +575,9 @@
       </label>
     </fieldset>
 
-    <SyncCard />
+    {#if visible('data')}<SyncCard />{/if}
 
-    <fieldset id="settings-data" class="cf-settings-section">
+    <fieldset id="settings-data" class="cf-settings-section" hidden={!visible('data')}>
       <legend tabindex="-1">{t('settings.data')}</legend>
       {#if !sync.shared}
         <p class="muted">{t('settings.backupHint')}</p>
@@ -564,7 +601,7 @@
       {/if}
     </fieldset>
 
-    <fieldset id="settings-whats-new" class="cf-settings-section">
+    <fieldset id="settings-whats-new" class="cf-settings-section" hidden={!visible('whats-new')}>
       <legend tabindex="-1">{t('settings.whatsNew')}</legend>
       {#snippet release(entry: (typeof CHANGELOG)[number])}
         <li>

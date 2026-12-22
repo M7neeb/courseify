@@ -1,7 +1,10 @@
 // Reminders on this device: asks the browser for them, lays out the coming two weeks for the service
 // worker (src/push) and tells the push server when to wake it. Each device has its own.
 
+import { untrack } from 'svelte';
 import { dayKey } from '../../core/activity.ts';
+import { endOf } from '../../core/focus.ts';
+import { focus } from '../../core/focusStore.svelte.ts';
 import { loadEvents } from '../../core/eventsStore.svelte.ts';
 import { dayAfter } from '../../core/homework.ts';
 import { homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
@@ -43,7 +46,7 @@ export function obstacle(): Obstacle {
 }
 
 const words = (): Record<Word, string> =>
-  Object.fromEntries(WORDS.map((w) => [w, t(`reminder.${w}`, { from: '{from}', to: '{to}', first: '{first}', room: '{room}', now: '{now}', usual: '{usual}', lessons: '{lessons}', tests: '{tests}', tasks: '{tasks}', n: '{n}', test: '{test}', what: '{what}' })])) as Record<Word, string>;
+  Object.fromEntries(WORDS.map((w) => [w, t(`reminder.${w}`, { from: '{from}', to: '{to}', first: '{first}', room: '{room}', now: '{now}', usual: '{usual}', lessons: '{lessons}', tests: '{tests}', tasks: '{tasks}', n: '{n}', h: '{h}', test: '{test}', what: '{what}' })])) as Record<Word, string>;
 
 /** The days as the calendar shows them, times to study included. */
 export function layOut(prefs: ReminderPrefs, now: number): ReminderPlan {
@@ -91,7 +94,9 @@ async function send(force: boolean): Promise<void> {
   // Sign-ins refused in the background may be tried again, unless the app itself was refused as well.
   const log = (await storage.getRecord<{ shown?: string[]; told?: string[] }>('reminderLog')) ?? {};
   await storage.saveRecord('reminderLog', { shown: log.shown ?? [], told: log.told ?? [], refused: school.logins.filter((l) => ['login', 'two_factor'].includes(school.state[l.id]?.problem ?? '')).map((l) => l.id) });
-  const wakes = wakeTimes(remindersFor(plan, () => null, now), now);
+  const run = $state.snapshot(focus.run);
+  await storage.saveRecord('reminderTimer', run && { at: endOf(run), kind: run.kind, title: run.step ? [run.subject, run.step.title].filter(Boolean).join(': ') : (run.subject ?? '') });
+  const wakes = wakeTimes(remindersFor(plan, () => null, now), now, run ? endOf(run) : undefined);
   const key = `${dayKey(now)} ${wakes.join()}`;
   if (!force && key === sent) return;
   let sub = await subscription();
@@ -164,6 +169,11 @@ export function watchReminders(): () => void {
     reminders.loaded = true;
   })().catch(() => {});
   return $effect.root(() => {
+    // At once: the phone may be locked a second after the timer was started.
+    $effect(() => {
+      void focus.run?.startedAt;
+      if (reminders.loaded && reminders.on) void untrack(() => save()).catch(() => (reminders.behind = true));
+    });
     $effect(() => {
       if (!reminders.loaded || !reminders.on || school.busy) return;
       // Reading it all here makes this run again when any of it changes.

@@ -44,7 +44,7 @@ export interface ReminderPlan {
   words: Record<Word, string>;
 }
 
-export const WORDS = ['tomorrowSchool', 'tomorrowFree', 'todaySchool', 'todayOff', 'starts', 'ends', 'cancelled', 'changed', 'test', 'due', 'inDays', 'oneDay', 'toStudy', 'study', 'studyFor', 'new', 'nothing', 'nothingText'] as const;
+export const WORDS = ['tomorrowSchool', 'tomorrowFree', 'todaySchool', 'todayOff', 'starts', 'ends', 'cancelled', 'changed', 'test', 'due', 'inDays', 'oneDay', 'toStudy', 'study', 'studyFor', 'new', 'nothing', 'nothingText', 'week', 'timerOver', 'timerAsk', 'breakOver'] as const;
 export type Word = (typeof WORDS)[number];
 
 export interface Reminder {
@@ -67,7 +67,7 @@ const COUNTDOWN = [1, 2, 3, 7, 14];
 
 export function remindersFor(plan: ReminderPlan, lessonsOn: (day: string) => readonly SchoolLesson[] | null, from: Date, days = 14): Reminder[] {
   const { prefs, words } = plan;
-  const say = (word: Word, vars: Record<string, string | number> = {}) => fill(words[word], vars);
+  const say = (word: Word, vars: Record<string, string | number> = {}) => fill(words[word] ?? '', vars);
   const known = new Map(plan.days.map((d) => [d.day, d]));
   const lessonsFor = (day: string) => lessonsOn(day) ?? known.get(day)?.lessons ?? [];
   const today = dayKey(from);
@@ -91,17 +91,22 @@ export function remindersFor(plan: ReminderPlan, lessonsOn: (day: string) => rea
       const then = known.get(next);
       const school = on(lessonsFor(next));
       const soon = plan.ahead.filter((x) => COUNTDOWN.includes(daysTo(day, x.day)) && x.day > next);
+      // On Sunday the week ahead, instead of single tests in it.
+      const sunday = new Date(`${day}T12:00:00`).getDay() === 0;
+      const week = sunday ? plan.ahead.filter((x) => x.day > day && daysTo(day, x.day) <= 7) : [];
+      const load = sunday ? plan.days.filter((d) => d.day > day && daysTo(day, d.day) <= 7).reduce((n, d) => n + (d.study?.minutes ?? 0), 0) : 0;
       const lines = [
+        ...(week.length > 0 ? [say('week', { tests: some(week.map((x) => x.name)), h: Math.max(1, Math.round(load / 60)) })] : []),
         ...(then?.tests.length ? [say('test', { tests: some(then.tests) })] : []),
         ...different(next),
         ...(then?.homework.length ? [say('due', { tasks: some(then.homework) })] : []),
-        ...soon.slice(0, 2).map((x) => say('inDays', { n: daysTo(day, x.day), test: x.name })),
+        ...soon.filter((x) => !week.includes(x)).slice(0, 2).map((x) => say('inDays', { n: daysTo(day, x.day), test: x.name })),
         ...(mine?.study && at(day, mine.study.at) >= at(day, prefs.evening) ? [say('toStudy', { what: some(mine.study.names), n: mine.study.minutes })] : [])
       ];
       // Holidays with nothing to do stay quiet.
-      if (school.length > 0 || lines.length > 0) {
+      if (school.length > 0 || lines.some(Boolean)) {
         const title = school.length > 0 ? say('tomorrowSchool', { from: school[0]!.start, to: school.reduce((m, l) => (l.end > m ? l.end : m), ''), first: school[0]!.subject }) : say('tomorrowFree');
-        out.push({ id: `e:${next}`, at: at(day, prefs.evening), title, body: lines.join('\n'), href: `#/calendar/${next}` });
+        out.push({ id: `e:${next}`, at: at(day, prefs.evening), title, body: lines.filter(Boolean).join('\n'), href: `#/calendar/${next}` });
       }
     }
 
@@ -127,12 +132,31 @@ export function remindersFor(plan: ReminderPlan, lessonsOn: (day: string) => rea
   return out.sort((a, b) => a.at - b.at);
 }
 
+/** A running focus timer: a locked phone stops the app, so its end is a reminder as well. */
+export interface TimerEnd {
+  at: number;
+  kind: 'work' | 'break';
+  /** What it is for; may be empty. */
+  title: string;
+}
+
+export function readTimer(raw: unknown): TimerEnd | null {
+  const x = raw as Partial<TimerEnd> | null | undefined;
+  return x && typeof x.at === 'number' && Number.isFinite(x.at) && (x.kind === 'work' || x.kind === 'break') && typeof x.title === 'string' ? { at: x.at, kind: x.kind, title: x.title } : null;
+}
+
+export function timerReminder(timer: TimerEnd, words: ReminderPlan['words']): Reminder {
+  const work = timer.kind === 'work';
+  return { id: `t:${timer.at}`, at: timer.at, title: (work ? words.timerOver : words.breakOver) ?? 'Courseify', body: work ? [timer.title, timer.title ? words.timerAsk : ''].filter(Boolean).join('. ') : '', href: '#/focus' };
+}
+
 /** Woken within this long after its time, a reminder still counts. */
 const LATE = 50 * 60_000;
 export const dueNow = (all: readonly Reminder[], shown: readonly string[], now: number): Reminder[] => all.filter((r) => r.at <= now + 90_000 && r.at > now - LATE && !shown.includes(r.id));
 
 export function readPlan(raw: unknown): ReminderPlan | null {
   const p = raw as Partial<ReminderPlan> | null | undefined;
-  if (!p || !p.prefs || !Array.isArray(p.days) || !Array.isArray(p.ahead) || !p.words || !WORDS.every((w) => typeof p.words![w] === 'string')) return null;
+  if (!p || !p.prefs || !Array.isArray(p.days) || !Array.isArray(p.ahead) || typeof p.words !== 'object' || !p.words) return null;
+  // A plan from before an update lacks the newest words; the rest of it still counts.
   return p as ReminderPlan;
 }

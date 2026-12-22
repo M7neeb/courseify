@@ -14,12 +14,15 @@
   import { VERSION } from '../../core/version.ts';
   import { copyText } from '../../ui/clipboard.ts';
   import { dateText } from '../../ui/homework/days.ts';
+  import { loadTasks } from '../../core/homeworkStore.svelte.ts';
+  import CatchUp from '../../ui/school/CatchUp.svelte';
   import News from '../../ui/school/News.svelte';
   import Rooms from '../../ui/school/Rooms.svelte';
   import SchoolNow from '../../ui/school/SchoolNow.svelte';
 
   let blocked = $state(false);
   void loadSchool().catch(() => (blocked = true));
+  void loadTasks().catch(() => {});
   /** Untis, IServ and links go through a small server; Moodle doesn't. */
   let relay = $state<boolean | null>(null);
   void relayWorks().then((ok) => (relay = ok));
@@ -200,6 +203,7 @@
         <Rooms {rooms} />
       </section>
     {/if}
+    <CatchUp />
     {#if absences.length > 0}
       <section class="cf-homework-day cf-wide" aria-labelledby="school-absences">
         <h2 id="school-absences">{t('absences.title')}</h2>
@@ -251,7 +255,7 @@
 
     {#if school.code}
       <section class="cf-homework-day" aria-labelledby="school-share">
-        <h2 id="school-share">{t('share.title')}</h2>
+        <h2 id="school-share">{t('share.devices')}</h2>
         <p>{t('share.on')}</p>
         <p class="cf-school-code" data-testid="school-code">{school.code.code.replace(/-/g, '').replace(/(.{4})(?=.)/g, '$1-')}</p>
         <p class="cf-muted cf-small">{t('share.keep')}</p>
@@ -259,7 +263,7 @@
       </section>
     {:else if school.locked?.box}
       <section class="cf-homework-day" aria-labelledby="school-share">
-        <h2 id="school-share">{t('share.title')}</h2>
+        <h2 id="school-share">{t('share.devices')}</h2>
         <p>{t('share.waiting')}</p>
         <form class="cf-gradeform" onsubmit={open}>
           <label class="cf-field cf-gradeform-wide"><span>{t('share.code')}</span><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN-PQRS" bind:value={typed} /></label>
@@ -273,11 +277,11 @@
       </section>
     {:else if school.logins.length > 0}
       <section class="cf-homework-day" aria-labelledby="school-share">
-        <h2 id="school-share">{t('share.title')}</h2>
+        <h2 id="school-share">{t('share.devices')}</h2>
         <p>{t('share.about')}</p>
         {#if sync.account.connected}
           <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" disabled={busy} onclick={share}>{t('share.start')}</button></div>
-        {:else}<p class="cf-muted cf-small">{t('share.needsSync')} <a href="#/settings">{t('nav.settings')}</a></p>{/if}
+        {:else}<p class="cf-muted cf-small">{t('share.needsSync')} <a href="#/settings/section/data">{t('nav.settings')}</a></p>{/if}
       </section>
     {/if}
 

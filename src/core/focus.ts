@@ -10,6 +10,15 @@ export interface FocusRun {
   kind: 'work' | 'break';
   /** The school subject it is for. */
   subject?: string;
+  /** The study session of a test plan it was started for. */
+  step?: FocusStep;
+}
+
+export interface FocusStep {
+  task: string;
+  /** Empty for the look over everything. */
+  topic: string;
+  title: string;
 }
 
 export const WORK_LENGTHS = [15, 25, 45, 60];
@@ -27,11 +36,17 @@ export function minutesToKeep(run: FocusRun, now: number): number {
   return done >= KEEP_MINUTES ? done : 0;
 }
 
+function readStep(raw: unknown): FocusStep | null {
+  const s = raw as Partial<FocusStep> | null | undefined;
+  return s && typeof s.task === 'string' && s.task && typeof s.topic === 'string' && typeof s.title === 'string' ? { task: s.task, topic: s.topic, title: s.title } : null;
+}
+
 export function readRun(raw: unknown): FocusRun | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  const { startedAt, minutes, kind, subject } = raw as Record<string, unknown>;
+  const { startedAt, minutes, kind, subject, step: rawStep } = raw as Record<string, unknown>;
+  const step = readStep(rawStep);
   if (typeof startedAt !== 'number' || !Number.isFinite(startedAt) || typeof minutes !== 'number' || !(minutes > 0 && minutes <= 180)) return null;
-  return kind === 'work' || kind === 'break' ? { startedAt, minutes, kind, ...(typeof subject === 'string' && subject ? { subject } : {}) } : null;
+  return kind === 'work' || kind === 'break' ? { startedAt, minutes, kind, ...(typeof subject === 'string' && subject ? { subject } : {}), ...(step && kind === 'work' ? { step } : {}) } : null;
 }
 
 export function withFocus(day: ActivityDay, minutes: number, run: Pick<FocusRun, 'startedAt' | 'subject'>): ActivityDay {

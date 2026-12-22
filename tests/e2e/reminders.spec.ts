@@ -74,6 +74,16 @@ test('reminders: turned on they follow the plan, and a push with the app closed 
   // What is left to study today follows, unless the day is over.
   expect(body).toMatch(/^Test: Maths: Functions(\nStill to study: Maths: Functions, \d+ min)?$/);
 
+  // A timer wakes the phone at its end: the app itself stands still while it is locked.
+  await page.goto('./#/focus');
+  const started = Date.now();
+  await page.getByRole('button', { name: '25 min', exact: true }).click();
+  const near = (n: number) => Math.abs(n - started - 25 * 60_000) < 10_000;
+  await expect.poll(() => calls.at(-1)?.body.wakes?.some(near)).toBe(true);
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect.poll(() => calls.at(-1)?.body.wakes?.some(near)).toBe(false);
+  await page.goto('./#/settings');
+
   await page.getByRole('button', { name: 'Turn off' }).click();
   await expect(page.getByRole('button', { name: 'Turn on reminders' })).toBeVisible();
   await expect.poll(() => calls.at(-1)?.path).toBe('/forget');

@@ -5,6 +5,9 @@
   import { changeTasks, homework } from '../../core/homeworkStore.svelte.ts';
   import type { TopicStep } from '../../core/testPlan.ts';
   import type { StudyLog } from '../../core/types.ts';
+  import { focus, startFocus } from '../../core/focusStore.svelte.ts';
+  import { navigate } from '../../core/state.svelte.ts';
+  import HowWasIt from './HowWasIt.svelte';
   import { duration } from '../calendar/day.ts';
   import NavIcon from '../NavIcon.svelte';
   import { materialFor } from './plan.ts';
@@ -16,15 +19,25 @@
   const kind = $derived(t(step.kind === 'check' ? 'topics.kind.check' : step.repeat ? 'topics.kind.repeat' : 'topics.kind.learn'));
   const task = $derived(homework.tasks.find((x) => x.id === taskId));
   const material = $derived(linked && !step.done && step.kind === 'topic' && task ? materialFor(task.subject, step.title) : []);
-  let asking = $state(false);
+  let asked = $state(false);
+  /** Its timer has run out, here or on the timer page. */
+  const timed = $derived(focus.ended?.step?.task === taskId && focus.ended.step.topic === topic);
+  const asking = $derived(asked || timed);
 
   function press() {
     if (step.done) void changeTasks((all) => unlogStudy(all, taskId, topic, dayKey(new Date())));
-    else asking = !asking;
+    else asked = !asked;
   }
   function done(went: StudyLog['went']) {
-    asking = false;
+    asked = false;
+    if (timed) focus.ended = null;
     void changeTasks((all) => logStudy(all, taskId, topic, went));
+  }
+
+  function start() {
+    focus.subject = task?.subject ?? '';
+    startFocus(Math.max(10, step.minutes), 'work', { task: taskId, topic, title });
+    navigate({ name: 'focus' });
   }
 </script>
 
@@ -35,10 +48,8 @@
   <span class="cf-step-title">{title}</span>
   <span class="cf-muted cf-small">{kind}, {duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
   {#if asking && !step.done}
-    <div class="cf-went" role="group" aria-label={t('topics.went')}>
-      <span>{t('topics.went')}</span>
-      {#each ['bad', 'ok', 'good'] as const as w (w)}<button type="button" class="cf-btn cf-btn-secondary" onclick={() => done(w)}>{t(`topics.went.${w}`)}</button>{/each}
-    </div>
+    <HowWasIt onpick={done} />
   {/if}
+  {#if linked && !step.done && !asking && !focus.run}<span><button type="button" class="cf-link cf-step-start" aria-label={t('topics.timerFor', { topic: title })} onclick={start}>{t('topics.timer')}</button></span>{/if}
   {#if material.length > 0}<span class="cf-small cf-step-material">{#each material as m (m.link)}<a href={m.link} target="_blank" rel="noreferrer">{m.name}</a>{/each}</span>{/if}
 </div>

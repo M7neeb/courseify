@@ -92,3 +92,25 @@ test('older releases are folded away in What\'s new', async ({ page }) => {
   await older.locator('summary').click();
   await expect(older.locator('.changelog > li').first()).toBeVisible();
 });
+
+test('on a phone Settings starts with a list, one part at a time, and back leads to the list', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await page.goto('./#/settings');
+  await page.getByRole('button', { name: 'Show as a list' }).click();
+  await expect(page.locator('.cf-settings-section:visible')).toHaveCount(0);
+  await page.getByRole('link', { name: /^Reminders/ }).click();
+  await expect(page).toHaveURL(/#\/settings\/section\/reminders$/);
+  await expect(page.locator('.cf-settings-section:visible')).toHaveCount(1);
+  await page.goBack();
+  await page.getByRole('link', { name: /^Your data/ }).click();
+  await expect(page.getByTestId('sync-card')).toBeVisible();
+  // It stays a list after reopening, and a changed option is kept.
+  await page.goto('./#/settings/section/appearance');
+  await page.reload();
+  await page.getByLabel('Reduce interface motion').check();
+  await expect.poll(async () => (await storedSettings(page)).reduceMotion).toBe(true);
+  await page.getByRole('link', { name: 'All settings' }).click();
+  await expect(page.getByRole('link', { name: /^Appearance/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Show everything on one page' }).click();
+  await expect(page.locator('.cf-settings-section:visible').nth(5)).toBeVisible();
+});
