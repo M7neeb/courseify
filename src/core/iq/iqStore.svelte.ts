@@ -5,6 +5,8 @@ import { SYNCED_EVENT } from '../syncMerge.ts';
 import { readIq, type IqRecord } from './syncIq.ts';
 import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
+import type { ReactionRun } from '../tests/reaction.ts';
+import type { TypingRun } from '../tests/typing.ts';
 import type { IqAttempt } from './attempt.ts';
 
 export const iq = $state({ loaded: false, record: { attempts: [], seen: [] } as IqRecord });
@@ -37,6 +39,14 @@ async function save(record: IqRecord): Promise<void> {
 
 export async function saveSpeed(run: SpeedRun): Promise<void> {
   await save({ ...iq.record, speed: [...(iq.record.speed ?? []), run] });
+}
+
+export async function saveTyping(run: TypingRun): Promise<void> {
+  await save({ ...iq.record, typing: [...(iq.record.typing ?? []), run] });
+}
+
+export async function saveReaction(run: ReactionRun): Promise<void> {
+  await save({ ...iq.record, reaction: [...(iq.record.reaction ?? []), run] });
 }
 
 /** Saves a questionnaire, new or updated. */

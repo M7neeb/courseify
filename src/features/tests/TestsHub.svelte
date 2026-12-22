@@ -7,6 +7,8 @@
   import { loadBank } from '../../core/iq/bank.ts';
   import { TEST_LIST } from '../../core/iq/plans.ts';
   import { bestSpeed, speedScore } from '../../core/tests/speed.ts';
+  import { bestReaction } from '../../core/tests/reaction.ts';
+  import { bestTyping } from '../../core/tests/typing.ts';
   import { dateText, scoreText } from './format.ts';
   import TestEntry from './TestEntry.svelte';
 
@@ -16,6 +18,8 @@
   const all = $derived(iq.record.attempts);
   const finished = $derived(all.filter((a) => a.finishedAt).sort((x, y) => y.finishedAt!.localeCompare(x.finishedAt!)));
   const fastest = $derived(bestSpeed(iq.record.speed ?? []));
+  const quickest = $derived(bestReaction(iq.record.reaction ?? []));
+  const typed = $derived((['keyboard', 'touch'] as const).map((on) => bestTyping(iq.record.typing ?? [], on)).filter((r) => r !== undefined));
   /** The questionnaires, with their newest result and whether one is still open. */
   const questionnaires = $derived(
     (['personality', 'interests'] as const).map((id) => {
@@ -38,6 +42,18 @@
       <p>{t('tests.speed.text')}</p>
       {#if fastest}<p class="cf-tests-result">{t('tests.speed.best', { n: speedScore(fastest), date: dateText(fastest.at) })}</p>{/if}
       <p class="cf-tests-meta">{t('tests.speed.meta')}</p>
+    </li>
+    <li class="cf-tests-entry" data-testid="reaction-card">
+      <h2><a href="#/tests/reaction">{t('tests.reaction.title')}</a></h2>
+      <p>{t('tests.reaction.text')}</p>
+      {#if quickest}<p class="cf-tests-result">{t('tests.reaction.best', { n: quickest.simple, date: dateText(quickest.at) })}</p>{/if}
+      <p class="cf-tests-meta">{t('tests.reaction.meta')}</p>
+    </li>
+    <li class="cf-tests-entry" data-testid="typing-card">
+      <h2><a href="#/tests/typing">{t('tests.typing.title')}</a></h2>
+      <p>{t('tests.typing.text')}</p>
+      {#each typed as r (r.on)}<p class="cf-tests-result">{t(`tests.typing.on.${r.on}`)}: {t('tests.typing.score', { n: Math.round(r.wpm) })}</p>{/each}
+      <p class="cf-tests-meta">{t('tests.typing.meta')}</p>
     </li>
     {#each questionnaires as q (q.id)}
       <li class="cf-tests-entry" data-testid="{q.id}-card">

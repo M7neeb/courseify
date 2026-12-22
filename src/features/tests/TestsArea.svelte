@@ -8,6 +8,8 @@
   import IqAbout from './IqAbout.svelte';
   import IqRun from './IqRun.svelte';
   import IqResult from './IqResult.svelte';
+  import ReactionTest from './ReactionTest.svelte';
+  import TypingTest from './TypingTest.svelte';
   import SpeedTest from './SpeedTest.svelte';
   import Interests from './Interests.svelte';
   import Personality from './Personality.svelte';
@@ -17,6 +19,10 @@
 
 {#if test === 'speed'}
   {#key `${view}/${id}`}<SpeedTest {view} {id} />{/key}
+{:else if test === 'reaction'}
+  {#key `${view}/${id}`}<ReactionTest {view} {id} />{/key}
+{:else if test === 'typing'}
+  {#key `${view}/${id}`}<TypingTest {view} {id} />{/key}
 {:else if test === 'personality'}
   {#key `${view}/${id}`}<Personality {view} {id} />{/key}
 {:else if test === 'interests'}

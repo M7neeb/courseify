@@ -175,3 +175,67 @@ test('a restored backup brings the test results with it', async ({ page }) => {
   await page.goto('./#/tests/speed');
   await expect(page.getByRole('main')).toContainText('46 points');
 });
+
+test('typing speed: copy eight sentences, see the speed, and keep it after closing the app', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/tests/typing/run');
+  await page.getByRole('radio', { name: 'Keyboard' }).check();
+  await page.getByRole('button', { name: 'Start' }).click();
+  const field = page.getByRole('textbox', { name: 'Type this sentence' });
+  for (let i = 1; i <= 8; i++) {
+    await expect(page.getByText(`Sentence ${i} of 8`)).toBeVisible();
+    await expect(field).toBeFocused();
+    const text = await page.getByTestId('typing-target').innerText();
+    if (i === 1) {
+      await field.press('x');
+      await expect(page.getByRole('button', { name: 'Next sentence' })).toBeDisabled();
+      await field.press('Backspace');
+    }
+    await field.pressSequentially(text, { delay: 5 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    if (i % 2) await field.press('Enter');
+    else await page.getByRole('button', { name: i < 8 ? 'Next sentence' : 'See the result' }).click();
+  }
+  await expect(page.getByText('0% mistakes left in the text')).toBeVisible();
+  await expect(page.getByText(/Faster than about \d+ of 100/)).toBeVisible();
+  await expect(page.getByText('168,000 people', { exact: false })).toBeVisible();
+  const speed = await page.getByTestId('typing-score').innerText();
+  await page.goto('./#/tests');
+  await page.reload();
+  await expect(page.getByTestId('typing-card')).toContainText(`Keyboard: ${speed} words a minute`);
+});
+
+test('reaction time: two rounds, an early tap repeats the try, the result is saved', async ({ page }) => {
+  await page.addInitScript(() => ((window as unknown as { __iqFast: boolean }).__iqFast = true));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./#/tests/reaction/run');
+  const field = page.getByTestId('react');
+  const tapDot = async (side: 'middle' | 'left' | 'right') => {
+    const box = (await field.boundingBox())!;
+    await page.waitForTimeout(180);
+    await page.mouse.click(box.x + box.width * (side === 'left' ? 0.25 : side === 'right' ? 0.75 : 0.5), box.y + box.height / 2);
+  };
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('Warming up')).toBeVisible();
+  await field.click();
+  await expect(page.getByText('Too early. Wait for the dot.')).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    await expect(field).toHaveAttribute('data-dot', 'middle');
+    await tapDot('middle');
+    if (i < 3) await expect(page.getByText(/^\d+ ms$/)).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: 'Round 2: pick the side' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start' }).click();
+  for (let i = 0; i < 5; i++) {
+    await expect(field).toHaveAttribute('data-dot', /left|right/);
+    const side = (await field.getAttribute('data-dot')) as 'left' | 'right';
+    await tapDot(i === 2 ? (side === 'left' ? 'right' : 'left') : side);
+    if (i === 2) await expect(page.getByText('That was the other side.')).toBeVisible();
+  }
+  await expect(page.getByText('You tapped the wrong side once.')).toBeVisible();
+  const ms = Number(await page.getByTestId('reaction-score').innerText());
+  expect(ms).toBeGreaterThan(110);
+  await page.goto('./#/tests');
+  await page.reload();
+  await expect(page.getByTestId('reaction-card')).toContainText(`Your best: ${ms} ms`);
+});

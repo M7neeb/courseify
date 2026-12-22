@@ -1,5 +1,7 @@
 import type { QuestionRun } from '../tests/questionnaire.ts';
 import type { SpeedRun } from '../tests/speed.ts';
+import type { ReactionRun } from '../tests/reaction.ts';
+import type { TypingRun } from '../tests/typing.ts';
 import type { IqAttempt } from './attempt.ts';
 
 /** Everything the Tests pages save. */
@@ -11,6 +13,8 @@ export interface IqRecord {
   speed?: SpeedRun[];
   personality?: QuestionRun[];
   interests?: QuestionRun[];
+  typing?: TypingRun[];
+  reaction?: ReactionRun[];
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -30,16 +34,24 @@ function looksLikeAttempt(v: unknown): v is IqAttempt {
 const looksLikeSpeed = (v: unknown): v is SpeedRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && Number.isFinite(v.right) && Number.isFinite(v.wrong);
 
+const looksLikeTyping = (v: unknown): v is TypingRun =>
+  isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && (v.on === 'keyboard' || v.on === 'touch') && Number.isFinite(v.wpm) && Number.isFinite(v.errors);
+
+const looksLikeReaction = (v: unknown): v is ReactionRun =>
+  isObject(v) && typeof v.id === 'string' && typeof v.at === 'string' && [v.simple, v.side, v.wrong].every(Number.isFinite);
+
 const looksLikeAnswers = (v: unknown): v is QuestionRun =>
   isObject(v) && typeof v.id === 'string' && typeof v.startedAt === 'string' && Array.isArray(v.answers);
 
 const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? v.filter(ok) : []);
 
-type Extras = Pick<IqRecord, 'speed' | 'personality' | 'interests'>;
-const extras = ({ speed, personality, interests }: Extras): Extras => ({
+type Extras = Pick<IqRecord, 'speed' | 'personality' | 'interests' | 'typing' | 'reaction'>;
+const extras = ({ speed, personality, interests, typing, reaction }: Extras): Extras => ({
   ...(speed?.length ? { speed } : {}),
   ...(personality?.length ? { personality } : {}),
-  ...(interests?.length ? { interests } : {})
+  ...(interests?.length ? { interests } : {}),
+  ...(typing?.length ? { typing } : {}),
+  ...(reaction?.length ? { reaction } : {})
 });
 
 /** One of each id, sorted; the first list wins where both have it, unless only the other is finished. */
@@ -58,14 +70,26 @@ const mergeExtras = (mine: IqRecord, theirs: IqRecord) =>
   extras({
     speed: union(mine.speed ?? [], theirs.speed ?? []),
     personality: answered(mine.personality, theirs.personality),
-    interests: answered(mine.interests, theirs.interests)
+    interests: answered(mine.interests, theirs.interests),
+    typing: union(mine.typing ?? [], theirs.typing ?? []),
+    reaction: union(mine.reaction ?? [], theirs.reaction ?? [])
   });
 
 export function readIq(raw: unknown): IqRecord {
   if (!isObject(raw)) return { attempts: [], seen: [] };
   const attempts = Array.isArray(raw.attempts) ? raw.attempts.filter(looksLikeAttempt) : [];
   const seen = Array.isArray(raw.seen) ? raw.seen.filter((s): s is string => typeof s === 'string') : [];
-  return { attempts, seen, ...extras({ speed: list(raw.speed, looksLikeSpeed), personality: list(raw.personality, looksLikeAnswers), interests: list(raw.interests, looksLikeAnswers) }) };
+  return {
+    attempts,
+    seen,
+    ...extras({
+      speed: list(raw.speed, looksLikeSpeed),
+      personality: list(raw.personality, looksLikeAnswers),
+      interests: list(raw.interests, looksLikeAnswers),
+      typing: list(raw.typing, looksLikeTyping),
+      reaction: list(raw.reaction, looksLikeReaction)
+    })
+  };
 }
 
 const sorted = (r: IqRecord): IqRecord => ({

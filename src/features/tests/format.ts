@@ -26,3 +26,5 @@ export function rangeText(d: IqDisplay): string {
   const { key, ...numbers } = rangeShape(d);
   return t(`tests.result.${key}`, numbers);
 }
+
+export const numberText = (n: number): string => n.toLocaleString(app.settings.uiLanguage);

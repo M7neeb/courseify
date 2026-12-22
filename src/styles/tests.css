@@ -287,3 +287,19 @@
 .cf-tests .cf-rate-top { font-family: var(--tests-serif); font-size: 1.25rem; font-weight: 600; }
 .cf-rate + .cf-iq-actions, .cf-rate + [role='alert'] { padding-top: var(--space-5); border-top: 1px solid var(--tests-rule); }
 .cf-rate-text { grid-column: 1 / -1; margin: 0 !important; }
+
+/* Typing speed */
+.cf-typing-target { margin: var(--space-6) 0 var(--space-4); font-size: 1.35rem; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; }
+.cf-typing-field { width: 100%; margin: 0 0 var(--space-4); font-size: 1.2rem; line-height: 1.45; }
+.cf-tests-choice { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0 0 var(--space-3); padding: 0; border: 0; background: none; box-shadow: none; }
+.cf-tests-choice legend { padding: 0; font-weight: 700; }
+.cf-tests-choice label { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
+
+/* Reaction time */
+.cf-react { position: relative; height: min(24rem, 50vh); margin-top: var(--space-5); border: 1px solid var(--tests-rule); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.cf-react.halves::after { content: ''; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--tests-rule); }
+.cf-react-dot { position: absolute; top: 50%; left: 50%; width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; border-radius: 50%; background: var(--ink); }
+.cf-react-dot.left { left: 25%; }
+.cf-react-dot.right { left: 75%; }
+.cf-react-note { min-height: 1.6em; margin: var(--space-3) 0 0; font-variant-numeric: tabular-nums; }
+.cf-react-note.bad { font-weight: 700; }
