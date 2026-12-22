@@ -164,6 +164,7 @@ test('a restored backup brings the test results with it', async ({ page }) => {
     schemaVersion: 3,
     exportedAt: '2026-12-21T10:00:00.000Z',
     courses: [],
+    drills: { ohm: { solved: 12, best: 5 } },
     iq: { attempts: [], seen: [], speed: [{ id: 's1', at: '2026-12-21T10:00:00.000Z', right: 47, wrong: 1 }] }
   };
   await page.goto('./#/import');
@@ -174,6 +175,8 @@ test('a restored backup brings the test results with it', async ({ page }) => {
   await expect(page.getByRole('main')).toContainText(/restored/i);
   await page.goto('./#/tests/speed');
   await expect(page.getByRole('main')).toContainText('46 points');
+  await page.goto('./#/drills/ohm');
+  await expect(page.getByRole('main')).toContainText('Best run: 5');
 });
 
 test('typing speed: copy eight sentences, see the speed, and keep it after closing the app', async ({ page }) => {

@@ -32,6 +32,7 @@ import { DEVICE_SETTINGS } from './settings.ts';
 import { mergePool, RATING_POOLS } from './rating.ts';
 import { mergePuzzles } from './puzzles.ts';
 import { mergeAchievements } from './achievements.ts';
+import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, type SyncDrillStat } from './smallRecords.ts';
 import { mergeOwnCards, readOwnCards, touchCards } from './ownCards.ts';
 import { mergeIq, readIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -41,14 +42,7 @@ export const SYNCED_EVENT = 'courseify:synced';
 /** Bumped only when the sync file changes in a way older apps cannot read. */
 export const SYNC_FORMAT_VERSION = 1;
 
-/** Drill stats as the Drills page keeps them (same shape as `DrillStat`). */
-export interface SyncDrillStat {
-  solved: number;
-  best: number;
-  level?: 1 | 2 | 3;
-}
-
-/** Everything that is synced: a backup plus the small records a backup leaves out. */
+/** Everything that is synced: a backup plus the notes on what was deleted. */
 export interface SyncData {
   courses: Course[];
   progress: CourseProgress[];
@@ -155,7 +149,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
 /** The data part of a backup, for building the sync data from local storage. */
 export function syncDataFrom(
   backup: Backup,
-  extra: { drills?: unknown; milestones?: unknown; tombstones?: unknown }
+  extra: { tombstones?: unknown }
 ): SyncData {
   return {
     courses: backup.courses,
@@ -168,31 +162,12 @@ export function syncDataFrom(
     trash: backup.trash ?? [],
     games: backup.games ?? [],
     chess: backup.chess ?? { endgames: {} },
-    drills: readDrills(extra.drills),
-    milestones: readStringMap(extra.milestones),
+    drills: backup.drills ?? {},
+    milestones: backup.milestones ?? {},
     tombstones: readStringMap(extra.tombstones),
     iq: readIq(backup.iq),
     ownCards: readOwnCards(backup.ownCards)
   };
-}
-
-function readDrills(raw: unknown): Record<string, SyncDrillStat> {
-  const out: Record<string, SyncDrillStat> = {};
-  if (!isObject(raw)) return out;
-  for (const [id, value] of Object.entries(raw)) {
-    if (!isObject(value)) continue;
-    const stat: SyncDrillStat = { solved: count(value.solved), best: count(value.best) };
-    if (value.level === 1 || value.level === 2 || value.level === 3) stat.level = value.level;
-    out[id] = stat;
-  }
-  return out;
-}
-
-function readStringMap(raw: unknown): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (!isObject(raw)) return out;
-  for (const [key, value] of Object.entries(raw)) if (typeof value === 'string') out[key] = value;
-  return out;
 }
 
 // ---------- merging ----------
@@ -566,19 +541,6 @@ function mergeChess(l: ChessRecord, r: ChessRecord): ChessRecord {
   return out;
 }
 
-function mergeDrills(l: Record<string, SyncDrillStat>, r: Record<string, SyncDrillStat>): Record<string, SyncDrillStat> {
-  return mergeKeyed(l, r, (a, b) => {
-    const out: SyncDrillStat = { solved: Math.max(a.solved, b.solved), best: Math.max(a.best, b.best) };
-    const level = a.level ?? b.level;
-    if (level) out.level = level;
-    return out;
-  });
-}
-
-function mergeMilestones(l: Record<string, string>, r: Record<string, string>): Record<string, string> {
-  return mergeKeyed(l, r, (a, b) => (b < a ? b : a));
-}
-
 function mergeTombstones(l: Record<string, string>, r: Record<string, string>, now: Date): Record<string, string> {
   const cutoff = new Date(now.getTime() - TOMBSTONE_DAYS * 86_400_000).toISOString();
   const all = mergeKeyed(l, r, (a, b) => (b > a ? b : a));
@@ -587,24 +549,12 @@ function mergeTombstones(l: Record<string, string>, r: Record<string, string>, n
 
 // ---------- helpers ----------
 
-function mergeKeyed<T>(primary: Record<string, T>, other: Record<string, T>, pick: (a: T, b: T) => T): Record<string, T> {
-  const out: Record<string, T> = { ...primary };
-  for (const [key, value] of Object.entries(other ?? {})) {
-    out[key] = key in out ? pick(out[key] as T, value) : value;
-  }
-  return out;
-}
-
 function union(a: string[], b: string[]): string[] {
   return [...new Set([...(a ?? []), ...(b ?? [])])];
 }
 
 function latest(...values: (string | undefined)[]): string {
   return values.reduce<string>((best, v) => (v && v > best ? v : best), '');
-}
-
-function count(v: unknown): number {
-  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {

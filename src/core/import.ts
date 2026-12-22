@@ -5,6 +5,7 @@ import { replaceQuestions } from './reports.ts';
 import { migrateBackup, migrateCourse } from './migrations.ts';
 import { readIq } from './iq/syncIq.ts';
 import { readOwnCards } from './ownCards.ts';
+import { readDrills, readStringMap } from './smallRecords.ts';
 import { mergeSettings } from './settings.ts';
 import { normalizeProgress } from './progress.ts';
 import { mergeModule } from './course-utils.ts';
@@ -159,7 +160,9 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
     games,
     ...(chess ? { chess } : {}),
     ...(isObject(b.iq) ? { iq: readIq(b.iq) } : {}),
-    ...(Array.isArray(b.ownCards) ? { ownCards: readOwnCards(b.ownCards) } : {})
+    ...(Array.isArray(b.ownCards) ? { ownCards: readOwnCards(b.ownCards) } : {}),
+    ...(isObject(b.drills) ? { drills: readDrills(b.drills) } : {}),
+    ...(isObject(b.milestones) ? { milestones: readStringMap(b.milestones) } : {})
   };
   return { kind: 'backup', backup, warnings: [] };
 }

@@ -12,6 +12,7 @@ import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
 import { readAchievements } from './achievements.ts';
 import { keepAccount, readAccount } from './leaderboard/account.ts';
+import { mergeDrills, mergeMilestones, readDrills, readStringMap } from './smallRecords.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
 
@@ -238,7 +239,7 @@ export const storage = {
   },
 
   async exportBackup(): Promise<Backup> {
-    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards] = await Promise.all([
+    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards, drills, milestones] = await Promise.all([
       this.listCourses(),
       this.listProgress(),
       this.listMeta(),
@@ -249,7 +250,9 @@ export const storage = {
       this.listGames(),
       this.getChess(),
       this.getRecord<IqRecord>('iq'),
-      this.getRecord('ownCards')
+      this.getRecord('ownCards'),
+      this.getRecord('drills'),
+      this.getRecord('milestones')
     ]);
     return {
       kind: 'course-app-backup',
@@ -265,7 +268,9 @@ export const storage = {
       games,
       chess,
       iq: readIq(iq),
-      ownCards: readOwnCards(ownCards)
+      ownCards: readOwnCards(ownCards),
+      drills: readDrills(drills),
+      milestones: readStringMap(milestones)
     };
   },
 
@@ -285,6 +290,9 @@ export const storage = {
     if (b.chess) jobs.push(tx.objectStore('kv').put(keepAccount(b.chess, (await tx.objectStore('kv').get('chess')) as ChessRecord | undefined), 'chess'));
     jobs.push(tx.objectStore('kv').put(b.settings, 'settings'));
     if (b.iq) jobs.push(tx.objectStore('kv').put(restoreIq((await tx.objectStore('kv').get('iq')) as IqRecord | undefined, b.iq), 'iq'));
+    // Both sides count: the better drill record and the earlier milestone date stay.
+    if (b.drills) jobs.push(tx.objectStore('kv').put(mergeDrills(readDrills(await tx.objectStore('kv').get('drills')), b.drills), 'drills'));
+    if (b.milestones) jobs.push(tx.objectStore('kv').put(mergeMilestones(readStringMap(await tx.objectStore('kv').get('milestones')), b.milestones), 'milestones'));
     if (b.ownCards) {
       // The backup's copy replaces a card with the same id; cards written since then stay.
       const kept = readOwnCards(await tx.objectStore('kv').get('ownCards'));
@@ -300,13 +308,11 @@ export const storage = {
 
   /** Everything sync shares between devices, read in one go. */
   async exportSyncData(): Promise<SyncData> {
-    const [backup, drills, milestones, tombstones] = await Promise.all([
+    const [backup, tombstones] = await Promise.all([
       this.exportBackup(),
-      this.getRecord('drills'),
-      this.getRecord('milestones'),
       this.getRecord('tombstones')
     ]);
-    return syncDataFrom(backup, { drills, milestones, tombstones });
+    return syncDataFrom(backup, { tombstones });
   },
 
   /**

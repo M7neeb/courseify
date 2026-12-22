@@ -2,6 +2,7 @@
 // (progress, settings, library meta) is stored separately and refers to content by stable ids.
 
 import type { QuestionEdit } from './editQuestion.ts';
+import type { SyncDrillStat } from './smallRecords.ts';
 import type { IqRecord } from './iq/syncIq.ts';
 import type { LbAccount } from './leaderboard/account.ts';
 import type { ArcadeRecord } from './arcade.ts';
@@ -581,6 +582,9 @@ export interface Backup {
   iq?: IqRecord;
   /** Flashcards the learner wrote. Optional: older backups have none. */
   ownCards?: OwnCard[];
+  /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
+  drills?: Record<string, SyncDrillStat>;
+  milestones?: Record<string, string>;
 }
 
 // ---------- Chess games ----------

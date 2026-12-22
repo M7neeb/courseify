@@ -329,7 +329,7 @@ test('reading back an uploaded file gives the same data, so two devices never ke
     games: [game('g1', ['e2e4'], { result: 'won', reason: 'mate', finishedAt: '2026-10-21' })],
     drills: { bin: { solved: 3, best: 2, level: 1 } },
     milestones: { m1: '2026-10-01' },
-  }) }, { drills: { bin: { solved: 3, best: 2, level: 1 } }, milestones: { m1: '2026-10-01' }, tombstones: { 'game:g9': '2026-10-20T00:00:00.000Z' } });
+  }) }, { tombstones: { 'game:g9': '2026-10-20T00:00:00.000Z' } });
   const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: 3, updatedAt: 'x', deviceId: 'd', data: local };
   const parsed = parseSyncFile(JSON.stringify(file));
   assert.ok(parsed.ok);
@@ -469,6 +469,16 @@ test('test results survive being written to a file and read back, in a sync file
   const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], iq }));
   assert.ok(backup.kind === 'backup');
   assert.deepEqual(backup.backup.iq, iq);
+});
+
+test('drill counts and milestone dates are part of a backup', () => {
+  const drills = { ohm: { solved: 12, best: 5, level: 2 } };
+  const milestones = { first: '2026-01-02T10:00:00.000Z' };
+  const parsed = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], drills, milestones }));
+  assert.ok(parsed.kind === 'backup');
+  assert.deepEqual([parsed.backup.drills, parsed.backup.milestones], [drills, milestones]);
+  const synced = syncDataFrom(parsed.backup, {});
+  assert.deepEqual([synced.drills, synced.milestones], [drills, milestones]);
 });
 
 test('a backup from before the tests has no IQ record, so a restore leaves the saved one alone', () => {
