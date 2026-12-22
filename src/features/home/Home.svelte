@@ -32,6 +32,8 @@
   import { onMount } from 'svelte';
   import { examPlan, weekStart } from '../../core/goals.ts';
   import { dismissReport, goals, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
+  import { todaysCards } from '../../core/ownCards.ts';
+  import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { previousDay } from '../../core/activity.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -93,6 +95,10 @@
     const due = dueCards(activeCourses, app.mastery, (courseId, qid) => indexes.get(courseId)?.has(qid) === true, now, focus, (courseId, qid) => indexes.get(courseId)?.get(qid)?.question.variantGroup);
     return todayQueue(due, reviewedToday(app.mastery, now), app.settings.dailyReviewLimit, examBoost(due, focus));
   });
+  const ownReady = $derived.by(() => {
+    const { due, fresh } = todaysCards(own.cards, new Date(clock.now));
+    return due.length + fresh.length;
+  });
   // The course with the nearest exam comes first: its reviews and its next lesson.
   const focus = $derived<ExamFocus[]>(plans.map((p) => ({ courseId: p.course.id, daysLeft: p.plan.daysLeft })));
   const continueCourse = $derived(plans.find((p) => p.plan.phase === 'learn')?.course ?? courses[0]);
@@ -151,6 +157,8 @@
   onMount(() => {
     void syncWeek();
     void syncMilestones();
+    // Without storage there are no own cards to announce.
+    void loadOwnCards().catch(() => {});
   });
 
   // Last week's report, shown until it is put away.
@@ -299,6 +307,9 @@
             <p>{today_.cards.length === 1 ? t('review.dueOne') : t('review.dueMany', { n: today_.cards.length })}</p>
           {:else}
             <p>{t('home.todayNoReviews')}</p>
+          {/if}
+          {#if ownReady > 0}
+            <p class="cf-small">{ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })} <a href="#/my-cards/study">{t('mycards.reviewGo')}</a></p>
           {/if}
           {#if continueCourse}<p class="cf-muted cf-small">{t('home.todayContinue', { course: displayTitle(continueCourse) })}</p>{/if}
           {#if app.settings.habitCue}

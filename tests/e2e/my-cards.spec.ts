@@ -120,3 +120,17 @@ test('cards come from a lesson and from a course, show on Review, and survive a 
   await page.goto('./#/my-cards');
   await expect(page.getByTestId('own-deck')).toContainText(`${saved.length} cards`);
 });
+
+test('Home says how many own cards wait today', async ({ page }) => {
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').first().setInputFiles(sampleCourse);
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported “Networking basics”.')).toBeVisible();
+  await page.goto('./#/my-cards');
+  await addCard(page, 'der Hund', 'the dog');
+  await page.goto('./#/home');
+  await page.reload();
+  await expect(page.getByText('1 of your own cards is ready.')).toBeVisible();
+  await page.getByRole('link', { name: 'Study them' }).click();
+  await expect(page).toHaveURL(/#\/my-cards\/study$/);
+});
