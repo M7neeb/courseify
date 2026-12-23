@@ -45,7 +45,7 @@ connection. You need no account.
   time you will be done.
 - Homework is planned too, around school, the way home and your own dates.
 - Missed a few days? Courseify lists the lessons you missed and turns them into tasks.
-- Marks with averages, and the mark you need next.
+- Marks with averages, the mark you need next, and the subjects where one good test lifts your grade.
 - Write things down the way they are said in class: *Maths p. 43 by Friday* becomes homework,
   *Dentist tomorrow 15:30* a date. The plus at the top of every page takes both.
 - Notes from school, sorted by subject, with photos of the board.

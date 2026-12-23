@@ -1,6 +1,8 @@
 // When homework gets done: as a rule the evening before, earlier when that evening is full or taken.
 
 import { dayAfter } from './homework.ts';
+import type { SchoolLesson } from './school/types.ts';
+import { subjectKey } from './subjects.ts';
 import type { Hard, Task } from './types.ts';
 
 const MINUTES: Record<Hard, number> = { 1: 10, 2: 25, 3: 50 };
@@ -35,4 +37,16 @@ export function homeworkDays({ tasks, today, room, isFree }: HomeworkInput): Map
     used.set(day, (used.get(day) ?? 0) + minutes);
   }
   return out;
+}
+
+/**
+ * When homework that is due today is needed: at the start of its first lesson, as long as that is still to come.
+ * Without such a lesson, or once it has begun, the evening is as good as any other time. What is handed in online has
+ * its own time, mostly midnight.
+ */
+export function neededAt(task: Pick<Task, 'subject' | 'due' | 'from'>, lessons: readonly SchoolLesson[], today: string, time: string): string | null {
+  const key = subjectKey(task.subject);
+  if (task.due !== today || !key || task.from === 'moodle' || task.from === 'iserv') return null;
+  const first = lessons.filter((l) => l.state !== 'cancelled' && subjectKey(l.subject) === key).map((l) => l.start).sort()[0];
+  return first !== undefined && first > time ? first : null;
 }

@@ -26,10 +26,14 @@
   const wait = (n: number) => (n < 60 ? t('now.minutes', { n }) : t(n % 60 === 0 ? 'now.hours' : 'now.both', { h: Math.floor(n / 60), n: n % 60 }));
   const place = (l: { room: string; teacher?: string }) => [l.room ? t('timetable.inRoom', { room: l.room }) : '', l.teacher ?? ''].filter(Boolean).join(', ');
   const first = $derived(next?.lessons[0]);
+  /** What to pack for, from the weekend on. In the holidays it is too early for that. */
+  const bag = $derived(next && next.day <= dayAfter(today, 3) ? [...new Set(next.lessons.map((l) => l.subject))] : []);
 </script>
 
 {#snippet after()}
-  {#if next && first}<p>{t('now.again', { day: dayName(next.day, today), time: first.start, subject: first.subject })}{#if place(first)}, {place(first)}{/if}</p>{/if}
+  {#if next && first}<p>{t('now.again', { day: dayName(next.day, today), time: first.start, subject: first.subject })}{#if place(first)}, {place(first)}{/if}</p>
+    {#if bag.length > 1}<p class="cf-now-bag" data-testid="next-subjects"><span class="sr-only">{t('now.subjects')}:{' '}</span>{#each bag as s, i (s)}{#if i > 0}<span class="sr-only">,{' '}</span>{/if}<span class="cf-daychip test" style={subjectColor(s)}>{s}</span>{/each}</p>{/if}
+  {/if}
 {/snippet}
 
 {#if s.kind === 'lesson'}

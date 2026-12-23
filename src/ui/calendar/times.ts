@@ -2,7 +2,7 @@
 
 import { dayTimes, type PlanEntry, type Work } from '../../core/dayPlan.ts';
 import type { Task } from '../../core/homework.ts';
-import { homeworkMinutes } from '../../core/homeworkPlan.ts';
+import { homeworkMinutes, neededAt } from '../../core/homeworkPlan.ts';
 import { homework } from '../../core/homeworkStore.svelte.ts';
 import { timeOf } from '../../core/school/text.ts';
 import { app } from '../../core/state.svelte.ts';
@@ -13,14 +13,22 @@ export interface TimedDay {
   entries: PlanEntry[];
   /** Minutes that don't fit into the day. */
   left: number;
+  /** Homework that is needed at school today, with the time its lesson begins. The evening would be too late. */
+  before: { task: Task; at: string }[];
   work: Map<string, { task: Task } | { study: StudyOn; minutes: number }>;
 }
 
 export function timedDay(info: DayInfo, today: string, now: number): TimedDay {
   const work: Work[] = [];
   const by: TimedDay['work'] = new Map();
-  if (info.day < today) return { entries: [], left: 0, work: by };
+  if (info.day < today) return { entries: [], left: 0, before: [], work: by };
+  const before: TimedDay['before'] = [];
   for (const task of homework.tasks.filter((x) => info.toDo.includes(x.id))) {
+    const at = info.day === today ? neededAt(task, info.school, today, timeOf(new Date(now))) : null;
+    if (at) {
+      before.push({ task, at });
+      continue;
+    }
     work.push({ key: `h:${task.id}`, minutes: homeworkMinutes(task) });
     by.set(`h:${task.id}`, { task });
   }
@@ -37,7 +45,7 @@ export function timedDay(info: DayInfo, today: string, now: number): TimedDay {
     prefs: app.settings.dayTimes,
     ...(info.day === today ? { now: timeOf(new Date(now)) } : {})
   });
-  return { entries, left: left.reduce((n, w) => n + w.minutes, 0), work: by };
+  return { entries, left: left.reduce((n, w) => n + w.minutes, 0), before: before.sort((a, b) => a.at.localeCompare(b.at)), work: by };
 }
 
 /** What has a time on that day; an entry over several days has none that counts. */

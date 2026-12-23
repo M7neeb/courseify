@@ -22,6 +22,26 @@
 .cf-grades-next > summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
 .cf-grades-next[open] { padding-bottom: var(--space-3); }
 
+/* One line for each subject */
+.cf-grades-subject:has(> .cf-grades-row) { padding-top: 0; }
+.cf-grades > .cf-grades-subject:has(> .cf-grades-row) + .cf-grades-subject { margin-top: 0; }
+.cf-grades-row > summary { display: flex; align-items: center; gap: var(--space-4); min-height: 4rem; padding: var(--space-2) 0; list-style: none; cursor: pointer; }
+.cf-grades-row > summary::-webkit-details-marker { display: none; }
+.cf-grades-row > summary:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-grades-row[open] { padding-bottom: var(--space-5); }
+.cf-grades-row > p { margin: 0; }
+.cf-grades-row > p a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.cf-grades-name { display: grid; gap: 4px; flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.cf-grades-marks { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.cf-grades-marks > span:not(.sr-only) { min-width: 1.9rem; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, var(--surface)); text-align: center; }
+.cf-grades-marks > .oral { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.cf-grades-marks > .heavy { font-weight: 700; background: color-mix(in srgb, var(--ink) 22%, var(--surface)); }
+.cf-grades-now { flex: none; font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-grades-close { max-width: 44rem; }
+.cf-grades-close ul { display: grid; gap: var(--space-2); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.cf-grades-close li { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); display: grid; padding: var(--space-3); border-radius: var(--radius-ctl); background: color-mix(in oklab, var(--subject-full) 20%, var(--surface)); }
+.cf-grades-close p { margin: 0; }
+
 /* The way of the marks */
 .cf-markchart { margin: var(--space-2) 0; }
 .cf-markchart svg { display: block; max-width: 100%; touch-action: pan-y; }

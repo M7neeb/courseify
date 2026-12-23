@@ -19,11 +19,12 @@
 
   /** `ticks`: what is planned can be ticked off right here, with its steps. */
   let { info, today, onEvent, onLesson, ticks = false }: { info: DayInfo; today: string; onEvent?: (event: EventOn) => void; onLesson?: (lesson: SchoolLesson) => void; ticks?: boolean } = $props();
+  const uid = $props.id();
   const plan = $derived(timedDay(info, today, clock.now));
   const shownKeys = $derived(new Set(plan.entries.flatMap((e) => (e.kind === 'work' ? [e.key] : []))));
   /** Done already, or without a place in the day any more. */
   const rest = $derived(ticks ? info.study.filter((s) => !shownKeys.has(`s:${s.planned.key}`)) : []);
-  const late = $derived(ticks ? homework.tasks.filter((x) => info.toDo.includes(x.id) && !shownKeys.has(`h:${x.id}`)) : []);
+  const late = $derived(ticks ? homework.tasks.filter((x) => info.toDo.includes(x.id) && !shownKeys.has(`h:${x.id}`) && !plan.before.some((b) => b.task.id === x.id)) : []);
   /** A piece that is split shows its steps once. */
   const firstOf = (key: string, i: number) => plan.entries.findIndex((e) => e.kind === 'work' && e.key === key) === i;
   /** Only on today, where what is over steps back. */
@@ -52,6 +53,12 @@
   <a class="cf-times-test" href={planHref(s)}>{#if test?.subject && test.text}<strong>{test.subject}</strong><span class="sr-only">:</span>{' '}<span>{test.text}</span>{:else}<strong>{plannedName(s.planned)}</strong>{/if}</a>
 {/snippet}
 
+{#if plan.before.length > 0}
+  <section class="cf-times-before" aria-labelledby="{uid}-before" data-testid="before-lesson">
+    <h3 id="{uid}-before">{t('times.before')}</h3>
+    <ul class="cf-tasklist">{#each plan.before as { task, at } (task.id)}<li><TaskLine {task} when={t('calendar.to', { time: at })} /></li>{/each}</ul>
+  </section>
+{/if}
 {#if plan.entries.length > 0}
   <ol class="cf-times" data-testid="day-times">
     {#each plan.entries as e, i (i)}

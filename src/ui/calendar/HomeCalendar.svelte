@@ -10,6 +10,9 @@
   import { dayInfo, dayLabel, isEmpty, longDay, shortWeekday } from './day.ts';
   import SessionStart from '../session/SessionStart.svelte';
   import TimeToday from '../session/TimeToday.svelte';
+  import { barsIn } from '../../core/calendarGrid.ts';
+  import Bars from './Bars.svelte';
+  import { spansOf } from './layers.ts';
   import DayLines from './DayLines.svelte';
   import DayTimes from './DayTimes.svelte';
   import DayChips from './DayChips.svelte';
@@ -30,6 +33,8 @@
   const today = $derived(dayKey(new Date(clock.now)));
   const plans = $derived(allPlans(homework.tasks, today));
   const week = $derived(Array.from({ length: 7 }, (_, i) => dayInfo(dayAfter(today, i), today, plans)));
+  const bars = $derived(barsIn(week.map((d) => d.day), spansOf(week, true), 2));
+  const barred = $derived(new Set(bars.map((b) => b.id)));
   const shown = $derived(week.find((d) => d.day === picked) ?? week[0]!);
   const hasSchool = $derived(fetchedSubjects().length + timetable.hours.length > 0);
   // A line with one short block on it says nothing.
@@ -37,16 +42,17 @@
 </script>
 
 <section class="cf-cal-home" aria-labelledby="home-calendar" data-testid="home-calendar">
-  {#if hasSchool}<SchoolNow /><Changes />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
+  {#if hasSchool}<SchoolNow /><Changes days={4} />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
   <div class="cf-session-line"><SessionStart {today} /><TimeToday {today} minutes={week[0]!.minutes} /></div>
-  <div class="cf-cal-strip" role="group" aria-label={t('calendar.week')}>
+  <div class="cf-cal-strip" style="--lanes: {bars.reduce((n, b) => Math.max(n, b.lane + 1), 0)}" role="group" aria-label={t('calendar.week')}>
     {#each week as info (info.day)}
       <button type="button" class:test={info.tests.length + info.exams.length > 0} class:today={info.day === today} class:holiday={!!holidayOn(info.day)} aria-pressed={info.day === shown.day} aria-label={dayLabel(info, today)} onclick={() => (picked = info.day)}>
         <span class="cf-cal-weekday">{shortWeekday(info.day)}</span>
         <span class="cf-cal-number">{Number(info.day.slice(8))}</span>
-        <DayChips {info} max={2} />
+        <DayChips {info} max={2} changes {barred} />
       </button>
     {/each}
+    <Bars {bars} columns={7} />
   </div>
   {@render children?.()}
   <div aria-live="polite">

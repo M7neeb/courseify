@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { homeworkDays, homeworkMinutes } from './homeworkPlan.ts';
+import { homeworkDays, homeworkMinutes, neededAt } from './homeworkPlan.ts';
 import type { Hard, Task } from './types.ts';
 
 const T = '2027-01-11';
@@ -24,4 +24,17 @@ test('due today or tomorrow is planned today, and nothing gets lost when there i
   assert.deepEqual(days([hw('a', '2027-01-13')], () => 0), { a: '2027-01-12' });
   assert.deepEqual(days([hw('a', '2027-01-12')], undefined, [T]), { a: T });
   assert.deepEqual([homeworkMinutes({}), homeworkMinutes({ hard: 3 })], [20, 50]);
+});
+
+test('homework for a lesson today is needed when that lesson begins, not in the evening', () => {
+  const l = (start: string, subject: string, state?: 'cancelled') => ({ day: T, start, end: '23:00', subject, room: '', ...(state ? { state } : {}) });
+  const lessons = [l('09:20', 'Mathematik'), l('07:30', 'English'), l('13:00', 'Mathematik')];
+  assert.equal(neededAt(hw('a', T), lessons, T, '06:50'), '09:20');
+  // It has begun, or is for another day, or handed in online.
+  assert.equal(neededAt(hw('a', T), lessons, T, '09:20'), null);
+  assert.equal(neededAt(hw('a', '2027-01-12'), lessons, T, '06:50'), null);
+  assert.equal(neededAt({ ...hw('a', T), from: 'moodle' }, lessons, T, '06:50'), null);
+  // The first one is off, so it is the second.
+  assert.equal(neededAt(hw('a', T), [l('09:20', 'M', 'cancelled'), lessons[2]!], T, '06:50'), '13:00');
+  assert.equal(neededAt({ ...hw('a', T), subject: '' }, lessons, T, '06:50'), null);
 });

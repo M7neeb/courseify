@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { dayKey } from '../../core/activity.ts';
   import { app, showToast, updateSettings } from '../../core/state.svelte.ts';
-  import { addMark, finalMark, overallAverages, overallTrend, subjectList, type NewMark } from '../../core/grades.ts';
+  import { addMark, closeCalls, finalMark, overallAverages, overallTrend, subjectList, type NewMark, type Subject } from '../../core/grades.ts';
   import { changeMarks, grades, loadMarks } from '../../core/gradesStore.svelte.ts';
   import { spanStart, SPANS } from '../../core/subjects.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -26,6 +26,12 @@
     const own = subjects.filter((s) => s.scale === scale);
     return own.reduce((n, s) => n + finalMark(s.average), 0) / own.length;
   };
+  const FEW = 3;
+  const SHOWN = 6;
+  let open = $state<Record<string, boolean>>({});
+  /** The newest marks, the last one on the right. */
+  const latest = (s: Subject) => [...s.marks].sort((a, b) => a.date.localeCompare(b.date)).slice(-SHOWN);
+  const close = $derived(closeCalls(subjects, app.settings.written).slice(0, 3));
   // A finished test opens the form with its subject and day filled in.
   const start = grades.start;
   let adding = $state(start !== null);
@@ -77,14 +83,38 @@
       </section>
     {/each}
 
+    {#if close.length > 0}
+      <section class="cf-grades-close" aria-labelledby="grades-close" data-testid="grades-close">
+        <h2 id="grades-close">{t('grades.close')}</h2>
+        <ul>{#each close as c (c.subject.scale + c.subject.key)}<li style={subjectColor(c.subject.subject)}><strong>{c.subject.subject}</strong><span>{t(`grades.close.${c.subject.scale}`, { n: number(c.need), now: c.now, next: c.next })}</span></li>{/each}</ul>
+        <p class="cf-muted cf-small">{t('grades.closeHint')}</p>
+      </section>
+    {/if}
+
     {#each subjects as s (s.scale + s.key)}
+      {@const id = s.scale + s.key}
       <section class="cf-grades-subject" aria-label={s.subject} data-testid="grade-subject" style={subjectColor(s.subject)}>
-        <header>
-          <span class="cf-subject-code" aria-hidden="true">{shortSubject(s.subject)}</span>
-          <h2><a href="#/subjects/{encodeURIComponent(s.key)}">{s.subject}</a></h2>
-          <p><span class="cf-muted cf-small">{t('grades.average')}</span> <strong>{withUnit(s.average, s.scale)}</strong></p>
-        </header>
-        <SubjectMarks subject={s} />
+        {#if subjects.length > FEW}
+          <!-- With a whole class timetable of them, each is one line until it is wanted. -->
+          <details class="cf-grades-row" ontoggle={(e) => (open[id] = e.currentTarget.open)}>
+            <summary>
+              <span class="cf-subject-code" aria-hidden="true">{shortSubject(s.subject)}</span>
+              <span class="cf-grades-name"><strong>{s.subject.replace(/\//g, '/\u200b')}</strong><span class="cf-grades-marks"><span class="sr-only">{t('grades.latest')}: {latest(s).map((m) => number(m.value)).join('; ')}</span>{#each latest(s) as m (m.id)}<span aria-hidden="true" class:oral={m.oral} class:heavy={m.weight > 1}>{number(m.value)}</span>{/each}</span></span>
+              <span class="cf-grades-now"><span class="sr-only">{t('grades.average')} </span>{withUnit(s.average, s.scale)}</span>
+            </summary>
+            {#if open[id]}
+              <p class="cf-small"><a href="#/subjects/{encodeURIComponent(s.key)}">{t('calendar.toSubject')}</a></p>
+              <SubjectMarks subject={s} />
+            {/if}
+          </details>
+        {:else}
+          <header>
+            <span class="cf-subject-code" aria-hidden="true">{shortSubject(s.subject)}</span>
+            <h2><a href="#/subjects/{encodeURIComponent(s.key)}">{s.subject.replace(/\//g, '/\u200b')}</a></h2>
+            <p><span class="cf-muted cf-small">{t('grades.average')}</span> <strong>{withUnit(s.average, s.scale)}</strong></p>
+          </header>
+          <SubjectMarks subject={s} />
+        {/if}
       </section>
     {/each}
   {/if}

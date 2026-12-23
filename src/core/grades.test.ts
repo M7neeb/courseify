@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMark, average, awaitingMark, defaultTarget, editMark, finalMark, standing, trend, mergeMarks, neededMark, overallAverages, parseMark, readMarks, subjectList, type Mark, type NewMark } from './grades.ts';
+import { addMark, average, awaitingMark, closeCalls, defaultTarget, editMark, finalMark, standing, trend, mergeMarks, neededMark, overallAverages, parseMark, readMarks, subjectList, type Mark, type NewMark } from './grades.ts';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 const mark = (over: Partial<NewMark> = {}): NewMark => ({ subject: 'Maths', name: 'Test', value: 2, scale: 'marks', weight: 1, date: '2026-12-01', ...over });
@@ -94,4 +94,16 @@ test('oral and the test it belongs to are saved, and oral can be taken back', ()
   assert.deepEqual(readMarks([m]), [m]);
   const { oral: _, ...written } = m!;
   assert.deepEqual(editMark([m!], m!.id, mark({ test: 't1' }), NOW), [written]);
+});
+
+test('subjects where one ordinary mark is enough for the better grade, the closest first', () => {
+  const of = (subject: string, values: number[], scale: 'marks' | 'points' = 'marks') => values.map((value) => ({ subject, value, scale }));
+  const subjects = subjectList(marks(...of('Maths', [3, 2.3]), ...of('English', [2, 3, 2.7]), ...of('History', [9, 9, 9, 10], 'points'), ...of('Art', [1, 1.3]), ...of('Physics', [5, 4.7]), ...of('Sport', [3])));
+  // Physics would need a 3.7 after a 4.85, Art has the best grade already, and Sport has one mark only.
+  const calls = closeCalls(subjects);
+  assert.deepEqual(calls.map((c) => [c.subject.subject, c.now, c.next, c.need]), [['English', 3, 2, 2.2], ['Maths', 3, 2, 2.1], ['History', 9, 10, 11]]);
+  // It really turns out that way.
+  for (const c of calls) assert.equal(finalMark(average([...c.subject.marks, { value: c.need, weight: 1 }])!), c.next);
+  const english = calls[0]!.subject.key;
+  assert.deepEqual(closeCalls(subjects, { [english]: 50 }).map((c) => c.subject.subject), ['Maths', 'History']);
 });

@@ -342,7 +342,7 @@
   "times.lessons": "{n} lessons",
   "times.practiseOne": "practise {n}",
   "times.practise": "practise {n}",
-  "times.left": "{time} don't fit into this day. Start on it earlier, or change your times below.",
+  "times.left": "{time} don't fit into this day. Start on it earlier, or change your times in the calendar.",
   "times.way": "Way home in minutes",
   "times.from": "Start on school days",
   "times.freeFrom": "Start on other days",
@@ -4541,5 +4541,12 @@
   "rooms.general": "General",
   "handin.settleAll": "All of them are settled",
   "feed.mails": "{n} mails",
-  "feed.unread": "{n} not read"
+  "feed.unread": "{n} not read",
+  "times.before": "Still before the lesson",
+  "now.subjects": "Subjects",
+  "grades.close": "Close to the better grade",
+  "grades.close.marks": "With a {n} or better, the {now} becomes a {next}.",
+  "grades.close.points": "With {n} points or more, {now} points become {next}.",
+  "grades.closeHint": "Worked out for one more mark that counts once.",
+  "grades.latest": "Latest marks"
 }

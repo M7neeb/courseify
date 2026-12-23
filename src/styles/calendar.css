@@ -125,12 +125,16 @@
 .cf-cal-strip button { min-width: 0; display: grid; justify-items: center; gap: 2px; padding: var(--space-2) 0 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .cf-cal-strip button:first-child { border-left: 0; }
 .cf-cal-strip button { min-height: 6rem; align-content: start; padding: var(--space-2) 3px 4px; }
-.cf-cal-strip .cf-daychips { width: 100%; margin-top: 4px; }
+.cf-cal-strip { position: relative; --bar: 1.3rem; }
+.cf-cal-strip .cf-daychips { width: 100%; margin-top: calc(4px + var(--lanes, 0) * var(--bar)); }
+.cf-cal-strip .cf-bar { top: calc(3.75rem + var(--lane) * var(--bar)); padding-inline: 3px; }
+.cf-cal-strip .cf-bar > span { padding: 0 4px; font-size: 0.72rem; }
 .cf-cal-strip button:hover { background-color: var(--accent-soft); }
 .cf-cal-strip button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
 .cf-cal-strip .cf-daychip { justify-content: center; padding: 1px 2px; font-size: 0.76rem; }
 .cf-cal-strip .cf-daychip-long { display: none; }
-.cf-cal-strip .cf-daychip.event .cf-daychip-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; hyphens: auto; overflow-wrap: anywhere; text-align: center; font-size: 0.68rem; line-height: 1.15; }
+.cf-cal-strip .cf-daychip.change { padding: 0; }
+.cf-cal-strip .cf-daychip:is(.event, .change) .cf-daychip-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; hyphens: auto; overflow-wrap: anywhere; text-align: center; font-size: 0.68rem; line-height: 1.15; }
 .cf-cal-strip .cf-daychip-more { padding: 0; text-align: center; font-size: 0.76rem; }
 
 @media (max-width: 640px) {
@@ -273,3 +277,11 @@ button.cf-lesson { width: 100%; border: 0; font: inherit; text-align: left; curs
 .cf-status p { flex: 1 1 11rem; margin: 0; padding: var(--space-2) 0; }
 .cf-status .cf-link { min-height: 2.75rem; }
 .cf-status .cf-school-problem { flex-basis: 100%; }
+
+/* Homework that is needed before the evening */
+.cf-times-before { margin: 0 0 var(--space-4); }
+.cf-homework .cf-times-before h3, .cf-times-before h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.cf-times-before ul { margin: 0; padding: 0; list-style: none; }
+.cf-now-bag { display: flex; flex-wrap: wrap; gap: 5px; }
+.cf-now .cf-now-bag { margin-top: var(--space-3) !important; }
+.cf-now-bag .cf-daychip { padding: 3px 9px; font-size: 0.88rem; font-weight: 600; white-space: normal; }

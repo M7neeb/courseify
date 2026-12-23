@@ -53,7 +53,7 @@
               {#if d.away.length > 0}<p class="cf-muted">{t('calendar.away')}</p>{/if}
             </div>
           {/if}
-          {#if study}<p class="cf-days-study"><span>{t('calendar.study', { time: duration(d.minutes) })}</span>{#each learnt(d) as s (s)}<span class="cf-daychip test" style={subjectColor(s)} title={s}><span class="cf-daychip-short">{shortSubject(s)}</span></span>{/each}</p>{/if}
+          {#if study}<p class="cf-days-study"><span>{t('calendar.study', { time: duration(d.minutes) })}<span class="sr-only">: {learnt(d).join(', ')}</span></span>{#each learnt(d) as s (s)}<span class="cf-daychip test" aria-hidden="true" style={subjectColor(s)} title={s}><span class="cf-daychip-short">{shortSubject(s)}</span></span>{/each}</p>{/if}
           {#if plain && !school}<p class="cf-muted">{t('calendar.nothing')}</p>{/if}
         </div>
       {/if}

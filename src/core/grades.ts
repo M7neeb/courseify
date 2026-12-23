@@ -148,6 +148,34 @@ export function defaultTarget(now: number, scale: MarkScale): number {
   return Math.min(100, Math.ceil(now / 5) * 5 + 5);
 }
 
+export interface CloseCall {
+  subject: Subject;
+  /** On the report now, and with that mark. */
+  now: number;
+  next: number;
+  need: number;
+}
+
+/** How much better than usual the next mark may have to be for it to count as close. */
+const WITHIN: Record<MarkScale, number> = { marks: 1, points: 2, percent: 0 };
+
+/**
+ * Subjects where one ordinary test is enough for the better grade on the report, the closest first. Where written and
+ * oral marks have shares of their own, one mark more is not that simple to work out, so those are left out.
+ */
+export function closeCalls(subjects: readonly Subject[], written: Record<string, number> = {}): CloseCall[] {
+  return subjects.flatMap((s): (CloseCall & { gap: number })[] => {
+    const now = finalMark(s.average);
+    const next = s.scale === 'marks' ? now - 1 : now + 1;
+    if (s.marks.length < 2 || written[s.key] !== undefined || s.scale === 'percent' || next < 1 || next > 15) return [];
+    // 2.49 is still a 2, and 9.5 are 10 points.
+    const need = neededMark(s.marks, 1, s.scale === 'marks' ? next + 0.49 : next - 0.5);
+    if (typeof need !== 'number') return [];
+    const gap = s.scale === 'marks' ? s.average - need : need - s.average;
+    return gap <= WITHIN[s.scale] ? [{ subject: s, now, next, need, gap }] : [];
+  }).sort((a, b) => a.gap - b.gap).map(({ gap: _, ...call }) => call);
+}
+
 // ---------- reading and merging ----------
 
 export function readMarks(raw: unknown): Mark[] {

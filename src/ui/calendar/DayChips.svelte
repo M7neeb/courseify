@@ -7,15 +7,15 @@
   import { layerOf, shows } from './layers.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  /** `barred`: entries that run through the week as a bar. `filter`: only what the calendar is set to show. */
-  let { info, max = 3, filter = false, barred }: { info: DayInfo; max?: number; filter?: boolean; barred?: ReadonlySet<string> } = $props();
+  /** `barred`: entries that run through the week as a bar. `filter`: only what the calendar is set to show. `changes`: also what is different at school. */
+  let { info, max = 3, filter = false, changes = false, barred }: { info: DayInfo; max?: number; filter?: boolean; changes?: boolean; barred?: ReadonlySet<string> } = $props();
   /** Holidays are named on their first day and on Mondays, not on every one. */
   const all = $derived.by(() => {
     const holiday = holidayOn(info.day);
     const named = !holiday || holiday.day === info.day || new Date(`${info.day}T12:00:00`).getDay() === 1;
     return lines(info).filter((l) => l.kind !== 'school' && l.kind !== 'study' && !barred?.has(l.key) && (!filter || shows(layerOf(l))) && (named || !l.key.endsWith(holiday!.id)));
   });
-  const change = $derived(filter && shows('school') && info.change ? changeText(info.change, shortSubject) : '');
+  const change = $derived((changes || (filter && shows('school'))) && info.change ? changeText(info.change, shortSubject) : '');
   const away = $derived(filter && shows('school') && info.away.length > 0);
   const room = $derived(max - (change ? 1 : 0) - (away ? 1 : 0));
   const shown = $derived(all.slice(0, all.length > room ? room - 1 : room));

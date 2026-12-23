@@ -44,3 +44,37 @@ test('marks give an average, say what is needed next, and are still there after 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(maths).toContainText('Average 1.67');
 });
+
+test('with many subjects each is one line that opens, and what is close to a better grade is named', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.setFixedTime(new Date(2027, 0, 12, 15));
+  await page.goto('./#/home');
+  await expect(page.getByRole('main')).toBeVisible();
+  await page.evaluate(() => new Promise<void>((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const at = '2026-11-01T10:00:00.000Z';
+      const mark = (subject: string, value: number, n: number) => ({ id: `${subject}${n}`, subject, name: `Test ${n}`, value, scale: 'marks', weight: n === 1 ? 2 : 1, date: `2026-11-0${n}`, createdAt: at, changedAt: at });
+      const tx = open.result.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put([['German/Communication', 2.6, 2.6, 2.4], ['Maths', 1, 1, 1], ['English', 4, 4, 4], ['Physics', 3, 3, 3]].flatMap(([subject, ...values]) => (values as number[]).map((v, i) => mark(subject as string, v, i + 1))), 'marks');
+      tx.oncomplete = () => (open.result.close(), done());
+    };
+  }));
+  await page.goto('./#/grades');
+  await page.reload();
+  const rows = page.getByTestId('grade-subject');
+  await expect(rows).toHaveCount(4);
+  for (const box of await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeLessThan(100);
+  const german = page.getByRole('region', { name: 'German/Communication' });
+  await expect(german.locator('.cf-grades-marks')).toContainText('Latest marks: 2.6; 2.6; 2.4');
+  await expect(page.getByTestId('grades-close').getByRole('listitem')).toHaveText([/German\/Communication\s*With a 2\.2 or better, the 3 becomes a 2\./]);
+  await expect(german.getByRole('button')).toHaveCount(0);
+  await german.locator('summary').first().click();
+  await german.getByRole('button', { name: 'Edit Test 3, 2.4' }).click();
+  await german.getByRole('textbox', { name: 'Mark', exact: true }).fill('1.5');
+  await german.getByRole('button', { name: 'Save' }).click();
+  // It stays open while its marks change, and is no longer close: it is there.
+  await expect(german.getByRole('button', { name: 'Edit Test 3, 1.5' })).toBeVisible();
+  await expect(page.getByTestId('grades-close')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

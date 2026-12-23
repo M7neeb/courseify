@@ -18,11 +18,11 @@ const eventLayer = (id: string): CalendarLayer => (isHoliday({ id }) ? 'school' 
 const LAYER = { test: 'tests', homework: 'homework', school: 'school', study: 'study' } as const;
 export const layerOf = (l: Line): CalendarLayer => (l.kind === 'event' ? eventLayer(l.key) : LAYER[l.kind]);
 
-/** Holidays and everything else that lasts longer than a day. */
-export function spansOf(days: readonly DayInfo[]): Span[] {
+/** Holidays and everything else that lasts longer than a day; `all` also what the calendar is set to hide. */
+export function spansOf(days: readonly DayInfo[], all = false): Span[] {
   const out = new Map<string, Span>();
   for (const { event, first, last } of days.flatMap((d) => d.events)) {
-    if (first !== last && shows(eventLayer(event.id))) out.set(`${event.id} ${first}`, { id: event.id, title: event.title, first, last });
+    if (first !== last && (all || shows(eventLayer(event.id)))) out.set(`${event.id} ${first}`, { id: event.id, title: event.title, first, last });
   }
   return [...out.values()];
 }

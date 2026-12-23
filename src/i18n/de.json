@@ -239,7 +239,7 @@
   "calendar.hmin": "{h} h {n} min",
   "calendar.toLearn": "Zu lernen",
   "calendar.about": "etwa {time}",
-  "calendar.full": "Dieser Tag braucht mehr als die {time}, die du eingestellt hast. Fang etwas früher an oder ändere unten deine Lernzeit.",
+  "calendar.full": "Dieser Tag braucht mehr als die {time}, die du eingestellt hast. Fang etwas früher an oder ändere deine Lernzeit.",
   "calendar.past": "Geschaffte Lektionen: {lessons}. Richtige Antworten: {correct}.",
   "calendar.addEvent": "Termin eintragen",
   "calendar.addTask": "Aufgabe oder Test eintragen",
@@ -342,7 +342,7 @@
   "times.lessons": "{n} Lektionen",
   "times.practiseOne": "{n} zum Üben",
   "times.practise": "{n} zum Üben",
-  "times.left": "{time} passen nicht mehr in diesen Tag. Fang früher damit an oder ändere unten deine Zeiten.",
+  "times.left": "{time} passen nicht mehr in diesen Tag. Fang früher damit an oder ändere im Kalender deine Zeiten.",
   "times.way": "Heimweg in Minuten",
   "times.from": "Beginn an Schultagen",
   "times.freeFrom": "Beginn an anderen Tagen",
@@ -4541,5 +4541,12 @@
   "rooms.general": "Allgemeines",
   "handin.settleAll": "Alle sind erledigt",
   "feed.mails": "{n} E-Mails",
-  "feed.unread": "{n} ungelesen"
+  "feed.unread": "{n} ungelesen",
+  "times.before": "Noch vor der Stunde",
+  "now.subjects": "Fächer",
+  "grades.close": "Kurz vor der besseren Note",
+  "grades.close.marks": "Mit einer {n} oder besser wird aus der {now} eine {next}.",
+  "grades.close.points": "Mit {n} Punkten oder mehr werden aus {now} Punkten {next}.",
+  "grades.closeHint": "Gerechnet mit einer weiteren Note, die einfach zählt.",
+  "grades.latest": "Letzte Noten"
 }
