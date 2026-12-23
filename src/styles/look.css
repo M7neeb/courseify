@@ -187,14 +187,27 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 /* The tools of a lesson: words where there is room, symbols on a phone. */
 .cf-lesson-actions { align-items: center; }
 @media (max-width: 700px) {
-  .cf-lesson-tools { gap: 10px; }
-  .cf-lesson-actions { flex-wrap: nowrap; width: 100%; gap: 2px; }
+  .cf-lesson-tools { flex-wrap: nowrap; gap: 8px; padding: 6px 0; }
+  .cf-lesson-tools > .cf-segmented { flex: none; width: auto; }
+  .cf-lesson-tools > .cf-segmented button { min-width: 2.9rem; min-height: 2.75rem; padding: 0 10px; }
+  .cf-lesson-actions { flex: 1; flex-wrap: nowrap; gap: 0; }
+  .cf-lesson-actions > .cf-btn-secondary { min-height: 2.75rem; }
+  .cf-lang-full { display: none; }
   .cf-lesson-actions > .cf-btn-secondary { margin-right: auto; }
   .cf-lesson-actions .cf-btn-icon { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
   .cf-lesson-actions .cf-tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cf-lesson-actions .cf-btn-icon[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
 }
+@media (max-width: 385px) { .cf-lesson-tools { flex-wrap: wrap; } .cf-lesson-actions { flex: 1 0 100%; } }
 .cf-lesson-head h1 { margin-bottom: 6px; }
+@media (min-width: 701px) { .cf-lang-short { display: none; } }
+
+/* Tables in lessons: lines between the rows, not a grid around every word. */
+.prose table { margin-block: var(--space-3) var(--space-4); }
+.prose :is(th, td) { padding: 9px 16px 9px 0; border: 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose th { border-bottom: 2px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); font-size: 0.92em; }
+@media (max-width: 640px) { .prose :is(th, td) { padding: 8px 10px 8px 0; hyphens: auto; font-size: 0.95em; } }
 
 /* The week in review */
 .cf-report { padding: 0 0 var(--space-4); }

@@ -17,6 +17,7 @@
   import { courseDeck } from '../../core/cards.ts';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import OpenAll from '../../ui/OpenAll.svelte';
   import { formatHash } from '../../core/router.ts';
   import type { Route } from '../../core/types.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
@@ -243,6 +244,7 @@
           <NavIcon name="lock" size={20} />
           <p>{gateText(shut)} {t('gate.current', { current: shut.current, target: shut.target })}</p>
           {#if before}<button type="button" class="cf-btn cf-btn-secondary" onclick={() => openUnit(before.id)}>{t('unit.toBefore', { title: before.title })}</button>{/if}
+          <OpenAll {courseId} />
         </div>
       {/if}
       {#if mod.lessons.length === 0}
@@ -289,7 +291,7 @@
             {:else if gate.locked}
               <p class="cf-gate"><span>{gateText(gate)} {t('gate.current', { current: gate.current, target: gate.target })}</span></p>
             {:else}
-              {#if gate.recommended}<p class="cf-muted cf-small">{t('gate.recommended', { requirement: gateText(gate) })}</p>{/if}
+              {#if gate.recommended && gate.kind === 'lesson' && gate.skillId && lesson.id === nextId}<p class="cf-muted cf-small">{t('gate.builds', { skill: skillTitle(course, gate.skillId) })}</p>{/if}
               {#if skillId && tierOf(skillId) !== 'mastered' && (extra || lesson.id === levelId)}<p class="cf-small cf-levelup">{t('unit.levelUp', { n: questionsToLevelUp(questionCount(skillId)), m: questionCount(skillId) })}</p>{/if}
             {/if}
           </div>
@@ -307,7 +309,7 @@
             {#if testGate.locked}
               <p class="cf-gate"><NavIcon name="lock" size={13} /><span>{gateText(testGate)} {t('gate.current', { current: testGate.current, target: testGate.target })}</span></p>
             {:else if testGate.recommended}
-              <p class="cf-muted cf-small">{t('gate.recommended', { requirement: gateText(testGate) })}</p>
+              <p class="cf-muted cf-small">{t('gate.testFirst')}</p>
             {/if}
           </div>
           {#if !testGate.locked}

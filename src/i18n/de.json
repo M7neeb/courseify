@@ -749,7 +749,6 @@
   "settings.gating.locked": "Gesperrt - der Reihe nach freischalten",
   "settings.gating.free": "Frei - alles offen",
   "settings.gatingHint": "Gesperrt hält Lektionen, Einheitentests und Einheiten in der richtigen Reihenfolge und zeigt immer, was als Nächstes zu erreichen ist. Frei öffnet jede Lektion, jeden Test und jedes Modul sofort; der empfohlene Lernstand und der Sprung zur schwächsten Fertigkeit bleiben sichtbar.",
-  "gate.recommended": "Empfohlen: {requirement}",
   "gate.practiseFirst": "Diese Einheit üben",
   "exercise.title": "Üben",
   "exercise.practise": "Diese Fertigkeit üben",
@@ -4673,5 +4672,10 @@
   "pages.ofTest": "Meine Zusammenfassung",
   "pages.ofTestNone": "Eine Seite in deinem Heft, mit den Themen und Kernpunkten schon eingetragen.",
   "pages.today": "heute",
-  "pages.startNotesOne": "Meine Schulnotiz einfügen"
+  "pages.startNotesOne": "Meine Schulnotiz einfügen",
+  "gate.openAll": "Trotzdem öffnen",
+  "gate.opened": "In diesem Kurs ist jetzt alles offen.",
+  "gate.builds": "Baut auf „{skill}“ auf. Das sitzt noch nicht ganz.",
+  "gate.buildsUnit": "Baut auf der Einheit davor auf. Die sitzt noch nicht ganz.",
+  "gate.testFirst": "Am meisten bringt er, wenn du die Lektionen oben schon geübt hast."
 }

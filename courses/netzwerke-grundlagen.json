@@ -1,0 +1,4030 @@
+{
+  "schemaVersion": 2,
+  "id": "netzwerke-grundlagen",
+  "title": "Netzwerke: vom Kabel bis zum Subnetz",
+  "subject": "Netzwerke",
+  "level": "Grundlagen",
+  "language": "de",
+  "languages": [
+    "de",
+    "en"
+  ],
+  "version": "1.0",
+  "meta": {
+    "tags": [
+      "netzwerke",
+      "ipv4",
+      "subnetting",
+      "osi"
+    ],
+    "description": "Geräte, OSI-Modell, IPv4 und Subnetze, DHCP, DNS, Ports, IPv6, WLAN und Fehlersuche. Mit vielen gerechneten Adressen."
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "title": "So arbeitet ein Netzwerk",
+      "summary": "Geräte und ihre Aufgaben, das OSI-Modell und der Weg eines Rahmens durch den Switch.",
+      "lessons": [
+        {
+          "id": "m1-l1",
+          "title": "Geräte im Netz",
+          "goal": "Du weißt, was Switch, Router und Access Point tun, und erkennst eine Topologie.",
+          "blocks": [
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein **LAN** ist ein Netz an einem Ort: zu Hause, in der Schule, in einer Firma. Ein **WAN** verbindet Orte über große Strecken. Das größte WAN ist das Internet.\n\n| Gerät | Aufgabe |\n|---|---|\n| **Switch** | verbindet Geräte **im selben Netz** und schickt Daten nur an den richtigen Anschluss |\n| **Router** | verbindet **verschiedene Netze**, zum Beispiel dein LAN mit dem Internet |\n| **Access Point** | bringt Geräte per Funk ins LAN |\n| **Firewall** | lässt nur erlaubten Verkehr durch |\n\nDer Kasten zu Hause heißt Router, ist aber alles zusammen: Router, Switch, Access Point, Firewall und oft noch Modem.\n\nIn heutigen LANs hängen alle Geräte an einem Switch. Von oben sieht das aus wie ein **Stern**. Fällt ein Kabel aus, betrifft das nur ein Gerät. Fällt der Switch aus, steht alles.",
+                "simple": "Switch: im selben Netz. Router: zwischen Netzen. Access Point: dasselbe per Funk."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Ein **LAN** ist ein Netz an einem Ort: zu Hause, in der Schule, in einer Firma. Ein **WAN** verbindet Orte über große Strecken. Das größte WAN ist das Internet.\n\n| Gerät | Aufgabe |\n|---|---|\n| **Switch** | verbindet Geräte **im selben Netz** und schickt Daten nur an den richtigen Anschluss |\n| **Router** | verbindet **verschiedene Netze**, zum Beispiel dein LAN mit dem Internet |\n| **Access Point** | bringt Geräte per Funk ins LAN |\n| **Firewall** | lässt nur erlaubten Verkehr durch |\n\nDer Kasten zu Hause heißt Router, ist aber alles zusammen: Router, Switch, Access Point, Firewall und oft noch Modem.\n\nIn heutigen LANs hängen alle Geräte an einem Switch. Von oben sieht das aus wie ein **Stern**. Fällt ein Kabel aus, betrifft das nur ein Gerät. Fällt der Switch aus, steht alles.",
+                  "simple": "Switch: im selben Netz. Router: zwischen Netzen. Access Point: dasselbe per Funk."
+                },
+                "en": {
+                  "normal": "A **LAN** is a network in one place: at home, in a school, in a company. A **WAN** connects places over long distances. The largest WAN is the internet.\n\n| Device | Job |\n|---|---|\n| **Switch** | connects devices **in the same network** and sends data only to the right port |\n| **Router** | connects **different networks**, for example your LAN and the internet |\n| **Access point** | brings devices into the LAN by radio |\n| **Firewall** | only lets allowed traffic through |\n\nThe box at home is called a router but is all of them in one: router, switch, access point, firewall and often a modem.\n\nIn today's LANs every device is plugged into a switch. From above that looks like a **star**. If one cable fails, one device is cut off. If the switch fails, everything stops.",
+                  "simple": "Switch: inside one network. Router: between networks. Access point: the same by radio."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "- Switch = innerhalb eines Netzes\n- Router = zwischen Netzen\n- Stern: ein Kabel kaputt, ein Gerät weg. Switch kaputt, alles weg.",
+              "i18n": {
+                "de": {
+                  "markdown": "- Switch = innerhalb eines Netzes\n- Router = zwischen Netzen\n- Stern: ein Kabel kaputt, ein Gerät weg. Switch kaputt, alles weg."
+                },
+                "en": {
+                  "markdown": "- Switch = inside one network\n- Router = between networks\n- Star: one cable broken, one device gone. Switch broken, everything gone."
+                }
+              }
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Zwei PCs im selben Büro sollen Dateien tauschen. Welches Gerät verbindet sie?",
+                  "explanation": "Beide sind im selben Netz, da reicht ein Switch.",
+                  "options": [
+                    "Switch",
+                    "Router",
+                    "Modem",
+                    "Firewall"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Zwei PCs im selben Büro sollen Dateien tauschen. Welches Gerät verbindet sie?",
+                      "explanation": "Beide sind im selben Netz, da reicht ein Switch.",
+                      "options": [
+                        "Switch",
+                        "Router",
+                        "Modem",
+                        "Firewall"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Two PCs in the same office are to exchange files. Which device connects them?",
+                      "explanation": "Both are in the same network, so a switch is enough.",
+                      "options": [
+                        "Switch",
+                        "Router",
+                        "Modem",
+                        "Firewall"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Gerät braucht man **immer**, um zwei verschiedene IP-Netze zu verbinden?",
+                  "explanation": "Zwischen Netzen vermittelt der Router.",
+                  "options": [
+                    "Router",
+                    "Switch",
+                    "Access Point",
+                    "Patchpanel"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Gerät braucht man **immer**, um zwei verschiedene IP-Netze zu verbinden?",
+                      "explanation": "Zwischen Netzen vermittelt der Router.",
+                      "options": [
+                        "Router",
+                        "Switch",
+                        "Access Point",
+                        "Patchpanel"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which device do you **always** need to connect two different IP networks?",
+                      "explanation": "The router passes data between networks.",
+                      "options": [
+                        "Router",
+                        "Switch",
+                        "Access Point",
+                        "Patchpanel"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-q3",
+                  "kind": "matching",
+                  "prompt": "Ordne das Gerät seiner Aufgabe zu.",
+                  "explanation": "Jedes Gerät hat eine Hauptaufgabe, auch wenn zu Hause alles in einem Kasten steckt.",
+                  "pairs": [
+                    {
+                      "left": "Switch",
+                      "right": "leitet Rahmen im selben Netz weiter"
+                    },
+                    {
+                      "left": "Router",
+                      "right": "leitet Pakete in andere Netze"
+                    },
+                    {
+                      "left": "Access Point",
+                      "right": "bindet Funkgeräte ein"
+                    },
+                    {
+                      "left": "Firewall",
+                      "right": "filtert Verkehr nach Regeln"
+                    }
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ordne das Gerät seiner Aufgabe zu.",
+                      "explanation": "Jedes Gerät hat eine Hauptaufgabe, auch wenn zu Hause alles in einem Kasten steckt.",
+                      "pairs": [
+                        {
+                          "left": "Switch",
+                          "right": "leitet Rahmen im selben Netz weiter"
+                        },
+                        {
+                          "left": "Router",
+                          "right": "leitet Pakete in andere Netze"
+                        },
+                        {
+                          "left": "Access Point",
+                          "right": "bindet Funkgeräte ein"
+                        },
+                        {
+                          "left": "Firewall",
+                          "right": "filtert Verkehr nach Regeln"
+                        }
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Match each device with its job.",
+                      "explanation": "Each device has one main job, even if at home they share a box.",
+                      "pairs": [
+                        {
+                          "left": "Switch",
+                          "right": "passes on frames in the same network"
+                        },
+                        {
+                          "left": "Router",
+                          "right": "sends packets to other networks"
+                        },
+                        {
+                          "left": "Access point",
+                          "right": "brings in wireless devices"
+                        },
+                        {
+                          "left": "Firewall",
+                          "right": "filters traffic by rules"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l1-q4",
+                  "kind": "true-false",
+                  "prompt": "In einem Stern-Netz fällt das ganze Netz aus, wenn das Kabel eines PCs bricht.",
+                  "answer": false,
+                  "explanation": "Nur dieser PC ist weg. Erst wenn der Switch ausfällt, steht alles.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "In einem Stern-Netz fällt das ganze Netz aus, wenn das Kabel eines PCs bricht.",
+                      "explanation": "Nur dieser PC ist weg. Erst wenn der Switch ausfällt, steht alles."
+                    },
+                    "en": {
+                      "prompt": "In a star network everything stops when the cable of one PC breaks.",
+                      "explanation": "Only that PC is gone. Everything stops only when the switch fails."
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Geräte im Netz",
+              "goal": "Du weißt, was Switch, Router und Access Point tun, und erkennst eine Topologie."
+            },
+            "en": {
+              "title": "Devices in the network",
+              "goal": "You know what a switch, a router and an access point do, and can recognise a topology."
+            }
+          }
+        },
+        {
+          "id": "m1-l2",
+          "title": "Das OSI-Modell",
+          "goal": "Du kennst die sieben Schichten und kannst Protokolle und Geräte zuordnen.",
+          "blocks": [
+            {
+              "id": "m1-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Das **OSI-Modell** teilt die Arbeit im Netz in sieben Schichten. Jede kümmert sich um eine Sache und verlässt sich auf die darunter.\n\n| Nr. | Schicht | Worum geht es? | Beispiele |\n|---|---|---|---|\n| 7 | Anwendung | was das Programm will | HTTP, DNS, SMTP |\n| 6 | Darstellung | Format, Verschlüsselung | TLS, JPEG |\n| 5 | Sitzung | Gespräch auf- und abbauen | RPC |\n| 4 | Transport | Ports, von Programm zu Programm | TCP, UDP |\n| 3 | Vermittlung | IP-Adressen, Weg durch Netze | IP, ICMP, **Router** |\n| 2 | Sicherung | MAC-Adressen, im selben Netz | Ethernet, **Switch** |\n| 1 | Bitübertragung | Strom, Licht, Funk | Kabel, Stecker |\n\nIm Alltag reicht oft das **TCP/IP-Modell** mit vier Schichten: Anwendung (OSI 5 bis 7), Transport (4), Internet (3), Netzzugang (1 und 2)."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Das **OSI-Modell** teilt die Arbeit im Netz in sieben Schichten. Jede kümmert sich um eine Sache und verlässt sich auf die darunter.\n\n| Nr. | Schicht | Worum geht es? | Beispiele |\n|---|---|---|---|\n| 7 | Anwendung | was das Programm will | HTTP, DNS, SMTP |\n| 6 | Darstellung | Format, Verschlüsselung | TLS, JPEG |\n| 5 | Sitzung | Gespräch auf- und abbauen | RPC |\n| 4 | Transport | Ports, von Programm zu Programm | TCP, UDP |\n| 3 | Vermittlung | IP-Adressen, Weg durch Netze | IP, ICMP, **Router** |\n| 2 | Sicherung | MAC-Adressen, im selben Netz | Ethernet, **Switch** |\n| 1 | Bitübertragung | Strom, Licht, Funk | Kabel, Stecker |\n\nIm Alltag reicht oft das **TCP/IP-Modell** mit vier Schichten: Anwendung (OSI 5 bis 7), Transport (4), Internet (3), Netzzugang (1 und 2)."
+                },
+                "en": {
+                  "normal": "The **OSI model** splits the work in a network into seven layers. Each one takes care of one thing and relies on the one below.\n\n| No. | Layer | What is it about? | Examples |\n|---|---|---|---|\n| 7 | Application | what the program wants | HTTP, DNS, SMTP |\n| 6 | Presentation | format, encryption | TLS, JPEG |\n| 5 | Session | starting and ending a conversation | RPC |\n| 4 | Transport | ports, from program to program | TCP, UDP |\n| 3 | Network | IP addresses, the way through networks | IP, ICMP, **router** |\n| 2 | Data link | MAC addresses, in the same network | Ethernet, **switch** |\n| 1 | Physical | current, light, radio | cables, plugs |\n\nIn daily work the **TCP/IP model** with four layers is often enough: application (OSI 5 to 7), transport (4), internet (3), network access (1 and 2)."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b2",
+              "type": "callout",
+              "style": "tip",
+              "markdown": "**Eselsbrücke von 7 nach 1:** **A**lle **d**eutschen **S**chüler **t**rinken **v**erschiedene **S**orten **B**ier.",
+              "i18n": {
+                "de": {
+                  "markdown": "**Eselsbrücke von 7 nach 1:** **A**lle **d**eutschen **S**chüler **t**rinken **v**erschiedene **S**orten **B**ier."
+                },
+                "en": {
+                  "markdown": "**To remember 7 down to 1:** **A**ll **p**eople **s**eem **t**o **n**eed **d**ata **p**rocessing."
+                }
+              }
+            },
+            {
+              "id": "m1-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l2-q1",
+                  "kind": "numeric",
+                  "prompt": "Auf welcher OSI-Schicht arbeitet ein Router? Gib die Nummer an.",
+                  "explanation": "Er arbeitet mit IP-Adressen, also auf Schicht 3.",
+                  "answer": 3,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Auf welcher OSI-Schicht arbeitet ein Router? Gib die Nummer an.",
+                      "explanation": "Er arbeitet mit IP-Adressen, also auf Schicht 3."
+                    },
+                    "en": {
+                      "prompt": "On which OSI layer does a router work? Give the number.",
+                      "explanation": "It works with IP addresses, so on layer 3."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-q2",
+                  "kind": "numeric",
+                  "prompt": "Und ein einfacher Switch?",
+                  "explanation": "Er arbeitet mit MAC-Adressen, also auf Schicht 2.",
+                  "answer": 2,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Und ein einfacher Switch?",
+                      "explanation": "Er arbeitet mit MAC-Adressen, also auf Schicht 2."
+                    },
+                    "en": {
+                      "prompt": "And a simple switch?",
+                      "explanation": "It works with MAC addresses, so on layer 2."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-q3",
+                  "kind": "matching",
+                  "prompt": "Welches Protokoll gehört auf welche Schicht?",
+                  "explanation": "Programm, Ports, IP-Adressen, MAC-Adressen: von oben nach unten.",
+                  "pairs": [
+                    {
+                      "left": "HTTP",
+                      "right": "7 Anwendung"
+                    },
+                    {
+                      "left": "TCP",
+                      "right": "4 Transport"
+                    },
+                    {
+                      "left": "IP",
+                      "right": "3 Vermittlung"
+                    },
+                    {
+                      "left": "Ethernet",
+                      "right": "2 Sicherung"
+                    }
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Protokoll gehört auf welche Schicht?",
+                      "explanation": "Programm, Ports, IP-Adressen, MAC-Adressen: von oben nach unten.",
+                      "pairs": [
+                        {
+                          "left": "HTTP",
+                          "right": "7 Anwendung"
+                        },
+                        {
+                          "left": "TCP",
+                          "right": "4 Transport"
+                        },
+                        {
+                          "left": "IP",
+                          "right": "3 Vermittlung"
+                        },
+                        {
+                          "left": "Ethernet",
+                          "right": "2 Sicherung"
+                        }
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which protocol belongs on which layer?",
+                      "explanation": "Program, ports, IP addresses, MAC addresses: from top to bottom.",
+                      "pairs": [
+                        {
+                          "left": "HTTP",
+                          "right": "7 Application"
+                        },
+                        {
+                          "left": "TCP",
+                          "right": "4 Transport"
+                        },
+                        {
+                          "left": "IP",
+                          "right": "3 Network"
+                        },
+                        {
+                          "left": "Ethernet",
+                          "right": "2 Data link"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-q4",
+                  "kind": "ordering",
+                  "prompt": "Sortiere die Schichten von 1 (unten) bis 7 (oben).",
+                  "explanation": "Unten das Kabel, oben das Programm.",
+                  "items": [
+                    "Bitübertragung",
+                    "Sicherung",
+                    "Vermittlung",
+                    "Transport",
+                    "Sitzung",
+                    "Darstellung",
+                    "Anwendung"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Sortiere die Schichten von 1 (unten) bis 7 (oben).",
+                      "explanation": "Unten das Kabel, oben das Programm.",
+                      "items": [
+                        "Bitübertragung",
+                        "Sicherung",
+                        "Vermittlung",
+                        "Transport",
+                        "Sitzung",
+                        "Darstellung",
+                        "Anwendung"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Sort the layers from 1 (bottom) to 7 (top).",
+                      "explanation": "The cable at the bottom, the program at the top.",
+                      "items": [
+                        "Physical",
+                        "Data link",
+                        "Network",
+                        "Transport",
+                        "Session",
+                        "Presentation",
+                        "Application"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l2-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Netzwerkkabel ist gebrochen. Auf welcher Schicht liegt der Fehler?",
+                  "explanation": "Kabel und Stecker gehören zur Bitübertragung.",
+                  "options": [
+                    "Schicht 1",
+                    "Schicht 3",
+                    "Schicht 4",
+                    "Schicht 7"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Netzwerkkabel ist gebrochen. Auf welcher Schicht liegt der Fehler?",
+                      "explanation": "Kabel und Stecker gehören zur Bitübertragung.",
+                      "options": [
+                        "Schicht 1",
+                        "Schicht 3",
+                        "Schicht 4",
+                        "Schicht 7"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A network cable is broken. On which layer is the fault?",
+                      "explanation": "Cables and plugs belong to the physical layer.",
+                      "options": [
+                        "layer 1",
+                        "layer 3",
+                        "layer 4",
+                        "layer 7"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Das OSI-Modell",
+              "goal": "Du kennst die sieben Schichten und kannst Protokolle und Geräte zuordnen."
+            },
+            "en": {
+              "title": "The OSI model",
+              "goal": "You know the seven layers and can place protocols and devices."
+            }
+          }
+        },
+        {
+          "id": "m1-l3",
+          "title": "Rahmen, Pakete und MAC-Adressen",
+          "goal": "Du erklärst, wie Daten eingepackt werden und wie ein Switch den richtigen Anschluss findet.",
+          "blocks": [
+            {
+              "id": "m1-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Beim Senden packt jede Schicht die Daten ein und schreibt ihren eigenen Kopf davor. Das heißt **Kapselung**.\n\n1. Schicht 4 schreibt die **Ports** dazu: ein **Segment** (bei UDP: Datagramm)\n2. Schicht 3 schreibt die **IP-Adressen** dazu: ein **Paket**\n3. Schicht 2 schreibt die **MAC-Adressen** dazu: ein **Rahmen** (Frame)\n4. Schicht 1 macht daraus **Bits**\n\nBeim Empfänger wird in umgekehrter Reihenfolge ausgepackt.\n\nEine **MAC-Adresse** ist die Adresse der Netzwerkkarte. Sie hat **48 Bit**, geschrieben als 12 Hexziffern: `3C:52:82:0A:F1:9B`. Die ersten 24 Bit nennen den Hersteller.\n\nDer **Switch** merkt sich, hinter welchem Anschluss welche MAC-Adresse sitzt. Er lernt das aus dem **Absender** jedes Rahmens. Kennt er das Ziel noch nicht, schickt er den Rahmen an alle anderen Anschlüsse."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Beim Senden packt jede Schicht die Daten ein und schreibt ihren eigenen Kopf davor. Das heißt **Kapselung**.\n\n1. Schicht 4 schreibt die **Ports** dazu: ein **Segment** (bei UDP: Datagramm)\n2. Schicht 3 schreibt die **IP-Adressen** dazu: ein **Paket**\n3. Schicht 2 schreibt die **MAC-Adressen** dazu: ein **Rahmen** (Frame)\n4. Schicht 1 macht daraus **Bits**\n\nBeim Empfänger wird in umgekehrter Reihenfolge ausgepackt.\n\nEine **MAC-Adresse** ist die Adresse der Netzwerkkarte. Sie hat **48 Bit**, geschrieben als 12 Hexziffern: `3C:52:82:0A:F1:9B`. Die ersten 24 Bit nennen den Hersteller.\n\nDer **Switch** merkt sich, hinter welchem Anschluss welche MAC-Adresse sitzt. Er lernt das aus dem **Absender** jedes Rahmens. Kennt er das Ziel noch nicht, schickt er den Rahmen an alle anderen Anschlüsse."
+                },
+                "en": {
+                  "normal": "When sending, each layer wraps the data and puts its own header in front. That is called **encapsulation**.\n\n1. Layer 4 adds the **ports**: a **segment** (with UDP: a datagram)\n2. Layer 3 adds the **IP addresses**: a **packet**\n3. Layer 2 adds the **MAC addresses**: a **frame**\n4. Layer 1 turns it into **bits**\n\nThe receiver unwraps it in the opposite order.\n\nA **MAC address** is the address of the network card. It has **48 bits**, written as 12 hex digits: `3C:52:82:0A:F1:9B`. The first 24 bits name the manufacturer.\n\nThe **switch** remembers which MAC address sits behind which port. It learns that from the **sender** of every frame. If it does not know the destination yet, it sends the frame to all other ports."
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "Die MAC-Adressen im Rahmen gelten nur bis zum nächsten Router. Dort wird der Rahmen neu geschrieben. Die IP-Adressen bleiben bis zum Ziel gleich (außer bei NAT).",
+              "i18n": {
+                "de": {
+                  "markdown": "Die MAC-Adressen im Rahmen gelten nur bis zum nächsten Router. Dort wird der Rahmen neu geschrieben. Die IP-Adressen bleiben bis zum Ziel gleich (außer bei NAT)."
+                },
+                "en": {
+                  "markdown": "The MAC addresses in a frame only count up to the next router, which writes a new frame. The IP addresses stay the same all the way (except with NAT)."
+                }
+              }
+            },
+            {
+              "id": "m1-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l3-q1",
+                  "kind": "ordering",
+                  "prompt": "In welcher Reihenfolge wird beim Senden eingepackt?",
+                  "explanation": "Von Schicht 7 nach unten bis Schicht 1.",
+                  "items": [
+                    "Daten",
+                    "Segment",
+                    "Paket",
+                    "Rahmen",
+                    "Bits"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "In welcher Reihenfolge wird beim Senden eingepackt?",
+                      "explanation": "Von Schicht 7 nach unten bis Schicht 1.",
+                      "items": [
+                        "Daten",
+                        "Segment",
+                        "Paket",
+                        "Rahmen",
+                        "Bits"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In which order is data wrapped when sending?",
+                      "explanation": "From layer 7 down to layer 1.",
+                      "items": [
+                        "Data",
+                        "Segment",
+                        "Packet",
+                        "Frame",
+                        "Bits"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l3-q2",
+                  "kind": "numeric",
+                  "prompt": "Wie viele Bit hat eine MAC-Adresse?",
+                  "explanation": "12 Hexziffern mit je 4 Bit: 48 Bit.",
+                  "answer": 48,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele Bit hat eine MAC-Adresse?",
+                      "explanation": "12 Hexziffern mit je 4 Bit: 48 Bit."
+                    },
+                    "en": {
+                      "prompt": "How many bits does a MAC address have?",
+                      "explanation": "12 hex digits with 4 bits each: 48 bits."
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Woher weiß ein Switch, an welchem Anschluss ein PC hängt?",
+                  "explanation": "Jeder Rahmen verrät, hinter welchem Anschluss sein Absender sitzt.",
+                  "options": [
+                    "Er merkt sich die Absender-MAC ankommender Rahmen",
+                    "Der Administrator trägt es immer ein",
+                    "Er fragt den DNS-Server",
+                    "Er liest die IP-Adresse"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Woher weiß ein Switch, an welchem Anschluss ein PC hängt?",
+                      "explanation": "Jeder Rahmen verrät, hinter welchem Anschluss sein Absender sitzt.",
+                      "options": [
+                        "Er merkt sich die Absender-MAC ankommender Rahmen",
+                        "Der Administrator trägt es immer ein",
+                        "Er fragt den DNS-Server",
+                        "Er liest die IP-Adresse"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "How does a switch know which port a PC is on?",
+                      "explanation": "Every frame tells which port its sender is behind.",
+                      "options": [
+                        "It remembers the sender MAC of frames coming in",
+                        "The administrator always types it in",
+                        "It asks the DNS server",
+                        "It reads the IP address"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m1-l3-q4",
+                  "kind": "true-false",
+                  "prompt": "Auf dem Weg zu einem Webserver bleibt die Ziel-MAC-Adresse bis zum Server gleich.",
+                  "answer": false,
+                  "explanation": "Jeder Router schreibt neue MAC-Adressen in den Rahmen. Die Ziel-IP bleibt gleich.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Auf dem Weg zu einem Webserver bleibt die Ziel-MAC-Adresse bis zum Server gleich.",
+                      "explanation": "Jeder Router schreibt neue MAC-Adressen in den Rahmen. Die Ziel-IP bleibt gleich."
+                    },
+                    "en": {
+                      "prompt": "On the way to a web server the destination MAC address stays the same up to the server.",
+                      "explanation": "Every router writes new MAC addresses into the frame. The destination IP stays."
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Rahmen, Pakete und MAC-Adressen",
+              "goal": "Du erklärst, wie Daten eingepackt werden und wie ein Switch den richtigen Anschluss findet."
+            },
+            "en": {
+              "title": "Frames, packets and MAC addresses",
+              "goal": "You can explain how data is wrapped and how a switch finds the right port."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "So arbeitet ein Netzwerk",
+          "summary": "Geräte und ihre Aufgaben, das OSI-Modell und der Weg eines Rahmens durch den Switch."
+        },
+        "en": {
+          "title": "How a network works",
+          "summary": "Devices and their jobs, the OSI model, and the way of a frame through a switch."
+        }
+      },
+      "test": {
+        "id": "m1-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m1-t1",
+            "skillId": "m1-l1",
+            "kind": "multiple-choice",
+            "prompt": "Was macht aus mehreren Netzen das Internet?",
+            "explanation": "Router leiten Pakete von Netz zu Netz.",
+            "options": [
+              "Router",
+              "Switches",
+              "Access Points",
+              "Patchkabel"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Was macht aus mehreren Netzen das Internet?",
+                "explanation": "Router leiten Pakete von Netz zu Netz.",
+                "options": [
+                  "Router",
+                  "Switches",
+                  "Access Points",
+                  "Patchkabel"
+                ]
+              },
+              "en": {
+                "prompt": "What turns many networks into the internet?",
+                "explanation": "Routers pass packets from network to network.",
+                "options": [
+                  "Router",
+                  "Switches",
+                  "Access Points",
+                  "Patch cables"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m1-t2",
+            "skillId": "m1-l2",
+            "kind": "numeric",
+            "prompt": "Auf welcher OSI-Schicht liegen TCP und UDP?",
+            "explanation": "Transport ist Schicht 4.",
+            "answer": 4,
+            "i18n": {
+              "de": {
+                "prompt": "Auf welcher OSI-Schicht liegen TCP und UDP?",
+                "explanation": "Transport ist Schicht 4."
+              },
+              "en": {
+                "prompt": "On which OSI layer are TCP and UDP?",
+                "explanation": "Transport is layer 4."
+              }
+            }
+          },
+          {
+            "id": "m1-t3",
+            "skillId": "m1-l2",
+            "kind": "multiple-choice",
+            "prompt": "Welche OSI-Schichten fasst die Anwendungsschicht im TCP/IP-Modell zusammen?",
+            "explanation": "Sitzung, Darstellung und Anwendung.",
+            "options": [
+              "5 bis 7",
+              "1 und 2",
+              "nur 7",
+              "4 bis 7"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Welche OSI-Schichten fasst die Anwendungsschicht im TCP/IP-Modell zusammen?",
+                "explanation": "Sitzung, Darstellung und Anwendung.",
+                "options": [
+                  "5 bis 7",
+                  "1 und 2",
+                  "nur 7",
+                  "4 bis 7"
+                ]
+              },
+              "en": {
+                "prompt": "Which OSI layers does the application layer of the TCP/IP model cover?",
+                "explanation": "Session, presentation and application.",
+                "options": [
+                  "5 to 7",
+                  "1 and 2",
+                  "only 7",
+                  "4 to 7"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m1-t4",
+            "skillId": "m1-l3",
+            "kind": "multiple-choice",
+            "prompt": "Wie heißt das, was mit IP-Adressen beschriftet ist?",
+            "explanation": "Schicht 3 arbeitet mit Paketen.",
+            "options": [
+              "Paket",
+              "Rahmen",
+              "Segment",
+              "Bit"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Wie heißt das, was mit IP-Adressen beschriftet ist?",
+                "explanation": "Schicht 3 arbeitet mit Paketen.",
+                "options": [
+                  "Paket",
+                  "Rahmen",
+                  "Segment",
+                  "Bit"
+                ]
+              },
+              "en": {
+                "prompt": "What is the thing called that carries IP addresses?",
+                "explanation": "Layer 3 works with packets.",
+                "options": [
+                  "Packet",
+                  "Frame",
+                  "Segment",
+                  "Bit"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m1-t5",
+            "skillId": "m1-l3",
+            "kind": "multiple-choice",
+            "prompt": "Ein Switch kennt die Ziel-MAC noch nicht. Was tut er?",
+            "explanation": "Das nennt man Fluten. Wenn das Ziel antwortet, kennt er den Anschluss.",
+            "options": [
+              "Er schickt den Rahmen an alle anderen Anschlüsse",
+              "Er wirft ihn weg",
+              "Er schickt ihn an den Router",
+              "Er wartet"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Ein Switch kennt die Ziel-MAC noch nicht. Was tut er?",
+                "explanation": "Das nennt man Fluten. Wenn das Ziel antwortet, kennt er den Anschluss.",
+                "options": [
+                  "Er schickt den Rahmen an alle anderen Anschlüsse",
+                  "Er wirft ihn weg",
+                  "Er schickt ihn an den Router",
+                  "Er wartet"
+                ]
+              },
+              "en": {
+                "prompt": "A switch does not know the destination MAC yet. What does it do?",
+                "explanation": "That is called flooding. When the destination answers, it knows the port.",
+                "options": [
+                  "It sends the frame to all other ports",
+                  "It throws it away",
+                  "It sends it to the router",
+                  "It waits"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "title": "IPv4 und Subnetze",
+      "summary": "Adressen und Masken lesen, Netz und Broadcast bestimmen, Netze aufteilen.",
+      "lessons": [
+        {
+          "id": "m2-l1",
+          "title": "Adresse und Maske",
+          "goal": "Du trennst eine IPv4-Adresse in Netzteil und Hostteil.",
+          "blocks": [
+            {
+              "id": "m2-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Eine **IPv4-Adresse** hat **32 Bit**, geschrieben als vier Zahlen von 0 bis 255: `192.168.10.25`. Jede Zahl steht für 8 Bit, ein **Oktett**.\n\nDie **Subnetzmaske** sagt, welcher Teil das Netz nennt und welcher das Gerät:\n\n| | |\n|---|---|\n| Adresse | `192.168.10.25` |\n| Maske | `255.255.255.0` |\n| Netzteil | `192.168.10` |\n| Hostteil | `25` |\n\nKürzer geht es mit dem **Präfix**: `/24` heißt, die ersten 24 Bit gehören zum Netz. Aus `255.255.255.0` wird `/24`, aus `255.255.0.0` wird `/16`.\n\nZwei Geräte können nur dann direkt miteinander reden, wenn sie **im selben Netz** sind. Sonst brauchen sie einen Router."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Eine **IPv4-Adresse** hat **32 Bit**, geschrieben als vier Zahlen von 0 bis 255: `192.168.10.25`. Jede Zahl steht für 8 Bit, ein **Oktett**.\n\nDie **Subnetzmaske** sagt, welcher Teil das Netz nennt und welcher das Gerät:\n\n| | |\n|---|---|\n| Adresse | `192.168.10.25` |\n| Maske | `255.255.255.0` |\n| Netzteil | `192.168.10` |\n| Hostteil | `25` |\n\nKürzer geht es mit dem **Präfix**: `/24` heißt, die ersten 24 Bit gehören zum Netz. Aus `255.255.255.0` wird `/24`, aus `255.255.0.0` wird `/16`.\n\nZwei Geräte können nur dann direkt miteinander reden, wenn sie **im selben Netz** sind. Sonst brauchen sie einen Router."
+                },
+                "en": {
+                  "normal": "An **IPv4 address** has **32 bits**, written as four numbers from 0 to 255: `192.168.10.25`. Each number stands for 8 bits, one **octet**.\n\nThe **subnet mask** says which part names the network and which the device:\n\n| | |\n|---|---|\n| Address | `192.168.10.25` |\n| Mask | `255.255.255.0` |\n| Network part | `192.168.10` |\n| Host part | `25` |\n\nThe **prefix** is shorter: `/24` means the first 24 bits belong to the network. `255.255.255.0` becomes `/24`, `255.255.0.0` becomes `/16`.\n\nTwo devices can only talk directly if they are **in the same network**. Otherwise they need a router."
+                }
+              }
+            },
+            {
+              "id": "m2-l1-b2",
+              "type": "example",
+              "markdown": "**Welche Maske ist /26?**\n\n1. 26 Einsen, dann 6 Nullen: `11111111.11111111.11111111.11000000`\n2. Das letzte Oktett: 128 + 64 = 192\n3. Die Maske ist `255.255.255.192`",
+              "i18n": {
+                "de": {
+                  "markdown": "**Welche Maske ist /26?**\n\n1. 26 Einsen, dann 6 Nullen: `11111111.11111111.11111111.11000000`\n2. Das letzte Oktett: 128 + 64 = 192\n3. Die Maske ist `255.255.255.192`"
+                },
+                "en": {
+                  "markdown": "**Which mask is /26?**\n\n1. 26 ones, then 6 zeros: `11111111.11111111.11111111.11000000`\n2. The last octet: 128 + 64 = 192\n3. The mask is `255.255.255.192`"
+                }
+              }
+            },
+            {
+              "id": "m2-l1-b3",
+              "type": "callout",
+              "style": "tip",
+              "markdown": "Im letzten Oktett kommen nur diese Werte vor: 0, 128, 192, 224, 240, 248, 252 (und 254, 255). Das sind /24 bis /30.",
+              "i18n": {
+                "de": {
+                  "markdown": "Im letzten Oktett kommen nur diese Werte vor: 0, 128, 192, 224, 240, 248, 252 (und 254, 255). Das sind /24 bis /30."
+                },
+                "en": {
+                  "markdown": "Only these values occur in the last octet: 0, 128, 192, 224, 240, 248, 252 (and 254, 255). They are /24 to /30."
+                }
+              }
+            },
+            {
+              "id": "m2-l1-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l1-q1",
+                  "kind": "short-answer",
+                  "prompt": "Welche Subnetzmaske gehört zu /28?",
+                  "explanation": "28 Einsen: im letzten Oktett 128 + 64 + 32 + 16 = 240, also 255.255.255.240.",
+                  "answer": [
+                    "255.255.255.240"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Subnetzmaske gehört zu /28?",
+                      "explanation": "28 Einsen: im letzten Oktett 128 + 64 + 32 + 16 = 240, also 255.255.255.240.",
+                      "answer": [
+                        "255.255.255.240"
+                      ],
+                      "hint": "Vier Einsen im letzten Oktett."
+                    },
+                    "en": {
+                      "prompt": "Which subnet mask is /28?",
+                      "explanation": "28 ones: in the last octet 128 + 64 + 32 + 16 = 240, so 255.255.255.240.",
+                      "answer": [
+                        "255.255.255.240"
+                      ],
+                      "hint": "Four ones in the last octet."
+                    }
+                  },
+                  "hint": "Vier Einsen im letzten Oktett."
+                },
+                {
+                  "id": "m2-l1-q2",
+                  "kind": "numeric",
+                  "prompt": "Welches Präfix gehört zu 255.255.254.0? Nur die Zahl.",
+                  "explanation": "8 + 8 + 7 = 23",
+                  "answer": 23,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Präfix gehört zu 255.255.254.0? Nur die Zahl.",
+                      "explanation": "8 + 8 + 7 = 23",
+                      "hint": "254 hat sieben Einsen."
+                    },
+                    "en": {
+                      "prompt": "Which prefix is 255.255.254.0? Just the number.",
+                      "explanation": "8 + 8 + 7 = 23",
+                      "hint": "254 has seven ones."
+                    }
+                  },
+                  "hint": "254 hat sieben Einsen."
+                },
+                {
+                  "id": "m2-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Adresse ist ungültig?",
+                  "explanation": "Ein Oktett geht nur von 0 bis 255.",
+                  "options": [
+                    "192.168.300.5",
+                    "10.0.0.1",
+                    "172.16.254.3",
+                    "8.8.8.8"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Adresse ist ungültig?",
+                      "explanation": "Ein Oktett geht nur von 0 bis 255.",
+                      "options": [
+                        "192.168.300.5",
+                        "10.0.0.1",
+                        "172.16.254.3",
+                        "8.8.8.8"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which address is not valid?",
+                      "explanation": "An octet only goes from 0 to 255.",
+                      "options": [
+                        "192.168.300.5",
+                        "10.0.0.1",
+                        "172.16.254.3",
+                        "8.8.8.8"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "PC A hat 192.168.5.20/24. Welcher PC ist im selben Netz?",
+                  "explanation": "Bei /24 müssen die ersten drei Zahlen gleich sein.",
+                  "options": [
+                    "192.168.5.200",
+                    "192.168.6.20",
+                    "192.169.5.20",
+                    "192.168.50.20"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "PC A hat 192.168.5.20/24. Welcher PC ist im selben Netz?",
+                      "explanation": "Bei /24 müssen die ersten drei Zahlen gleich sein.",
+                      "options": [
+                        "192.168.5.200",
+                        "192.168.6.20",
+                        "192.169.5.20",
+                        "192.168.50.20"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "PC A has 192.168.5.20/24. Which PC is in the same network?",
+                      "explanation": "With /24 the first three numbers have to match.",
+                      "options": [
+                        "192.168.5.200",
+                        "192.168.6.20",
+                        "192.169.5.20",
+                        "192.168.50.20"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "m2-l1-b5",
+              "type": "drill",
+              "drill": "cidr",
+              "level": 1,
+              "count": 5
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Adresse und Maske",
+              "goal": "Du trennst eine IPv4-Adresse in Netzteil und Hostteil."
+            },
+            "en": {
+              "title": "Address and mask",
+              "goal": "You can split an IPv4 address into its network part and its host part."
+            }
+          }
+        },
+        {
+          "id": "m2-l2",
+          "title": "Netzadresse, Broadcast und Hosts",
+          "goal": "Du bestimmst zu jeder Adresse das Netz, den Broadcast und die nutzbaren Adressen.",
+          "blocks": [
+            {
+              "id": "m2-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "In jedem Netz sind zwei Adressen vergeben, bevor das erste Gerät kommt:\n\n- die **Netzadresse**: alle Hostbits sind 0. Sie ist der Name des Netzes.\n- die **Broadcastadresse**: alle Hostbits sind 1. Sie geht an alle.\n\nMit $h$ Hostbits gibt es deshalb $2^h - 2$ nutzbare Adressen. Bei /24 sind es 8 Hostbits, also $2^8 - 2 = 254$.\n\n**Der schnelle Weg mit der Sprungweite:**\n\n1. Sprungweite = 256 minus die letzte Zahl der Maske, die nicht 255 ist\n2. In diesen Schritten zählen, bis die Adresse dazwischen liegt\n3. Der Anfang ist das Netz, einer vor dem nächsten Anfang ist der Broadcast"
+              },
+              "i18n": {
+                "de": {
+                  "normal": "In jedem Netz sind zwei Adressen vergeben, bevor das erste Gerät kommt:\n\n- die **Netzadresse**: alle Hostbits sind 0. Sie ist der Name des Netzes.\n- die **Broadcastadresse**: alle Hostbits sind 1. Sie geht an alle.\n\nMit $h$ Hostbits gibt es deshalb $2^h - 2$ nutzbare Adressen. Bei /24 sind es 8 Hostbits, also $2^8 - 2 = 254$.\n\n**Der schnelle Weg mit der Sprungweite:**\n\n1. Sprungweite = 256 minus die letzte Zahl der Maske, die nicht 255 ist\n2. In diesen Schritten zählen, bis die Adresse dazwischen liegt\n3. Der Anfang ist das Netz, einer vor dem nächsten Anfang ist der Broadcast"
+                },
+                "en": {
+                  "normal": "In every network two addresses are taken before the first device arrives:\n\n- the **network address**: all host bits are 0. It is the name of the network.\n- the **broadcast address**: all host bits are 1. It goes to everyone.\n\nWith $h$ host bits there are therefore $2^h - 2$ usable addresses. /24 has 8 host bits, so $2^8 - 2 = 254$.\n\n**The quick way with the block size:**\n\n1. Block size = 256 minus the last number of the mask that is not 255\n2. Count in these steps until the address lies in between\n3. The start is the network, one before the next start is the broadcast"
+                }
+              }
+            },
+            {
+              "id": "m2-l2-b2",
+              "type": "example",
+              "markdown": "**Beispiel:** `192.168.10.77/26`\n\n1. Maske `255.255.255.192`, Sprungweite 256 − 192 = 64\n2. Netze beginnen bei 0, 64, 128, 192. Die 77 liegt zwischen 64 und 128.\n3. **Netz:** `192.168.10.64`\n4. **Broadcast:** `192.168.10.127`\n5. **Nutzbar:** `192.168.10.65` bis `192.168.10.126`, das sind 62 Adressen",
+              "i18n": {
+                "de": {
+                  "markdown": "**Beispiel:** `192.168.10.77/26`\n\n1. Maske `255.255.255.192`, Sprungweite 256 − 192 = 64\n2. Netze beginnen bei 0, 64, 128, 192. Die 77 liegt zwischen 64 und 128.\n3. **Netz:** `192.168.10.64`\n4. **Broadcast:** `192.168.10.127`\n5. **Nutzbar:** `192.168.10.65` bis `192.168.10.126`, das sind 62 Adressen"
+                },
+                "en": {
+                  "markdown": "**Example:** `192.168.10.77/26`\n\n1. Mask `255.255.255.192`, block size 256 − 192 = 64\n2. Networks start at 0, 64, 128, 192. 77 lies between 64 and 128.\n3. **Network:** `192.168.10.64`\n4. **Broadcast:** `192.168.10.127`\n5. **Usable:** `192.168.10.65` to `192.168.10.126`, which is 62 addresses"
+                }
+              }
+            },
+            {
+              "id": "m2-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l2-q1",
+                  "kind": "numeric",
+                  "prompt": "Wie viele nutzbare Adressen hat ein /27-Netz?",
+                  "explanation": "5 Hostbits: $2^5 - 2 = 30$",
+                  "answer": 30,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele nutzbare Adressen hat ein /27-Netz?",
+                      "explanation": "5 Hostbits: $2^5 - 2 = 30$"
+                    },
+                    "en": {
+                      "prompt": "How many usable addresses does a /27 network have?",
+                      "explanation": "5 host bits: $2^5 - 2 = 30$"
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-q2",
+                  "kind": "short-answer",
+                  "prompt": "Wie lautet die Netzadresse von 192.168.1.140/25?",
+                  "explanation": "Sprungweite 128. 140 liegt im zweiten Block, also 192.168.1.128.",
+                  "answer": [
+                    "192.168.1.128"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie lautet die Netzadresse von 192.168.1.140/25?",
+                      "explanation": "Sprungweite 128. 140 liegt im zweiten Block, also 192.168.1.128.",
+                      "answer": [
+                        "192.168.1.128"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is the network address of 192.168.1.140/25?",
+                      "explanation": "Block size 128. 140 is in the second block, so 192.168.1.128.",
+                      "answer": [
+                        "192.168.1.128"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-q3",
+                  "kind": "short-answer",
+                  "prompt": "Und die Broadcastadresse von 10.0.0.37/28?",
+                  "explanation": "Sprungweite 16: Netz 10.0.0.32, das nächste beginnt bei 48. Broadcast ist 10.0.0.47.",
+                  "answer": [
+                    "10.0.0.47"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Und die Broadcastadresse von 10.0.0.37/28?",
+                      "explanation": "Sprungweite 16: Netz 10.0.0.32, das nächste beginnt bei 48. Broadcast ist 10.0.0.47.",
+                      "answer": [
+                        "10.0.0.47"
+                      ],
+                      "hint": "Sprungweite 16: 0, 16, 32, 48 …"
+                    },
+                    "en": {
+                      "prompt": "And the broadcast address of 10.0.0.37/28?",
+                      "explanation": "Block size 16: network 10.0.0.32, the next one starts at 48. The broadcast is 10.0.0.47.",
+                      "answer": [
+                        "10.0.0.47"
+                      ],
+                      "hint": "Block size 16: 0, 16, 32, 48 …"
+                    }
+                  },
+                  "hint": "Sprungweite 16: 0, 16, 32, 48 …"
+                },
+                {
+                  "id": "m2-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Adresse darf ein PC im Netz 192.168.20.0/24 **nicht** bekommen?",
+                  "explanation": "Das ist der Broadcast. Auch 192.168.20.0 selbst geht nicht.",
+                  "options": [
+                    "192.168.20.255",
+                    "192.168.20.1",
+                    "192.168.20.254",
+                    "192.168.20.100"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Adresse darf ein PC im Netz 192.168.20.0/24 **nicht** bekommen?",
+                      "explanation": "Das ist der Broadcast. Auch 192.168.20.0 selbst geht nicht.",
+                      "options": [
+                        "192.168.20.255",
+                        "192.168.20.1",
+                        "192.168.20.254",
+                        "192.168.20.100"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which address may a PC in 192.168.20.0/24 **not** get?",
+                      "explanation": "That is the broadcast. 192.168.20.0 itself does not work either.",
+                      "options": [
+                        "192.168.20.255",
+                        "192.168.20.1",
+                        "192.168.20.254",
+                        "192.168.20.100"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l2-q5",
+                  "kind": "short-answer",
+                  "prompt": "Wie lautet die Netzadresse von 172.16.45.9/20?",
+                  "explanation": "Die Maske ist 255.255.240.0, Sprungweite 16 im dritten Oktett. 45 liegt zwischen 32 und 48: 172.16.32.0.",
+                  "answer": [
+                    "172.16.32.0"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie lautet die Netzadresse von 172.16.45.9/20?",
+                      "explanation": "Die Maske ist 255.255.240.0, Sprungweite 16 im dritten Oktett. 45 liegt zwischen 32 und 48: 172.16.32.0.",
+                      "answer": [
+                        "172.16.32.0"
+                      ],
+                      "hint": "Die Sprungweite gilt hier im dritten Oktett."
+                    },
+                    "en": {
+                      "prompt": "What is the network address of 172.16.45.9/20?",
+                      "explanation": "The mask is 255.255.240.0, block size 16 in the third octet. 45 lies between 32 and 48: 172.16.32.0.",
+                      "answer": [
+                        "172.16.32.0"
+                      ],
+                      "hint": "Here the block size counts in the third octet."
+                    }
+                  },
+                  "hint": "Die Sprungweite gilt hier im dritten Oktett."
+                }
+              ]
+            },
+            {
+              "id": "m2-l2-b4",
+              "type": "drill",
+              "drill": "subnet-network",
+              "level": 1,
+              "count": 5
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Netzadresse, Broadcast und Hosts",
+              "goal": "Du bestimmst zu jeder Adresse das Netz, den Broadcast und die nutzbaren Adressen."
+            },
+            "en": {
+              "title": "Network address, broadcast and hosts",
+              "goal": "For any address you can find the network, the broadcast and the usable addresses."
+            }
+          }
+        },
+        {
+          "id": "m2-l3",
+          "title": "Ein Netz aufteilen",
+          "goal": "Du teilst ein Netz in gleich große Subnetze und nennst deren Adressen.",
+          "blocks": [
+            {
+              "id": "m2-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein großes Netz in kleinere zu teilen heißt **Subnetting**. Gründe: weniger Broadcasts, Abteilungen trennen, Adressen sparen.\n\nMan borgt sich Bits vom Hostteil. Mit $s$ geliehenen Bits gibt es $2^s$ Subnetze:\n\n| geliehen | aus /24 wird | Subnetze | nutzbar je Netz |\n|---|---|---|---|\n| 1 | /25 | 2 | 126 |\n| 2 | /26 | 4 | 62 |\n| 3 | /27 | 8 | 30 |\n| 4 | /28 | 16 | 14 |\n\n**Fragt die Aufgabe nach einer Zahl von Netzen,** suchst du $s$ mit $2^s \\ge$ Anzahl.\n**Fragt sie nach einer Zahl von Geräten,** suchst du $h$ mit $2^h - 2 \\ge$ Anzahl. Das Präfix ist dann $32 - h$."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Ein großes Netz in kleinere zu teilen heißt **Subnetting**. Gründe: weniger Broadcasts, Abteilungen trennen, Adressen sparen.\n\nMan borgt sich Bits vom Hostteil. Mit $s$ geliehenen Bits gibt es $2^s$ Subnetze:\n\n| geliehen | aus /24 wird | Subnetze | nutzbar je Netz |\n|---|---|---|---|\n| 1 | /25 | 2 | 126 |\n| 2 | /26 | 4 | 62 |\n| 3 | /27 | 8 | 30 |\n| 4 | /28 | 16 | 14 |\n\n**Fragt die Aufgabe nach einer Zahl von Netzen,** suchst du $s$ mit $2^s \\ge$ Anzahl.\n**Fragt sie nach einer Zahl von Geräten,** suchst du $h$ mit $2^h - 2 \\ge$ Anzahl. Das Präfix ist dann $32 - h$."
+                },
+                "en": {
+                  "normal": "Splitting a large network into smaller ones is called **subnetting**. Reasons: fewer broadcasts, keeping departments apart, saving addresses.\n\nYou borrow bits from the host part. With $s$ borrowed bits there are $2^s$ subnets:\n\n| borrowed | /24 becomes | subnets | usable in each |\n|---|---|---|---|\n| 1 | /25 | 2 | 126 |\n| 2 | /26 | 4 | 62 |\n| 3 | /27 | 8 | 30 |\n| 4 | /28 | 16 | 14 |\n\n**If the question gives a number of networks,** look for $s$ with $2^s \\ge$ that number.\n**If it gives a number of devices,** look for $h$ with $2^h - 2 \\ge$ that number. The prefix is then $32 - h$."
+                }
+              }
+            },
+            {
+              "id": "m2-l3-b2",
+              "type": "example",
+              "markdown": "**Beispiel:** `192.168.8.0/24` soll in 4 gleiche Netze geteilt werden.\n\n1. $2^2 = 4$, also 2 Bits leihen: **/26**\n2. Sprungweite 64\n3. Die Netze: `192.168.8.0`, `192.168.8.64`, `192.168.8.128`, `192.168.8.192`\n4. Jedes hat 62 nutzbare Adressen",
+              "i18n": {
+                "de": {
+                  "markdown": "**Beispiel:** `192.168.8.0/24` soll in 4 gleiche Netze geteilt werden.\n\n1. $2^2 = 4$, also 2 Bits leihen: **/26**\n2. Sprungweite 64\n3. Die Netze: `192.168.8.0`, `192.168.8.64`, `192.168.8.128`, `192.168.8.192`\n4. Jedes hat 62 nutzbare Adressen"
+                },
+                "en": {
+                  "markdown": "**Example:** split `192.168.8.0/24` into 4 equal networks.\n\n1. $2^2 = 4$, so borrow 2 bits: **/26**\n2. Block size 64\n3. The networks: `192.168.8.0`, `192.168.8.64`, `192.168.8.128`, `192.168.8.192`\n4. Each has 62 usable addresses"
+                }
+              }
+            },
+            {
+              "id": "m2-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l3-q1",
+                  "kind": "numeric",
+                  "prompt": "Du brauchst 6 Subnetze aus einem /24. Welches Präfix nimmst du? Nur die Zahl.",
+                  "explanation": "$2^2 = 4$ reicht nicht, $2^3 = 8$ schon. $24 + 3 = 27$.",
+                  "answer": 27,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Du brauchst 6 Subnetze aus einem /24. Welches Präfix nimmst du? Nur die Zahl.",
+                      "explanation": "$2^2 = 4$ reicht nicht, $2^3 = 8$ schon. $24 + 3 = 27$."
+                    },
+                    "en": {
+                      "prompt": "You need 6 subnets from a /24. Which prefix do you take? Just the number.",
+                      "explanation": "$2^2 = 4$ is not enough, $2^3 = 8$ is. $24 + 3 = 27$."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-q2",
+                  "kind": "numeric",
+                  "prompt": "Ein Netz soll 50 Geräte aufnehmen. Welches Präfix ist das kleinste passende Netz?",
+                  "explanation": "$2^6 - 2 = 62$ reicht, $2^5 - 2 = 30$ nicht. $32 - 6 = 26$.",
+                  "answer": 26,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Netz soll 50 Geräte aufnehmen. Welches Präfix ist das kleinste passende Netz?",
+                      "explanation": "$2^6 - 2 = 62$ reicht, $2^5 - 2 = 30$ nicht. $32 - 6 = 26$."
+                    },
+                    "en": {
+                      "prompt": "A network has to hold 50 devices. Which prefix is the smallest network that fits?",
+                      "explanation": "$2^6 - 2 = 62$ is enough, $2^5 - 2 = 30$ is not. $32 - 6 = 26$."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-q3",
+                  "kind": "short-answer",
+                  "prompt": "192.168.8.0/24 wird in /27-Netze geteilt. Wie lautet die Netzadresse des **dritten** Netzes?",
+                  "explanation": "Sprungweite 32: 0, 32, 64. Das dritte ist 192.168.8.64.",
+                  "answer": [
+                    "192.168.8.64"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "192.168.8.0/24 wird in /27-Netze geteilt. Wie lautet die Netzadresse des **dritten** Netzes?",
+                      "explanation": "Sprungweite 32: 0, 32, 64. Das dritte ist 192.168.8.64.",
+                      "answer": [
+                        "192.168.8.64"
+                      ],
+                      "hint": "Das erste beginnt bei 0."
+                    },
+                    "en": {
+                      "prompt": "192.168.8.0/24 is split into /27 networks. What is the network address of the **third** one?",
+                      "explanation": "Block size 32: 0, 32, 64. The third is 192.168.8.64.",
+                      "answer": [
+                        "192.168.8.64"
+                      ],
+                      "hint": "The first starts at 0."
+                    }
+                  },
+                  "hint": "Das erste beginnt bei 0."
+                },
+                {
+                  "id": "m2-l3-q4",
+                  "kind": "numeric",
+                  "prompt": "Wie viele /30-Netze passen in ein /24?",
+                  "explanation": "$2^{30 - 24} = 2^6 = 64$",
+                  "answer": 64,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele /30-Netze passen in ein /24?",
+                      "explanation": "$2^{30 - 24} = 2^6 = 64$"
+                    },
+                    "en": {
+                      "prompt": "How many /30 networks fit into a /24?",
+                      "explanation": "$2^{30 - 24} = 2^6 = 64$"
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l3-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Wofür nimmt man oft /30-Netze?",
+                  "explanation": "Zwei nutzbare Adressen: eine für jeden Router.",
+                  "options": [
+                    "Für die Verbindung zwischen zwei Routern",
+                    "Für große Büros",
+                    "Für WLAN-Gäste",
+                    "Für Server mit vielen Diensten"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wofür nimmt man oft /30-Netze?",
+                      "explanation": "Zwei nutzbare Adressen: eine für jeden Router.",
+                      "options": [
+                        "Für die Verbindung zwischen zwei Routern",
+                        "Für große Büros",
+                        "Für WLAN-Gäste",
+                        "Für Server mit vielen Diensten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What are /30 networks often used for?",
+                      "explanation": "Two usable addresses: one for each router.",
+                      "options": [
+                        "For the link between two routers",
+                        "For large offices",
+                        "For wireless guests",
+                        "For servers with many services"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "m2-l3-b4",
+              "type": "drill",
+              "drill": "subnet-hosts",
+              "level": 1,
+              "count": 5
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Ein Netz aufteilen",
+              "goal": "Du teilst ein Netz in gleich große Subnetze und nennst deren Adressen."
+            },
+            "en": {
+              "title": "Splitting a network",
+              "goal": "You can split a network into equal subnets and name their addresses."
+            }
+          }
+        },
+        {
+          "id": "m2-l4",
+          "title": "Private Adressen und NAT",
+          "goal": "Du erkennst private und besondere Adressen und erklärst, wozu NAT da ist.",
+          "blocks": [
+            {
+              "id": "m2-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Es gibt nur rund 4,3 Milliarden IPv4-Adressen, viel zu wenige. Darum sind drei Bereiche für private Netze reserviert. Im Internet werden sie nicht weitergeleitet:\n\n| Bereich | Präfix |\n|---|---|\n| `10.0.0.0` bis `10.255.255.255` | /8 |\n| `172.16.0.0` bis `172.31.255.255` | /12 |\n| `192.168.0.0` bis `192.168.255.255` | /16 |\n\nDamit private Geräte ins Internet kommen, tauscht der Router ihre Adresse gegen seine **öffentliche** aus. Das heißt **NAT**. Über die **Ports** merkt er sich, zu wem eine Antwort gehört.\n\nZwei Adressen, die du beim Suchen von Fehlern triffst:\n\n- `127.0.0.1` ist das eigene Gerät (**localhost**)\n- `169.254.x.x` (**APIPA**) gibt sich ein PC selbst, wenn **kein DHCP-Server** antwortet"
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Es gibt nur rund 4,3 Milliarden IPv4-Adressen, viel zu wenige. Darum sind drei Bereiche für private Netze reserviert. Im Internet werden sie nicht weitergeleitet:\n\n| Bereich | Präfix |\n|---|---|\n| `10.0.0.0` bis `10.255.255.255` | /8 |\n| `172.16.0.0` bis `172.31.255.255` | /12 |\n| `192.168.0.0` bis `192.168.255.255` | /16 |\n\nDamit private Geräte ins Internet kommen, tauscht der Router ihre Adresse gegen seine **öffentliche** aus. Das heißt **NAT**. Über die **Ports** merkt er sich, zu wem eine Antwort gehört.\n\nZwei Adressen, die du beim Suchen von Fehlern triffst:\n\n- `127.0.0.1` ist das eigene Gerät (**localhost**)\n- `169.254.x.x` (**APIPA**) gibt sich ein PC selbst, wenn **kein DHCP-Server** antwortet"
+                },
+                "en": {
+                  "normal": "There are only about 4.3 billion IPv4 addresses, far too few. So three ranges are reserved for private networks. They are not passed on in the internet:\n\n| Range | Prefix |\n|---|---|\n| `10.0.0.0` to `10.255.255.255` | /8 |\n| `172.16.0.0` to `172.31.255.255` | /12 |\n| `192.168.0.0` to `192.168.255.255` | /16 |\n\nFor private devices to reach the internet, the router swaps their address for its own **public** one. That is **NAT**. It uses the **ports** to remember who an answer belongs to.\n\nTwo addresses you meet when looking for faults:\n\n- `127.0.0.1` is the device itself (**localhost**)\n- `169.254.x.x` (**APIPA**) is what a PC gives itself when **no DHCP server** answers"
+                }
+              }
+            },
+            {
+              "id": "m2-l4-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Adresse ist **öffentlich**?",
+                  "explanation": "Der private Bereich endet bei 172.31.255.255.",
+                  "options": [
+                    "172.32.0.5",
+                    "172.20.1.1",
+                    "10.200.3.4",
+                    "192.168.178.1"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Adresse ist **öffentlich**?",
+                      "explanation": "Der private Bereich endet bei 172.31.255.255.",
+                      "options": [
+                        "172.32.0.5",
+                        "172.20.1.1",
+                        "10.200.3.4",
+                        "192.168.178.1"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which address is **public**?",
+                      "explanation": "The private range ends at 172.31.255.255.",
+                      "options": [
+                        "172.32.0.5",
+                        "172.20.1.1",
+                        "10.200.3.4",
+                        "192.168.178.1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein PC zeigt 169.254.12.7 an. Was ist wahrscheinlich los?",
+                  "explanation": "Diese Adresse vergibt sich der PC selbst.",
+                  "options": [
+                    "Er hat keinen DHCP-Server erreicht",
+                    "Der DNS-Server ist aus",
+                    "Die Adresse ist doppelt vergeben",
+                    "Alles in Ordnung"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein PC zeigt 169.254.12.7 an. Was ist wahrscheinlich los?",
+                      "explanation": "Diese Adresse vergibt sich der PC selbst.",
+                      "options": [
+                        "Er hat keinen DHCP-Server erreicht",
+                        "Der DNS-Server ist aus",
+                        "Die Adresse ist doppelt vergeben",
+                        "Alles in Ordnung"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A PC shows 169.254.12.7. What is probably wrong?",
+                      "explanation": "The PC gave itself this address.",
+                      "options": [
+                        "It did not reach a DHCP server",
+                        "The DNS server is off",
+                        "The address is used twice",
+                        "Nothing"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-q3",
+                  "kind": "true-false",
+                  "prompt": "Alle Geräte in deinem Heimnetz haben im Internet dieselbe öffentliche IPv4-Adresse.",
+                  "answer": true,
+                  "explanation": "Der Router übersetzt sie mit NAT auf seine eine Adresse.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Alle Geräte in deinem Heimnetz haben im Internet dieselbe öffentliche IPv4-Adresse.",
+                      "explanation": "Der Router übersetzt sie mit NAT auf seine eine Adresse."
+                    },
+                    "en": {
+                      "prompt": "All devices in your home network have the same public IPv4 address on the internet.",
+                      "explanation": "The router translates them to its one address with NAT."
+                    }
+                  }
+                },
+                {
+                  "id": "m2-l4-q4",
+                  "kind": "short-answer",
+                  "prompt": "Wie lautet die Adresse, mit der ein PC sich selbst anspricht?",
+                  "explanation": "127.0.0.1, genannt localhost.",
+                  "answer": [
+                    "127.0.0.1",
+                    "localhost"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie lautet die Adresse, mit der ein PC sich selbst anspricht?",
+                      "explanation": "127.0.0.1, genannt localhost.",
+                      "answer": [
+                        "127.0.0.1",
+                        "localhost"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which address does a PC use to talk to itself?",
+                      "explanation": "127.0.0.1, called localhost.",
+                      "answer": [
+                        "127.0.0.1",
+                        "localhost"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Private Adressen und NAT",
+              "goal": "Du erkennst private und besondere Adressen und erklärst, wozu NAT da ist."
+            },
+            "en": {
+              "title": "Private addresses and NAT",
+              "goal": "You can recognise private and special addresses and explain what NAT is for."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "IPv4 und Subnetze",
+          "summary": "Adressen und Masken lesen, Netz und Broadcast bestimmen, Netze aufteilen."
+        },
+        "en": {
+          "title": "IPv4 and subnets",
+          "summary": "Reading addresses and masks, finding network and broadcast, splitting networks."
+        }
+      },
+      "test": {
+        "id": "m2-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m2-t1",
+            "skillId": "m2-l1",
+            "kind": "short-answer",
+            "prompt": "Welche Maske gehört zu /30?",
+            "explanation": "255.255.255.252, denn 256 − 4 = 252.",
+            "answer": [
+              "255.255.255.252"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Welche Maske gehört zu /30?",
+                "explanation": "255.255.255.252, denn 256 − 4 = 252.",
+                "answer": [
+                  "255.255.255.252"
+                ]
+              },
+              "en": {
+                "prompt": "Which mask is /30?",
+                "explanation": "255.255.255.252, because 256 − 4 = 252.",
+                "answer": [
+                  "255.255.255.252"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m2-t2",
+            "skillId": "m2-l2",
+            "kind": "short-answer",
+            "prompt": "Netzadresse von 192.168.100.201/27?",
+            "explanation": "Sprungweite 32: 192 ist der Anfang, also 192.168.100.192.",
+            "answer": [
+              "192.168.100.192"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Netzadresse von 192.168.100.201/27?",
+                "explanation": "Sprungweite 32: 192 ist der Anfang, also 192.168.100.192.",
+                "answer": [
+                  "192.168.100.192"
+                ]
+              },
+              "en": {
+                "prompt": "Network address of 192.168.100.201/27?",
+                "explanation": "Block size 32: 192 is the start, so 192.168.100.192.",
+                "answer": [
+                  "192.168.100.192"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m2-t3",
+            "skillId": "m2-l2",
+            "kind": "short-answer",
+            "prompt": "Broadcast von 192.168.100.201/27?",
+            "explanation": "Das nächste Netz wäre 224, also 192.168.100.223.",
+            "answer": [
+              "192.168.100.223"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Broadcast von 192.168.100.201/27?",
+                "explanation": "Das nächste Netz wäre 224, also 192.168.100.223.",
+                "answer": [
+                  "192.168.100.223"
+                ]
+              },
+              "en": {
+                "prompt": "Broadcast of 192.168.100.201/27?",
+                "explanation": "The next network would be 224, so 192.168.100.223.",
+                "answer": [
+                  "192.168.100.223"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m2-t4",
+            "skillId": "m2-l3",
+            "kind": "numeric",
+            "prompt": "Ein Netz soll 100 Geräte fassen. Welches Präfix?",
+            "explanation": "$2^7 - 2 = 126$, also $32 - 7 = 25$.",
+            "answer": 25,
+            "i18n": {
+              "de": {
+                "prompt": "Ein Netz soll 100 Geräte fassen. Welches Präfix?",
+                "explanation": "$2^7 - 2 = 126$, also $32 - 7 = 25$."
+              },
+              "en": {
+                "prompt": "A network has to hold 100 devices. Which prefix?",
+                "explanation": "$2^7 - 2 = 126$, so $32 - 7 = 25$."
+              }
+            }
+          },
+          {
+            "id": "m2-t5",
+            "skillId": "m2-l4",
+            "kind": "multiple-choice",
+            "prompt": "Welche drei Bereiche sind privat?",
+            "explanation": "Bei 172.16 gilt /12, also bis 172.31.",
+            "options": [
+              "10/8, 172.16/12, 192.168/16",
+              "10/8, 172.16/16, 192.168/24",
+              "127/8, 169.254/16, 192.168/16",
+              "11/8, 172.16/12, 192.169/16"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Welche drei Bereiche sind privat?",
+                "explanation": "Bei 172.16 gilt /12, also bis 172.31.",
+                "options": [
+                  "10/8, 172.16/12, 192.168/16",
+                  "10/8, 172.16/16, 192.168/24",
+                  "127/8, 169.254/16, 192.168/16",
+                  "11/8, 172.16/12, 192.169/16"
+                ]
+              },
+              "en": {
+                "prompt": "Which three ranges are private?",
+                "explanation": "172.16 has /12, so it goes up to 172.31.",
+                "options": [
+                  "10/8, 172.16/12, 192.168/16",
+                  "10/8, 172.16/16, 192.168/24",
+                  "127/8, 169.254/16, 192.168/16",
+                  "11/8, 172.16/12, 192.169/16"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Dienste und Transport",
+      "summary": "DHCP, DNS, ARP und Gateway, dazu TCP, UDP und Ports.",
+      "lessons": [
+        {
+          "id": "m3-l1",
+          "title": "DHCP: Adressen automatisch",
+          "goal": "Du erklärst die vier Schritte von DHCP und was der Server alles mitgibt.",
+          "blocks": [
+            {
+              "id": "m3-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ohne DHCP müsste man an jedem Gerät Adresse, Maske, Gateway und DNS-Server eintippen. Das übernimmt der **DHCP-Server**. Die vier Schritte heißen **DORA**:\n\n1. **Discover:** „Gibt es hier einen DHCP-Server?“ (Broadcast vom Client)\n2. **Offer:** „Du könntest 192.168.1.50 haben.“\n3. **Request:** „Die nehme ich.“ (wieder an alle, damit andere Server es mitbekommen)\n4. **Acknowledge:** „Gut, sie gehört dir für 24 Stunden.“\n\nDie Adresse ist nur geliehen, das nennt man **Lease**. Drucker und Server bekommen meist eine **feste** Adresse oder eine **Reservierung** nach MAC-Adresse."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Ohne DHCP müsste man an jedem Gerät Adresse, Maske, Gateway und DNS-Server eintippen. Das übernimmt der **DHCP-Server**. Die vier Schritte heißen **DORA**:\n\n1. **Discover:** „Gibt es hier einen DHCP-Server?“ (Broadcast vom Client)\n2. **Offer:** „Du könntest 192.168.1.50 haben.“\n3. **Request:** „Die nehme ich.“ (wieder an alle, damit andere Server es mitbekommen)\n4. **Acknowledge:** „Gut, sie gehört dir für 24 Stunden.“\n\nDie Adresse ist nur geliehen, das nennt man **Lease**. Drucker und Server bekommen meist eine **feste** Adresse oder eine **Reservierung** nach MAC-Adresse."
+                },
+                "en": {
+                  "normal": "Without DHCP you would have to type address, mask, gateway and DNS server into every device. The **DHCP server** does that. The four steps are called **DORA**:\n\n1. **Discover:** \"Is there a DHCP server here?\" (broadcast from the client)\n2. **Offer:** \"You could have 192.168.1.50.\"\n3. **Request:** \"I'll take it.\" (again to everyone, so that other servers know)\n4. **Acknowledge:** \"Fine, it is yours for 24 hours.\"\n\nThe address is only lent; that is called a **lease**. Printers and servers mostly get a **fixed** address or a **reservation** by MAC address."
+                }
+              }
+            },
+            {
+              "id": "m3-l1-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l1-q1",
+                  "kind": "ordering",
+                  "prompt": "Bringe die vier Schritte in die richtige Reihenfolge.",
+                  "explanation": "DORA.",
+                  "items": [
+                    "Discover",
+                    "Offer",
+                    "Request",
+                    "Acknowledge"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Bringe die vier Schritte in die richtige Reihenfolge.",
+                      "explanation": "DORA.",
+                      "items": [
+                        "Discover",
+                        "Offer",
+                        "Request",
+                        "Acknowledge"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Put the four steps in the right order.",
+                      "explanation": "DORA.",
+                      "items": [
+                        "Discover",
+                        "Offer",
+                        "Request",
+                        "Acknowledge"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Warum schickt der Client Discover als Broadcast?",
+                  "explanation": "Er hat noch keine Adresse und weiß nicht, wen er fragen soll. Also fragt er alle.",
+                  "options": [
+                    "Er kennt die Adresse des Servers noch nicht",
+                    "Broadcasts sind schneller",
+                    "Damit niemand mithört",
+                    "Weil er schon eine IP hat"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Warum schickt der Client Discover als Broadcast?",
+                      "explanation": "Er hat noch keine Adresse und weiß nicht, wen er fragen soll. Also fragt er alle.",
+                      "options": [
+                        "Er kennt die Adresse des Servers noch nicht",
+                        "Broadcasts sind schneller",
+                        "Damit niemand mithört",
+                        "Weil er schon eine IP hat"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Why does the client send Discover as a broadcast?",
+                      "explanation": "It has no address yet and does not know whom to ask. So it asks everyone.",
+                      "options": [
+                        "It does not know the address of the server yet",
+                        "Broadcasts are faster",
+                        "So that nobody listens in",
+                        "Because it already has an IP"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-q3",
+                  "kind": "multi-select",
+                  "prompt": "Was verteilt ein DHCP-Server normalerweise?",
+                  "explanation": "Die MAC-Adresse steckt schon in der Netzwerkkarte.",
+                  "options": [
+                    "IP-Adresse",
+                    "Subnetzmaske",
+                    "Standardgateway",
+                    "MAC-Adresse"
+                  ],
+                  "answer": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Was verteilt ein DHCP-Server normalerweise?",
+                      "explanation": "Die MAC-Adresse steckt schon in der Netzwerkkarte.",
+                      "options": [
+                        "IP-Adresse",
+                        "Subnetzmaske",
+                        "Standardgateway",
+                        "MAC-Adresse"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What does a DHCP server normally hand out?",
+                      "explanation": "The MAC address is already in the network card.",
+                      "options": [
+                        "IP address",
+                        "Subnet mask",
+                        "Default gateway",
+                        "MAC address"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Drucker soll immer dieselbe Adresse haben, aber DHCP nutzen. Was richtest du ein?",
+                  "explanation": "Der Server gibt dieser MAC-Adresse dann immer dieselbe IP.",
+                  "options": [
+                    "Eine Reservierung nach MAC-Adresse",
+                    "Eine kürzere Lease",
+                    "Einen zweiten DHCP-Server",
+                    "NAT"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Drucker soll immer dieselbe Adresse haben, aber DHCP nutzen. Was richtest du ein?",
+                      "explanation": "Der Server gibt dieser MAC-Adresse dann immer dieselbe IP.",
+                      "options": [
+                        "Eine Reservierung nach MAC-Adresse",
+                        "Eine kürzere Lease",
+                        "Einen zweiten DHCP-Server",
+                        "NAT"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A printer should always have the same address but use DHCP. What do you set up?",
+                      "explanation": "The server then always gives this MAC address the same IP.",
+                      "options": [
+                        "A reservation by MAC address",
+                        "A shorter lease",
+                        "A second DHCP server",
+                        "NAT"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "DHCP: Adressen automatisch",
+              "goal": "Du erklärst die vier Schritte von DHCP und was der Server alles mitgibt."
+            },
+            "en": {
+              "title": "DHCP: addresses by themselves",
+              "goal": "You can explain the four steps of DHCP and what the server hands out."
+            }
+          }
+        },
+        {
+          "id": "m3-l2",
+          "title": "DNS: Namen statt Zahlen",
+          "goal": "Du beschreibst, wie aus einem Namen eine IP-Adresse wird, und kennst wichtige Einträge.",
+          "blocks": [
+            {
+              "id": "m3-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Menschen merken sich `www.example.com`, Computer brauchen eine IP-Adresse. Das **DNS** übersetzt.\n\n1. Der PC schaut in seinen **Cache**\n2. Er fragt seinen **DNS-Server** (meist der Router oder der Anbieter)\n3. Der fragt sich durch: **Root-Server** → Server für `.com` → Server für `example.com`\n4. Die Antwort wird eine Zeit lang gemerkt (**TTL**)\n\n| Eintrag | Bedeutung |\n|---|---|\n| **A** | Name → IPv4-Adresse |\n| **AAAA** | Name → IPv6-Adresse |\n| **CNAME** | anderer Name für denselben Server |\n| **MX** | Mailserver der Domain |\n\nDNS läuft meist über **UDP-Port 53**."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Menschen merken sich `www.example.com`, Computer brauchen eine IP-Adresse. Das **DNS** übersetzt.\n\n1. Der PC schaut in seinen **Cache**\n2. Er fragt seinen **DNS-Server** (meist der Router oder der Anbieter)\n3. Der fragt sich durch: **Root-Server** → Server für `.com` → Server für `example.com`\n4. Die Antwort wird eine Zeit lang gemerkt (**TTL**)\n\n| Eintrag | Bedeutung |\n|---|---|\n| **A** | Name → IPv4-Adresse |\n| **AAAA** | Name → IPv6-Adresse |\n| **CNAME** | anderer Name für denselben Server |\n| **MX** | Mailserver der Domain |\n\nDNS läuft meist über **UDP-Port 53**."
+                },
+                "en": {
+                  "normal": "People remember `www.example.com`, computers need an IP address. **DNS** translates.\n\n1. The PC looks in its **cache**\n2. It asks its **DNS server** (mostly the router or the provider)\n3. That one asks its way through: **root server** → server for `.com` → server for `example.com`\n4. The answer is remembered for a while (**TTL**)\n\n| Record | Meaning |\n|---|---|\n| **A** | name → IPv4 address |\n| **AAAA** | name → IPv6 address |\n| **CNAME** | another name for the same server |\n| **MX** | mail server of the domain |\n\nDNS mostly runs over **UDP port 53**."
+                }
+              }
+            },
+            {
+              "id": "m3-l2-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Webseiten gehen mit der IP-Adresse auf, aber nicht mit dem Namen. Wo suchst du zuerst?",
+                  "explanation": "Die Verbindung steht ja, nur die Übersetzung fehlt.",
+                  "options": [
+                    "Beim DNS",
+                    "Beim Kabel",
+                    "Beim Switch",
+                    "Bei der MAC-Adresse"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Webseiten gehen mit der IP-Adresse auf, aber nicht mit dem Namen. Wo suchst du zuerst?",
+                      "explanation": "Die Verbindung steht ja, nur die Übersetzung fehlt.",
+                      "options": [
+                        "Beim DNS",
+                        "Beim Kabel",
+                        "Beim Switch",
+                        "Bei der MAC-Adresse"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Websites open with their IP address but not with their name. Where do you look first?",
+                      "explanation": "The connection works, only the translation is missing.",
+                      "options": [
+                        "At DNS",
+                        "At the cable",
+                        "At the switch",
+                        "At the MAC address"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l2-q2",
+                  "kind": "matching",
+                  "prompt": "Ordne den Eintrag zu.",
+                  "explanation": "A steht für address. AAAA ist viermal so lang, wie eine IPv6-Adresse auch.",
+                  "pairs": [
+                    {
+                      "left": "A",
+                      "right": "IPv4-Adresse"
+                    },
+                    {
+                      "left": "AAAA",
+                      "right": "IPv6-Adresse"
+                    },
+                    {
+                      "left": "MX",
+                      "right": "Mailserver"
+                    },
+                    {
+                      "left": "CNAME",
+                      "right": "anderer Name"
+                    }
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ordne den Eintrag zu.",
+                      "explanation": "A steht für address. AAAA ist viermal so lang, wie eine IPv6-Adresse auch.",
+                      "pairs": [
+                        {
+                          "left": "A",
+                          "right": "IPv4-Adresse"
+                        },
+                        {
+                          "left": "AAAA",
+                          "right": "IPv6-Adresse"
+                        },
+                        {
+                          "left": "MX",
+                          "right": "Mailserver"
+                        },
+                        {
+                          "left": "CNAME",
+                          "right": "anderer Name"
+                        }
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Match the record.",
+                      "explanation": "A stands for address. AAAA is four times as long, and so is an IPv6 address.",
+                      "pairs": [
+                        {
+                          "left": "A",
+                          "right": "IPv4 address"
+                        },
+                        {
+                          "left": "AAAA",
+                          "right": "IPv6 address"
+                        },
+                        {
+                          "left": "MX",
+                          "right": "mail server"
+                        },
+                        {
+                          "left": "CNAME",
+                          "right": "another name"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l2-q3",
+                  "kind": "numeric",
+                  "prompt": "Auf welchem Port arbeitet DNS?",
+                  "explanation": "DNS nutzt Port 53.",
+                  "answer": 53,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Auf welchem Port arbeitet DNS?",
+                      "explanation": "DNS nutzt Port 53."
+                    },
+                    "en": {
+                      "prompt": "On which port does DNS work?",
+                      "explanation": "DNS uses port 53."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Wen fragt der DNS-Server für shop.example.de zuerst, wenn er noch gar nichts weiß?",
+                  "explanation": "Der Root-Server nennt den Server für .de, der nennt den für example.de.",
+                  "options": [
+                    "Einen Root-Server",
+                    "Den Server von example.de",
+                    "Den Webserver selbst",
+                    "Den DHCP-Server"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wen fragt der DNS-Server für shop.example.de zuerst, wenn er noch gar nichts weiß?",
+                      "explanation": "Der Root-Server nennt den Server für .de, der nennt den für example.de.",
+                      "options": [
+                        "Einen Root-Server",
+                        "Den Server von example.de",
+                        "Den Webserver selbst",
+                        "Den DHCP-Server"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Whom does the DNS server ask first for shop.example.de if it knows nothing yet?",
+                      "explanation": "The root server names the server for .de, which names the one for example.de.",
+                      "options": [
+                        "A root server",
+                        "The server of example.de",
+                        "The web server itself",
+                        "The DHCP server"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "DNS: Namen statt Zahlen",
+              "goal": "Du beschreibst, wie aus einem Namen eine IP-Adresse wird, und kennst wichtige Einträge."
+            },
+            "en": {
+              "title": "DNS: names instead of numbers",
+              "goal": "You can describe how a name becomes an IP address and know the main records."
+            }
+          }
+        },
+        {
+          "id": "m3-l3",
+          "title": "ARP und das Standardgateway",
+          "goal": "Du verfolgst, wie ein PC entscheidet, wohin er ein Paket schickt.",
+          "blocks": [
+            {
+              "id": "m3-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Will ein PC etwas senden, stellt er zuerst eine Frage: **Ist das Ziel in meinem Netz?** Das prüft er mit seiner Maske.\n\n- **Ja:** Er schickt es direkt an die MAC-Adresse des Ziels.\n- **Nein:** Er schickt es an die MAC-Adresse seines **Standardgateways**, also des Routers.\n\nDie MAC-Adresse findet er mit **ARP**: „Wer hat 192.168.1.1?“ geht als Broadcast an alle, und der Besitzer antwortet. Das Ergebnis merkt er sich in der **ARP-Tabelle**.\n\nDarum muss das Gateway **im selben Netz** liegen wie der PC. Sonst erreicht er es gar nicht."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Will ein PC etwas senden, stellt er zuerst eine Frage: **Ist das Ziel in meinem Netz?** Das prüft er mit seiner Maske.\n\n- **Ja:** Er schickt es direkt an die MAC-Adresse des Ziels.\n- **Nein:** Er schickt es an die MAC-Adresse seines **Standardgateways**, also des Routers.\n\nDie MAC-Adresse findet er mit **ARP**: „Wer hat 192.168.1.1?“ geht als Broadcast an alle, und der Besitzer antwortet. Das Ergebnis merkt er sich in der **ARP-Tabelle**.\n\nDarum muss das Gateway **im selben Netz** liegen wie der PC. Sonst erreicht er es gar nicht."
+                },
+                "en": {
+                  "normal": "When a PC wants to send something, it first asks: **is the destination in my network?** It checks that with its mask.\n\n- **Yes:** it sends it straight to the MAC address of the destination.\n- **No:** it sends it to the MAC address of its **default gateway**, the router.\n\nIt finds the MAC address with **ARP**: \"Who has 192.168.1.1?\" goes to everyone as a broadcast, and the owner answers. It keeps the result in its **ARP table**.\n\nThat is why the gateway has to be **in the same network** as the PC. Otherwise the PC cannot reach it at all."
+                }
+              }
+            },
+            {
+              "id": "m3-l3-b2",
+              "type": "example",
+              "markdown": "**Beispiel:** PC `192.168.1.20/24`, Gateway `192.168.1.1`, Ziel `8.8.8.8`\n\n1. 8.8.8.8 ist nicht in 192.168.1.0/24, also ab zum Gateway\n2. ARP: „Wer hat 192.168.1.1?“\n3. Der Rahmen trägt als Ziel die **MAC des Routers**\n4. Das Paket darin trägt als Ziel weiter die **IP 8.8.8.8**",
+              "i18n": {
+                "de": {
+                  "markdown": "**Beispiel:** PC `192.168.1.20/24`, Gateway `192.168.1.1`, Ziel `8.8.8.8`\n\n1. 8.8.8.8 ist nicht in 192.168.1.0/24, also ab zum Gateway\n2. ARP: „Wer hat 192.168.1.1?“\n3. Der Rahmen trägt als Ziel die **MAC des Routers**\n4. Das Paket darin trägt als Ziel weiter die **IP 8.8.8.8**"
+                },
+                "en": {
+                  "markdown": "**Example:** PC `192.168.1.20/24`, gateway `192.168.1.1`, destination `8.8.8.8`\n\n1. 8.8.8.8 is not in 192.168.1.0/24, so off to the gateway\n2. ARP: \"Who has 192.168.1.1?\"\n3. The frame carries the **MAC of the router** as its destination\n4. The packet inside still carries the **IP 8.8.8.8** as its destination"
+                }
+              }
+            },
+            {
+              "id": "m3-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "PC 10.1.1.5/24 sendet an 10.1.2.9. Wessen MAC-Adresse steht im Rahmen als Ziel?",
+                  "explanation": "10.1.2.9 liegt bei /24 in einem anderen Netz.",
+                  "options": [
+                    "Die des Gateways",
+                    "Die von 10.1.2.9",
+                    "Die eigene",
+                    "FF:FF:FF:FF:FF:FF"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "PC 10.1.1.5/24 sendet an 10.1.2.9. Wessen MAC-Adresse steht im Rahmen als Ziel?",
+                      "explanation": "10.1.2.9 liegt bei /24 in einem anderen Netz.",
+                      "options": [
+                        "Die des Gateways",
+                        "Die von 10.1.2.9",
+                        "Die eigene",
+                        "FF:FF:FF:FF:FF:FF"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "PC 10.1.1.5/24 sends to 10.1.2.9. Whose MAC address is the destination of the frame?",
+                      "explanation": "With /24, 10.1.2.9 is in another network.",
+                      "options": [
+                        "That of the gateway",
+                        "That of 10.1.2.9",
+                        "Its own",
+                        "FF:FF:FF:FF:FF:FF"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "PC 10.1.1.5/16 sendet an 10.1.2.9. Und jetzt?",
+                  "explanation": "Bei /16 sind beide im Netz 10.1.0.0, also geht es direkt.",
+                  "options": [
+                    "Die von 10.1.2.9",
+                    "Die des Gateways",
+                    "Die des DNS-Servers",
+                    "Keine"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "PC 10.1.1.5/16 sendet an 10.1.2.9. Und jetzt?",
+                      "explanation": "Bei /16 sind beide im Netz 10.1.0.0, also geht es direkt.",
+                      "options": [
+                        "Die von 10.1.2.9",
+                        "Die des Gateways",
+                        "Die des DNS-Servers",
+                        "Keine"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "PC 10.1.1.5/16 sends to 10.1.2.9. And now?",
+                      "explanation": "With /16 both are in 10.1.0.0, so it goes straight there.",
+                      "options": [
+                        "That of 10.1.2.9",
+                        "That of the gateway",
+                        "That of the DNS server",
+                        "None"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Gateway passt zu 192.168.4.130/25?",
+                  "explanation": "Das Netz geht von .128 bis .255. Nur .129 liegt darin.",
+                  "options": [
+                    "192.168.4.129",
+                    "192.168.4.1",
+                    "192.168.4.127",
+                    "192.168.5.129"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welches Gateway passt zu 192.168.4.130/25?",
+                      "explanation": "Das Netz geht von .128 bis .255. Nur .129 liegt darin.",
+                      "options": [
+                        "192.168.4.129",
+                        "192.168.4.1",
+                        "192.168.4.127",
+                        "192.168.5.129"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which gateway fits 192.168.4.130/25?",
+                      "explanation": "The network goes from .128 to .255. Only .129 is inside it.",
+                      "options": [
+                        "192.168.4.129",
+                        "192.168.4.1",
+                        "192.168.4.127",
+                        "192.168.5.129"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l3-q4",
+                  "kind": "true-false",
+                  "prompt": "ARP findet zu einer IP-Adresse die passende MAC-Adresse.",
+                  "answer": true,
+                  "explanation": "Und zwar nur im eigenen Netz.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "ARP findet zu einer IP-Adresse die passende MAC-Adresse.",
+                      "explanation": "Und zwar nur im eigenen Netz."
+                    },
+                    "en": {
+                      "prompt": "ARP finds the MAC address that belongs to an IP address.",
+                      "explanation": "And only in its own network."
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "ARP und das Standardgateway",
+              "goal": "Du verfolgst, wie ein PC entscheidet, wohin er ein Paket schickt."
+            },
+            "en": {
+              "title": "ARP and the default gateway",
+              "goal": "You can follow how a PC decides where to send a packet."
+            }
+          }
+        },
+        {
+          "id": "m3-l4",
+          "title": "TCP, UDP und Ports",
+          "goal": "Du kennst den Unterschied zwischen TCP und UDP und die wichtigsten Ports.",
+          "blocks": [
+            {
+              "id": "m3-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Die IP-Adresse führt zum richtigen Gerät, der **Port** zum richtigen **Programm**. Ports gehen von 0 bis 65535.\n\n| | TCP | UDP |\n|---|---|---|\n| Verbindung | ja, mit Handschlag | nein |\n| Verlorenes | wird neu geschickt | ist weg |\n| Reihenfolge | stimmt | egal |\n| Gut für | Web, Mail, Dateien | Telefonie, Spiele, DNS |\n\n**Der Handschlag bei TCP:** SYN → SYN-ACK → ACK. Danach steht die Verbindung.\n\n| Port | Dienst |\n|---|---|\n| 22 | SSH |\n| 25 | SMTP (Mail zwischen Servern) |\n| 53 | DNS |\n| 67, 68 | DHCP |\n| 80 | HTTP |\n| 443 | HTTPS |\n| 3389 | RDP (Remotedesktop) |"
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Die IP-Adresse führt zum richtigen Gerät, der **Port** zum richtigen **Programm**. Ports gehen von 0 bis 65535.\n\n| | TCP | UDP |\n|---|---|---|\n| Verbindung | ja, mit Handschlag | nein |\n| Verlorenes | wird neu geschickt | ist weg |\n| Reihenfolge | stimmt | egal |\n| Gut für | Web, Mail, Dateien | Telefonie, Spiele, DNS |\n\n**Der Handschlag bei TCP:** SYN → SYN-ACK → ACK. Danach steht die Verbindung.\n\n| Port | Dienst |\n|---|---|\n| 22 | SSH |\n| 25 | SMTP (Mail zwischen Servern) |\n| 53 | DNS |\n| 67, 68 | DHCP |\n| 80 | HTTP |\n| 443 | HTTPS |\n| 3389 | RDP (Remotedesktop) |"
+                },
+                "en": {
+                  "normal": "The IP address leads to the right device, the **port** to the right **program**. Ports go from 0 to 65535.\n\n| | TCP | UDP |\n|---|---|---|\n| Connection | yes, with a handshake | no |\n| What gets lost | is sent again | is gone |\n| Order | is right | does not matter |\n| Good for | web, mail, files | calls, games, DNS |\n\n**The TCP handshake:** SYN → SYN-ACK → ACK. After that the connection is up.\n\n| Port | Service |\n|---|---|\n| 22 | SSH |\n| 25 | SMTP (mail between servers) |\n| 53 | DNS |\n| 67, 68 | DHCP |\n| 80 | HTTP |\n| 443 | HTTPS |\n| 3389 | RDP (remote desktop) |"
+                }
+              }
+            },
+            {
+              "id": "m3-l4-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Warum nimmt man für Videotelefonie UDP?",
+                  "explanation": "Lieber ein kleiner Aussetzer als warten, bis etwas neu geschickt wurde.",
+                  "options": [
+                    "Ein Bild, das zu spät kommt, nützt nichts mehr",
+                    "UDP ist verschlüsselt",
+                    "UDP verliert nichts",
+                    "TCP kann kein Video"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Warum nimmt man für Videotelefonie UDP?",
+                      "explanation": "Lieber ein kleiner Aussetzer als warten, bis etwas neu geschickt wurde.",
+                      "options": [
+                        "Ein Bild, das zu spät kommt, nützt nichts mehr",
+                        "UDP ist verschlüsselt",
+                        "UDP verliert nichts",
+                        "TCP kann kein Video"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Why is UDP used for video calls?",
+                      "explanation": "Better a short glitch than waiting for something to be sent again.",
+                      "options": [
+                        "A picture that arrives too late is no use",
+                        "UDP is encrypted",
+                        "UDP loses nothing",
+                        "TCP cannot carry video"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-q2",
+                  "kind": "matching",
+                  "prompt": "Welcher Port gehört zu welchem Dienst?",
+                  "explanation": "Diese vier solltest du auswendig können.",
+                  "pairs": [
+                    {
+                      "left": "22",
+                      "right": "SSH"
+                    },
+                    {
+                      "left": "53",
+                      "right": "DNS"
+                    },
+                    {
+                      "left": "80",
+                      "right": "HTTP"
+                    },
+                    {
+                      "left": "443",
+                      "right": "HTTPS"
+                    }
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Port gehört zu welchem Dienst?",
+                      "explanation": "Diese vier solltest du auswendig können.",
+                      "pairs": [
+                        {
+                          "left": "22",
+                          "right": "SSH"
+                        },
+                        {
+                          "left": "53",
+                          "right": "DNS"
+                        },
+                        {
+                          "left": "80",
+                          "right": "HTTP"
+                        },
+                        {
+                          "left": "443",
+                          "right": "HTTPS"
+                        }
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which port belongs to which service?",
+                      "explanation": "You should know these four by heart.",
+                      "pairs": [
+                        {
+                          "left": "22",
+                          "right": "SSH"
+                        },
+                        {
+                          "left": "53",
+                          "right": "DNS"
+                        },
+                        {
+                          "left": "80",
+                          "right": "HTTP"
+                        },
+                        {
+                          "left": "443",
+                          "right": "HTTPS"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-q3",
+                  "kind": "ordering",
+                  "prompt": "Wie läuft der TCP-Handschlag ab?",
+                  "explanation": "Anklopfen, bestätigen, bestätigen, dann die Daten.",
+                  "items": [
+                    "SYN",
+                    "SYN-ACK",
+                    "ACK",
+                    "Daten"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie läuft der TCP-Handschlag ab?",
+                      "explanation": "Anklopfen, bestätigen, bestätigen, dann die Daten.",
+                      "items": [
+                        "SYN",
+                        "SYN-ACK",
+                        "ACK",
+                        "Daten"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "How does the TCP handshake go?",
+                      "explanation": "Knock, confirm, confirm, then the data.",
+                      "items": [
+                        "SYN",
+                        "SYN-ACK",
+                        "ACK",
+                        "Data"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-q4",
+                  "kind": "numeric",
+                  "prompt": "Auf welchem Port läuft HTTPS?",
+                  "explanation": "HTTPS nutzt 443, HTTP ohne Verschlüsselung 80.",
+                  "answer": 443,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Auf welchem Port läuft HTTPS?",
+                      "explanation": "HTTPS nutzt 443, HTTP ohne Verschlüsselung 80."
+                    },
+                    "en": {
+                      "prompt": "On which port does HTTPS run?",
+                      "explanation": "HTTPS uses 443; HTTP without encryption uses 80."
+                    }
+                  }
+                },
+                {
+                  "id": "m3-l4-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Zwei Browserfenster laden dieselbe Seite. Woran erkennt der PC, welche Antwort wohin gehört?",
+                  "explanation": "Jede Verbindung bekommt auf dem PC einen eigenen Port.",
+                  "options": [
+                    "Am eigenen Port, der bei jeder Verbindung anders ist",
+                    "An der MAC-Adresse",
+                    "An der IP des Servers",
+                    "Gar nicht"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Zwei Browserfenster laden dieselbe Seite. Woran erkennt der PC, welche Antwort wohin gehört?",
+                      "explanation": "Jede Verbindung bekommt auf dem PC einen eigenen Port.",
+                      "options": [
+                        "Am eigenen Port, der bei jeder Verbindung anders ist",
+                        "An der MAC-Adresse",
+                        "An der IP des Servers",
+                        "Gar nicht"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Two browser windows load the same page. How does the PC know which answer goes where?",
+                      "explanation": "Every connection gets its own port on the PC.",
+                      "options": [
+                        "By its own port, which is different for each connection",
+                        "By the MAC address",
+                        "By the IP of the server",
+                        "It does not"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "TCP, UDP und Ports",
+              "goal": "Du kennst den Unterschied zwischen TCP und UDP und die wichtigsten Ports."
+            },
+            "en": {
+              "title": "TCP, UDP and ports",
+              "goal": "You know how TCP and UDP differ and the most important ports."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "Dienste und Transport",
+          "summary": "DHCP, DNS, ARP und Gateway, dazu TCP, UDP und Ports."
+        },
+        "en": {
+          "title": "Services and transport",
+          "summary": "DHCP, DNS, ARP and the gateway, plus TCP, UDP and ports."
+        }
+      },
+      "test": {
+        "id": "m3-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m3-t1",
+            "skillId": "m3-l1",
+            "kind": "multiple-choice",
+            "prompt": "Wofür steht das A am Ende von DORA?",
+            "explanation": "Der Server bestätigt.",
+            "options": [
+              "Acknowledge",
+              "Address",
+              "Answer",
+              "Assign"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Wofür steht das A am Ende von DORA?",
+                "explanation": "Der Server bestätigt.",
+                "options": [
+                  "Acknowledge",
+                  "Address",
+                  "Answer",
+                  "Assign"
+                ]
+              },
+              "en": {
+                "prompt": "What does the A at the end of DORA stand for?",
+                "explanation": "The server confirms.",
+                "options": [
+                  "Acknowledge",
+                  "Address",
+                  "Answer",
+                  "Assign"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m3-t2",
+            "skillId": "m3-l2",
+            "kind": "multiple-choice",
+            "prompt": "Welcher Eintrag führt zu einer IPv6-Adresse?",
+            "explanation": "AAAA, gesprochen „Quad-A“.",
+            "options": [
+              "AAAA",
+              "A",
+              "MX",
+              "CNAME"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Welcher Eintrag führt zu einer IPv6-Adresse?",
+                "explanation": "AAAA, gesprochen „Quad-A“.",
+                "options": [
+                  "AAAA",
+                  "A",
+                  "MX",
+                  "CNAME"
+                ]
+              },
+              "en": {
+                "prompt": "Which record leads to an IPv6 address?",
+                "explanation": "AAAA, spoken \"quad-A\".",
+                "options": [
+                  "AAAA",
+                  "A",
+                  "MX",
+                  "CNAME"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m3-t3",
+            "skillId": "m3-l3",
+            "kind": "multiple-choice",
+            "prompt": "PC 192.168.7.10/24 hat als Gateway 192.168.8.1. Was ist das Problem?",
+            "explanation": "Der PC erreicht das Gateway nicht direkt, also kommt er aus seinem Netz nicht heraus.",
+            "options": [
+              "Das Gateway liegt in einem anderen Netz",
+              "Die Adresse ist privat",
+              "Gateways enden immer auf 254",
+              "Es gibt kein Problem"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "PC 192.168.7.10/24 hat als Gateway 192.168.8.1. Was ist das Problem?",
+                "explanation": "Der PC erreicht das Gateway nicht direkt, also kommt er aus seinem Netz nicht heraus.",
+                "options": [
+                  "Das Gateway liegt in einem anderen Netz",
+                  "Die Adresse ist privat",
+                  "Gateways enden immer auf 254",
+                  "Es gibt kein Problem"
+                ]
+              },
+              "en": {
+                "prompt": "PC 192.168.7.10/24 has 192.168.8.1 as its gateway. What is the problem?",
+                "explanation": "The PC cannot reach the gateway directly, so it never gets out of its network.",
+                "options": [
+                  "The gateway is in another network",
+                  "The address is private",
+                  "Gateways always end in 254",
+                  "There is no problem"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m3-t4",
+            "skillId": "m3-l4",
+            "kind": "multiple-choice",
+            "prompt": "Welches Protokoll schickt verlorene Teile noch einmal?",
+            "explanation": "TCP merkt sich, was angekommen ist.",
+            "options": [
+              "TCP",
+              "UDP",
+              "IP",
+              "ARP"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Welches Protokoll schickt verlorene Teile noch einmal?",
+                "explanation": "TCP merkt sich, was angekommen ist.",
+                "options": [
+                  "TCP",
+                  "UDP",
+                  "IP",
+                  "ARP"
+                ]
+              },
+              "en": {
+                "prompt": "Which protocol sends lost parts again?",
+                "explanation": "TCP keeps track of what has arrived.",
+                "options": [
+                  "TCP",
+                  "UDP",
+                  "IP",
+                  "ARP"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m3-t5",
+            "skillId": "m3-l4",
+            "kind": "numeric",
+            "prompt": "Wie viele Ports gibt es (0 bis 65535)?",
+            "explanation": "16 Bit: $2^{16} = 65536$",
+            "answer": 65536,
+            "i18n": {
+              "de": {
+                "prompt": "Wie viele Ports gibt es (0 bis 65535)?",
+                "explanation": "16 Bit: $2^{16} = 65536$"
+              },
+              "en": {
+                "prompt": "How many ports are there (0 to 65535)?",
+                "explanation": "16 bits: $2^{16} = 65536$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m4",
+      "title": "IPv6 und WLAN",
+      "summary": "Lange Adressen kurz schreiben und ein Funknetz sinnvoll einrichten.",
+      "lessons": [
+        {
+          "id": "m4-l1",
+          "title": "IPv6",
+          "goal": "Du kürzt IPv6-Adressen richtig und erkennst ihre Arten.",
+          "blocks": [
+            {
+              "id": "m4-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Eine **IPv6-Adresse** hat **128 Bit**, geschrieben als 8 Gruppen zu je 4 Hexziffern:\n\n`2001:0db8:0000:0000:0000:ff00:0042:8329`\n\n**Zwei Regeln zum Kürzen:**\n\n1. Führende Nullen jeder Gruppe weglassen: `2001:db8:0:0:0:ff00:42:8329`\n2. **Einmal** darf eine Folge von Nullgruppen zu `::` werden: `2001:db8::ff00:42:8329`\n\n| Beginnt mit | Art |\n|---|---|\n| `2` oder `3` | **global**, im Internet gültig |\n| `fe80` | **link-local**, nur im eigenen Netz, hat jedes Gerät |\n| `fd` | **unique local**, wie private IPv4-Adressen |\n| `ff` | **Multicast**, an eine Gruppe |\n\nEinen Broadcast gibt es nicht mehr. `::1` ist das eigene Gerät. Ein übliches Netz hat das Präfix **/64**."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Eine **IPv6-Adresse** hat **128 Bit**, geschrieben als 8 Gruppen zu je 4 Hexziffern:\n\n`2001:0db8:0000:0000:0000:ff00:0042:8329`\n\n**Zwei Regeln zum Kürzen:**\n\n1. Führende Nullen jeder Gruppe weglassen: `2001:db8:0:0:0:ff00:42:8329`\n2. **Einmal** darf eine Folge von Nullgruppen zu `::` werden: `2001:db8::ff00:42:8329`\n\n| Beginnt mit | Art |\n|---|---|\n| `2` oder `3` | **global**, im Internet gültig |\n| `fe80` | **link-local**, nur im eigenen Netz, hat jedes Gerät |\n| `fd` | **unique local**, wie private IPv4-Adressen |\n| `ff` | **Multicast**, an eine Gruppe |\n\nEinen Broadcast gibt es nicht mehr. `::1` ist das eigene Gerät. Ein übliches Netz hat das Präfix **/64**."
+                },
+                "en": {
+                  "normal": "An **IPv6 address** has **128 bits**, written as 8 groups of 4 hex digits:\n\n`2001:0db8:0000:0000:0000:ff00:0042:8329`\n\n**Two rules for shortening:**\n\n1. Leave out leading zeros in each group: `2001:db8:0:0:0:ff00:42:8329`\n2. **Once** a run of zero groups may become `::`: `2001:db8::ff00:42:8329`\n\n| Starts with | Kind |\n|---|---|\n| `2` or `3` | **global**, valid on the internet |\n| `fe80` | **link-local**, only in its own network, every device has one |\n| `fd` | **unique local**, like private IPv4 addresses |\n| `ff` | **multicast**, to a group |\n\nThere is no broadcast any more. `::1` is the device itself. A usual network has the prefix **/64**."
+                }
+              }
+            },
+            {
+              "id": "m4-l1-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "`::` darf nur **einmal** vorkommen. Sonst weiß niemand, wie viele Nullen wo hingehören.",
+              "i18n": {
+                "de": {
+                  "markdown": "`::` darf nur **einmal** vorkommen. Sonst weiß niemand, wie viele Nullen wo hingehören."
+                },
+                "en": {
+                  "markdown": "`::` may appear only **once**. Otherwise nobody knows how many zeros go where."
+                }
+              }
+            },
+            {
+              "id": "m4-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l1-q1",
+                  "kind": "numeric",
+                  "prompt": "Wie viele Bit hat eine IPv6-Adresse?",
+                  "explanation": "8 Gruppen zu je 16 Bit: $8 \\cdot 16 = 128$.",
+                  "answer": 128,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie viele Bit hat eine IPv6-Adresse?",
+                      "explanation": "8 Gruppen zu je 16 Bit: $8 \\cdot 16 = 128$."
+                    },
+                    "en": {
+                      "prompt": "How many bits does an IPv6 address have?",
+                      "explanation": "8 groups of 16 bits each: $8 \\cdot 16 = 128$."
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-q2",
+                  "kind": "short-answer",
+                  "prompt": "Kürze so weit wie möglich: 2001:0db8:0000:0000:0000:0000:0000:0001",
+                  "explanation": "Führende Nullen weg, die Nullgruppen werden zu `::`: 2001:db8::1",
+                  "answer": [
+                    "2001:db8::1"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Kürze so weit wie möglich: 2001:0db8:0000:0000:0000:0000:0000:0001",
+                      "explanation": "Führende Nullen weg, die Nullgruppen werden zu `::`: 2001:db8::1",
+                      "answer": [
+                        "2001:db8::1"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Shorten as far as possible: 2001:0db8:0000:0000:0000:0000:0000:0001",
+                      "explanation": "Leading zeros go, the zero groups become `::`: 2001:db8::1",
+                      "answer": [
+                        "2001:db8::1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Schreibweise ist ungültig?",
+                  "explanation": "`::` kommt zweimal vor.",
+                  "options": [
+                    "2001::ab::1",
+                    "2001:db8::1",
+                    "fe80::1",
+                    "::1"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Schreibweise ist ungültig?",
+                      "explanation": "`::` kommt zweimal vor.",
+                      "options": [
+                        "2001::ab::1",
+                        "2001:db8::1",
+                        "fe80::1",
+                        "::1"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which way of writing is not valid?",
+                      "explanation": "`::` appears twice.",
+                      "options": [
+                        "2001::ab::1",
+                        "2001:db8::1",
+                        "fe80::1",
+                        "::1"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein PC zeigt nur eine Adresse mit fe80 an. Was heißt das?",
+                  "explanation": "fe80 ist link-local und wird von Routern nicht weitergeleitet.",
+                  "options": [
+                    "Er erreicht per IPv6 nur das eigene Netz",
+                    "Er ist direkt im Internet",
+                    "IPv6 ist aus",
+                    "Die Adresse ist doppelt"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein PC zeigt nur eine Adresse mit fe80 an. Was heißt das?",
+                      "explanation": "fe80 ist link-local und wird von Routern nicht weitergeleitet.",
+                      "options": [
+                        "Er erreicht per IPv6 nur das eigene Netz",
+                        "Er ist direkt im Internet",
+                        "IPv6 ist aus",
+                        "Die Adresse ist doppelt"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "A PC shows only an address starting with fe80. What does that mean?",
+                      "explanation": "fe80 is link-local and is not passed on by routers.",
+                      "options": [
+                        "It only reaches its own network over IPv6",
+                        "It is directly on the internet",
+                        "IPv6 is off",
+                        "The address is used twice"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "m4-l1-b4",
+              "type": "drill",
+              "drill": "ipv6-short",
+              "level": 1,
+              "count": 5
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "IPv6",
+              "goal": "Du kürzt IPv6-Adressen richtig und erkennst ihre Arten."
+            },
+            "en": {
+              "title": "IPv6",
+              "goal": "You can shorten IPv6 addresses and recognise their kinds."
+            }
+          }
+        },
+        {
+          "id": "m4-l2",
+          "title": "WLAN einrichten",
+          "goal": "Du wählst Frequenz, Kanal und Verschlüsselung passend aus.",
+          "blocks": [
+            {
+              "id": "m4-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| | 2,4 GHz | 5 GHz |\n|---|---|---|\n| Reichweite | größer, kommt besser durch Wände | kleiner |\n| Tempo | langsamer | schneller |\n| Störungen | viele (Nachbarn, Bluetooth, Mikrowelle) | wenige |\n\nNeuere Geräte können auch **6 GHz** (Wi-Fi 6E und Wi-Fi 7).\n\n**Kanäle bei 2,4 GHz:** Nebeneinanderliegende Kanäle überlappen sich. Die übliche Wahl ohne Überlappung ist **1, 6 und 11**. Benachbarte Access Points sollten verschiedene davon nehmen.\n\n**Verschlüsselung:** **WPA3**, wenn alle Geräte es können, sonst **WPA2** (AES). WEP und das alte WPA sind geknackt.\n\n**In Firmen** meldet sich jeder mit eigenem Konto an (**WPA2/WPA3-Enterprise**) statt mit einem gemeinsamen Kennwort. Gäste bekommen ein eigenes Netz."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "| | 2,4 GHz | 5 GHz |\n|---|---|---|\n| Reichweite | größer, kommt besser durch Wände | kleiner |\n| Tempo | langsamer | schneller |\n| Störungen | viele (Nachbarn, Bluetooth, Mikrowelle) | wenige |\n\nNeuere Geräte können auch **6 GHz** (Wi-Fi 6E und Wi-Fi 7).\n\n**Kanäle bei 2,4 GHz:** Nebeneinanderliegende Kanäle überlappen sich. Die übliche Wahl ohne Überlappung ist **1, 6 und 11**. Benachbarte Access Points sollten verschiedene davon nehmen.\n\n**Verschlüsselung:** **WPA3**, wenn alle Geräte es können, sonst **WPA2** (AES). WEP und das alte WPA sind geknackt.\n\n**In Firmen** meldet sich jeder mit eigenem Konto an (**WPA2/WPA3-Enterprise**) statt mit einem gemeinsamen Kennwort. Gäste bekommen ein eigenes Netz."
+                },
+                "en": {
+                  "normal": "| | 2.4 GHz | 5 GHz |\n|---|---|---|\n| Range | longer, gets through walls better | shorter |\n| Speed | slower | faster |\n| Interference | a lot (neighbours, Bluetooth, microwaves) | little |\n\nNewer devices can also use **6 GHz** (Wi-Fi 6E and Wi-Fi 7).\n\n**Channels at 2.4 GHz:** channels next to each other overlap. The usual choice without overlap is **1, 6 and 11**. Neighbouring access points should use different ones of these.\n\n**Encryption:** **WPA3** if all devices can do it, otherwise **WPA2** (AES). WEP and the old WPA have been broken.\n\n**In companies** everyone signs in with their own account (**WPA2/WPA3 Enterprise**) instead of one shared password. Guests get a network of their own."
+                }
+              }
+            },
+            {
+              "id": "m4-l2-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Drei Access Points stehen nah beieinander (2,4 GHz). Welche Kanäle nimmst du?",
+                  "explanation": "Diese drei überlappen sich nicht, die anderen Vorschläge schon.",
+                  "options": [
+                    "1, 6, 11",
+                    "1, 2, 3",
+                    "6, 6, 6",
+                    "1, 4, 7"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Drei Access Points stehen nah beieinander (2,4 GHz). Welche Kanäle nimmst du?",
+                      "explanation": "Diese drei überlappen sich nicht, die anderen Vorschläge schon.",
+                      "options": [
+                        "1, 6, 11",
+                        "1, 2, 3",
+                        "6, 6, 6",
+                        "1, 4, 7"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Three access points are close together (2.4 GHz). Which channels do you take?",
+                      "explanation": "These three do not overlap; the other suggestions do.",
+                      "options": [
+                        "1, 6, 11",
+                        "1, 2, 3",
+                        "6, 6, 6",
+                        "1, 4, 7"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Im Nebenraum hinter zwei dicken Wänden ist das 5-GHz-Netz zu schwach. Was hilft am ehesten?",
+                  "explanation": "Niedrigere Frequenzen kommen besser durch Wände.",
+                  "options": [
+                    "2,4 GHz nutzen oder einen weiteren Access Point setzen",
+                    "Den Kanal auf 14 stellen",
+                    "WPA3 ausschalten",
+                    "Den Netznamen verstecken"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Im Nebenraum hinter zwei dicken Wänden ist das 5-GHz-Netz zu schwach. Was hilft am ehesten?",
+                      "explanation": "Niedrigere Frequenzen kommen besser durch Wände.",
+                      "options": [
+                        "2,4 GHz nutzen oder einen weiteren Access Point setzen",
+                        "Den Kanal auf 14 stellen",
+                        "WPA3 ausschalten",
+                        "Den Netznamen verstecken"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In the next room behind two thick walls the 5 GHz network is too weak. What is most likely to help?",
+                      "explanation": "Lower frequencies get through walls better.",
+                      "options": [
+                        "Use 2.4 GHz or add another access point",
+                        "Set the channel to 14",
+                        "Turn off WPA3",
+                        "Hide the network name"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Verschlüsselung solltest du **nicht** mehr verwenden?",
+                  "explanation": "WEP lässt sich in Minuten knacken.",
+                  "options": [
+                    "WEP",
+                    "WPA2 mit AES",
+                    "WPA3",
+                    "WPA3-Enterprise"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche Verschlüsselung solltest du **nicht** mehr verwenden?",
+                      "explanation": "WEP lässt sich in Minuten knacken.",
+                      "options": [
+                        "WEP",
+                        "WPA2 mit AES",
+                        "WPA3",
+                        "WPA3-Enterprise"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which encryption should you **not** use any more?",
+                      "explanation": "WEP can be broken in minutes.",
+                      "options": [
+                        "WEP",
+                        "WPA2 with AES",
+                        "WPA3",
+                        "WPA3 Enterprise"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m4-l2-q4",
+                  "kind": "true-false",
+                  "prompt": "Ein Vorteil von Enterprise: Geht jemand, sperrt man nur dieses eine Konto.",
+                  "answer": true,
+                  "explanation": "Bei einem gemeinsamen Kennwort müsste man es an allen Geräten ändern.",
+                  "i18n": {
+                    "de": {
+                      "prompt": "Ein Vorteil von Enterprise: Geht jemand, sperrt man nur dieses eine Konto.",
+                      "explanation": "Bei einem gemeinsamen Kennwort müsste man es an allen Geräten ändern."
+                    },
+                    "en": {
+                      "prompt": "One advantage of Enterprise: when someone leaves, you only block that one account.",
+                      "explanation": "With a shared password you would have to change it on every device."
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "WLAN einrichten",
+              "goal": "Du wählst Frequenz, Kanal und Verschlüsselung passend aus."
+            },
+            "en": {
+              "title": "Setting up Wi-Fi",
+              "goal": "You can choose frequency, channel and encryption that fit."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "IPv6 und WLAN",
+          "summary": "Lange Adressen kurz schreiben und ein Funknetz sinnvoll einrichten."
+        },
+        "en": {
+          "title": "IPv6 and Wi-Fi",
+          "summary": "Writing long addresses short, and setting up a wireless network well."
+        }
+      },
+      "test": {
+        "id": "m4-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m4-t1",
+            "skillId": "m4-l1",
+            "kind": "short-answer",
+            "prompt": "Kürze: fe80:0000:0000:0000:0a00:27ff:fe4e:66a1",
+            "explanation": "fe80::a00:27ff:fe4e:66a1, die führende Null von 0a00 fällt weg.",
+            "answer": [
+              "fe80::a00:27ff:fe4e:66a1"
+            ],
+            "i18n": {
+              "de": {
+                "prompt": "Kürze: fe80:0000:0000:0000:0a00:27ff:fe4e:66a1",
+                "explanation": "fe80::a00:27ff:fe4e:66a1, die führende Null von 0a00 fällt weg.",
+                "answer": [
+                  "fe80::a00:27ff:fe4e:66a1"
+                ]
+              },
+              "en": {
+                "prompt": "Shorten: fe80:0000:0000:0000:0a00:27ff:fe4e:66a1",
+                "explanation": "fe80::a00:27ff:fe4e:66a1; the leading zero of 0a00 goes.",
+                "answer": [
+                  "fe80::a00:27ff:fe4e:66a1"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m4-t2",
+            "skillId": "m4-l1",
+            "kind": "multiple-choice",
+            "prompt": "Welche Adresse ist im Internet gültig?",
+            "explanation": "Globale Adressen beginnen mit 2 oder 3.",
+            "options": [
+              "2a02:8070::5",
+              "fe80::5",
+              "fd12::5",
+              "::1"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Welche Adresse ist im Internet gültig?",
+                "explanation": "Globale Adressen beginnen mit 2 oder 3.",
+                "options": [
+                  "2a02:8070::5",
+                  "fe80::5",
+                  "fd12::5",
+                  "::1"
+                ]
+              },
+              "en": {
+                "prompt": "Which address is valid on the internet?",
+                "explanation": "Global addresses start with 2 or 3.",
+                "options": [
+                  "2a02:8070::5",
+                  "fe80::5",
+                  "fd12::5",
+                  "::1"
+                ]
+              }
+            }
+          },
+          {
+            "id": "m4-t3",
+            "skillId": "m4-l2",
+            "kind": "multiple-choice",
+            "prompt": "Was spricht für 5 GHz?",
+            "explanation": "Dafür ist die Reichweite kleiner.",
+            "options": [
+              "Mehr Tempo und weniger Störungen",
+              "Mehr Reichweite",
+              "Es braucht kein Kennwort",
+              "Es geht durch dicke Wände"
+            ],
+            "answer": 0,
+            "i18n": {
+              "de": {
+                "prompt": "Was spricht für 5 GHz?",
+                "explanation": "Dafür ist die Reichweite kleiner.",
+                "options": [
+                  "Mehr Tempo und weniger Störungen",
+                  "Mehr Reichweite",
+                  "Es braucht kein Kennwort",
+                  "Es geht durch dicke Wände"
+                ]
+              },
+              "en": {
+                "prompt": "What speaks for 5 GHz?",
+                "explanation": "The price is a shorter range.",
+                "options": [
+                  "More speed and less interference",
+                  "More range",
+                  "It needs no password",
+                  "It gets through thick walls"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5",
+      "title": "Fehler finden und planen",
+      "summary": "Mit wenigen Befehlen zum Fehler, und ein Firmennetz von Anfang an.",
+      "lessons": [
+        {
+          "id": "m5-l1",
+          "title": "Fehlersuche mit System",
+          "goal": "Du grenzt einen Netzwerkfehler mit ipconfig, ping und nslookup ein.",
+          "blocks": [
+            {
+              "id": "m5-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Geh von unten nach oben vor, von Schicht 1 nach Schicht 7:\n\n1. **Kabel und Lampe:** Leuchtet der Anschluss?\n2. **`ipconfig`** (Linux: `ip a`): Habe ich eine sinnvolle Adresse? `169.254…` heißt: kein DHCP.\n3. **`ping 127.0.0.1`**: Arbeitet meine Netzwerksoftware?\n4. **`ping` Gateway**: Komme ich bis zum Router?\n5. **`ping 8.8.8.8`**: Komme ich ins Internet?\n6. **`nslookup example.com`**: Klappt DNS?\n\nDer **erste** Schritt, der fehlschlägt, zeigt die Stelle.\n\n`tracert` (Linux: `traceroute`) zeigt jeden Router auf dem Weg. So sieht man, **wo** es hängt."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "Geh von unten nach oben vor, von Schicht 1 nach Schicht 7:\n\n1. **Kabel und Lampe:** Leuchtet der Anschluss?\n2. **`ipconfig`** (Linux: `ip a`): Habe ich eine sinnvolle Adresse? `169.254…` heißt: kein DHCP.\n3. **`ping 127.0.0.1`**: Arbeitet meine Netzwerksoftware?\n4. **`ping` Gateway**: Komme ich bis zum Router?\n5. **`ping 8.8.8.8`**: Komme ich ins Internet?\n6. **`nslookup example.com`**: Klappt DNS?\n\nDer **erste** Schritt, der fehlschlägt, zeigt die Stelle.\n\n`tracert` (Linux: `traceroute`) zeigt jeden Router auf dem Weg. So sieht man, **wo** es hängt."
+                },
+                "en": {
+                  "normal": "Work from the bottom up, from layer 1 to layer 7:\n\n1. **Cable and light:** does the port light up?\n2. **`ipconfig`** (Linux: `ip a`): do I have a sensible address? `169.254…` means no DHCP.\n3. **`ping 127.0.0.1`**: does my network software work?\n4. **`ping` the gateway**: do I get as far as the router?\n5. **`ping 8.8.8.8`**: do I reach the internet?\n6. **`nslookup example.com`**: does DNS work?\n\nThe **first** step that fails shows the spot.\n\n`tracert` (Linux: `traceroute`) shows every router on the way. That tells you **where** it gets stuck."
+                }
+              }
+            },
+            {
+              "id": "m5-l1-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "Manche Geräte beantworten kein ping, obwohl sie laufen. Eine Firewall kann es sperren. Kein ping allein beweist noch keinen Ausfall.",
+              "i18n": {
+                "de": {
+                  "markdown": "Manche Geräte beantworten kein ping, obwohl sie laufen. Eine Firewall kann es sperren. Kein ping allein beweist noch keinen Ausfall."
+                },
+                "en": {
+                  "markdown": "Some devices do not answer ping although they are running. A firewall may block it. A missing ping alone is no proof of a failure."
+                }
+              }
+            },
+            {
+              "id": "m5-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "ping 8.8.8.8 klappt, ping www.example.com nicht („Host nicht gefunden“). Wo liegt der Fehler?",
+                  "explanation": "Die Verbindung steht, nur der Name wird nicht übersetzt.",
+                  "options": [
+                    "DNS",
+                    "DHCP",
+                    "Kabel",
+                    "Gateway"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "ping 8.8.8.8 klappt, ping www.example.com nicht („Host nicht gefunden“). Wo liegt der Fehler?",
+                      "explanation": "Die Verbindung steht, nur der Name wird nicht übersetzt.",
+                      "options": [
+                        "DNS",
+                        "DHCP",
+                        "Kabel",
+                        "Gateway"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "ping 8.8.8.8 works, ping www.example.com does not (\"host not found\"). Where is the fault?",
+                      "explanation": "The connection works, only the name is not translated.",
+                      "options": [
+                        "DNS",
+                        "DHCP",
+                        "Cable",
+                        "Gateway"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "ping zum Gateway klappt, ping 8.8.8.8 nicht. Wo suchst du weiter?",
+                  "explanation": "Bis zum Router ist alles in Ordnung, dahinter nicht.",
+                  "options": [
+                    "Beim Router oder beim Anbieter",
+                    "Beim eigenen Kabel",
+                    "Bei der Netzwerkkarte",
+                    "Beim DNS-Server"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "ping zum Gateway klappt, ping 8.8.8.8 nicht. Wo suchst du weiter?",
+                      "explanation": "Bis zum Router ist alles in Ordnung, dahinter nicht.",
+                      "options": [
+                        "Beim Router oder beim Anbieter",
+                        "Beim eigenen Kabel",
+                        "Bei der Netzwerkkarte",
+                        "Beim DNS-Server"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "ping to the gateway works, ping 8.8.8.8 does not. Where do you go on looking?",
+                      "explanation": "Everything is fine up to the router, but not behind it.",
+                      "options": [
+                        "At the router or the provider",
+                        "At my own cable",
+                        "At the network card",
+                        "At the DNS server"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-q3",
+                  "kind": "matching",
+                  "prompt": "Welcher Befehl beantwortet die Frage?",
+                  "explanation": "Vier Befehle, vier Fragen.",
+                  "pairs": [
+                    {
+                      "left": "Welche Adresse habe ich?",
+                      "right": "ipconfig"
+                    },
+                    {
+                      "left": "Antwortet das Gerät?",
+                      "right": "ping"
+                    },
+                    {
+                      "left": "Welche IP hat dieser Name?",
+                      "right": "nslookup"
+                    },
+                    {
+                      "left": "Über welche Router geht es?",
+                      "right": "tracert"
+                    }
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welcher Befehl beantwortet die Frage?",
+                      "explanation": "Vier Befehle, vier Fragen.",
+                      "pairs": [
+                        {
+                          "left": "Welche Adresse habe ich?",
+                          "right": "ipconfig"
+                        },
+                        {
+                          "left": "Antwortet das Gerät?",
+                          "right": "ping"
+                        },
+                        {
+                          "left": "Welche IP hat dieser Name?",
+                          "right": "nslookup"
+                        },
+                        {
+                          "left": "Über welche Router geht es?",
+                          "right": "tracert"
+                        }
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which command answers the question?",
+                      "explanation": "Four commands, four questions.",
+                      "pairs": [
+                        {
+                          "left": "Which address do I have?",
+                          "right": "ipconfig"
+                        },
+                        {
+                          "left": "Does the device answer?",
+                          "right": "ping"
+                        },
+                        {
+                          "left": "Which IP does this name have?",
+                          "right": "nslookup"
+                        },
+                        {
+                          "left": "Which routers does it pass?",
+                          "right": "tracert"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l1-q4",
+                  "kind": "ordering",
+                  "prompt": "In welcher Reihenfolge prüfst du?",
+                  "explanation": "Von unten nach oben durch die Schichten.",
+                  "items": [
+                    "Kabel und Lampe",
+                    "Eigene IP-Adresse",
+                    "Gateway erreichbar",
+                    "Internet erreichbar",
+                    "DNS"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "In welcher Reihenfolge prüfst du?",
+                      "explanation": "Von unten nach oben durch die Schichten.",
+                      "items": [
+                        "Kabel und Lampe",
+                        "Eigene IP-Adresse",
+                        "Gateway erreichbar",
+                        "Internet erreichbar",
+                        "DNS"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "In which order do you check?",
+                      "explanation": "From the bottom up through the layers.",
+                      "items": [
+                        "Cable and light",
+                        "My own IP address",
+                        "Gateway reachable",
+                        "Internet reachable",
+                        "DNS"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Fehlersuche mit System",
+              "goal": "Du grenzt einen Netzwerkfehler mit ipconfig, ping und nslookup ein."
+            },
+            "en": {
+              "title": "Finding a fault step by step",
+              "goal": "You can narrow down a network fault with ipconfig, ping and nslookup."
+            }
+          }
+        },
+        {
+          "id": "m5-l2",
+          "title": "Ein Firmennetz planen",
+          "goal": "Du teilst ein Netz passend für Abteilungen verschiedener Größe auf.",
+          "blocks": [
+            {
+              "id": "m5-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Aufgabe:** Eine Firma hat `192.168.50.0/24`. Gebraucht werden:\n\n- Verkauf: 100 Geräte\n- Technik: 50 Geräte\n- Büro: 20 Geräte\n- Verbindung zum zweiten Router: 2 Adressen\n\nGleich große Netze passen hier nicht: Für 100 Geräte braucht man /25, davon gibt es nur zwei. Darum bekommt **jede Abteilung ihre eigene Größe** (**VLSM**).\n\n**So geht es: mit dem größten Netz anfangen.**\n\n| Netz | Bedarf | Präfix | Bereich |\n|---|---|---|---|\n| Verkauf | 100 | /25 (126) | `.0` bis `.127` |\n| Technik | 50 | /26 (62) | `.128` bis `.191` |\n| Büro | 20 | /27 (30) | `.192` bis `.223` |\n| Router | 2 | /30 (2) | `.224` bis `.227` |\n\nJedes Netz beginnt da, wo das vorige aufhört. Der Rest ab `.228` bleibt frei."
+              },
+              "i18n": {
+                "de": {
+                  "normal": "**Aufgabe:** Eine Firma hat `192.168.50.0/24`. Gebraucht werden:\n\n- Verkauf: 100 Geräte\n- Technik: 50 Geräte\n- Büro: 20 Geräte\n- Verbindung zum zweiten Router: 2 Adressen\n\nGleich große Netze passen hier nicht: Für 100 Geräte braucht man /25, davon gibt es nur zwei. Darum bekommt **jede Abteilung ihre eigene Größe** (**VLSM**).\n\n**So geht es: mit dem größten Netz anfangen.**\n\n| Netz | Bedarf | Präfix | Bereich |\n|---|---|---|---|\n| Verkauf | 100 | /25 (126) | `.0` bis `.127` |\n| Technik | 50 | /26 (62) | `.128` bis `.191` |\n| Büro | 20 | /27 (30) | `.192` bis `.223` |\n| Router | 2 | /30 (2) | `.224` bis `.227` |\n\nJedes Netz beginnt da, wo das vorige aufhört. Der Rest ab `.228` bleibt frei."
+                },
+                "en": {
+                  "normal": "**Task:** a company has `192.168.50.0/24`. It needs:\n\n- Sales: 100 devices\n- Engineering: 50 devices\n- Office: 20 devices\n- Link to the second router: 2 addresses\n\nNetworks of equal size do not work here: 100 devices need a /25, and there are only two of those. So **each department gets its own size** (**VLSM**).\n\n**This is how: start with the largest network.**\n\n| Network | Needs | Prefix | Range |\n|---|---|---|---|\n| Sales | 100 | /25 (126) | `.0` to `.127` |\n| Engineering | 50 | /26 (62) | `.128` to `.191` |\n| Office | 20 | /27 (30) | `.192` to `.223` |\n| Router | 2 | /30 (2) | `.224` to `.227` |\n\nEach network starts where the one before ends. The rest from `.228` on stays free."
+                }
+              }
+            },
+            {
+              "id": "m5-l2-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l2-q1",
+                  "kind": "short-answer",
+                  "prompt": "Wie lautet die Broadcastadresse der Technik (192.168.50.128/26)?",
+                  "explanation": "Das Netz geht bis zum nächsten Anfang bei 192, also 192.168.50.191.",
+                  "answer": [
+                    "192.168.50.191"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Wie lautet die Broadcastadresse der Technik (192.168.50.128/26)?",
+                      "explanation": "Das Netz geht bis zum nächsten Anfang bei 192, also 192.168.50.191.",
+                      "answer": [
+                        "192.168.50.191"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "What is the broadcast address of Engineering (192.168.50.128/26)?",
+                      "explanation": "The network goes up to the next start at 192, so 192.168.50.191.",
+                      "answer": [
+                        "192.168.50.191"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-q2",
+                  "kind": "short-answer",
+                  "prompt": "Welche ist die **erste nutzbare** Adresse im Büro (192.168.50.192/27)?",
+                  "explanation": "Die Netzadresse ist .192, danach kommt 192.168.50.193.",
+                  "answer": [
+                    "192.168.50.193"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Welche ist die **erste nutzbare** Adresse im Büro (192.168.50.192/27)?",
+                      "explanation": "Die Netzadresse ist .192, danach kommt 192.168.50.193.",
+                      "answer": [
+                        "192.168.50.193"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Which is the **first usable** address in the office (192.168.50.192/27)?",
+                      "explanation": "The network address is .192, then comes 192.168.50.193.",
+                      "answer": [
+                        "192.168.50.193"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Warum fängt man mit dem größten Netz an?",
+                  "explanation": "Ein /25 kann nur bei .0 oder .128 beginnen. Liegen dort schon kleine Netze, passt es nicht mehr.",
+                  "options": [
+                    "Große Netze können nur an wenigen Stellen beginnen",
+                    "Weil es am wichtigsten ist",
+                    "Damit der Broadcast kleiner wird",
+                    "Das ist egal"
+                  ],
+                  "answer": 0,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Warum fängt man mit dem größten Netz an?",
+                      "explanation": "Ein /25 kann nur bei .0 oder .128 beginnen. Liegen dort schon kleine Netze, passt es nicht mehr.",
+                      "options": [
+                        "Große Netze können nur an wenigen Stellen beginnen",
+                        "Weil es am wichtigsten ist",
+                        "Damit der Broadcast kleiner wird",
+                        "Das ist egal"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Why do you start with the largest network?",
+                      "explanation": "A /25 can only start at .0 or .128. If small networks are there already, it no longer fits.",
+                      "options": [
+                        "Large networks can only start in a few places",
+                        "Because it is the most important",
+                        "To make the broadcast smaller",
+                        "It does not matter"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-q4",
+                  "kind": "numeric",
+                  "prompt": "Die Firma bekommt eine Abteilung mit 25 Geräten dazu. Welches Präfix braucht sie?",
+                  "explanation": "$2^5 - 2 = 30$ reicht, also $32 - 5 = 27$.",
+                  "answer": 27,
+                  "i18n": {
+                    "de": {
+                      "prompt": "Die Firma bekommt eine Abteilung mit 25 Geräten dazu. Welches Präfix braucht sie?",
+                      "explanation": "$2^5 - 2 = 30$ reicht, also $32 - 5 = 27$."
+                    },
+                    "en": {
+                      "prompt": "The company adds a department with 25 devices. Which prefix does it need?",
+                      "explanation": "$2^5 - 2 = 30$ is enough, so $32 - 5 = 27$."
+                    }
+                  }
+                },
+                {
+                  "id": "m5-l2-q5",
+                  "kind": "written",
+                  "prompt": "Passt diese neue Abteilung noch in 192.168.50.0/24? Begründe.",
+                  "answer": "Frei ist noch der Bereich ab .228 bis .255. Ein /27 ist 32 Adressen groß und kann nur bei Vielfachen von 32 beginnen, also bei .224. Dort liegt aber schon das Router-Netz. Es passt nur, wenn man das Router-Netz verschiebt oder ein weiteres Netz nimmt, zum Beispiel aus 192.168.51.0/24.",
+                  "points": [
+                    "Freien Bereich genannt",
+                    "Ein /27 beginnt nur bei Vielfachen von 32",
+                    "Schluss gezogen oder Lösung vorgeschlagen"
+                  ],
+                  "i18n": {
+                    "de": {
+                      "prompt": "Passt diese neue Abteilung noch in 192.168.50.0/24? Begründe.",
+                      "answer": "Frei ist noch der Bereich ab .228 bis .255. Ein /27 ist 32 Adressen groß und kann nur bei Vielfachen von 32 beginnen, also bei .224. Dort liegt aber schon das Router-Netz. Es passt nur, wenn man das Router-Netz verschiebt oder ein weiteres Netz nimmt, zum Beispiel aus 192.168.51.0/24.",
+                      "points": [
+                        "Freien Bereich genannt",
+                        "Ein /27 beginnt nur bei Vielfachen von 32",
+                        "Schluss gezogen oder Lösung vorgeschlagen"
+                      ]
+                    },
+                    "en": {
+                      "prompt": "Does this new department still fit into 192.168.50.0/24? Give reasons.",
+                      "answer": "The range from .228 to .255 is still free. A /27 has 32 addresses and can only start at multiples of 32, so at .224. The router network is already there. It only fits if you move the router network or take another one, for example from 192.168.51.0/24.",
+                      "points": [
+                        "Free range named",
+                        "A /27 only starts at multiples of 32",
+                        "Conclusion drawn or solution suggested"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "i18n": {
+            "de": {
+              "title": "Ein Firmennetz planen",
+              "goal": "Du teilst ein Netz passend für Abteilungen verschiedener Größe auf."
+            },
+            "en": {
+              "title": "Planning a company network",
+              "goal": "You can split a network to fit departments of different sizes."
+            }
+          }
+        }
+      ],
+      "i18n": {
+        "de": {
+          "title": "Fehler finden und planen",
+          "summary": "Mit wenigen Befehlen zum Fehler, und ein Firmennetz von Anfang an."
+        },
+        "en": {
+          "title": "Finding faults and planning",
+          "summary": "Finding a fault with a few commands, and planning a company network."
+        }
+      }
+    }
+  ],
+  "finalExam": {
+    "id": "final-exam",
+    "type": "final-exam",
+    "questions": [
+      {
+        "id": "fex-q1",
+        "skillId": "m1-l1",
+        "kind": "multiple-choice",
+        "prompt": "Welches Gerät trennt zwei Netze voneinander und verbindet sie zugleich?",
+        "explanation": "Der Router leitet nur weiter, was ins andere Netz gehört.",
+        "options": [
+          "Router",
+          "Switch",
+          "Access Point",
+          "Repeater"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "Welches Gerät trennt zwei Netze voneinander und verbindet sie zugleich?",
+            "explanation": "Der Router leitet nur weiter, was ins andere Netz gehört.",
+            "options": [
+              "Router",
+              "Switch",
+              "Access Point",
+              "Repeater"
+            ]
+          },
+          "en": {
+            "prompt": "Which device keeps two networks apart and connects them at the same time?",
+            "explanation": "The router only passes on what belongs in the other network.",
+            "options": [
+              "Router",
+              "Switch",
+              "Access Point",
+              "Repeater"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q2",
+        "skillId": "m1-l2",
+        "kind": "numeric",
+        "prompt": "Auf welcher Schicht arbeitet Ethernet mit MAC-Adressen?",
+        "explanation": "Sicherungsschicht, Nummer 2.",
+        "answer": 2,
+        "i18n": {
+          "de": {
+            "prompt": "Auf welcher Schicht arbeitet Ethernet mit MAC-Adressen?",
+            "explanation": "Sicherungsschicht, Nummer 2."
+          },
+          "en": {
+            "prompt": "On which layer does Ethernet work with MAC addresses?",
+            "explanation": "The data link layer, number 2."
+          }
+        }
+      },
+      {
+        "id": "fex-q3",
+        "skillId": "m1-l3",
+        "kind": "ordering",
+        "prompt": "Vom größten Umschlag zum Inhalt: Was steckt worin?",
+        "explanation": "Der Rahmen enthält das Paket, das Paket das Segment, das Segment die Daten.",
+        "items": [
+          "Rahmen",
+          "Paket",
+          "Segment",
+          "Daten"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Vom größten Umschlag zum Inhalt: Was steckt worin?",
+            "explanation": "Der Rahmen enthält das Paket, das Paket das Segment, das Segment die Daten.",
+            "items": [
+              "Rahmen",
+              "Paket",
+              "Segment",
+              "Daten"
+            ]
+          },
+          "en": {
+            "prompt": "From the outer envelope to the content: what is inside what?",
+            "explanation": "The frame holds the packet, the packet the segment, the segment the data.",
+            "items": [
+              "Frame",
+              "Packet",
+              "Segment",
+              "Data"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q4",
+        "skillId": "m2-l1",
+        "kind": "short-answer",
+        "prompt": "Welche Maske gehört zu /22?",
+        "explanation": "6 Einsen im dritten Oktett: 252, also 255.255.252.0.",
+        "answer": [
+          "255.255.252.0"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Welche Maske gehört zu /22?",
+            "explanation": "6 Einsen im dritten Oktett: 252, also 255.255.252.0.",
+            "answer": [
+              "255.255.252.0"
+            ]
+          },
+          "en": {
+            "prompt": "Which mask is /22?",
+            "explanation": "6 ones in the third octet: 252, so 255.255.252.0.",
+            "answer": [
+              "255.255.252.0"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q5",
+        "skillId": "m2-l2",
+        "kind": "short-answer",
+        "prompt": "Netzadresse von 10.20.30.200/29?",
+        "explanation": "Sprungweite 8, 200 ist selbst ein Vielfaches von 8: 10.20.30.200.",
+        "answer": [
+          "10.20.30.200"
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Netzadresse von 10.20.30.200/29?",
+            "explanation": "Sprungweite 8, 200 ist selbst ein Vielfaches von 8: 10.20.30.200.",
+            "answer": [
+              "10.20.30.200"
+            ]
+          },
+          "en": {
+            "prompt": "Network address of 10.20.30.200/29?",
+            "explanation": "Block size 8, and 200 is a multiple of 8 itself: 10.20.30.200.",
+            "answer": [
+              "10.20.30.200"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q6",
+        "skillId": "m2-l2",
+        "kind": "numeric",
+        "prompt": "Wie viele nutzbare Adressen hat 10.20.30.200/29?",
+        "explanation": "$2^3 - 2 = 6$",
+        "answer": 6,
+        "i18n": {
+          "de": {
+            "prompt": "Wie viele nutzbare Adressen hat 10.20.30.200/29?",
+            "explanation": "$2^3 - 2 = 6$"
+          },
+          "en": {
+            "prompt": "How many usable addresses does 10.20.30.200/29 have?",
+            "explanation": "$2^3 - 2 = 6$"
+          }
+        }
+      },
+      {
+        "id": "fex-q7",
+        "skillId": "m2-l3",
+        "kind": "numeric",
+        "prompt": "172.16.0.0/16 soll in mindestens 100 Netze geteilt werden. Welches Präfix?",
+        "explanation": "$2^7 = 128 \\ge 100$, also $16 + 7 = 23$.",
+        "answer": 23,
+        "i18n": {
+          "de": {
+            "prompt": "172.16.0.0/16 soll in mindestens 100 Netze geteilt werden. Welches Präfix?",
+            "explanation": "$2^7 = 128 \\ge 100$, also $16 + 7 = 23$."
+          },
+          "en": {
+            "prompt": "172.16.0.0/16 is to be split into at least 100 networks. Which prefix?",
+            "explanation": "$2^7 = 128 \\ge 100$, so $16 + 7 = 23$."
+          }
+        }
+      },
+      {
+        "id": "fex-q8",
+        "skillId": "m2-l4",
+        "kind": "multiple-choice",
+        "prompt": "Wozu dient NAT?",
+        "explanation": "Der Router tauscht die Adressen aus.",
+        "options": [
+          "Viele private Adressen teilen sich eine öffentliche",
+          "Namen in Adressen übersetzen",
+          "Adressen automatisch verteilen",
+          "Daten verschlüsseln"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "Wozu dient NAT?",
+            "explanation": "Der Router tauscht die Adressen aus.",
+            "options": [
+              "Viele private Adressen teilen sich eine öffentliche",
+              "Namen in Adressen übersetzen",
+              "Adressen automatisch verteilen",
+              "Daten verschlüsseln"
+            ]
+          },
+          "en": {
+            "prompt": "What is NAT for?",
+            "explanation": "The router swaps the addresses.",
+            "options": [
+              "Many private addresses share one public one",
+              "Turning names into addresses",
+              "Handing out addresses",
+              "Encrypting data"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q9",
+        "skillId": "m3-l1",
+        "kind": "multiple-choice",
+        "prompt": "Welche Nachricht schickt der DHCP-**Server** zuerst?",
+        "explanation": "Discover kommt vom Client, dann antwortet der Server mit Offer.",
+        "options": [
+          "Offer",
+          "Discover",
+          "Request",
+          "Acknowledge"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "Welche Nachricht schickt der DHCP-**Server** zuerst?",
+            "explanation": "Discover kommt vom Client, dann antwortet der Server mit Offer.",
+            "options": [
+              "Offer",
+              "Discover",
+              "Request",
+              "Acknowledge"
+            ]
+          },
+          "en": {
+            "prompt": "Which message does the DHCP **server** send first?",
+            "explanation": "Discover comes from the client, then the server answers with Offer.",
+            "options": [
+              "Offer",
+              "Discover",
+              "Request",
+              "Acknowledge"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q10",
+        "skillId": "m3-l3",
+        "kind": "multiple-choice",
+        "prompt": "PC 192.168.3.70/26, Ziel 192.168.3.130. Geht das Paket über das Gateway?",
+        "explanation": "Der PC ist im Netz .64 bis .127, das Ziel im Netz .128 bis .191.",
+        "options": [
+          "Ja, das Ziel liegt in einem anderen Netz",
+          "Nein, beide sind im selben Netz"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "PC 192.168.3.70/26, Ziel 192.168.3.130. Geht das Paket über das Gateway?",
+            "explanation": "Der PC ist im Netz .64 bis .127, das Ziel im Netz .128 bis .191.",
+            "options": [
+              "Ja, das Ziel liegt in einem anderen Netz",
+              "Nein, beide sind im selben Netz"
+            ]
+          },
+          "en": {
+            "prompt": "PC 192.168.3.70/26, destination 192.168.3.130. Does the packet go through the gateway?",
+            "explanation": "The PC is in .64 to .127, the destination in .128 to .191.",
+            "options": [
+              "Yes, the destination is in another network",
+              "No, both are in the same network"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q11",
+        "skillId": "m3-l4",
+        "kind": "multi-select",
+        "prompt": "Welche Dienste laufen normalerweise verschlüsselt?",
+        "explanation": "HTTP und Telnet schicken alles offen.",
+        "options": [
+          "HTTPS (443)",
+          "SSH (22)",
+          "HTTP (80)",
+          "Telnet (23)"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "i18n": {
+          "de": {
+            "prompt": "Welche Dienste laufen normalerweise verschlüsselt?",
+            "explanation": "HTTP und Telnet schicken alles offen.",
+            "options": [
+              "HTTPS (443)",
+              "SSH (22)",
+              "HTTP (80)",
+              "Telnet (23)"
+            ]
+          },
+          "en": {
+            "prompt": "Which services normally run encrypted?",
+            "explanation": "HTTP and Telnet send everything in the open.",
+            "options": [
+              "HTTPS (443)",
+              "SSH (22)",
+              "HTTP (80)",
+              "Telnet (23)"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q12",
+        "skillId": "m4-l1",
+        "kind": "multiple-choice",
+        "prompt": "Welche Adresse ist dasselbe wie 2001:db8:0:0:5:0:0:1?",
+        "explanation": "`::` nur einmal, die übrigen Nullgruppen bleiben stehen.",
+        "options": [
+          "2001:db8::5:0:0:1",
+          "2001:db8::5::1",
+          "2001:db8:5::1",
+          "2001:db8::5:1"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "Welche Adresse ist dasselbe wie 2001:db8:0:0:5:0:0:1?",
+            "explanation": "`::` nur einmal, die übrigen Nullgruppen bleiben stehen.",
+            "options": [
+              "2001:db8::5:0:0:1",
+              "2001:db8::5::1",
+              "2001:db8:5::1",
+              "2001:db8::5:1"
+            ]
+          },
+          "en": {
+            "prompt": "Which address is the same as 2001:db8:0:0:5:0:0:1?",
+            "explanation": "`::` only once; the other zero groups stay.",
+            "options": [
+              "2001:db8::5:0:0:1",
+              "2001:db8::5::1",
+              "2001:db8:5::1",
+              "2001:db8::5:1"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fex-q13",
+        "skillId": "m5-l1",
+        "kind": "multiple-choice",
+        "prompt": "Der PC hat 169.254.3.9. Welchen Dienst prüfst du?",
+        "explanation": "Diese Adresse gibt sich ein PC, wenn kein DHCP-Server antwortet.",
+        "options": [
+          "DHCP",
+          "DNS",
+          "NAT",
+          "HTTP"
+        ],
+        "answer": 0,
+        "i18n": {
+          "de": {
+            "prompt": "Der PC hat 169.254.3.9. Welchen Dienst prüfst du?",
+            "explanation": "Diese Adresse gibt sich ein PC, wenn kein DHCP-Server antwortet.",
+            "options": [
+              "DHCP",
+              "DNS",
+              "NAT",
+              "HTTP"
+            ]
+          },
+          "en": {
+            "prompt": "The PC has 169.254.3.9. Which service do you check?",
+            "explanation": "A PC gives itself this address when no DHCP server answers.",
+            "options": [
+              "DHCP",
+              "DNS",
+              "NAT",
+              "HTTP"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Subnetzmaske",
+      "definition": "Sagt, welche Bits einer IP-Adresse das Netz nennen und welche das Gerät.",
+      "i18n": {
+        "de": {
+          "term": "Subnetzmaske",
+          "definition": "Sagt, welche Bits einer IP-Adresse das Netz nennen und welche das Gerät."
+        },
+        "en": {
+          "term": "subnet mask",
+          "definition": "Says which bits of an IP address name the network and which the device."
+        }
+      }
+    },
+    {
+      "term": "Präfix",
+      "definition": "Die Zahl der Netzbits, geschrieben als /24.",
+      "i18n": {
+        "de": {
+          "term": "Präfix",
+          "definition": "Die Zahl der Netzbits, geschrieben als /24."
+        },
+        "en": {
+          "term": "prefix",
+          "definition": "The number of network bits, written as /24."
+        }
+      }
+    },
+    {
+      "term": "Broadcast",
+      "definition": "Eine Nachricht an alle Geräte im Netz.",
+      "i18n": {
+        "de": {
+          "term": "Broadcast",
+          "definition": "Eine Nachricht an alle Geräte im Netz."
+        },
+        "en": {
+          "term": "broadcast",
+          "definition": "A message to every device in the network."
+        }
+      }
+    },
+    {
+      "term": "Standardgateway",
+      "definition": "Der Router, an den ein PC alles schickt, was nicht in seinem eigenen Netz liegt.",
+      "i18n": {
+        "de": {
+          "term": "Standardgateway",
+          "definition": "Der Router, an den ein PC alles schickt, was nicht in seinem eigenen Netz liegt."
+        },
+        "en": {
+          "term": "default gateway",
+          "definition": "The router a PC sends everything to that is not in its own network."
+        }
+      }
+    },
+    {
+      "term": "MAC-Adresse",
+      "definition": "Die 48 Bit lange Adresse einer Netzwerkkarte.",
+      "i18n": {
+        "de": {
+          "term": "MAC-Adresse",
+          "definition": "Die 48 Bit lange Adresse einer Netzwerkkarte."
+        },
+        "en": {
+          "term": "MAC address",
+          "definition": "The 48-bit address of a network card."
+        }
+      }
+    },
+    {
+      "term": "NAT",
+      "definition": "Der Router tauscht private Adressen gegen seine öffentliche aus.",
+      "i18n": {
+        "de": {
+          "term": "NAT",
+          "definition": "Der Router tauscht private Adressen gegen seine öffentliche aus."
+        },
+        "en": {
+          "term": "NAT",
+          "definition": "The router swaps private addresses for its public one."
+        }
+      }
+    },
+    {
+      "term": "ARP",
+      "definition": "Findet im eigenen Netz zu einer IP-Adresse die MAC-Adresse.",
+      "i18n": {
+        "de": {
+          "term": "ARP",
+          "definition": "Findet im eigenen Netz zu einer IP-Adresse die MAC-Adresse."
+        },
+        "en": {
+          "term": "ARP",
+          "definition": "Finds the MAC address for an IP address in the same network."
+        }
+      }
+    },
+    {
+      "term": "Lease",
+      "definition": "Die Zeit, für die ein DHCP-Server eine Adresse verleiht.",
+      "i18n": {
+        "de": {
+          "term": "Lease",
+          "definition": "Die Zeit, für die ein DHCP-Server eine Adresse verleiht."
+        },
+        "en": {
+          "term": "lease",
+          "definition": "The time for which a DHCP server lends an address."
+        }
+      }
+    },
+    {
+      "term": "VLSM",
+      "definition": "Subnetze verschiedener Größe in einem Netz.",
+      "i18n": {
+        "de": {
+          "term": "VLSM",
+          "definition": "Subnetze verschiedener Größe in einem Netz."
+        },
+        "en": {
+          "term": "VLSM",
+          "definition": "Subnets of different sizes in one network."
+        }
+      }
+    }
+  ]
+}

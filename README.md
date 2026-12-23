@@ -128,6 +128,8 @@ progress stays. Delete the ones you don't need; the course gallery brings them b
 | Course | Language | Lessons |
 |---|---|---|
 | Chess: from improver to 1000 | English | 17 |
+| Mathe: Funktionen von der Geraden bis zur Exponentialfunktion | German and English | 19 |
+| Netzwerke: vom Kabel bis zum Subnetz | German and English | 15 |
 | IT-Systeme: EVA-Modell, Einheiten und Zahlensysteme | German and English | 19 |
 | Hardware und Datendarstellung: Geräte, Zweierkomplement und ASCII | German and English | 27 |
 | Softwareentwicklung: Phasen, Vorgehensmodelle und GUI-Gestaltung | German and English | 24 |

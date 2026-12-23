@@ -22,6 +22,22 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 17
   },
   {
+    id: 'mathe-funktionen',
+    title: 'Mathe: Funktionen von der Geraden bis zur Exponentialfunktion',
+    subject: 'Mathematik',
+    summary: 'Geraden, Parabeln, pq-Formel und Exponentialfunktionen bis zum Logarithmus: mit Graphen zum Verschieben, durchgerechneten Beispielen und einer ganzen Prüfungsaufgabe am Stück. Fürs Fachabitur.',
+    version: '1.0',
+    lessons: 19
+  },
+  {
+    id: 'netzwerke-grundlagen',
+    title: 'Netzwerke: vom Kabel bis zum Subnetz',
+    subject: 'Netzwerke',
+    summary: 'Switch und Router, OSI-Modell, IPv4 und Subnetze, DHCP, DNS, Ports, IPv6, WLAN und Fehlersuche. Mit vielen gerechneten Adressen und einem Firmennetz, das du selbst aufteilst.',
+    version: '1.0',
+    lessons: 15
+  },
+  {
     id: 'it-systeme-zahlen-einheiten',
     title: 'IT-Systeme: EVA-Modell, Einheiten und Zahlensysteme',
     subject: 'IT-Systeme',

@@ -27,6 +27,7 @@
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import UnknownBlock from '../../blocks/unknown/UnknownBlock.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import OpenAll from '../../ui/OpenAll.svelte';
   import ReadAloud from '../../ui/ReadAloud.svelte';
   import { lessonSpeech } from '../../core/speech.ts';
   import { deviceSpeaks, inlineVoice } from '../../ui/voice.svelte.ts';
@@ -324,23 +325,24 @@
       <p>{gateText}</p>
       <p class="cf-muted cf-small">{t('gate.current', { current: gate.current, target: gate.target })}</p>
       {#if gate.kind !== 'module'}<p class="cf-muted cf-small">{t('gate.winBack')}</p>{/if}
-      {#if gate.weakSkillId}
-        <button type="button" class="cf-btn cf-btn-primary" onclick={practiseWeak}>{t('gate.practiseWeak')}</button>
-      {/if}
+      <div class="cf-actions">
+        {#if gate.weakSkillId}<button type="button" class="cf-btn cf-btn-primary" onclick={practiseWeak}>{t('gate.practiseWeak')}</button>{/if}
+        <OpenAll {courseId} />
+      </div>
     </section>
   {:else}
     <div class="cf-lesson-tools">
       {#if languages.length > 1}
         <div class="cf-segmented" role="group" aria-label={t('player.language')}>
           {#each languages as lang (lang)}
-            <button type="button" aria-pressed={cs.explanationLanguage === lang} onclick={() => setLanguage(lang)}>{t('lang.' + lang)}</button>
+            <button type="button" aria-pressed={cs.explanationLanguage === lang} onclick={() => setLanguage(lang)} aria-label={t('lang.' + lang)}><span class="cf-lang-full">{t('lang.' + lang)}</span><span class="cf-lang-short" aria-hidden="true">{lang.toUpperCase()}</span></button>
           {/each}
         </div>
       {/if}
       <div class="cf-lesson-actions">
         {#if currentSkill}
           {@const skill = currentSkill}
-          <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practiseSkill(skill.id)}>{t('exercise.practise')}</button>
+          <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => practiseSkill(skill.id)} aria-label={t('exercise.practise')}><span class="cf-lang-full">{t('exercise.practise')}</span><span class="cf-lang-short" aria-hidden="true">{t('unit.practiceSkill')}</span></button>
         {/if}
         <a class="cf-btn cf-btn-ghost cf-btn-small cf-btn-icon" href={'#/settings/' + encodeURIComponent(courseId)}><NavIcon name="settings" size={18} /><span class="cf-tool-text">{t('course.settings')}</span></a>
         {#if speechAvailable && !tapVoice}
@@ -359,7 +361,7 @@
 
     {#if gate.recommended}
       <p class="cf-recommend">
-        {t('gate.recommended', { requirement: gateText })}
+        {gate.kind === 'module' ? t('gate.buildsUnit') : gate.skillId ? t('gate.builds', { skill: skillTitle(course, gate.skillId) }) : t('gate.buildsUnit')}
         {#if gate.weakSkillId}
           <button type="button" class="cf-link" onclick={practiseWeak}>{t('gate.practiseWeak')}</button>
         {/if}

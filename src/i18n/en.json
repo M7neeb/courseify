@@ -749,7 +749,6 @@
   "settings.gating.locked": "Locked - unlock in order",
   "settings.gating.free": "Free - everything open",
   "settings.gatingHint": "Locked keeps lessons, unit tests and units in order, and always shows what to reach next. Free opens every lesson, test and unit straight away, while the recommended mastery and the jump to your weakest skill stay visible.",
-  "gate.recommended": "Recommended: {requirement}",
   "gate.practiseFirst": "Start practising this unit",
   "exercise.title": "Practise",
   "exercise.practise": "Practise this skill",
@@ -4673,5 +4672,10 @@
   "pages.ofTest": "My summary",
   "pages.ofTestNone": "A page in your notebook, with the topics and key points already filled in.",
   "pages.today": "today",
-  "pages.startNotesOne": "Put in my note from school"
+  "pages.startNotesOne": "Put in my note from school",
+  "gate.openAll": "Open it anyway",
+  "gate.opened": "Everything in this course is open now.",
+  "gate.builds": "Builds on “{skill}”, which is not solid yet.",
+  "gate.buildsUnit": "Builds on the unit before, which is not solid yet.",
+  "gate.testFirst": "It helps most once you have practised the lessons above."
 }
