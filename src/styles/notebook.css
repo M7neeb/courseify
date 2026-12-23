@@ -1,0 +1,97 @@
+/* Notebooks: covers in the subject's colour, and pages that look finished while they are written. */
+.cf-notebooks h2 { margin: var(--space-6) 0 var(--space-3); font-size: 1.25rem; }
+.cf-books { margin-top: var(--space-4) !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 11rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+:is(.cf-books li, .cf-book-head, .cf-pagelist li, .cf-page-edit, .cf-book-pick button) { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); --subject-soft: color-mix(in oklab, var(--subject-full) var(--subject-mix, 30%), var(--surface)); }
+.cf-books a { position: relative; display: grid; grid-template-rows: 1fr auto auto; gap: 2px; min-height: 11.5rem; padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 14px); overflow: hidden; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); background: var(--subject-soft); box-shadow: var(--edge, none); color: var(--ink); text-decoration: none; }
+/* The spine */
+.cf-books a::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 12px; background: color-mix(in oklab, var(--subject-full) 72%, var(--surface)); }
+.cf-books a:hover .cf-book-name { text-decoration: underline; }
+.cf-book-code { font-family: var(--display); font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
+.cf-book-name { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.cf-book-count { font-size: 0.88rem; color: color-mix(in srgb, var(--ink) 84%, var(--subject-soft)); }
+.cf-book-head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-left: 12px solid color-mix(in oklab, var(--subject-full) 72%, var(--surface)); border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); background: var(--subject-soft); }
+.cf-book-head h1 { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
+.cf-book-head p { margin: 0; }
+.cf-book-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.cf-book-pick button { display: inline-flex; align-items: center; gap: 8px; min-height: 2.75rem; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cf-book-pick button:hover { border-color: var(--ink); }
+.cf-book-pick .cf-dot { background: var(--subject-full); }
+.cf-book-other { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); max-width: 30rem; }
+.cf-book-other .cf-field { flex: 1 1 14rem; }
+.cf-pages-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3) 0; border-block: 1px solid var(--line); }
+.cf-pagelist { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-pagelist li { border-bottom: 1px solid var(--line); }
+.cf-pagelist a { display: grid; gap: 2px; padding: var(--space-3) 0 var(--space-3) var(--space-4); border-left: 4px solid var(--subject-full); color: var(--ink); text-decoration: none; }
+.cf-pagelist a:hover strong { text-decoration: underline; }
+.cf-pagelist strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+.cf-pagelist-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
+
+/* A page */
+.cf-page-edit { max-width: 46rem; }
+.cf-page-edit textarea { display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; resize: none; overflow: hidden; field-sizing: content; outline: none; }
+/* Stronger than the rule that keeps fields at 16 px on a phone: nothing here is smaller. */
+:root body .cf-page-edit.cf-page-edit textarea:not([type]):not([cols]) { font-size: inherit; }
+:root body .cf-page-edit.cf-page-edit textarea.cf-page-title:not([type]):not([cols]) { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+.cf-page-edit textarea::placeholder { font-style: normal; color: color-mix(in srgb, var(--ink) 50%, var(--surface)); }
+.cf-page-top { margin-top: var(--space-2); padding-left: var(--space-4); border-left: 6px solid var(--subject-full); }
+.cf-page-edit .cf-page-title { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: var(--head-weight, 800); line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cf-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-4); margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+.cf-page-meta select { width: auto; max-width: min(20rem, 70vw); min-height: 2.75rem; margin: 0; }
+.cf-page-mode { margin: var(--space-4) 0 var(--space-3); }
+.cf-page-bar { position: sticky; top: var(--header-h, 60px); z-index: 4; display: flex; align-items: center; gap: 6px; margin-inline: -16px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-block: 1px solid var(--line); }
+.cf-page-bar button { flex: none; min-height: 2.6rem; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.cf-page-bar button:hover:not(:disabled) { border-color: var(--ink); }
+.cf-page-bar button[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cf-page-bar button:disabled { opacity: 0.45; cursor: default; }
+.cf-page-bar .sign { min-width: 2.6rem; font-size: 1.1rem; }
+.cf-page-bar .cf-photo-add.cf-icon-btn { width: 2.9rem; height: 2.6rem; border-radius: var(--radius-ctl); background: var(--surface); }
+.cf-page-bar-gap { flex: none; width: 1px; height: 1.8rem; margin-inline: 4px; background: var(--line); }
+.cf-page-sheet-edit, .cf-read { font-size: 1.1rem; line-height: 1.6; }
+.cf-page-sheet-edit { padding-top: var(--space-4); }
+.cf-block-row { position: relative; padding: 4px 0; }
+.cf-block-row.active::before { content: ''; position: absolute; inset: 6px auto 6px -12px; width: 3px; border-radius: 2px; background: var(--accent); }
+.cf-block-row.h { margin-top: var(--space-4); font-family: var(--display); font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
+.cf-block-row:is(.li, .nr) { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); padding: 2px 0; }
+.cf-block-mark { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cf-block-row.term { display: grid; grid-template-columns: minmax(6rem, 0.42fr) minmax(0, 1fr); gap: var(--space-4); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cf-block-row.term > textarea:first-of-type { font-weight: 700; }
+.cf-block-row.key, .cf-read-key { margin: var(--space-3) 0 !important; padding: var(--space-3) var(--space-4); border-left: 5px solid var(--accent); background: color-mix(in oklab, var(--accent-soft) 60%, var(--surface)); }
+.cf-block-row.formula { margin: var(--space-2) 0; }
+.cf-block-row.formula textarea { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); font-family: ui-monospace, Consolas, monospace; font-size: 1rem; }
+.cf-block-row.table textarea { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); white-space: pre; overflow-x: auto; }
+.cf-block-preview, .cf-read-formula { position: relative; padding: 8px 0 4px; overflow-x: auto; overflow-y: hidden; font-size: 1.15rem; }
+.cf-block-help { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+.cf-block-drawn { display: block; position: relative; width: 100%; padding: 6px 0; overflow-x: auto; overflow-y: hidden; border: 0; background: none; color: inherit; font: inherit; font-size: 1.15rem; text-align: start; cursor: text; }
+.cf-block-photo textarea { margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+:is(.cf-block-photo, .cf-read figure) .cf-photo { width: min(100%, 24rem); height: auto; max-height: 24rem; }
+:is(.cf-block-photo, .cf-read figure) .cf-photo img { height: auto; max-height: 24rem; object-fit: contain; }
+.cf-page-more { display: block; width: 100%; min-height: 4rem; padding: var(--space-2) 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.95rem; text-align: start; cursor: text; }
+.cf-page-start { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-page-start .cf-btn { white-space: normal; text-align: left; }
+.cf-page-do { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+
+/* The same page to read */
+.cf-read { margin-top: var(--space-4); }
+.cf-read :is(p, ul, ol, dl, figure) { margin: 0 0 var(--space-3); }
+.cf-read p, .cf-read li, .cf-read dd { white-space: pre-line; overflow-wrap: anywhere; }
+.cf-read h2 { margin: var(--space-5) 0 var(--space-2); font-size: 1.35rem; line-height: 1.3; }
+.cf-read ul, .cf-read ol { padding-left: 1.7rem; }
+.cf-read dl > div { display: grid; grid-template-columns: minmax(6rem, 0.42fr) minmax(0, 1fr); gap: var(--space-4); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cf-read dt { font-weight: 700; overflow-wrap: anywhere; hyphens: auto; }
+.cf-read dd { margin: 0; }
+.cf-read-table { display: block; margin-bottom: var(--space-3); overflow-x: auto; font-size: 1rem; }
+.cf-read-table table { border-collapse: collapse; }
+.cf-read-table :is(th, td) { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.cf-read figcaption { color: var(--muted); font-size: 0.95rem; }
+.cf-read-ask { display: flex; align-items: center; gap: 0.6em; }
+.cf-cover { min-height: 2.6rem; padding: 4px 14px; border: 1px dashed var(--muted); border-radius: var(--radius-ctl); background: var(--surface); color: var(--muted); font: inherit; font-size: 1rem; text-align: start; cursor: pointer; }
+.cf-cover:hover { border-color: var(--ink); color: var(--ink); }
+.cf-cover.open { border: 1px solid transparent; padding-inline: 0; background: none; color: inherit; font-size: inherit; }
+
+@media print {
+  .cf-page-edit :is(.cf-page-mode, .cf-page-do, .cf-testplan-back, .cf-page-saved, .cf-page-meta label), .cf-photo-remove { display: none !important; }
+  .cf-page-edit { max-width: none; }
+  .cf-read { font-size: 11pt; color: #000; }
+  .cf-read h2 { break-after: avoid; }
+  .cf-read :is(figure, table, .cf-read-key, dl > div) { break-inside: avoid; }
+}

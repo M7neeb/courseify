@@ -526,6 +526,33 @@ export interface SubjectNote {
   changedAt: string;
 }
 
+/** One part of a notebook page. */
+export interface NoteBlock {
+  id: string;
+  kind: 'p' | 'h' | 'li' | 'nr' | 'term' | 'key' | 'formula' | 'table' | 'photo';
+  /** What is written; the name of a term, the caption of a photo. */
+  text: string;
+  /** What a term means. */
+  more?: string;
+  photo?: string;
+  /** When it was last changed, in milliseconds. */
+  at: number;
+}
+
+/** A page in the learner's notebook of a subject. */
+export interface NotePage {
+  id: string;
+  subject: string;
+  title: string;
+  blocks: NoteBlock[];
+  /** Blocks that were deleted, and when, so another device does not bring them back. */
+  cut?: Record<string, number>;
+  /** The test it is written for. */
+  test?: string;
+  createdAt: string;
+  changedAt: string;
+}
+
 export type MarkScale = 'marks' | 'points' | 'percent';
 
 /** A mark from school. */
@@ -784,6 +811,8 @@ export interface Backup {
   events?: CalendarEvent[];
   /** Notes from school. Optional: older backups have none. */
   subjectNotes?: SubjectNote[];
+  /** Notebook pages. Optional: older backups have none. */
+  pages?: NotePage[];
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -1036,6 +1065,7 @@ export type Route =
   | { name: 'session' }
   | { name: 'gallery'; id?: string }
   | { name: 'formulas'; id?: string }
+  | { name: 'notebook'; subject?: string; page?: string }
   | { name: 'exercise'; courseId: string; skillId: string }
   | { name: 'challenge'; courseId: string }
   | { name: 'cards'; courseId: string }

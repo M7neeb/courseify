@@ -18,6 +18,7 @@
         { route: 'calendar', href: '#/calendar', icon: 'calendar', key: 'calendar.title' },
         { route: 'homework', href: '#/homework', icon: 'homework', key: 'homework.title' },
         { route: 'library', href: '#/library', icon: 'library', key: 'home.nav.courses' },
+        { route: 'notebook', href: '#/notebook', icon: 'subjects', key: 'pages.title' },
         { route: 'notes', href: '#/notes', icon: 'notes', key: 'mynotes.title' }
       ]
     },

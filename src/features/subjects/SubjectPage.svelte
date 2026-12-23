@@ -21,6 +21,10 @@
   import { school, schoolCourses } from '../../core/schoolStore.svelte.ts';
   import Rooms from '../../ui/school/Rooms.svelte';
   import { subjectColor } from '../../ui/subjects/color.svelte.ts';
+  import { isEmptyPage, notebooks } from '../../core/pages.ts';
+  import { loadPages, notePages } from '../../core/pagesStore.svelte.ts';
+  import PageList from '../../ui/notebook/PageList.svelte';
+  import { bookHref, startPage } from '../../ui/notebook/start.ts';
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { aboutSubject } from './about.ts';
@@ -58,6 +62,8 @@
     return worse >= { marks: 0.7, points: 2, percent: 12 }[m.scale];
   });
 
+  void loadPages().catch(() => {});
+  const pages = $derived(notebooks(notePages.pages.filter((p) => !isEmptyPage(p))).find((b) => b.key === s?.key)?.pages ?? []);
   const AHEAD = 5;
   let allOpen = $state(false);
   const ahead = $derived(s ? [...s.tests, ...s.homework] : []);
@@ -109,6 +115,11 @@
       {:else}<div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => (adding = true)}>{t('grades.new')}</button></div>{/if}
     {/if}
 
+    <section class="cf-homework-day cf-wide" aria-labelledby="subject-pages">
+      <h2 id="subject-pages"><a href={bookHref(s.name)}>{t('pages.book')}</a></h2>
+      {#if pages.length > 0}<PageList pages={pages.slice(0, 3)} />{:else}<p class="cf-muted">{t('pages.emptyBook')}</p>{/if}
+      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => s && void startPage(s.name)}>{t('pages.new')}</button>{#if pages.length > 3}<a class="cf-btn cf-btn-ghost" href={bookHref(s.name)}>{t('pages.count', { n: pages.length })}</a>{/if}</div>
+    </section>
     <SubjectNotes subject={s.key} name={s.name} />
 
     </div>

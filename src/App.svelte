@@ -17,6 +17,7 @@
   import ImportPanel from './features/import-export/ImportPanel.svelte';
   import AddFromLink from './features/import-export/AddFromLink.svelte';
   import Gallery from './features/library/Gallery.svelte';
+  import NotebookArea from './features/notebook/NotebookArea.svelte';
   import Formulas from './features/formulas/Formulas.svelte';
   import FormulaPage from './features/formulas/FormulaPage.svelte';
   import PromptBuilder from './features/prompt-builder/PromptBuilder.svelte';
@@ -409,6 +410,8 @@
           <ImportPanel />
         {:else if route.name === 'add'}
           <AddFromLink data={route.data} />
+        {:else if route.name === 'notebook'}
+          {#key `${route.subject}/${route.page}`}<NotebookArea subject={route.subject} page={route.page} />{/key}
         {:else if route.name === 'formulas'}
           {#key route.id}{#if route.id}<FormulaPage id={route.id} />{:else}<Formulas />{/if}{/key}
         {:else if route.name === 'gallery'}

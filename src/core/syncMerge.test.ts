@@ -44,6 +44,7 @@ function empty(): SyncData {
     timetable: [],
     events: [],
     subjectNotes: [],
+    pages: [],
     school: {},
     schoolLocked: null
   };
@@ -624,6 +625,23 @@ test('notes from school survive a sync file and a restored backup, and a deletio
   const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], subjectNotes: [note] }));
   assert.ok(backup.kind === 'backup');
   assert.equal(mergeSyncData(syncDataFrom(asRestoredAt(backup.backup, NOW), {}), deleted, NOW).subjectNotes.length, 1);
+});
+
+test('notebook pages survive a sync file and a restored backup, and a deletion stays', () => {
+  const at = '2026-10-20T10:00:00.000Z';
+  const page = { id: 'g1', subject: 'ET', title: 'Ohm', blocks: [{ id: 'b1', kind: 'p' as const, text: 'U = R * I', at: 5 }], createdAt: at, changedAt: at };
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, userDataVersion: USERDATA_SCHEMA_VERSION, updatedAt: '', deviceId: 'd', data: data({ pages: [page] }) };
+  const sync = parseSyncFile(JSON.stringify(file));
+  assert.ok(sync.ok);
+  assert.deepEqual(mergeSyncData(data({}), sync.file.data, NOW).pages, [page]);
+  // Each device wrote a block of its own: both are kept.
+  const here = { ...page, blocks: [...page.blocks, { id: 'b2', kind: 'p' as const, text: 'here', at: 9 }], changedAt: '2026-10-20T11:00:00.000Z' };
+  assert.deepEqual(mergeSyncData(data({ pages: [{ ...page, blocks: [...page.blocks, { id: 'b3', kind: 'p' as const, text: 'there', at: 8 }] }] }), data({ pages: [here] }), NOW).pages[0]!.blocks.map((b) => b.text).sort(), ['U = R * I', 'here', 'there']);
+  const deleted = data({ tombstones: { 'page:g1': '2026-10-21T10:00:00.000Z' } });
+  assert.deepEqual(mergeSyncData(deleted, sync.file.data, NOW).pages, []);
+  const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, courses: [], pages: [page] }));
+  assert.ok(backup.kind === 'backup');
+  assert.equal(mergeSyncData(syncDataFrom(asRestoredAt(backup.backup, NOW), {}), deleted, NOW).pages.length, 1);
 });
 
 test('the timetable survives a sync file and a restored backup, and a deletion stays', () => {

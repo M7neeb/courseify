@@ -2,13 +2,14 @@
 // does not send every picture again. They come back one by one, when a note that has them is shown.
 
 import { orphans } from '../../core/photos.ts';
+import { photosOf, readPages } from '../../core/pages.ts';
 import { readSubjectNotes } from '../../core/subjectNotes.ts';
 import { readTasks } from '../../core/homework.ts';
 import { storage } from '../../core/storage.ts';
 import { getAccessToken } from './auth.ts';
 import { deletePhoto, downloadPhoto, listPhotos, uploadPhoto } from './drive.ts';
 
-const entries = async () => [...readSubjectNotes(await storage.getRecord('subjectNotes')), ...readTasks(await storage.getRecord('tasks'))];
+const entries = async () => [...readSubjectNotes(await storage.getRecord('subjectNotes')), ...readTasks(await storage.getRecord('tasks')), ...readPages(await storage.getRecord('pages')).map((p) => ({ photos: photosOf(p) }))];
 
 /** Clears out photos on this device whose note is gone. */
 export async function tidyPhotos(): Promise<void> {

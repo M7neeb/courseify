@@ -16,6 +16,9 @@
   import Rate from '../../ui/homework/Rate.svelte';
   import PickCourse from './PickCourse.svelte';
   import Topics from './Topics.svelte';
+  import { loadPages, notePages } from '../../core/pagesStore.svelte.ts';
+  import PageList from '../../ui/notebook/PageList.svelte';
+  import { startSummary } from '../../ui/notebook/start.ts';
   import FormulasFor from '../../ui/FormulasFor.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
@@ -28,6 +31,7 @@
   // The days off come from the calendar.
   void loadTasks().catch(() => (blocked = true));
   void loadEvents().catch(() => {});
+  void loadPages().catch(() => {});
   // How hard a subject is, is guessed from its marks.
   void loadMarks().catch(() => {});
 
@@ -37,6 +41,7 @@
   const found = $derived(task && !over ? planOf(task, today) : null);
   const course = $derived(task?.study ? getCourse(task.study.courseId) : undefined);
   const units = $derived(course && task?.study ? course.modules.filter((m) => task.study?.moduleIds.includes(m.id)) : []);
+  const pages = $derived(notePages.pages.filter((p) => p.test === id));
   const now = $derived(found?.plan.days[0]?.steps ?? []);
   const later = $derived(found?.plan.days.slice(1) ?? []);
   const left = $derived(found?.plan.days.reduce((n, d) => n + dayMinutes({ steps: d.steps.filter((s) => !s.done) }), 0) ?? 0);
@@ -121,6 +126,12 @@
       {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if found.plan.shared > 0}{' '}{t('testplan.shared', { n: found.plan.shared })}{/if}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}
     {/if}
 
+    <section class="cf-homework-day" aria-labelledby="plan-pages">
+      <h2 id="plan-pages">{t('pages.ofTest')}</h2>
+      {#if pages.length > 0}<PageList {pages} />
+      {:else}<p>{t('pages.ofTestNone')}</p>{/if}
+      {#if !over && pages.length === 0}<div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => void startSummary(task)}>{t('pages.summary')}</button></div>{/if}
+    </section>
     {#if !over}<FormulasFor subject={task.subject} topics={[task.text, ...(task.topics ?? []).map((x) => x.name), ...units.map((u) => u.title)]} />{/if}
     {#if !over && found && !task.study}
       <details class="cf-rate-units" open={fits}><summary>{t('topics.withCourse')}</summary><PickCourse {task} /></details>

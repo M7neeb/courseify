@@ -66,6 +66,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/library', key: 'home.nav.courses', words: 'library bibliothek regal' },
   { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
+  { href: '#/notebook', key: 'pages.title', words: 'notebook pages write summary exercise book heft hefte schreiben zusammenfassung mitschrift lernzettel' },
   { href: '#/calendar', key: 'calendar.title', words: 'calendar dates events appointments month week plan study time kalender termine monat woche lernplan lernzeit' },
   { href: '#/school', key: 'school.title', words: 'untis webuntis iserv moodle connect school app login timetable homework sync schule verbinden anmelden vertretungsplan stundenplan' },
   { href: '#/subjects', key: 'subjects.title', words: 'subjects average marks homework tests notes fächer fach durchschnitt noten zeugnis' },

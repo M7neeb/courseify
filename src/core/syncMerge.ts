@@ -16,6 +16,7 @@ import type {
   Mark,
   Task,
   CalendarEvent,
+  NotePage,
   SubjectNote,
   ClassHour,
   OwnCard,
@@ -41,6 +42,7 @@ import { mergeDrills, mergeKeyed, mergeMilestones, readDrills, readStringMap, ty
 import { mergeMarks, readMarks, touchMarks } from './grades.ts';
 import { mergeTasks, readTasks, touchTasks } from './homework.ts';
 import { touch } from './listRecords.ts';
+import { mergePages, readPages } from './pages.ts';
 import { mergeSubjectNotes, readSubjectNotes } from './subjectNotes.ts';
 import { mergeEvents, readEvents } from './events.ts';
 import { mergeTimetable, readTimetable } from './timetable.ts';
@@ -77,6 +79,7 @@ export interface SyncData {
   timetable: ClassHour[];
   events: CalendarEvent[];
   subjectNotes: SubjectNote[];
+  pages: NotePage[];
   /** Lessons and dates from the school's apps. */
   school: SharedSchool;
   /** The school sign-ins, locked with the learner's code. Never open. */
@@ -149,6 +152,7 @@ export function parseSyncFile(text: string): ParsedSync {
         timetable: readTimetable(b.timetable),
         events: readEvents(b.events),
         subjectNotes: readSubjectNotes(b.subjectNotes),
+        pages: readPages(b.pages),
         school: readShared(data.school),
         schoolLocked: readLocked(data.schoolLocked)
       }
@@ -172,6 +176,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
     ...(backup.timetable ? { timetable: touch(backup.timetable, now) } : {}),
     ...(backup.events ? { events: touch(backup.events, now) } : {}),
     ...(backup.subjectNotes ? { subjectNotes: touch(backup.subjectNotes, now) } : {}),
+    ...(backup.pages ? { pages: touch(backup.pages, now) } : {}),
     courseMeta: [
       ...backup.courseMeta.filter((m) => !backup.courses.some((c) => c.id === m.courseId)),
       ...backup.courses.map((c) => ({ ...(metaById.get(c.id) ?? { courseId: c.id }), updatedAt: at, savedAt: at }))
@@ -205,6 +210,7 @@ export function syncDataFrom(
     timetable: readTimetable(backup.timetable),
     events: readEvents(backup.events),
     subjectNotes: readSubjectNotes(backup.subjectNotes),
+    pages: readPages(backup.pages),
     school: readShared(extra.school),
     schoolLocked: readLocked(extra.schoolLocked)
   };
@@ -235,6 +241,7 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     timetable: mergeTimetable(local.timetable, remote.timetable, tombstones),
     events: mergeEvents(local.events, remote.events, tombstones),
     subjectNotes: mergeSubjectNotes(local.subjectNotes, remote.subjectNotes, tombstones),
+    pages: mergePages(local.pages, remote.pages, tombstones),
     school: mergeShared(local.school, remote.school, tombstones),
     schoolLocked: mergeLocked(local.schoolLocked, remote.schoolLocked)
   };

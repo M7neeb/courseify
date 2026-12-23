@@ -5,7 +5,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ActivityDay } from './activity.ts';
 import { readArcade } from './arcade.ts';
 import { clipBytes, clipText, type Clips } from './clips.ts';
-import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, OwnCard, SavedGame, Settings, SubjectNote, Task, TrashedCourse } from './types.ts';
+import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, NotePage, OwnCard, SavedGame, Settings, SubjectNote, Task, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
 import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
@@ -18,6 +18,7 @@ import { readMarks } from './grades.ts';
 import { readTasks } from './homework.ts';
 import { readTimetable } from './timetable.ts';
 import { readEvents } from './events.ts';
+import { readPages } from './pages.ts';
 import { readSubjectNotes } from './subjectNotes.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
@@ -41,7 +42,7 @@ interface CourseAppDB extends DBSchema {
 export const DB_VERSION = 7;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
-type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer' | 'ask';
+type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'pages' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer' | 'ask';
 
 let dbPromise: Promise<IDBPDatabase<CourseAppDB>> | null = null;
 
@@ -101,7 +102,7 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
 }
 
 /** Changes a list in one transaction and notes what was deleted, so a sync doesn't bring it back. */
-async function updateList<T extends { id: string }>(key: 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes', prefix: string, read: (raw: unknown) => T[], change: (list: T[]) => T[]): Promise<T[]> {
+async function updateList<T extends { id: string }>(key: 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'pages', prefix: string, read: (raw: unknown) => T[], change: (list: T[]) => T[]): Promise<T[]> {
   writes++;
   const tx = (await db()).transaction('kv', 'readwrite');
   const before = read(await tx.store.get(key));
@@ -307,6 +308,9 @@ export const storage = {
   updateSubjectNotes(change: (notes: SubjectNote[]) => SubjectNote[]): Promise<SubjectNote[]> {
     return updateList('subjectNotes', 'snote', readSubjectNotes, change);
   },
+  updatePages(change: (pages: NotePage[]) => NotePage[]): Promise<NotePage[]> {
+    return updateList('pages', 'page', readPages, change);
+  },
 
   async getSettings(): Promise<Settings> {
     const saved = await (await db()).get('kv', 'settings');
@@ -318,7 +322,7 @@ export const storage = {
   },
 
   async exportBackup(): Promise<Backup> {
-    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards, drills, milestones, marks, tasks, timetable, events, subjectNotes] = await Promise.all([
+    const [courses, progress, courseMeta, settings, activity, trash, mastery, games, chess, iq, ownCards, drills, milestones, marks, tasks, timetable, events, subjectNotes, pages] = await Promise.all([
       this.listCourses(),
       this.listProgress(),
       this.listMeta(),
@@ -336,7 +340,8 @@ export const storage = {
       this.getRecord('tasks'),
       this.getRecord('timetable'),
       this.getRecord('events'),
-      this.getRecord('subjectNotes')
+      this.getRecord('subjectNotes'),
+      this.getRecord('pages')
     ]);
     return {
       kind: 'course-app-backup',
@@ -358,6 +363,7 @@ export const storage = {
       timetable: readTimetable(timetable),
       events: readEvents(events),
       subjectNotes: readSubjectNotes(subjectNotes),
+      pages: readPages(pages),
       drills: readDrills(drills),
       milestones: readStringMap(milestones)
     };
@@ -389,6 +395,7 @@ export const storage = {
     }
     if (b.timetable) jobs.push(tx.objectStore('kv').put(readTimetable([...readTimetable(await tx.objectStore('kv').get('timetable')), ...b.timetable]), 'timetable'));
     if (b.subjectNotes) jobs.push(tx.objectStore('kv').put(readSubjectNotes([...readSubjectNotes(await tx.objectStore('kv').get('subjectNotes')), ...b.subjectNotes]), 'subjectNotes'));
+    if (b.pages) jobs.push(tx.objectStore('kv').put(readPages([...readPages(await tx.objectStore('kv').get('pages')), ...b.pages]), 'pages'));
     if (b.events) jobs.push(tx.objectStore('kv').put(readEvents([...readEvents(await tx.objectStore('kv').get('events')), ...b.events]), 'events'));
     if (b.tasks) jobs.push(tx.objectStore('kv').put(readTasks([...readTasks(await tx.objectStore('kv').get('tasks')), ...b.tasks]), 'tasks'));
     if (b.marks) jobs.push(tx.objectStore('kv').put(readMarks([...readMarks(await tx.objectStore('kv').get('marks')), ...b.marks]), 'marks'));
@@ -453,6 +460,7 @@ export const storage = {
     jobs.push(kv.put(data.timetable, 'timetable'));
     jobs.push(kv.put(data.events, 'events'));
     jobs.push(kv.put(data.subjectNotes, 'subjectNotes'));
+    jobs.push(kv.put(data.pages, 'pages'));
     // What went wrong on this device stays noted here, or a refused sign-in would be tried again and again.
     const own = ((await kv.get('schoolData')) ?? {}) as Record<string, { problem?: string }>;
     jobs.push(kv.put(Object.fromEntries(Object.entries(data.school).map(([id, s]) => [id, { ...s, ...(own[id]?.problem ? { problem: own[id].problem } : {}) }])), 'schoolData'));

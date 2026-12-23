@@ -13,6 +13,9 @@
   import { calendar, loadEvents } from '../core/eventsStore.svelte.ts';
   import { homework } from '../core/homeworkStore.svelte.ts';
   import { fetchedEvents, fetchedTeachers, schoolCourses, schoolNews } from '../core/schoolStore.svelte.ts';
+  import { loadPages, notePages } from '../core/pagesStore.svelte.ts';
+  import { searchPages } from '../core/pages.ts';
+  import { pageHref } from './notebook/start.ts';
   import { loadSubjectNotes, subjectNotes } from '../core/subjectNotesStore.svelte.ts';
   import { today as clock } from '../core/today.svelte.ts';
   import { dateText, dayName } from './homework/days.ts';
@@ -52,10 +55,11 @@
   const places = $derived(open ? findPlaces(query, t).filter((p) => p.href !== '#/games/blocky' || canPlayBlocky()) : []);
   const notes = $derived(open ? searchNotes(activeCourses(), app.progress, query) : []);
   const cards = $derived(open ? searchOwnCards(own.cards, query) : []);
+  const pages = $derived<SchoolHit[]>(open ? searchPages(notePages.pages, query).slice(0, 4).map((p) => ({ href: pageHref(p), title: p.title.trim() || t('pages.untitled'), sub: p.subject })) : []);
   const today = $derived(dayKey(new Date(clock.now)));
   const school = $derived(open ? searchSchool({ subjects: allSubjects(), tasks: homework.tasks, notes: subjectNotes.notes, events: [...calendar.events, ...fetchedEvents()] }, query, today) : { subjects: [], tasks: [], notes: [], dates: [] });
   const apps = $derived(open ? searchSchoolApps({ lessons: fetchedTeachers(), rooms: schoolCourses(), letters: schoolNews() }, query) : { teachers: [], files: [], letters: [] });
-  const nothing = $derived([results, apps.teachers, apps.files, apps.letters, school.subjects, school.tasks, school.notes, school.dates, places, terms, lessons, notes, cards].every((list) => list.length === 0));
+  const nothing = $derived([results, pages, apps.teachers, apps.files, apps.letters, school.subjects, school.tasks, school.notes, school.dates, places, terms, lessons, notes, cards].every((list) => list.length === 0));
 
   const showList = $derived(open && query.trim() !== '');
 
@@ -66,6 +70,7 @@
     void loadOwnCards().catch(() => {});
     void loadEvents().catch(() => {});
     void loadSubjectNotes().catch(() => {});
+    void loadPages().catch(() => {});
     loadSubjects();
   }
 
@@ -175,6 +180,7 @@
       {@render fromSchool('shell.searchTasks', school.tasks)}
       {@render fromSchool('rooms.title', apps.files)}
       {@render fromSchool('news.title', apps.letters)}
+      {@render fromSchool('pages.title', pages)}
       {@render fromSchool('snotes.title', school.notes)}
       {@render fromSchool('calendar.title', school.dates)}
       {#if places.length > 0}

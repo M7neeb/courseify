@@ -3,6 +3,8 @@
 import { lessonForAsk, testForAsk, type AskAbout } from '../../core/ask.ts';
 import { homework } from '../../core/homeworkStore.svelte.ts';
 import type { Lang } from '../../core/localize.ts';
+import { notePages } from '../../core/pagesStore.svelte.ts';
+import { pageText } from '../../core/pages.ts';
 import { app, courseSettings, displayTitle, getCourse } from '../../core/state.svelte.ts';
 import { ask, shown } from './ask.svelte.ts';
 
@@ -14,6 +16,10 @@ export function openPage(): AskAbout | null {
   if (route.name === 'homework' && route.plan) {
     const task = homework.tasks.find((x) => x.id === route.plan);
     return task ? { label: [task.subject, task.text].filter(Boolean).join(', '), text: testForAsk(task) } : null;
+  }
+  if (route.name === 'notebook' && route.page) {
+    const page = notePages.pages.find((p) => p.id === route.page);
+    return page ? { label: page.title.trim() || page.subject, text: `My notes, subject ${page.subject}\n\n${pageText(page).slice(0, 12_000)}` } : null;
   }
   if (route.name !== 'player' && route.name !== 'unit' && route.name !== 'exercise') return null;
   const course = getCourse(route.courseId);

@@ -54,6 +54,7 @@ import './styles/say.css';
 import './styles/ask.css';
 import './styles/quick.css';
 import './styles/formulas.css';
+import './styles/notebook.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { reloadWhenUpdated } from './ui/reloadWhenUpdated.ts';
