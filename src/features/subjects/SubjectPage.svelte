@@ -24,6 +24,7 @@
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { aboutSubject } from './about.ts';
+  import { shelfOf } from '../../core/formulas/find.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { subjectId }: { subjectId: string } = $props();
@@ -125,12 +126,13 @@
       <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => study(s.name)}>{t(focus.run ? 'subjects.timerOpen' : 'subjects.timer')}</button></div>
     </section>
 
-    {#if s.course || decks.length > 0}
+    {#if s.course || decks.length > 0 || shelfOf(s.name)}
       <section class="cf-homework-day" aria-labelledby="subject-course">
         <h2 id="subject-course">{t('subjects.learn')}</h2>
         {#if slipped}<p>{t('subjects.slipped')}</p>{/if}
         {#if s.course}<p class="cf-subject-course"><a href="#/course/{encodeURIComponent(s.course.id)}">{displayTitle(s.course)}</a> <span class="cf-muted">{t('testplan.ready', { n: ready })}</span></p>{/if}
         {#each decks as deck (deck)}<p><a href="#/my-cards/deck/{encodeURIComponent(deck)}">{t('subjects.cards', { deck })}</a></p>{/each}
+        {#if shelfOf(s.name)}<p><a href="#/formulas">{t('formulas.title')}</a></p>{/if}
         {#if notes > 0}<p><a href="#/notes">{t(notes === 1 ? 'subjects.notesOne' : 'subjects.notes', { n: notes })}</a></p>{/if}
       </section>
     {/if}

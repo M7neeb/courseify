@@ -1,0 +1,53 @@
+/* The formula collection: rows like in a book of tables, and one page that calculates. */
+.cf-formula-head { margin: var(--space-5) 0 var(--space-2); font-size: 1.25rem; }
+.cf-formula-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: var(--space-6); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-formula-row { display: flex; align-items: center; min-width: 0; border-bottom: 1px solid var(--line); }
+.cf-formula-row a { flex: 1; display: grid; gap: 6px; min-width: 0; padding: var(--space-3) 0; color: var(--ink); text-decoration: none; }
+.cf-formula-row a:hover .cf-formula-name { text-decoration: underline; }
+.cf-formula-tex .katex { font-size: 1.08em; }
+.cf-formula-name { font-size: 0.95rem; color: color-mix(in srgb, var(--ink) 82%, var(--bg)); overflow-wrap: anywhere; }
+.cf-formula-tex { overflow-x: auto; overflow-y: hidden; padding: 3px 0; position: relative; font-size: 1.12rem; scrollbar-width: none; }
+.cf-formulas .cf-row-btn { margin-right: -0.4rem; color: var(--muted); }
+.cf-formulas .cf-row-btn[aria-pressed='true'] { color: var(--accent); }
+.cf-formula-all { min-height: 2.75rem; }
+.cf-formula-do { margin: 0 0 var(--space-3); }
+
+.cf-formula-title { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.cf-formula-title h1 { margin: 0; }
+.cf-formula-plate { position: relative; padding: var(--space-5) var(--space-4); overflow-x: auto; overflow-y: hidden; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, none); font-size: clamp(1.15rem, 4.6vw, 1.7rem); }
+.cf-formula-plate .katex-display, .cf-formula-result .katex-display { margin: 0; }
+.cf-formula-note { max-width: 44rem; margin: var(--space-3) 0 var(--space-2); color: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
+.cf-formula-page h2 { margin: 0 0 var(--space-2); font-size: 1.1rem; }
+.cf-formula-page .cf-formula-head { margin-top: var(--space-5); }
+.cf-formula-cols { display: grid; gap: var(--space-5); }
+@media (min-width: 900px) { .cf-formula-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-6); align-items: start; } }
+.cf-formula-ask { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-5); }
+.cf-formula-ask button { min-width: 3.2rem; min-height: 2.9rem; padding: 4px 14px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.cf-formula-ask button:hover { border-color: var(--ink); }
+.cf-formula-ask button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.cf-formula-in { display: grid; gap: var(--space-3); }
+.cf-formula-field { display: grid; gap: 4px; }
+.cf-formula-field label { display: flex; align-items: baseline; gap: 0.6em; font-weight: 600; }
+.cf-formula-field label .katex { font-size: 1.15em; }
+.cf-formula-field label > span:last-child { font-weight: 400; color: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
+.cf-formula-field > div { display: flex; align-items: center; gap: 8px; }
+.cf-formula-field input { flex: 1; min-width: 0; margin: 0; min-height: 3rem; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.cf-formula-field select { flex: none; width: auto; min-width: 6.2rem; margin: 0; min-height: 3rem; }
+.cf-formula-unit { flex: none; min-width: 3rem; }
+.cf-formula-field.wrong input { border-color: var(--bad); }
+.cf-formula-wrong { margin: 0; color: var(--bad); font-size: 0.92rem; }
+.cf-formula-out { min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, none); }
+.cf-formula-out > p { margin: 0; }
+.cf-formula-result { position: relative; padding: 2px 0 var(--space-3); overflow-x: auto; overflow-y: hidden; font-size: 1.55rem; font-weight: 700; }
+.cf-formula-result .katex-display, .cf-formula-result .katex-display > .katex { text-align: start; }
+.cf-formula-way { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-3) 0 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-formula-way li > span { display: block; color: var(--muted); font-size: 0.9rem; }
+.cf-formula-way .cf-math { margin: 0; padding: 4px 0; font-size: 1.1rem; }
+.cf-formulas-for ul { margin-bottom: var(--space-3); }
+
+@media print {
+  .cf-formulas :is(.library-search, .cf-note-filter, .cf-formula-do, .cf-row-btn, .page-intro), .cf-learner-nav { display: none !important; }
+  .cf-formula-list { display: block; columns: 2; column-gap: 8mm; border: 0; }
+  .cf-formula-row { break-inside: avoid; border-color: #bbb; }
+  .cf-formula-row a, .cf-formula-name { color: #000; }
+}

@@ -48,6 +48,8 @@ test('the time for one day is read, checked and may be missing', () => {
 test('what the calendar shows is read, and only what it knows', () => {
   const { calendarView, calendarHide } = mergeSettings({ calendarView: 'list', calendarHide: ['study', 'x', 'school', 'school'] });
   assert.deepEqual([calendarView, calendarHide], ['list', ['school', 'study']]);
+  assert.deepEqual(mergeSettings({ formulaStars: ['ohm', 'ohm', 3, '', 'pq'] }).formulaStars, ['ohm', 'pq']);
+  assert.deepEqual(mergeSettings({ formulaStars: 'ohm' }).formulaStars, []);
   const usual = mergeSettings({ calendarView: 'year', calendarHide: 'school' });
   assert.deepEqual([usual.calendarView, usual.calendarHide], ['month', []]);
 });

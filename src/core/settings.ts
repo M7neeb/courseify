@@ -53,6 +53,7 @@ export function defaultSettings(): Settings {
     studyToday: null,
     calendarView: 'month',
     calendarHide: [],
+    formulaStars: [],
     dayTimes: DAY_PREFS,
     written: {},
     gradeSpan: 'year',
@@ -149,6 +150,7 @@ export function mergeSettings(saved: unknown): Settings {
   if (s.gradeSpan === 'half' || s.gradeSpan === 'year' || s.gradeSpan === 'all') out.gradeSpan = s.gradeSpan;
   if (s.calendarView === 'month' || s.calendarView === 'week' || s.calendarView === 'list') out.calendarView = s.calendarView;
   if (Array.isArray(s.calendarHide)) out.calendarHide = CALENDAR_LAYERS.filter((x) => (s.calendarHide as unknown[]).includes(x));
+  if (Array.isArray(s.formulaStars)) out.formulaStars = [...new Set(s.formulaStars.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length < 40))].slice(0, 200);
   if (Array.isArray(s.studyTime) && s.studyTime.length === 7) out.studyTime = s.studyTime.map((n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(300, Math.max(0, Math.round(n))) : 45));
   if (typeof s.dailyGoal === 'number' && [0, 30, 50, 100, 200].includes(s.dailyGoal)) out.dailyGoal = s.dailyGoal;
   if (s.readingFont === 'default' || s.readingFont === 'hyperlegible') out.readingFont = s.readingFont;

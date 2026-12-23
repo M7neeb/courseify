@@ -16,6 +16,7 @@
   import Rate from '../../ui/homework/Rate.svelte';
   import PickCourse from './PickCourse.svelte';
   import Topics from './Topics.svelte';
+  import FormulasFor from '../../ui/FormulasFor.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import { enterMark } from '../../ui/homework/tick.ts';
@@ -120,6 +121,7 @@
       {#if later.length > 0}<p class="cf-muted cf-small cf-testplan-note">{t('testplan.moves')}{#if found.plan.shared > 0}{' '}{t('testplan.shared', { n: found.plan.shared })}{/if}{#if app.settings.restDays.length > 0}{' '}{t('testplan.rest')}{/if}</p>{/if}
     {/if}
 
+    {#if !over}<FormulasFor subject={task.subject} topics={[task.text, ...(task.topics ?? []).map((x) => x.name), ...units.map((u) => u.title)]} />{/if}
     {#if !over && found && !task.study}
       <details class="cf-rate-units" open={fits}><summary>{t('topics.withCourse')}</summary><PickCourse {task} /></details>
     {/if}

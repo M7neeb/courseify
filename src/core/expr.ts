@@ -4,8 +4,8 @@
 
 export class ExprError extends Error {}
 
-type Node =
-  | { t: 'num'; v: number }
+export type Node =
+  | { t: 'num'; v: number; name?: string }
   | { t: 'var'; n: string }
   | { t: 'neg'; a: Node }
   | { t: 'bin'; op: '+' | '-' | '*' | '/' | '^'; a: Node; b: Node }
@@ -27,7 +27,15 @@ const FNS: Record<string, (x: number) => number> = {
   floor: Math.floor,
   ceil: Math.ceil,
   round: Math.round,
-  sign: Math.sign
+  sign: Math.sign,
+  log2: Math.log2,
+  // In degrees, as a school calculator is set.
+  sind: (x) => Math.sin((x * Math.PI) / 180),
+  cosd: (x) => Math.cos((x * Math.PI) / 180),
+  tand: (x) => Math.tan((x * Math.PI) / 180),
+  asind: (x) => (Math.asin(x) * 180) / Math.PI,
+  acosd: (x) => (Math.acos(x) * 180) / Math.PI,
+  atand: (x) => (Math.atan(x) * 180) / Math.PI
 };
 const CONSTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
@@ -79,7 +87,7 @@ function tokenize(src: string): Tok[] {
   return out;
 }
 
-function parse(src: string, vars: readonly string[]): Node {
+export function parse(src: string, vars: readonly string[]): Node {
   const raw = tokenize(src);
   // "ax" or "xy" written without a times sign: split a name made only of known letters.
   const toks: Tok[] = [];
@@ -153,7 +161,7 @@ function parse(src: string, vars: readonly string[]): Node {
         return { t: 'fn', n: tok.v, a: power() };
       }
       if (vars.includes(tok.v)) return { t: 'var', n: tok.v };
-      if (tok.v in CONSTS) return { t: 'num', v: CONSTS[tok.v] };
+      if (tok.v in CONSTS) return { t: 'num', v: CONSTS[tok.v], name: tok.v };
       throw new ExprError(`unknown name "${tok.v}"`);
     }
     if (isOp('(')) {

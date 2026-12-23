@@ -703,6 +703,8 @@ export interface Settings {
   calendarView: 'month' | 'week' | 'list';
   /** What the calendar leaves out. */
   calendarHide: CalendarLayer[];
+  /** Formulas the learner marked, by id. */
+  formulaStars: string[];
   /** Reading font: the app font, or Atkinson Hyperlegible (designed for easy reading). */
   readingFont: 'default' | 'hyperlegible';
   /** Line spacing for lesson text. */
@@ -1033,6 +1035,7 @@ export type Route =
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }
+  | { name: 'formulas'; id?: string }
   | { name: 'exercise'; courseId: string; skillId: string }
   | { name: 'challenge'; courseId: string }
   | { name: 'cards'; courseId: string }

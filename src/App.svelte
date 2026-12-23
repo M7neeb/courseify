@@ -17,6 +17,8 @@
   import ImportPanel from './features/import-export/ImportPanel.svelte';
   import AddFromLink from './features/import-export/AddFromLink.svelte';
   import Gallery from './features/library/Gallery.svelte';
+  import Formulas from './features/formulas/Formulas.svelte';
+  import FormulaPage from './features/formulas/FormulaPage.svelte';
   import PromptBuilder from './features/prompt-builder/PromptBuilder.svelte';
   import Settings from './features/settings/Settings.svelte';
   import Stats from './features/stats/Stats.svelte';
@@ -407,6 +409,8 @@
           <ImportPanel />
         {:else if route.name === 'add'}
           <AddFromLink data={route.data} />
+        {:else if route.name === 'formulas'}
+          {#key route.id}{#if route.id}<FormulaPage id={route.id} />{:else}<Formulas />{/if}{/key}
         {:else if route.name === 'gallery'}
           <Gallery id={route.id} />
         {:else if route.name === 'prompt'}

@@ -37,6 +37,7 @@
         { route: 'review', href: '#/review', icon: 'review', key: 'home.nav.review' },
         { route: 'mycards', href: '#/my-cards', icon: 'cards', key: 'mycards.title' },
         { route: 'drills', href: '#/drills', icon: 'exercise', key: 'drills.nav' },
+        { route: 'formulas', href: '#/formulas', icon: 'formula', key: 'formulas.title' },
         { route: 'focus', href: '#/focus', icon: 'timer', key: 'focus.title' },
         { route: 'games', href: '#/games', icon: 'games', key: 'games.nav' },
         { route: 'tests', href: '#/tests', icon: 'tests', key: 'tests.nav' }

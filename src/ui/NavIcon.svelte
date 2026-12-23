@@ -126,6 +126,10 @@
     <path d="M16 16l4.5 4.5" />
   {:else if name === 'play'}
     <path d="M8 5.5v13l11-6.5z" />
+  {:else if name === 'formula'}
+    <path d="M17.5 7.5V5H6.5l6 7-6 7h11v-2.5" />
+  {:else if name === 'star' || name === 'star-on'}
+    <path fill={name === 'star-on' ? 'currentColor' : 'none'} d="M12 3.8l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z" />
   {:else if name === 'exercise'}
     <path d="M4 6.5h16M4 12h16M4 17.5h9" />
     <circle cx="18.5" cy="17.5" r="1.7" />

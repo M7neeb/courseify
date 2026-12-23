@@ -34,6 +34,8 @@ export function formatHash(route: Route): string {
       return route.id ? `#/play/${route.view}/${encodeURIComponent(route.id)}` : `#/play/${route.view}`;
     case 'drills':
       return route.id ? `#/drills/${encodeURIComponent(route.id)}` : '#/drills';
+    case 'formulas':
+      return route.id ? `#/formulas/${encodeURIComponent(route.id)}` : '#/formulas';
     case 'gallery':
       return route.id ? `#/gallery/${encodeURIComponent(route.id)}` : '#/gallery';
     case 'session':
@@ -122,6 +124,7 @@ export function parseHash(hash: string): Route {
     if (third === 'result' && fourth) return { name: 'tests', test, view: 'result', id: decodeURIComponent(fourth) };
     return { name: 'tests', test };
   }
+  if (first === 'formulas') return second ? { name: 'formulas', id: decodeURIComponent(second) } : { name: 'formulas' };
   if (first === 'gallery') return second ? { name: 'gallery', id: decodeURIComponent(second) } : { name: 'gallery' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };
   if (first === 'games') {

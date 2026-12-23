@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Every button, field and link that is a control (not a word inside a sentence) is at least 24 x 24 px.
 
-const ROUTES = ['#/home', '#/library', '#/drills', '#/drills/subnet', '#/drills/bits', '#/drills/walk', '#/drills/terminal', '#/drills/capture', '#/settings', '#/play', '#/prompt', '#/stats', '#/review'];
+const ROUTES = ['#/home', '#/library', '#/drills', '#/drills/subnet', '#/drills/bits', '#/drills/walk', '#/drills/terminal', '#/drills/capture', '#/formulas', '#/formulas/led', '#/settings', '#/play', '#/prompt', '#/stats', '#/review'];
 
 test('controls on the main screens are at least 24 px', async ({ page }) => {
   const small: string[] = [];
