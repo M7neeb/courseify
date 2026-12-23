@@ -132,7 +132,8 @@
         <span class="prose flashcard-copy" dir="auto">{@html renderMarkdown(cardMarkdown(revealed ? wanted : asked))}</span>
         {#if deck === undefined}<span class="cf-cards-from cf-muted cf-small">{card.deck}</span>{/if}
       </button>
-      {#if card.voice && revealed === swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={card.voice} big>{t('say.listen')}</SayButton></p>{/if}
+      {#if card.voice && revealed === swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={card.voice} big>{t('say.listen')}</SayButton></p>
+      {:else if card.backVoice && revealed !== swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.back)} lang={card.backVoice} big>{t('say.listen')}</SayButton></p>{/if}
     {/key}
     {#if !revealed && typing}
       <form class="cf-mycards-type" onsubmit={reveal}>

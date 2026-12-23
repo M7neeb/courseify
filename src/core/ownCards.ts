@@ -62,6 +62,15 @@ export function renameDeck(cards: OwnCard[], from: string, to: string, now: Date
   return cards.map((c) => (c.deck === from ? { ...c, deck: name, changedAt: now.toISOString() } : c));
 }
 
+/** Which language each side of a deck is spoken in; '' for none. */
+export function setVoices(cards: OwnCard[], deck: string, voice: string, backVoice: string, now: Date = new Date()): OwnCard[] {
+  return cards.map((c) => {
+    if (c.deck !== deck) return c;
+    const { voice: _, backVoice: __, ...rest } = c;
+    return { ...rest, changedAt: now.toISOString(), ...(voice ? { voice } : {}), ...(backVoice ? { backVoice } : {}) };
+  });
+}
+
 /** Marks cards as changed now, so they win over an older deletion on another device. */
 export function touchCards(cards: readonly OwnCard[], now: Date = new Date()): OwnCard[] {
   return cards.map((c) => ({ ...c, changedAt: now.toISOString() }));
@@ -159,6 +168,7 @@ export function readOwnCards(raw: unknown): OwnCard[] {
       createdAt: c.createdAt,
       changedAt: c.changedAt,
       ...(typeof c.voice === 'string' && c.voice ? { voice: c.voice } : {}),
+      ...(typeof c.backVoice === 'string' && c.backVoice ? { backVoice: c.backVoice } : {}),
       ...(isDate(c.startedAt) ? { startedAt: c.startedAt } : {}),
       ...(looksLikeReview(c.review) ? { review: c.review } : {})
     });
@@ -185,6 +195,8 @@ export function mergeOwnCards(mine: readonly OwnCard[], theirs: readonly OwnCard
       deck: text.deck,
       createdAt: own.createdAt,
       changedAt: text.changedAt,
+      ...(text.voice ? { voice: text.voice } : {}),
+      ...(text.backVoice ? { backVoice: text.backVoice } : {}),
       ...(startedAt ? { startedAt } : {}),
       ...(review ? { review } : {})
     });

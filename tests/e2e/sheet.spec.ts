@@ -56,8 +56,8 @@ test('search shows what a glossary term means and opens the lesson that uses it'
   await box.fill('conductance');
   const results = page.locator('.kh-results');
   await expect(results.getByText('Terms')).toBeVisible();
-  const hit = results.getByRole('button', { name: /conductance/i }).first();
-  await expect(hit).toContainText(/resistance/i);
+  const hit = results.getByRole('button', { name: /conductance.*resistance/i }).first();
+  await expect(hit).toBeVisible();
   await hit.click();
   await expect(page).toHaveURL(/#\/course\/elektrotechnik-grundlagen\/m3-l2/);
 });

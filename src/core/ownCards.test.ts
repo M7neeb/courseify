@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, compareTyped, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
+import { addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, compareTyped, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, setVoices, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
 
 const T0 = new Date('2026-12-22T10:00:00.000Z');
 const later = (days: number, hours = 0) => new Date(T0.getTime() + days * 86_400_000 + hours * 3_600_000);
@@ -120,4 +120,17 @@ test('a typed answer is compared by its words, not its marks or case', () => {
   assert.equal(compareTyped('1000 volt', '1001 volt'), 'different');
   assert.equal(compareTyped('', 'x'), 'different');
   assert.equal(compareTyped('.', '!'), 'different');
+});
+
+test('a card keeps its pronunciation through a sync, and a deck can be given one', () => {
+  const now = new Date(2026, 11, 24);
+  const { cards } = addCards([], [{ front: 'der Hund', back: 'the dog' }], 'A1', new Date(2026, 11, 1), 'de-DE');
+  const theirs = gradeCard(cards, cards[0]!.id, 'good', now);
+  assert.equal(mergeOwnCards(cards, theirs, {})[0]!.voice, 'de-DE');
+  const set = setVoices(cards, 'A1', '', 'en-GB', now);
+  assert.deepEqual([set[0]!.voice, set[0]!.backVoice], [undefined, 'en-GB']);
+  // The later choice wins, on either side.
+  for (const merged of [mergeOwnCards(cards, set, {}), mergeOwnCards(set, cards, {})]) assert.deepEqual([merged[0]!.voice, merged[0]!.backVoice], [undefined, 'en-GB']);
+  assert.equal(readOwnCards(JSON.parse(JSON.stringify(set)))[0]!.backVoice, 'en-GB');
+  assert.equal(setVoices(cards, 'other', 'en-GB', '', now)[0], cards[0]);
 });

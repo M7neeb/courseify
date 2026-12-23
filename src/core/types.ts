@@ -377,6 +377,8 @@ export interface OwnCard {
   changedAt: string;
   /** The voice for the card's foreign side ("de-DE"), when it was copied from a language course. */
   voice?: string;
+  /** The same for the back, for cards written as "der Hund - the dog". */
+  backVoice?: string;
   /** When it was first studied. */
   startedAt?: string;
   review?: ReviewCard;
@@ -1060,7 +1062,7 @@ export type Route =
   | { name: 'school' }
   | { name: 'subjects'; key?: string }
   | { name: 'calendar'; day?: string }
-  | { name: 'mycards'; deck?: string; study?: boolean }
+  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test' }
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }

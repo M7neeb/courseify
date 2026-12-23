@@ -1,7 +1,7 @@
 <script lang="ts">
   import { today as clock } from '../../core/today.svelte.ts';
   import { activeCourses, app, navigate } from '../../core/state.svelte.ts';
-  import { activityWeeks, computeStats, dayKey, lastDays, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
+  import { computeStats, dayKey, lastDays, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
   import { focusSkills, measuredSkills, progressBySubject, tierSegments, type MasterySummary, type SubjectProgress } from '../../core/progressView.ts';
   import { combine } from '../../core/progressView.ts';
   import { subjectColor } from '../../ui/subjects/color.svelte.ts';
@@ -12,6 +12,7 @@
   import { shows } from '../../core/layout.ts';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
+  import YearSquares from '../../ui/YearSquares.svelte';
   import WeekCard from '../../ui/WeekCard.svelte';
   import StudyTime from '../../ui/StudyTime.svelte';
   import Milestones from '../../ui/Milestones.svelte';
@@ -27,33 +28,6 @@
 
   const today = $derived(dayKey(new Date(clock.now)));
   const stats = $derived(computeStats(app.activity, today, app.settings.restDays));
-  const weeks = $derived(activityWeeks(today));
-  const months = $derived.by(() => {
-    let previous = '';
-    return weeks.map((week) => {
-      const date = new Date(`${week[0]}T12:00:00`);
-      const month = date.getMonth();
-      const label = previous !== String(month) ? new Intl.DateTimeFormat(app.settings.uiLanguage, { month: 'short' }).format(date) : '';
-      previous = String(month);
-      return label;
-    });
-  });
-  const todayDate = $derived(new Date(`${today}T12:00:00`));
-  const weekdayLabels = $derived([
-    t('stats.weekdayMon'), t('stats.weekdayTue'), t('stats.weekdayWed'), t('stats.weekdayThu'),
-    t('stats.weekdayFri'), t('stats.weekdaySat'), t('stats.weekdaySun')
-  ]);
-
-  /** 0 = nothing, 4 = a lot; used for the day squares' shade. */
-  function intensity(day: string): number {
-    const xp = app.activity[day]?.xp ?? 0;
-    if (xp <= 0) return 0;
-    if (xp < 20) return 1;
-    if (xp < 60) return 2;
-    if (xp < 140) return 3;
-    return 4;
-  }
-
   const atTopLevel = $derived(stats.level >= LEVEL_THRESHOLDS.length);
   const levelBase = $derived(xpForLevel(stats.level));
   const levelNext = $derived(atTopLevel ? levelBase : xpForLevel(stats.level + 1));
@@ -111,11 +85,6 @@
   }
   const calib = $derived(calibration(Object.values(app.mastery)));
   const deep = $derived(shows(app.settings.layout, 'deepStats'));
-
-  // The newest days are on the right; on a narrow screen start the calendar scrolled there.
-  function scrollToEnd(node: HTMLElement) {
-    node.scrollLeft = node.scrollWidth;
-  }
 </script>
 
 {#snippet tierBar(summary: MasterySummary, label: string)}
@@ -301,31 +270,7 @@
 
   <section class="cf-prog-section">
     <h2>{t('stats.activity')}</h2>
-    <!-- The calendar scrolls sideways on phones; keyboard users need to reach it to scroll it. -->
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="activity-scroll" {@attach scrollToEnd} tabindex="0" role="region" aria-label={t('stats.activity')}>
-      <div class="activity-chart" role="group" aria-label={t('stats.dayView')}>
-        <div class="activity-weekdays" aria-hidden="true">
-          {#each weekdayLabels as label, index (index)}<span>{index % 2 === 0 ? label : ''}</span>{/each}
-        </div>
-        <div class="activity-calendar">
-          <div class="activity-months" aria-hidden="true">
-            {#each months as month, index (index)}<span style:grid-column={String(index + 1)}>{month}</span>{/each}
-          </div>
-          <div class="activity-weeks">
-            {#each weeks as week (week[0])}
-              <div class="activity-week">
-                {#each week as day (day)}
-                  {@const future = new Date(`${day}T12:00:00`) > todayDate}
-                  <span class="day-square" role="img" data-level={intensity(day)} title={t('stats.activityTooltip', { date: day, xp: app.activity[day]?.xp ?? 0 })} aria-label={t('stats.activityTooltip', { date: day, xp: app.activity[day]?.xp ?? 0 })} aria-hidden={future}></span>
-                {/each}
-              </div>
-            {/each}
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="cf-muted cf-small">{t('stats.legendLess')} <span class="day-square" data-level="1"></span> <span class="day-square" data-level="4"></span> {t('stats.legendMore')}</p>
+    <YearSquares {today} />
     {#if stats.activeDays === 0}
       <p class="cf-muted">{t('stats.noActivity')}</p>
     {/if}

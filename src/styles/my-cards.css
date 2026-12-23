@@ -52,3 +52,76 @@
 /* Typing brings up the phone's keyboard, so the card gives way. */
 .cf-mycards-study .cf-cards-card.short { min-height: 9rem; }
 @media (pointer: coarse) { .cf-cards-keys { display: none; } }
+
+/* What can be done with a deck. */
+.cf-deck-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.cf-deck-ways a { display: flex; align-items: center; gap: var(--space-3); height: 100%; min-height: 4.4rem; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, none); color: var(--ink); text-decoration: none; }
+.cf-deck-ways a > .icon { flex: none; color: var(--accent); }
+.cf-deck-ways a > span { display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
+.cf-deck-ways a > span > span { font-size: 0.9rem; color: color-mix(in srgb, var(--ink) 78%, var(--surface)); }
+.cf-deck-ways a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-deck-voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3); max-width: 34rem; margin-bottom: var(--space-3); }
+
+/* Learning a deck, one word at a time. */
+.cf-word { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-4) 0 var(--space-5); }
+.cf-word-kind { flex: 1 0 100%; margin: 0; color: var(--muted); }
+.cf-word-asked { min-width: 0; font-size: clamp(1.5rem, 6.5vw, 2.1rem); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.cf-word-asked > *, .cf-word-back > *, .cf-word-options .prose > *, .cf-deck-paper label > * { margin: 0; }
+.cf-word-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); }
+.cf-word-options button { display: flex; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.cf-word-options button:not(:disabled):hover { border-color: var(--ink); }
+.cf-word-options .prose { min-width: 0; overflow-wrap: anywhere; }
+.cf-word-options button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.cf-word-options button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.cf-word-n { flex: none; min-width: 1ch; color: var(--muted); font-size: 0.9rem; }
+@media (pointer: coarse) { .cf-word-n { display: none; } }
+.cf-word-field { display: grid; gap: var(--space-2); min-width: 0; }
+.cf-word-field input { width: 100%; min-height: 3.2rem; margin: 0; font-size: 1.2rem; }
+.cf-word-keys { display: flex; flex-wrap: wrap; gap: 5px; }
+.cf-word-keys button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.cf-word-go { margin-top: var(--space-3); min-width: 9rem; }
+.cf-word-back { font-size: 1.25rem; }
+.cf-word-self { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-4); }
+.cf-word-verdict { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--good); background: var(--surface); }
+.cf-word-verdict.close { border-color: var(--ink); }
+.cf-word-verdict.wrong { border-color: var(--bad); }
+.cf-word-verdict p { margin: 2px 0 0; }
+.cf-word-answer { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+.cf-letters mark { background: none; color: var(--bad); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.cf-word-after { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.cf-word-both { margin-top: var(--space-6); min-height: 2.75rem; }
+.cf-word-list { margin: 0 0 var(--space-4); padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.cf-word-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+
+/* The test. */
+.cf-deck-test h1 { margin: 0 0 var(--space-4); }
+.cf-deck-setup { display: grid; gap: var(--space-4); }
+.cf-deck-setup.cf-deck-setup fieldset { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cf-deck-learn .cf-progress-full { width: 100%; max-width: none; }
+.cf-deck-setup legend { margin-bottom: var(--space-2); padding: 0; font-weight: 700; }
+.cf-deck-choice { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-deck-choice label { position: relative; cursor: pointer; }
+.cf-deck-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cf-deck-choice span { display: grid; place-items: center; min-width: 3.5rem; min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.cf-deck-choice input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+.cf-deck-choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cf-deck-paper { counter-reset: word; margin: var(--space-4) 0 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.cf-deck-paper li { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); align-items: start; gap: 4px var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); counter-increment: word; }
+.cf-deck-paper li::before { content: counter(word); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cf-deck-paper label { font-weight: 700; overflow-wrap: anywhere; }
+.cf-deck-paper li > :nth-child(n + 2) { grid-column: 2; }
+.cf-deck-paper .cf-word-field input { min-height: 2.9rem; font-size: 1.1rem; }
+@media (min-width: 720px) {
+  .cf-deck-paper li { grid-template-columns: 1.8rem minmax(0, 1fr) minmax(0, 1.3fr) auto; column-gap: var(--space-4); }
+  .cf-deck-paper label { padding-top: 0.55rem; } .cf-deck-paper li::before { padding-top: 0.55rem; }
+  .cf-deck-paper li > :nth-child(2) { grid-column: 3; } .cf-deck-paper li > .cf-deck-point { grid-column: 4; grid-row: 1; } .cf-deck-paper li > .cf-link { grid-column: 3; justify-self: start; }
+}
+.cf-deck-answer { display: grid; gap: 1px; padding-top: 0.55rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+@media (max-width: 719px) { .cf-deck-paper li:has(.cf-deck-point) { position: relative; padding-right: 2rem; } .cf-deck-answer { padding-top: 0; } .cf-deck-point { position: absolute; top: var(--space-3); right: 0; } }
+.cf-deck-point { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-deck-paper .right .cf-deck-point { color: var(--good); }
+.cf-deck-paper .wrong .cf-deck-point { color: var(--bad); }
+.cf-deck-hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
+.cf-deck-result { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-4); outline: 0; }
+.cf-deck-result p { margin: 0; }
+.cf-deck-mark { font-family: var(--display); font-size: clamp(3rem, 14vw, 4.4rem); font-weight: var(--head-weight, 700); line-height: 1; font-variant-numeric: tabular-nums; }

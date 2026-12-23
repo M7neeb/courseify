@@ -1,12 +1,15 @@
 <script lang="ts">
   // One deck: its cards with their next date, and everything that can be done to them.
   import { app, navigate, showToast } from '../../core/state.svelte.ts';
-  import { cardMarkdown, cardsToText, deckList, editCard, renameDeck, todaysCards, type OwnCard } from '../../core/ownCards.ts';
+  import { cardMarkdown, cardsToText, deckList, editCard, renameDeck, setVoices, todaysCards, type OwnCard } from '../../core/ownCards.ts';
   import { bringBack, changeOwnCards, deleteOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { dayKey } from '../../core/activity.ts';
   import { downloadFile } from '../../core/download.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import { isCardDue } from '../../core/srs.ts';
+  import { learnProgress } from '../../core/deckLearn.ts';
+  import NavIcon from '../../ui/NavIcon.svelte';
+  import { openRun } from './runs.ts';
   import NewCard from '../../ui/cards/NewCard.svelte';
   import PasteCards from './PasteCards.svelte';
   import RowButton from '../../ui/RowButton.svelte';
@@ -20,6 +23,16 @@
   const ready = $derived(today.due.length + today.fresh.length);
   /** Its part of the day, the same number as in the list of decks. */
   const share = $derived(deckList(own.cards).find((d) => d.name === name)?.ready ?? 0);
+
+  /** A run through "learn until it sticks" that is not finished. */
+  const learning = $derived.by(() => {
+    const l = openRun(name, cards.map((c) => c.id));
+    return l && l.active.length > 0 ? learnProgress(l) : null;
+  });
+
+  const VOICES = ['en-GB', 'en-US', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 'nl-NL', 'pl-PL', 'pt-PT', 'tr-TR', 'ru-RU', 'ar-SA', 'ur-PK'];
+  const speak = (front: string, back: string) => void changeOwnCards((all) => setVoices(all, name, front, back));
+  const languageName = (code: string) => new Intl.DisplayNames([app.settings.uiLanguage], { type: 'language', languageDisplay: 'standard' }).of(code) ?? code;
 
   let query = $state('');
   const shown = $derived.by(() => {
@@ -81,6 +94,11 @@
   }
 </script>
 
+{#snippet voices(now: string | undefined)}
+  <option value="">{t('deck.voiceNone')}</option>
+  {#each now && !VOICES.includes(now) ? [now, ...VOICES] : VOICES as code (code)}<option value={code}>{languageName(code)}</option>{/each}
+{/snippet}
+
 <section class="stack cf-mycards">
   <p class="cf-mycards-back"><a href="#/my-cards">{t('mycards.all')}</a></p>
   {#if renaming === null}
@@ -99,12 +117,11 @@
   {/if}
 
   {#if cards.length > 0}
-    <div class="cf-actions">
-      <a class="cf-btn {ready > 0 ? 'cf-btn-primary' : 'cf-btn-secondary'}" href="#/my-cards/study/{encodeURIComponent(name)}">{t(ready > 0 ? 'mycards.start' : 'mycards.goThrough')}</a>
-      <button type="button" class="cf-btn cf-btn-ghost" onclick={() => (renaming = name)}>{t('mycards.rename')}</button>
-      <button type="button" class="cf-btn cf-btn-ghost" onclick={download}>{t('mycards.download')}</button>
-      <button type="button" class="cf-btn cf-btn-ghost" onclick={removeDeck}>{t('mycards.deleteDeck')}</button>
-    </div>
+    <ul class="cf-deck-ways">
+      <li><a href="#/my-cards/study/{encodeURIComponent(name)}"><NavIcon name="cards" size={24} /><span><strong>{t(ready > 0 ? 'mycards.start' : 'mycards.goThrough')}</strong><span>{t('deck.dailyAbout')}</span></span></a></li>
+      <li><a href="#/my-cards/learn/{encodeURIComponent(name)}"><NavIcon name="review" size={24} /><span><strong>{t('deck.learn')}</strong><span>{learning ? t('deck.learnGoOn', { done: learning.done, total: learning.total }) : t('deck.learnAbout')}</span></span></a></li>
+      <li><a href="#/my-cards/test/{encodeURIComponent(name)}"><NavIcon name="tests" size={24} /><span><strong>{t('deck.test')}</strong><span>{t('deck.testAbout')}</span></span></a></li>
+    </ul>
   {/if}
 
   <section aria-labelledby="deck-new">
@@ -112,6 +129,20 @@
     <NewCard deck={name} fixedDeck />
   </section>
   <PasteCards deck={name} fixedDeck />
+  {#if cards.length > 0}
+    <details class="cf-mycards-paste">
+      <summary>{t('deck.more')}</summary>
+      <div class="cf-deck-voices">
+        <label class="cf-field"><span>{t('deck.voiceFront')}</span><select value={cards[0]!.voice ?? ''} onchange={(e) => speak(e.currentTarget.value, cards[0]!.backVoice ?? '')}>{@render voices(cards[0]!.voice)}</select></label>
+        <label class="cf-field"><span>{t('deck.voiceBack')}</span><select value={cards[0]!.backVoice ?? ''} onchange={(e) => speak(cards[0]!.voice ?? '', e.currentTarget.value)}>{@render voices(cards[0]!.backVoice)}</select></label>
+      </div>
+      <div class="cf-actions">
+        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => (renaming = name)}>{t('mycards.rename')}</button>
+        <button type="button" class="cf-btn cf-btn-secondary" onclick={download}>{t('mycards.download')}</button>
+        <button type="button" class="cf-btn cf-btn-ghost" onclick={removeDeck}>{t('mycards.deleteDeck')}</button>
+      </div>
+    </details>
+  {/if}
 
   {#if cards.length > 0}
     <section aria-labelledby="deck-cards">

@@ -240,7 +240,7 @@ test('the practice page leads on when nothing is due', async ({ page }) => {
   await page.goto('./#/review');
   await expect(page.getByRole('heading', { name: 'Practice', level: 1 })).toBeVisible();
   const more = page.getByRole('region', { name: 'More ways to practise' });
-  await expect(more.getByRole('link')).toHaveCount(5);
+  await expect(more.getByRole('link')).toHaveCount(6);
   await more.getByRole('link', { name: /Drills/ }).click();
   await expect(page.getByPlaceholder('Find a drill')).toBeVisible();
 });

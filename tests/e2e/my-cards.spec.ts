@@ -5,6 +5,11 @@ const sampleCourse = fileURLToPath(new URL('../../examples/sample-course.json', 
 
 const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
+async function openMore(page: Page) {
+  const more = page.locator('details', { hasText: 'Pronunciation, name, delete' });
+  if ((await more.getAttribute('open')) === null) await more.locator('summary').click();
+}
+
 async function addCard(page: Page, front: string, back: string, deck?: string) {
   await page.getByLabel('Front').fill(front);
   await page.getByLabel('Back', { exact: true }).fill(back);
@@ -67,6 +72,7 @@ test('paste a list, fix a card, delete and undo, rename and delete the deck', as
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(card).toContainText('meaning 17 fixed');
 
+  await openMore(page);
   await page.getByRole('button', { name: 'Rename' }).click();
   await page.getByLabel('Name of the deck').fill('Lektion 3');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -74,6 +80,7 @@ test('paste a list, fix a card, delete and undo, rename and delete the deck', as
   await page.reload();
   await expect(page.getByText('30 cards', { exact: false })).toBeVisible();
   page.once('dialog', (d) => void d.accept());
+  await openMore(page);
   await page.getByRole('button', { name: 'Delete deck' }).click();
   // The message comes once the deletion is saved.
   await expect(page.getByText('Deck Lektion 3 deleted.')).toBeVisible();
@@ -116,6 +123,7 @@ test('cards come from a lesson and from a course, show on Review, and survive a 
   await page.goto('./#/my-cards');
   await page.getByTestId('own-deck').click();
   page.on('dialog', (d) => void d.accept());
+  await openMore(page);
   await page.getByRole('button', { name: 'Delete deck' }).click();
   await expect(page.getByText('Deck Networking basics deleted.')).toBeVisible();
   await page.goto('./#/import');

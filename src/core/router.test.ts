@@ -22,7 +22,7 @@ test('routes survive a format/parse round trip', () => {
 test('chess pages survive a round trip', () => {
   const routes: Route[] = [
     { name: 'play', view: 'games' }, { name: 'play', view: 'endgames' }, { name: 'play', view: 'board' },
-    { name: 'drills' }, { name: 'drills', id: 'subnet-network' }, { name: 'calc' }, { name: 'calc', id: 'pq' },
+    { name: 'drills' }, { name: 'drills', id: 'subnet-network' }, { name: 'mycards', deck: 'Unit 4 / a', way: 'learn' }, { name: 'mycards', deck: 'x', way: 'test' }, { name: 'calc' }, { name: 'calc', id: 'pq' },
     { name: 'play', view: 'game', id: 'g 1' }, { name: 'play', view: 'review', id: 'g1' }, { name: 'play', view: 'endgame', id: 'kq-k' }
   ];
   for (const r of routes) assert.deepEqual(parseHash(formatHash(r)), r);

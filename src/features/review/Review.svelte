@@ -55,6 +55,7 @@
     { href: '#/session', icon: 'play', name: t('session.title'), about: t('practice.session') },
     { href: '#/my-cards', icon: 'cards', name: t('mycards.title'), about: t('practice.cards') },
     { href: '#/drills', icon: 'exercise', name: t('drills.title'), about: t('practice.drills') },
+    { href: '#/calc', icon: 'calc', name: t('calc.title'), about: t('practice.calc') },
     { href: '#/formulas', icon: 'formula', name: t('formulas.title'), about: t('practice.formulas') },
     { href: '#/focus', icon: 'timer', name: t('focus.title'), about: focusMinutes > 0 ? t('practice.focusWeek', { n: focusMinutes }) : t('practice.focus') }
   ]);

@@ -6,6 +6,10 @@
   import { ACHIEVEMENTS } from '../../core/achievements.ts';
   import { botById } from '../../core/bots.ts';
   import { seedResults } from '../../core/leaderboard/queue.ts';
+  import { goals, syncMilestones } from '../../core/goalsStore.svelte.ts';
+  import { today as clock } from '../../core/today.svelte.ts';
+  import Milestones from '../../ui/Milestones.svelte';
+  import YearSquares from '../../ui/YearSquares.svelte';
   import Badge from '../../ui/chess/Badge.svelte';
   import { chess, loadChess } from '../play/chessStore.svelte.ts';
   import LbMine from '../leaderboard/LbMine.svelte';
@@ -13,7 +17,10 @@
   import { formatValue, fullName } from '../leaderboard/labels.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  onMount(() => void loadChess());
+  onMount(() => {
+    void loadChess();
+    void syncMilestones('progress');
+  });
 
   let editing = $state(false);
 
@@ -21,7 +28,8 @@
   const initials = $derived(displayName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toLocaleUpperCase());
   const handle = $derived([app.settings.username?.trim() ? '@' + app.settings.username.trim() : '', app.settings.bio?.trim() ?? ''].filter(Boolean).join(' · '));
 
-  const stats = $derived(computeStats(app.activity, dayKey(new Date()), app.settings.restDays));
+  const today = $derived(dayKey(new Date(clock.now)));
+  const stats = $derived(computeStats(app.activity, today, app.settings.restDays));
   const lessons = $derived(Object.values(app.progress).reduce((n, p) => n + (p.completedLessons?.length ?? 0), 0));
 
   // The same bests the leaderboard gets, so this list and the public page agree.
@@ -83,8 +91,6 @@
     </fieldset>
   {/if}
 
-  <LbMine />
-
   <section aria-labelledby="profile-studying">
     <h2 id="profile-studying">{t('lb.me.studying')}</h2>
     <dl class="cf-ledger">
@@ -93,7 +99,13 @@
       <div><dt>{t('lb.me.lessons')}</dt><dd>{lessons.toLocaleString()}</dd></div>
       <div><dt>{t('lb.me.courses')}</dt><dd>{app.courses.length}</dd></div>
     </dl>
+    <h3>{t('stats.dayView')}</h3>
+    <YearSquares {today} />
   </section>
+
+  {#if goals.milestones.length > 0}<Milestones states={goals.milestones} />{/if}
+
+  <LbMine />
 
   {#if bests.length > 0}
     <section aria-labelledby="profile-games">

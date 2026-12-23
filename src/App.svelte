@@ -446,7 +446,7 @@
         {:else if route.name === 'grades'}
           <Grades />
         {:else if route.name === 'mycards'}
-          {#key `${route.study}/${route.deck}`}<MyCards deck={route.deck} study={route.study} />{/key}
+          {#key `${route.study}/${route.way}/${route.deck}`}<MyCards deck={route.deck} study={route.study} way={route.way} />{/key}
         {:else if route.name === 'notes'}
           <Notes />
         {:else if route.name === 'trash'}

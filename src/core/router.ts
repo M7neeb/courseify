@@ -60,7 +60,7 @@ export function formatHash(route: Route): string {
     case 'grades':
       return '#/grades';
     case 'mycards':
-      return ['#/my-cards', route.study ? 'study' : route.deck !== undefined ? 'deck' : '', route.deck === undefined ? '' : encodeURIComponent(route.deck)].filter(Boolean).join('/');
+      return ['#/my-cards', route.study ? 'study' : route.way && route.deck !== undefined ? route.way : route.deck !== undefined ? 'deck' : '', route.deck === undefined ? '' : encodeURIComponent(route.deck)].filter(Boolean).join('/');
     case 'notes':
       return '#/notes';
     case 'trash':
@@ -116,6 +116,7 @@ export function parseHash(hash: string): Route {
   if (first === 'my-cards') {
     const deck = third ? { deck: decodeURIComponent(third) } : {};
     if (second === 'study') return { name: 'mycards', study: true, ...deck };
+    if ((second === 'learn' || second === 'test') && third) return { name: 'mycards', way: second, ...deck };
     return second === 'deck' ? { name: 'mycards', ...deck } : { name: 'mycards' };
   }
   if (first === 'notes') return { name: 'notes' };
