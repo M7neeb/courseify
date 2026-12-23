@@ -33,13 +33,13 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 @media (forced-colors: active) { input[type='checkbox'], input[type='radio'] { appearance: auto; -webkit-appearance: auto; } }
 
 /* One arrow for everything that folds out. */
-:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-task-more, .cf-rooms details, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary { list-style: none; }
-:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-task-more, .cf-rooms details, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary::-webkit-details-marker { display: none; }
-:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-task-more, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary::before {
+:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-rooms details, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary { list-style: none; }
+:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-rooms details, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary::-webkit-details-marker { display: none; }
+:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-room-part, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more) > summary::before {
   content: ''; flex: none; display: inline-block; width: 0.45em; height: 0.45em; margin: 0 0.75em 0 0.1em; vertical-align: 0.12em;
   border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform 160ms var(--ease-out);
 }
-:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-task-more, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more)[open] > summary::before { transform: rotate(45deg); }
+:is(.cf-grades-next, .cf-cal-time, .cf-cal-form details, .cf-homework-done, .cf-rate-units, .cf-unit-mobile-list, .cf-changelog-older, .cf-room-part, .cf-prompt-preview, .clip-transcript, .graph-range, .sql-schema, .image-paste, .cf-outline-more, details.cf-more)[open] > summary::before { transform: rotate(45deg); }
 
 .cf-row-btn { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.6rem; padding: 0; border: 0; border-radius: var(--radius-ctl); background: none; color: var(--muted); cursor: pointer; }
 .cf-row-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
@@ -106,7 +106,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-track .cf-block { container-type: inline-size; }
 .cf-track .cf-block.is-event > span { display: none; }
 @container (max-width: 1.4rem) { .cf-track .cf-block > span { visibility: hidden; } }
-.cf-task-more > summary { min-height: 2.25rem; }
 
 /* Lessons of a unit: a list with the square in front, the title once. */
 .cf-lesson-block { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }

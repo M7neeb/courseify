@@ -16,6 +16,7 @@
   "shell.searchPlaceholder": "Search Courseify",
   "shell.searchPlaces": "Go to",
   "shell.searchLessons": "Lessons",
+  "shell.searchTeachers": "Teachers",
   "shell.searchTasks": "Homework and tests",
   "shell.searchNothing": "Nothing matches that search.",
   "common.copied": "Copied",
@@ -4534,5 +4535,11 @@
   "school.state.off": "not open to your account",
   "school.state.odd": "there, but not readable yet",
   "rooms.undone": "{n} tasks not done",
-  "rooms.undoneOne": "1 task not done"
+  "rooms.undoneOne": "1 task not done",
+  "homework.filter": "Tasks by subject",
+  "homework.later": "From {day}: {n} more",
+  "rooms.general": "General",
+  "handin.settleAll": "All of them are settled",
+  "feed.mails": "{n} mails",
+  "feed.unread": "{n} not read"
 }

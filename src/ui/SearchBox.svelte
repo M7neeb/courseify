@@ -6,13 +6,13 @@
   import { loadOwnCards, own } from '../core/ownCardsStore.svelte.ts';
   import { findPlaces } from '../core/places.ts';
   import { formatHash } from '../core/router.ts';
-  import { courseMatches, searchLessons, searchNotes, searchOwnCards, searchSchool, searchTerms, type LessonHit, type SchoolHit, type TermHit } from '../core/search.ts';
+  import { courseMatches, searchLessons, searchNotes, searchOwnCards, searchSchool, searchSchoolApps, searchTerms, type LessonHit, type SchoolHit, type TermHit } from '../core/search.ts';
   import type { Course } from '../core/types.ts';
   import { courseTags } from '../core/course-utils.ts';
   import { dayKey } from '../core/activity.ts';
   import { calendar, loadEvents } from '../core/eventsStore.svelte.ts';
   import { homework } from '../core/homeworkStore.svelte.ts';
-  import { fetchedEvents } from '../core/schoolStore.svelte.ts';
+  import { fetchedEvents, fetchedTeachers, schoolCourses, schoolNews } from '../core/schoolStore.svelte.ts';
   import { loadSubjectNotes, subjectNotes } from '../core/subjectNotesStore.svelte.ts';
   import { today as clock } from '../core/today.svelte.ts';
   import { dateText, dayName } from './homework/days.ts';
@@ -54,7 +54,8 @@
   const cards = $derived(open ? searchOwnCards(own.cards, query) : []);
   const today = $derived(dayKey(new Date(clock.now)));
   const school = $derived(open ? searchSchool({ subjects: allSubjects(), tasks: homework.tasks, notes: subjectNotes.notes, events: [...calendar.events, ...fetchedEvents()] }, query, today) : { subjects: [], tasks: [], notes: [], dates: [] });
-  const nothing = $derived([results, school.subjects, school.tasks, school.notes, school.dates, places, terms, lessons, notes, cards].every((list) => list.length === 0));
+  const apps = $derived(open ? searchSchoolApps({ lessons: fetchedTeachers(), rooms: schoolCourses(), letters: schoolNews() }, query) : { teachers: [], files: [], letters: [] });
+  const nothing = $derived([results, apps.teachers, apps.files, apps.letters, school.subjects, school.tasks, school.notes, school.dates, places, terms, lessons, notes, cards].every((list) => list.length === 0));
 
   const showList = $derived(open && query.trim() !== '');
 
@@ -70,6 +71,13 @@
 
   function openHref(href: string) {
     location.hash = href;
+    query = '';
+    open = false;
+  }
+
+  function openHit(hit: SchoolHit) {
+    if (!hit.outside) return openHref(hit.href);
+    window.open(hit.href, '_blank', 'noreferrer');
     query = '';
     open = false;
   }
@@ -114,8 +122,8 @@
     <li class="kh-results-head" role="presentation">{t(head)}</li>
     {#each hits as hit, i (i)}
       <li>
-        <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openHref(hit.href)}>
-          <span class="kh-result-title">{hit.title}</span>
+        <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openHit(hit)}>
+          <span class="kh-result-title">{hit.title}{#if hit.outside}<span class="sr-only">, {t('school.openThere')}</span>{/if}</span>
           <span class="kh-result-sub muted small">{[hit.sub, hit.day ? (hit.day < today ? dateText(hit.day) : dayName(hit.day, today)) : ''].filter(Boolean).join(', ')}</span>
         </button>
       </li>
@@ -163,7 +171,10 @@
           </li>
         {/each}
       {/if}
+      {@render fromSchool('shell.searchTeachers', apps.teachers)}
       {@render fromSchool('shell.searchTasks', school.tasks)}
+      {@render fromSchool('rooms.title', apps.files)}
+      {@render fromSchool('news.title', apps.letters)}
       {@render fromSchool('snotes.title', school.notes)}
       {@render fromSchool('calendar.title', school.dates)}
       {#if places.length > 0}

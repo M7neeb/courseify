@@ -24,8 +24,8 @@
     }
   }
   let settled = $state(read());
-  function settle(id: string) {
-    settled = [...settled, id].slice(-200);
+  function settle(...ids: string[]) {
+    settled = [...settled, ...ids].slice(-300);
     try {
       localStorage.setItem(KEY, JSON.stringify(settled));
     } catch {
@@ -42,7 +42,7 @@
 
 {#snippet row(x: SchoolTask, late: boolean)}
   <li style={subjectColor(subjectOf(x) || x.text)} data-testid={late ? 'hand-in-late' : 'hand-in'}>
-    <a href={x.link} target="_blank" rel="noreferrer"><strong>{x.text}</strong><span class="cf-small">{subjectOf(x)}</span></a>
+    <a href={x.link} target="_blank" rel="noreferrer"><strong>{x.text.replace(/_/g, '_\u200b')}</strong><span class="cf-small">{subjectOf(x)}</span></a>
     {#if late}<span class="cf-handin-when">{dateText(x.due)}</span><button type="button" class="cf-link" aria-label={t('handin.settleOne', { task: x.text })} onclick={() => settle(x.id)}>{t('handin.settle')}</button>
     {:else}<span class="cf-handin-when" class:soon={soon(x.due)}>{dayName(x.due, today)}</span>{/if}
   </li>
@@ -58,6 +58,7 @@
       <details class="cf-grades-next">
         <summary>{t(list.late.length === 1 ? 'handin.lateOne' : 'handin.late', { n: list.late.length })}</summary>
         <ul>{#each list.late as x (x.id)}{@render row(x, true)}{/each}</ul>
+        {#if list.late.length > 2}<button type="button" class="cf-link all" onclick={() => settle(...list.late.map((x) => x.id))}>{t('handin.settleAll')}</button>{/if}
       </details>
     {/if}
   </section>

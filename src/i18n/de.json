@@ -16,6 +16,7 @@
   "shell.searchPlaceholder": "Courseify durchsuchen",
   "shell.searchPlaces": "Öffnen",
   "shell.searchLessons": "Lektionen",
+  "shell.searchTeachers": "Lehrkräfte",
   "shell.searchTasks": "Hausaufgaben und Tests",
   "shell.searchNothing": "Nichts passt zu dieser Suche.",
   "common.copied": "Kopiert",
@@ -4534,5 +4535,11 @@
   "school.state.off": "für dein Konto nicht verfügbar",
   "school.state.odd": "vorhanden, aber noch nicht lesbar",
   "rooms.undone": "{n} Aufgaben offen",
-  "rooms.undoneOne": "1 Aufgabe offen"
+  "rooms.undoneOne": "1 Aufgabe offen",
+  "homework.filter": "Aufgaben nach Fach",
+  "homework.later": "Ab {day}: {n} weitere",
+  "rooms.general": "Allgemeines",
+  "handin.settleAll": "Alle sind erledigt",
+  "feed.mails": "{n} E-Mails",
+  "feed.unread": "{n} ungelesen"
 }

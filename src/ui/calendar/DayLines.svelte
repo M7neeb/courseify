@@ -4,7 +4,7 @@
 
   /** `untimed`: only what the timed plan next to it leaves out. */
   let { info, untimed = false }: { info: DayInfo; untimed?: boolean } = $props();
-  const shown = $derived(lines(info).filter((l) => !untimed || !(l.time && !l.open) && l.kind !== 'study'));
+  const shown = $derived(lines(info).filter((l) => !untimed || !(l.time && !l.open) && l.kind !== 'study' && !info.toDo.includes(l.key)));
 </script>
 
 {#if shown.length > 0}<ul class="cf-cal-lines">

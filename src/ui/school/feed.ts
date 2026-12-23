@@ -21,6 +21,8 @@ export interface Entry {
   /** Came in since the learner last looked, or not read yet at school. */
   fresh: boolean;
   letter?: SchoolNews;
+  /** A mail: often a newsletter, so it stands behind the rest. */
+  mail?: boolean;
   href?: string;
   /** Leads out of the app. */
   outside?: boolean;
@@ -58,7 +60,30 @@ function fromChange(c: SchoolChange, seen: string): Entry {
   };
 }
 
-const fromLetter = (n: SchoolNews): Entry => ({ id: n.id, day: n.day, order: `${n.day}T12:00:00`, icon: n.kind === 'message' ? 'mail' : n.kind === 'notice' ? 'bell' : 'article', title: n.title, text: n.from ?? '', subject: '', fresh: !!n.unread, letter: n });
+const fromLetter = (n: SchoolNews): Entry => ({ id: n.id, day: n.day, order: `${n.day}T12:00:00`, icon: n.kind === 'message' ? 'mail' : n.kind === 'notice' ? 'bell' : 'article', title: n.title, text: n.from ?? '', subject: '', fresh: !!n.unread, letter: n, ...(n.id.startsWith('iserv-m') ? { mail: true } : {}) });
 
 /** Newest first. `seen`: when the learner last looked. */
 export const schoolFeed = (seen: string): Entry[] => [...schoolChangeList().map((c) => fromChange(c, seen)), ...schoolNews().map(fromLetter)].sort((a, b) => b.order.localeCompare(a.order));
+
+export interface FeedDay {
+  day: string;
+  entries: Entry[];
+  /** Gathered under one line. */
+  mails: Entry[];
+}
+
+/** Day by day: what the app noticed, then what was written. More than one mail a day goes under one line. */
+export function feedDays(entries: readonly Entry[]): FeedDay[] {
+  const out: FeedDay[] = [];
+  for (const e of entries) {
+    const last = out.at(-1);
+    if (last?.day === e.day) last.entries.push(e);
+    else out.push({ day: e.day, entries: [e], mails: [] });
+  }
+  const place = (e: Entry) => (e.mail ? 2 : e.letter ? 1 : 0);
+  return out.map((d) => {
+    const mails = d.entries.filter((e) => e.mail);
+    const fold = mails.length > 1 && mails.length < d.entries.length;
+    return { day: d.day, entries: d.entries.filter((e) => !fold || !e.mail).sort((a, b) => place(a) - place(b)), mails: fold ? mails : [] };
+  });
+}

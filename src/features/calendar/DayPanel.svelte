@@ -23,6 +23,8 @@
 
   let { info, today, onEvent, onTask, onLesson }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void; onLesson: (lesson: SchoolLesson) => void } = $props();
   const now = $derived(info.day === today);
+  /** What is due and has its place in today's plan is not listed twice. */
+  const due = $derived(info.homework.filter((x) => !now || !info.toDo.includes(x.id)));
   const past = $derived(info.day < today ? app.activity[info.day] : undefined);
   // Past days have no plan, so what had a time is listed here.
   const loose = $derived(info.events.filter((x) => info.day < today || !timedEvents(info).includes(x)));
@@ -69,11 +71,11 @@
   <Lessons lessons={info.school} {onLesson} />
 {/if}
 
-{#if info.homework.length > 0}
+{#if due.length > 0}
   <section class="cf-cal-part" aria-labelledby="cal-homework">
     <h3 id="cal-homework">{t('homework.title')}</h3>
     <ul>
-      {#each info.homework as task (task.id)}
+      {#each due as task (task.id)}
         <li><TaskLine {task}><span class="cf-grades-do"><RowButton icon="edit" label={editLabel(taskName(task))} onclick={() => onTask(task)} /></span></TaskLine></li>
       {/each}
     </ul>

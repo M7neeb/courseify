@@ -18,7 +18,7 @@
   import { ago } from '../../ui/school/ago.ts';
   import CatchUp from '../../ui/school/CatchUp.svelte';
   import Feed from '../../ui/school/Feed.svelte';
-  import { schoolFeed } from '../../ui/school/feed.ts';
+  import { feedDays, schoolFeed } from '../../ui/school/feed.ts';
   import HandIns from '../../ui/school/HandIns.svelte';
   import SchoolStatus from '../../ui/school/SchoolStatus.svelte';
   import UntilBreak from '../../ui/school/UntilBreak.svelte';
@@ -139,13 +139,25 @@
 
   // ---------- what came in ----------
 
-  const FEED = 8;
+  /** Days of the list that are shown at once: as many as it takes for this many lines. */
+  const FEED = 7;
   type Show = 'all' | 'changes' | 'letters';
   let show = $state<Show>('all');
   let more = $state(false);
   const feed = $derived(schoolFeed(seen));
   const both = $derived(feed.some((e) => e.letter) && feed.some((e) => !e.letter));
-  const entries = $derived(both && show !== 'all' ? feed.filter((e) => !!e.letter === (show === 'letters')) : feed);
+  const chosen = $derived(both && show !== 'all' ? feed.filter((e) => !!e.letter === (show === 'letters')) : feed);
+  const entries = $derived.by(() => {
+    if (more) return chosen;
+    let lines = 0;
+    const days = feedDays(chosen).filter((d) => {
+      const fits = lines < FEED;
+      lines += d.entries.length + (d.mails.length > 0 ? 1 : 0);
+      return fits;
+    });
+    const last = days.at(-1)?.day ?? '';
+    return chosen.filter((e) => e.day >= last);
+  });
   const rooms = $derived(schoolCourses());
   const absences = $derived(schoolAbsences());
   const notExcused = $derived(absences.filter((a) => !a.excused));
@@ -220,8 +232,8 @@
             {/if}
           </header>
           {#if entries.length > 0}
-            <Feed entries={more ? entries : entries.slice(0, FEED)} days />
-            {#if entries.length > FEED}<button type="button" class="cf-link" onclick={() => (more = !more)}>{more ? t('home.showLess') : t('homework.more', { n: entries.length - FEED })}</button>{/if}
+            <Feed {entries} days />
+            {#if more || entries.length < chosen.length}<button type="button" class="cf-link" onclick={() => (more = !more)}>{more ? t('home.showLess') : t('homework.more', { n: chosen.length - entries.length })}</button>{/if}
           {/if}
           {#if !feed.some((e) => !e.letter)}<p class="cf-muted cf-small">{t('feed.empty')}</p>{/if}
         </section>

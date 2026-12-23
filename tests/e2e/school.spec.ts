@@ -292,7 +292,7 @@ test('Moodle is asked directly, and a missing relay only hides what needs it', a
   await expect(page.getByTestId('task').filter({ hasText: 'Essay' })).toHaveCount(1);
   // One the calendar leaves out, with what there is to do.
   const report = page.getByTestId('task').filter({ hasText: 'Book report' });
-  await report.getByText('Details').click();
+  await report.getByRole('button', { name: 'Details: Book report' }).click();
   await expect(report).toContainText('Two pages about a book.');
   await expect(report.getByRole('link', { name: 'Open in Moodle' })).toHaveAttribute('href', 'https://moodle.schule.de/mod/assign/view.php?id=71');
   // Everything to hand in, with the page to do it on; what was missed can be put aside.

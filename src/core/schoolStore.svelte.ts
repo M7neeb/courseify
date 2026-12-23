@@ -254,6 +254,9 @@ const allLessons = $derived(unique(Object.values(school.state).flatMap((s) => s.
 /** The lessons the school app gives for a day, or null when it says nothing about that day. */
 export const fetchedLessons = (day: string): SchoolLesson[] | null => lessonsAt(allLessons, day);
 
+/** Who teaches what. */
+export const fetchedTeachers = (): Pick<SchoolLesson, 'subject' | 'teacher'>[] => allLessons;
+
 export const fetchedSubjects = (): { subject: string }[] => allLessons;
 
 /** The holidays a day is in, or undefined. */

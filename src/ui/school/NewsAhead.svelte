@@ -10,7 +10,9 @@
 
   const SHOWN = 3;
   const today = $derived(dayKey(new Date(clock.now)));
-  const news = $derived(schoolFeed(school.seen).filter((e) => e.day >= dayAfter(today, e.fresh ? -14 : -3)));
+  const recent = $derived(schoolFeed(school.seen).filter((e) => e.day >= dayAfter(today, e.fresh ? -14 : -3)));
+  // Mails only after everything else, and only the unread ones.
+  const news = $derived([...recent.filter((e) => !e.mail), ...recent.filter((e) => e.mail && e.fresh)]);
 </script>
 
 {#if news.length > 0}

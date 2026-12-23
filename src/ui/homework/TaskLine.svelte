@@ -3,11 +3,14 @@
   import type { Snippet } from 'svelte';
   import type { Task } from '../../core/homework.ts';
   import { subjectColor } from '../subjects/color.svelte.ts';
+  import NavIcon from '../NavIcon.svelte';
   import PhotoStrip from '../photos/PhotoStrip.svelte';
   import { tickTask } from './tick.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { task, when, children }: { task: Task; when?: string; children?: Snippet } = $props();
+  const uid = $props.id();
+  let open = $state(false);
   const note = $derived([task.kind === 'test' ? t('homework.kind.test') : '', task.text ? task.subject : '', when ?? ''].filter(Boolean).join(', '));
 </script>
 
@@ -17,12 +20,15 @@
     <span class="cf-task-text"><span>{task.text || task.subject}</span>{#if note}<span class="cf-muted cf-small">{#if task.subject}<span class="cf-dot" aria-hidden="true"></span>{/if}{note}</span>{/if}</span>
   </label>
   {@render children?.()}
-  {#if task.photos}<PhotoStrip ids={task.photos} />{/if}
   {#if task.detail || task.link}
-    <details class="cf-task-more">
-      <summary>{t('homework.more_about')}<span class="sr-only">: {task.text || task.subject}</span></summary>
+    {@const label = `${t('homework.more_about')}: ${task.text || task.subject}`}
+    <button type="button" class="cf-row-btn cf-task-toggle" aria-expanded={open} aria-controls={open ? `${uid}-more` : undefined} aria-label={label} title={t('homework.more_about')} onclick={() => (open = !open)}><NavIcon name="down" size={18} /></button>
+  {/if}
+  {#if task.photos}<PhotoStrip ids={task.photos} />{/if}
+  {#if open}
+    <div class="cf-task-more" id="{uid}-more">
       {#if task.detail}<p>{task.detail}</p>{/if}
       {#if task.link}<p><a href={task.link} target="_blank" rel="noreferrer">{task.from ? t('homework.openIn', { app: t(`school.app.${task.from}`) }) : t('school.openThere')}</a></p>{/if}
-    </details>
+    </div>
   {/if}
 </div>

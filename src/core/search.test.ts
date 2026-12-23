@@ -166,6 +166,23 @@ test('notes and own explanations are found with a few words around the match', (
   assert.deepEqual(searchNotes([withLessons], {}, 'multimeter'), []);
 });
 
+test('teachers, files from the course rooms and letters are found, a room name alone lists nothing', async () => {
+  const { searchSchoolApps } = await import('./search.ts');
+  const file = (name: string, section = '') => ({ name, section, kind: 'file' as const, link: `https://m/${name}` });
+  const things = {
+    lessons: [{ subject: 'Elektrotechnik', teacher: 'Kaya' }, { subject: 'Elektrotechnik', teacher: 'Kaya' }, { subject: 'Physik', teacher: 'Yilmaz' }, { subject: 'Sport' }],
+    rooms: [{ id: 'c', name: 'ET GET22 Kaya', link: 'https://m/c', items: [file('Skript_Kapitel_2.pdf', 'Netzwerke'), file('Loesungen.pdf'), file('Skript Anhang.pdf')] }],
+    letters: [{ id: 'n', kind: 'message' as const, title: 'Praktikumsmappe', text: 'Bis Donnerstag', day: '2027-01-12', from: 'Kaya' }]
+  };
+  const find = (q: string) => { const r = searchSchoolApps(things, q); return [r.teachers.map((x) => x.sub), r.files.map((x) => x.title), r.letters.map((x) => x.title)]; };
+  assert.deepEqual(find('kaya'), [['Elektrotechnik'], [], ['Praktikumsmappe']]);
+  assert.deepEqual(find('skript kapitel'), [[], ['Skript_Kapitel_2.pdf'], []]);
+  assert.deepEqual(find('skript et netzwerke'), [[], ['Skript_Kapitel_2.pdf'], []]);
+  assert.deepEqual(find('skript')[1], ['Skript_Kapitel_2.pdf', 'Skript Anhang.pdf']);
+  assert.deepEqual(find('donnerstag'), [[], [], ['Praktikumsmappe']]);
+  assert.deepEqual(find('x'), [[], [], []]);
+});
+
 test('homework, tests, notes from school and dates are found, also by another name of the subject', async () => {
   const { searchSchool } = await import('./search.ts');
   const at = { createdAt: '2026-12-01T10:00:00.000Z', changedAt: '2026-12-01T10:00:00.000Z' };

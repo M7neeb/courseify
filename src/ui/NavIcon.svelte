@@ -35,6 +35,8 @@
     <path d="M8.5 9.5h7M8.5 12.7h4.5" />
   {:else if name === 'send'}
     <path d="M12 19.5V5M6 11l6-6 6 6" />
+  {:else if name === 'down'}
+    <path d="m6 9.5 6 6 6-6" />
   {:else if name === 'mail'}
     <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" />
   {:else if name === 'bell'}

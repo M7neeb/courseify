@@ -2,7 +2,7 @@
   // Homework and tests, sorted by the day they are due.
   import { daysBetween } from '../../core/goals.ts';
   import { dayKey } from '../../core/activity.ts';
-  import { addTask, editTask, groupTasks, tasksIcs, touchTasks, type NewTask, type Task } from '../../core/homework.ts';
+  import { addTask, editTask, groupTasks, tasksIcs, touchTasks, type NewTask, type Task, type TaskGroups } from '../../core/homework.ts';
   import { bringBackTask, changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { downloadFile } from '../../core/download.ts';
   import { navigate, showToast } from '../../core/state.svelte.ts';
@@ -14,6 +14,8 @@
   import TaskForm from '../../ui/homework/TaskForm.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
   import RowButton from '../../ui/RowButton.svelte';
+  import { subjectKey } from '../../core/subjects.ts';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let blocked = $state(false);
@@ -22,7 +24,24 @@
   const today = $derived(dayKey(new Date(clock.now)));
   /** How far the learning for each test has come. */
   const ready = $derived(new Map(allPlans(homework.tasks, today).map((p) => [p.key, p.plan.ready])));
-  const groups = $derived(groupTasks(homework.tasks, today));
+  /** The subject the list is narrowed down to. */
+  let only = $state('');
+  const subjects = $derived.by(() => {
+    const found = new Map<string, { name: string; n: number }>();
+    for (const x of homework.tasks) if (!x.done && x.subject && (x.due >= today || x.kind === 'homework')) found.set(subjectKey(x.subject), { name: x.subject, n: (found.get(subjectKey(x.subject))?.n ?? 0) + 1 });
+    return [...found].map(([key, x]) => ({ key, ...x })).sort((a, b) => b.n - a.n);
+  });
+  const openCount = $derived(subjects.reduce((n, s) => n + s.n, 0));
+  const MANY = 6;
+  // Ticking off the last one of a subject shows all the others again.
+  const filter = $derived(subjects.some((s) => s.key === only) ? only : '');
+  const groups = $derived(groupTasks(filter ? homework.tasks.filter((x) => subjectKey(x.subject) === filter) : homework.tasks, today));
+  /** What is far off is folded away, unless it is only a little. */
+  const FAR = 14;
+  const split = $derived.by(() => {
+    const far = groups.days.filter((d) => daysBetween(today, d.due) > FAR);
+    return far.length < 3 ? { near: groups.days, far: [] } : { near: groups.days.filter((d) => !far.includes(d)), far };
+  });
   const open = $derived(groups.late.length + groups.days.length);
   let adding = $state(false);
   let editing = $state('');
@@ -76,6 +95,13 @@
   </li>
 {/snippet}
 
+{#snippet day(d: TaskGroups['days'][number])}
+  <section class="cf-homework-day" aria-labelledby="homework-{d.due}">
+    <div class="cf-agenda-day"><h2 id="homework-{d.due}">{dayName(d.due, today)}</h2>{#if daysBetween(today, d.due) > 1}<span>{t('testplan.days', { n: daysBetween(today, d.due) })}</span>{/if}</div>
+    <ul class="cf-tasklist">{#each d.tasks as task (task.id)}{@render line(task)}{/each}</ul>
+  </section>
+{/snippet}
+
 <section class="stack cf-homework cf-agenda">
   <div class="page-head">
     <div class="page-title-group">
@@ -93,18 +119,25 @@
     {/if}
 
     <Awaiting />
+    {#if subjects.length > 1 && openCount >= MANY}
+      <div class="cf-note-filter" role="group" aria-label={t('homework.filter')}>
+        <button type="button" aria-pressed={filter === ''} onclick={() => (only = '')}>{t('snotes.all')} <span>{openCount}</span></button>
+        {#each subjects as s (s.key)}<button type="button" style={subjectColor(s.name)} aria-pressed={filter === s.key} onclick={() => (only = only === s.key ? '' : s.key)}><span class="cf-dot" aria-hidden="true"></span>{s.name} <span>{s.n}</span></button>{/each}
+      </div>
+    {/if}
     {#if groups.late.length > 0}
       <section class="cf-homework-day" aria-labelledby="homework-late">
         <h2 id="homework-late" class="late">{t('homework.late')}</h2>
         <ul class="cf-tasklist">{#each groups.late as task (task.id)}{@render line(task, dayName(task.due, today))}{/each}</ul>
       </section>
     {/if}
-    {#each groups.days as day (day.due)}
-      <section class="cf-homework-day" aria-labelledby="homework-{day.due}">
-        <div class="cf-agenda-day"><h2 id="homework-{day.due}">{dayName(day.due, today)}</h2>{#if daysBetween(today, day.due) > 1}<span>{t('testplan.days', { n: daysBetween(today, day.due) })}</span>{/if}</div>
-        <ul class="cf-tasklist">{#each day.tasks as task (task.id)}{@render line(task)}{/each}</ul>
-      </section>
-    {/each}
+    {#each split.near as d (d.due)}{@render day(d)}{/each}
+    {#if split.far.length > 0}
+      <details class="cf-grades-next cf-later">
+        <summary>{t('homework.later', { day: dateText(split.far[0]!.due), n: split.far.reduce((n, d) => n + d.tasks.length, 0) })}</summary>
+        {#each split.far as d (d.due)}{@render day(d)}{/each}
+      </details>
+    {/if}
     {#if calendar}
       <div class="cf-homework-calendar">
         <button type="button" class="cf-link" onclick={() => calendar && downloadFile('courseify-homework.ics', calendar, 'text/calendar;charset=utf-8')}>{t('homework.calendar')}</button>

@@ -144,10 +144,8 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 /* ---------- small things in subject colours ---------- */
 .cf-dot { display: inline-block; width: 9px; height: 9px; margin-right: 0.4rem; border-radius: 3px; background: var(--subject-full); }
 .cf-task { flex-wrap: wrap; }
-.cf-task > label { flex-basis: 60%; }
+.cf-task > label { flex-basis: 8rem; }
 .cf-task-more { flex-basis: 100%; margin: 0 0 0 calc(1.35rem + var(--space-3)); }
-.cf-task:has(> .cf-task-more) > label { min-height: 2.5rem; padding-bottom: 0; }
-.cf-task-more summary { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 .cf-task-more p, .cf-coming .cf-task-more p { max-width: 65ch; margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 .cf-task-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .cf-subject-list a { gap: var(--space-3); }
@@ -155,6 +153,7 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 .cf-subject-head p.muted { color: color-mix(in srgb, var(--ink) 92%, var(--surface)); }
 
 /* ---------- letters, rooms, what came in ---------- */
+.kh-results :is(.kh-result-title, .kh-result-sub) { min-width: 0; overflow-wrap: anywhere; }
 .cf-feed-icon, .cf-handins li, .cf-rooms > li { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
 .cf-news, .cf-rooms, .cf-rooms ul { margin: 0; padding: 0; list-style: none; }
 .cf-news li { border-top: 1px solid var(--line); }
@@ -186,6 +185,9 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 .cf-handin-when { font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 .cf-handin-when.soon { font-weight: 700; }
 .cf-handins li .cf-link { min-height: 2.5rem; }
+.cf-handins .cf-link.all { margin-left: 0; }
+.cf-feed-mails > summary { grid-template-columns: 2.25rem minmax(0, 1fr); font-weight: 600; }
+.cf-feed-mails > ul { margin: 0 0 var(--space-2) !important; }
 .cf-until { margin: 0 !important; font-weight: 600; }
 .cf-until span { font-weight: 400; }
 
@@ -194,6 +196,11 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 .cf-rooms summary { display: grid; min-height: 3.75rem; align-content: center; padding: var(--space-2) var(--space-4); cursor: pointer; list-style: none; overflow-wrap: anywhere; }
 .cf-rooms summary strong { font-size: 1.05rem; }
 .cf-rooms details[open] { padding-bottom: var(--space-3); }
+.cf-room-part > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.75rem; padding: 0; font-weight: 600; }
+.cf-room-part > summary > span:first-child { flex: 1; min-width: 0; }
+.cf-room-part > summary .cf-small { font-weight: 400; }
+.cf-rooms details > .cf-room-part { margin-inline: var(--space-4); padding: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.cf-room-part > ul { margin-inline: 0 !important; padding-bottom: var(--space-2) !important; }
 .cf-rooms details > :is(h4, ul, p) { margin-inline: var(--space-4); }
 .cf-rooms h4 { margin-block: var(--space-3) 0; font-size: 1rem; }
 .cf-rooms details li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); overflow-wrap: anywhere; }

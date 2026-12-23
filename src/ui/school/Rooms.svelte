@@ -20,6 +20,8 @@
   const ICON = { file: 'article', link: 'link', task: 'homework', page: 'notes' } as const;
   const color = (name: string) => subjectColor(subjectIn(name, allSubjects()) || name);
   const undone = (c: SchoolCourse) => c.items.filter((x) => x.kind === 'task' && !x.done).length;
+  /** Up to here a room is short enough to show at once. */
+  const SHORT = 12;
   const total = $derived(rooms.reduce((n, c) => n + c.items.length, 0));
 
   function sectionsOf(items: SchoolCourse['items']): { name: string; items: SchoolCourse['items'] }[] {
@@ -33,18 +35,26 @@
   }
 </script>
 
+{#snippet things(items: SchoolCourse['items'])}
+  <ul>
+    {#each items as x, k (k)}<li class:done={x.done}><a href={x.link} target="_blank" rel="noreferrer"><NavIcon name={x.done ? 'check' : ICON[x.kind]} size={17} /><span><span class="sr-only">{t(`rooms.kind.${x.kind}`)}: </span>{x.name.replace(/_/g, '_\u200b')}</span></a>{#if x.done || x.mark}<span class="cf-muted cf-small">{[x.done ? t('rooms.done') : '', x.mark ?? ''].filter(Boolean).join(', ')}</span>{/if}</li>{/each}
+  </ul>
+{/snippet}
+
 {#if total > 12}<label class="cf-field cf-rooms-find"><span>{t('rooms.find')}</span><input type="search" autocomplete="off" bind:value={query} /></label>{/if}
 <ul class="cf-rooms">
   {#each shown as c (c.id)}
     <li data-testid="school-room" style={color(c.name)}>
       <details open={open || words.length > 0}>
         <summary><strong>{c.name}</strong><span class="cf-muted cf-small">{[t(c.items.length === 1 ? 'rooms.one' : 'rooms.many', { n: c.items.length }), undone(c) > 0 ? t(undone(c) === 1 ? 'rooms.undoneOne' : 'rooms.undone', { n: undone(c) }) : '', c.mark ? t('rooms.mark', { mark: c.mark }) : ''].filter(Boolean).join(', ')}</span></summary>
-        {#each c.sections as s, i (i)}
-          {#if s.name}<h4>{s.name}</h4>{/if}
-          <ul>
-            {#each s.items as x, k (k)}<li class:done={x.done}><a href={x.link} target="_blank" rel="noreferrer"><NavIcon name={x.done ? 'check' : ICON[x.kind]} size={17} /><span>{x.name}</span></a><span class="cf-muted cf-small">{[t(`rooms.kind.${x.kind}`), x.done ? t('rooms.done') : '', x.mark ?? ''].filter(Boolean).join(', ')}</span></li>{/each}
-          </ul>
-        {/each}
+        {#if c.items.length > SHORT && c.sections.length > 1}
+          {#each c.sections as s, i (i)}
+            <details class="cf-room-part" open={words.length > 0}>
+              <summary><span>{s.name || t('rooms.general')}</span><span class="cf-muted cf-small">{s.items.length}</span></summary>
+              {@render things(s.items)}
+            </details>
+          {/each}
+        {:else}{#each c.sections as s, i (i)}{#if s.name}<h4>{s.name}</h4>{/if}{@render things(s.items)}{/each}{/if}
         <p><a href={c.link} target="_blank" rel="noreferrer">{t('rooms.open')}</a></p>
       </details>
     </li>

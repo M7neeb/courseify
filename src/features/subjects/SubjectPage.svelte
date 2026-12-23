@@ -57,6 +57,10 @@
     return worse >= { marks: 0.7, points: 2, percent: 12 }[m.scale];
   });
 
+  const AHEAD = 5;
+  let allOpen = $state(false);
+  const ahead = $derived(s ? [...s.tests, ...s.homework] : []);
+
   async function add(mark: NewMark) {
     await changeMarks((all) => addMark(all, mark));
     adding = false;
@@ -82,10 +86,11 @@
       <section class="cf-homework-day" aria-labelledby="subject-open">
         <h2 id="subject-open">{t('homework.comingUp')}</h2>
         <ul class="cf-tasklist">
-          {#each [...s.tests, ...s.homework] as task (task.id)}
+          {#each allOpen ? ahead : ahead.slice(0, AHEAD) as task (task.id)}
             <li><TaskLine {task} when={dayName(task.due, today)}><span class="cf-grades-do">{#if task.kind === 'test'}{#if task.study}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{:else}<a class="cf-link" href="#/calendar/{task.due}">{t('subjects.planIt')}</a>{/if}{/if}</span></TaskLine></li>
           {/each}
         </ul>
+        {#if ahead.length > AHEAD}<button type="button" class="cf-link" onclick={() => (allOpen = !allOpen)}>{allOpen ? t('home.showLess') : t('homework.more', { n: ahead.length - AHEAD })}</button>{/if}
       </section>
     {/if}
 

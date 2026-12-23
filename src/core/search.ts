@@ -1,6 +1,7 @@
 // Pure course search, shared by the header search box and the Library filter, so the two always
 // agree on what "matches". No storage and no DOM, so it is unit tested directly.
 
+import type { SchoolCourse, SchoolLesson, SchoolNews } from './school/types.ts';
 import type { CalendarEvent, Course, CourseProgress, GlossaryEntry, Lesson, SubjectNote, Task } from './types.ts';
 import { eventsOn } from './events.ts';
 import { dayAfter } from './homework.ts';
@@ -119,6 +120,8 @@ export interface SchoolHit {
   sub: string;
   /** The day it is for. */
   day?: string;
+  /** Leads out of the app. */
+  outside?: boolean;
 }
 
 export interface SchoolThings {
@@ -152,6 +155,34 @@ export function searchSchool({ subjects, tasks, notes, events }: SchoolThings, q
       if (e.repeat && day < today) for (let d = today; d <= upTo; d = dayAfter(d)) if (eventsOn([e], d).length > 0) { day = d; break; }
       return { href: `#/calendar/${day}`, title: e.title, sub: '', day };
     }))
+  };
+}
+
+export interface SchoolApps {
+  lessons: readonly Pick<SchoolLesson, 'subject' | 'teacher'>[];
+  rooms: readonly SchoolCourse[];
+  letters: readonly SchoolNews[];
+}
+
+/** What only the school's own apps know: who teaches what, the files in the course rooms, and letters. */
+export function searchSchoolApps({ lessons, rooms, letters }: SchoolApps, query: string, limit = 4): { teachers: SchoolHit[]; files: SchoolHit[]; letters: SchoolHit[] } {
+  const words = searchWords(query);
+  if (words.length === 0) return { teachers: [], files: [], letters: [] };
+  const has = (text: string) => { const lower = text.toLocaleLowerCase(); return words.filter((w) => lower.includes(w)).length; };
+  const all = words.length;
+  const teachers = new Map<string, SchoolHit>();
+  for (const { subject, teacher } of lessons) {
+    if (teacher && has(teacher) === all) teachers.set(`${teacher} ${subject}`, { href: `#/subjects/${encodeURIComponent(subjectKey(subject))}`, title: teacher, sub: subject });
+  }
+  // The name of the room may help to find a file, but alone it would list the whole room.
+  const files = rooms.flatMap((c) => c.items.flatMap((x) => {
+    const own = has(x.name);
+    return own > 0 && has(`${c.name} ${x.section ?? ''} ${x.name}`) === all ? [{ own, hit: { href: x.link, title: x.name, sub: c.name, outside: true } }] : [];
+  }));
+  return {
+    teachers: [...teachers.values()].slice(0, limit),
+    files: files.sort((a, b) => b.own - a.own).slice(0, limit).map((x) => x.hit),
+    letters: letters.filter((n) => has(`${n.title} ${n.from ?? ''} ${n.text}`) === all).slice(0, limit).map((n) => ({ href: '#/school', title: n.title, sub: n.from ?? '', day: n.day }))
   };
 }
 
