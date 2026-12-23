@@ -352,7 +352,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-skill-row { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .cf-skill-btn { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-ctl); }
 .cf-skill-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-.cf-weak { margin-top: 16px; }
+.cf-unit-weak { margin-top: 16px; }
 .cf-unit-mobile-list { display: none; }
 
 .cf-card { margin-top: 20px; padding: 24px 28px; background: var(--surface); border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
@@ -497,8 +497,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 }
 .cf-lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .cf-recommend { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); font-size: 0.9rem; }
-.cf-lesson { max-width: 760px; }
-.cf-lesson .lesson-content { max-width: none; margin: 0; }
+.cf-lesson-page { max-width: 760px; }
+.cf-lesson-page .lesson-content { max-width: none; margin: 0; }
 .lesson-content > .block { margin: 28px 0; }
 .lesson-content .prose, .prose { font-size: 1.05rem; line-height: 1.65; }
 .lesson-content .prose h2 { font-size: 1.4rem; }
@@ -760,6 +760,13 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-preset[aria-pressed='true'] { border: 2px solid var(--accent); padding: 13px 15px; background: var(--accent-soft); }
 .cf-preset-title { font-weight: 700; }
 .cf-preset-desc { font-size: 0.85rem; color: var(--muted); }
+/* One line each on a phone; the picked one says what it does. */
+@media (max-width: 640px) {
+  .cf-preset-grid { gap: 6px; }
+  .cf-preset { min-height: 2.75rem; padding: 9px 14px; justify-content: center; }
+  .cf-preset[aria-pressed='true'] { padding: 10px 13px; }
+  .cf-preset[aria-pressed='false'] .cf-preset-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 .cf-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .cf-field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 0.92rem; }
@@ -929,7 +936,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-keypoints { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.35rem; }
 .cf-keypoints .check { display: flex; gap: 0.5rem; align-items: flex-start; }
 .cf-keypoints input { margin-top: 0.3rem; }
-.cf-missed { font-weight: 700; }
+.cf-point-missed { font-weight: 700; }
 .cf-reflect-score { margin: 0 0 0.25rem; }
 .cf-reflect-checks { margin: 0.5rem 0; padding-left: 1.2rem; color: var(--muted); }
 .cf-jargon { margin: 0.4rem 0; padding: 0.4rem 0.7rem; border-radius: var(--radius-ctl); background: var(--accent-soft); }
@@ -977,7 +984,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .exam-result { margin: 0.6rem 0; padding: 0.8rem 1rem; border-radius: var(--radius-ctl); background: var(--accent-soft); }
 .exam-result p { margin: 0.2rem 0; }
 .exam-grade { font-size: 1.6rem; font-weight: 800; }
-.cf-exam-size { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.6rem 0; padding: 0; border: 0; }
+.cf-exam-size { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.6rem 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .cf-exam-size legend { font-weight: 700; margin-bottom: 0.3rem; padding: 0; }
 
 /* Exam plans on Home. */
@@ -1025,7 +1032,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-ms-bar span { display: block; height: 100%; background: var(--accent); }
 
 /* Formulas (KaTeX) and diagrams (Mermaid) in lesson text. */
-.cf-math { margin: 0.8rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+:is(.prose, .cf-sheet-lesson) :not(pre) > code { overflow-wrap: anywhere; }
+.cf-math { position: relative; margin: 0.8rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 .prose .katex { font-size: 1.08em; }
 .prose .katex-display { margin: 0; }
 .cf-diagram { margin: 0.8rem 0; overflow-x: auto; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
@@ -1593,8 +1601,8 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) { font-wei
   transform-origin: top right; animation: cf-menu-in var(--dur-short) var(--ease-out);
 }
 
-.cf-sheet { animation: cf-sheet-in var(--dur-medium) var(--ease-out) both; }
-.cf-sheet-backdrop, .cf-join-backdrop { animation: cf-fade-in var(--dur-medium) var(--ease-out) both; }
+.cf-pullup { animation: cf-pullup-in var(--dur-medium) var(--ease-out) both; }
+.cf-pullup-backdrop, .cf-join-backdrop { animation: cf-fade-in var(--dur-medium) var(--ease-out) both; }
 .cf-join { animation: cf-rise-in var(--dur-medium) var(--ease-out) both; }
 @keyframes cf-fade-in { from { opacity: 0; } }
 @keyframes cf-rise-in { from { opacity: 0; translate: 0 24px; } }
@@ -1785,7 +1793,7 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-recall .block { margin-bottom: 0; }
 
 /* A lesson never gets wider than the screen: long code scrolls in its own box, long words break. */
-.cf-lesson, .lesson-content { grid-template-columns: minmax(0, 1fr); }
+.cf-lesson-page, .lesson-content { grid-template-columns: minmax(0, 1fr); }
 .lesson-content > .block { min-width: 0; }
 .cf-unit-title, .cf-lesson-head h1, .cf-exercise-head h1, .cf-cards-head h1, .cf-sheet-head h1 { overflow-wrap: anywhere; hyphens: auto; }
 

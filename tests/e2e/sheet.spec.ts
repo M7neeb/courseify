@@ -14,6 +14,12 @@ test('the cheat sheet opens from a unit, shows its formulas and warnings, and co
   await page.goto('./#/unit/elektrotechnik-grundlagen/m3');
   await page.getByRole('link', { name: /^Cheat sheet/ }).click();
   await expect(page).toHaveURL(/#\/sheet\/elektrotechnik-grundlagen\/m3$/);
+  // A page like any other, not something pinned to the screen, and read to its end by scrolling.
+  const sheet = page.locator('.cf-sheet');
+  expect(await sheet.evaluate((el) => getComputedStyle(el).position)).toBe('static');
+  expect(await page.evaluate(() => [...document.querySelectorAll('.cf-sheet, .cf-sheet *')].every((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth + 1))).toBe(true);
+  await sheet.locator('li').last().scrollIntoViewIfNeeded();
+  await expect(sheet.locator('li').last()).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Cheat sheet', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Das Ohmsche Gesetz' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Formulas' }).getByText('U = R · I')).toBeVisible();

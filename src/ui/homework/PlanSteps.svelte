@@ -21,7 +21,7 @@
       {#if linked}<span class="cf-step-mark" aria-hidden="true">{#if step.done}<NavIcon name="check" size={14} />{/if}</span>{/if}
       <span class="cf-step-text">
         {#if linked}<a href={stepHref(step, courseId, taskId)}>{title(step)}</a>{:else}<span>{title(step)}</span>{/if}
-        <span class="cf-muted cf-small"><span class:sr-only={compact}>{t(`testplan.kind.${step.kind}`)},</span>{' '}{duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
+        <span class="cf-muted cf-small">{#if compact && step.kind === 'practise'}{t('testplan.again')},{:else}<span class:sr-only={compact}>{t(`testplan.kind.${step.kind}`)},</span>{/if}{' '}{duration(step.minutes)}{#if step.done}<span class="sr-only">, {t('testplan.done')}</span>{/if}</span>
       </span>
       {/if}
     </li>

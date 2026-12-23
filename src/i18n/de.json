@@ -4557,5 +4557,7 @@
   "milestone.all": "Alle {n} anzeigen",
   "stats.morePractice": "Mehr zum Üben",
   "now.write": "Hausaufgabe oder Notiz für {subject}",
-  "snotes.saved": "Notiz gespeichert."
+  "snotes.saved": "Notiz gespeichert.",
+  "review.noQuestions": "Aus den Kursen ist gerade keine Frage fällig.",
+  "testplan.again": "Üben"
 }

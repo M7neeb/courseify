@@ -17,9 +17,9 @@
   <p class="lead">{t('gallery.intro', { n: CATALOG.length })}</p>
 
   <div class="cf-gallery-filter" role="group" aria-label={t('gallery.subjects')}>
-    <button type="button" class="cf-chip" aria-pressed={subject === ''} onclick={() => (subject = '')}>{t('gallery.all')}</button>
+    <button type="button" aria-pressed={subject === ''} onclick={() => (subject = '')}>{t('gallery.all')}</button>
     {#each subjects as s (s)}
-      <button type="button" class="cf-chip" aria-pressed={subject === s} onclick={() => (subject = s)}>{s}</button>
+      <button type="button" aria-pressed={subject === s} onclick={() => (subject = s)}>{s}</button>
     {/each}
   </div>
 

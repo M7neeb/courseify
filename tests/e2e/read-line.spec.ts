@@ -29,7 +29,7 @@ for (const reduced of [false, true]) {
       await page.getByLabel('Reduce interface motion').check();
     }
     await page.goto('./#/course/new-kinds/m1-l1');
-    await expect(page.locator('.cf-lesson')).toBeVisible();
+    await expect(page.locator('.cf-lesson-page')).toBeVisible();
     const line = page.locator('.cf-read-line');
     await expect(line).toBeAttached();
 

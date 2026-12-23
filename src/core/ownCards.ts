@@ -100,16 +100,15 @@ export function todaysCards(cards: readonly OwnCard[], now: Date = new Date(), d
 export interface DeckInfo {
   name: string;
   total: number;
-  /** Cards to study today. */
+  /** Its part of today's cards, so that the decks add up to what the day asks for. */
   ready: number;
 }
 
 export function deckList(cards: readonly OwnCard[], now: Date = new Date()): DeckInfo[] {
   const names = [...new Set(cards.map((c) => c.deck))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  return names.map((name) => {
-    const today = todaysCards(cards, now, name);
-    return { name, total: cards.filter((c) => c.deck === name).length, ready: today.due.length + today.fresh.length };
-  });
+  const { due, fresh } = todaysCards(cards, now);
+  const count = (list: readonly OwnCard[], name: string) => list.filter((c) => c.deck === name).length;
+  return names.map((name) => ({ name, total: count(cards, name), ready: count(due, name) + count(fresh, name) }));
 }
 
 /** A card's text as Markdown that keeps the line breaks the learner typed. */

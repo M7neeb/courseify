@@ -70,6 +70,13 @@ test('decks are listed by name with their counts, and renaming onto another deck
   assert.deepEqual(deckList(joined, T0).map((d) => [d.name, d.total]), [['Älteres', 5]]);
 });
 
+test('the decks add up to what the day asks for', () => {
+  const cards = ['A', 'B', 'C'].reduce((all, deck) => add(all, pairs(NEW_PER_DAY), deck), [] as OwnCard[]);
+  const day = todaysCards(cards, T0);
+  assert.equal(day.fresh.length, NEW_PER_DAY);
+  assert.equal(deckList(cards, T0).reduce((n, d) => n + d.ready, 0), NEW_PER_DAY);
+});
+
 test('two devices: the newer text wins, the newer review wins, and a deleted card stays deleted', () => {
   const base = add([], pairs(3));
   const [a, b, c] = base as [OwnCard, OwnCard, OwnCard];

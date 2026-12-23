@@ -367,7 +367,7 @@
     {/if}
 
     <div class="cf-read-line" class:by-script={readByScript} style:--read={readByScript ? read : undefined} aria-hidden="true"></div>
-    <article class="cf-lesson">
+    <article class="cf-lesson-page">
       <div class="lesson-content">
         {#if recallBlock && recallCtx}
           {@const RecallRenderer = getBlockRenderer('quiz')}

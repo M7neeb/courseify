@@ -60,9 +60,9 @@
   <h1 class="cf-iq-ask" tabindex="-1" bind:this={top}>{t(`tests.${name}.ask`)}</h1>
   <p class="cf-tests-note">{t(`tests.${name}.scale`)}</p>
   {#each here as s (s.index)}
-    <fieldset class="cf-rate" class:open={missing && run.answers[s.index] === null}>
+    <fieldset class="cf-scale" class:open={missing && run.answers[s.index] === null}>
       <legend>{s.text}</legend>
-      <div class="cf-rate-row">
+      <div class="cf-scale-row">
         {#each [1, 2, 3, 4, 5] as v (v)}
           <label>
             <input id="cf-rate-{s.index}-{v}" type="radio" name="rate-{s.index}" value={v} checked={run.answers[s.index] === v} onchange={() => choose(s.index, v)} aria-label={t(`tests.${name}.rate${v}`)} />

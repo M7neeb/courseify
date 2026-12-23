@@ -5,6 +5,7 @@
 .cf-focus-line { width: min(100%, 26rem); height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .cf-focus-line span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
 .cf-focus-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 480px) { .cf-focus-pick { display: grid; grid-template-columns: 1fr 1fr; } .cf-focus-pick h2 { grid-column: 1 / -1; } .cf-focus-pick .btn { justify-content: center; } }
 .cf-focus-pick h2 { flex-basis: 100%; margin: 0; font-size: 1.1rem; }
 .cf-focus-ended { margin: 0; font-weight: 600; }
 .cf-focus-sums { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }

@@ -1,7 +1,7 @@
 <script lang="ts">
   // One deck: its cards with their next date, and everything that can be done to them.
   import { app, navigate, showToast } from '../../core/state.svelte.ts';
-  import { cardMarkdown, cardsToText, editCard, renameDeck, todaysCards, type OwnCard } from '../../core/ownCards.ts';
+  import { cardMarkdown, cardsToText, deckList, editCard, renameDeck, todaysCards, type OwnCard } from '../../core/ownCards.ts';
   import { bringBack, changeOwnCards, deleteOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { dayKey } from '../../core/activity.ts';
   import { downloadFile } from '../../core/download.ts';
@@ -18,6 +18,8 @@
   const cards = $derived(own.cards.filter((c) => c.deck === name).reverse());
   const today = $derived(todaysCards(own.cards, new Date(), name));
   const ready = $derived(today.due.length + today.fresh.length);
+  /** Its part of the day, the same number as in the list of decks. */
+  const share = $derived(deckList(own.cards).find((d) => d.name === name)?.ready ?? 0);
 
   let query = $state('');
   const shown = $derived.by(() => {
@@ -85,7 +87,7 @@
     <div class="page-head">
       <div class="page-title-group">
         <h1>{name}</h1>
-        <p class="muted page-intro">{t(cards.length === 1 ? 'mycards.countOne' : 'mycards.count', { n: cards.length })}{#if ready > 0}, {t('mycards.readyToday', { n: ready })}{/if}</p>
+        <p class="muted page-intro">{t(cards.length === 1 ? 'mycards.countOne' : 'mycards.count', { n: cards.length })}{#if share > 0}, {t('mycards.readyToday', { n: share })}{/if}</p>
       </div>
     </div>
   {:else}

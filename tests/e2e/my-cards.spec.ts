@@ -100,6 +100,10 @@ test('cards come from a lesson and from a course, show on Review, and survive a 
 
   await page.goto('./#/review');
   await expect(page.getByText(/of your own cards are ready/)).toBeVisible();
+  // Nothing else is due, so they are today's review.
+  const today = page.getByRole('region', { name: "Today's review" });
+  await expect(today).toContainText(/of your own cards are ready/);
+  await expect(today.getByRole('link', { name: 'Study them' })).toHaveAttribute('href', '#/my-cards/study');
 
   const saved = await page.evaluate(async () => {
     const open = indexedDB.open('course-app');

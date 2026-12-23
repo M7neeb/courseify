@@ -96,7 +96,7 @@
           <li>
             <label class="check">
               <input type="checkbox" checked={covered.includes(i)} onchange={() => toggle(i)} />
-              <span class:cf-missed={!covered.includes(i)}>{point}</span>
+              <span class:cf-point-missed={!covered.includes(i)}>{point}</span>
             </label>
           </li>
         {/each}

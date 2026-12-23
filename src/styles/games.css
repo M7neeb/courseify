@@ -168,22 +168,22 @@ html:root[data-area='games'][data-area] {
 /* Move strip (phones) and the bottom action bar */
 .cf-move-strip { display: none; }
 .cf-action-bar { display: none; }
-.cf-sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.5); }
-.cf-sheet {
+.cf-pullup-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.5); }
+.cf-pullup {
   position: fixed; z-index: 61; left: 50%; bottom: 0; translate: -50% 0; width: min(520px, 100%); max-height: 85dvh; overflow-y: auto;
   display: grid; gap: 14px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   background: var(--g-panel); color: var(--g-text); border-radius: 14px 14px 0 0; box-shadow: var(--shadow-float);
-  animation: cf-sheet-in 0.22s ease-out both;
+  animation: cf-pullup-in 0.22s ease-out both;
 }
-@keyframes cf-sheet-in { from { translate: -50% 40px; opacity: 0; } }
-.cf-sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.cf-sheet-head p { margin: 0; font-weight: 800; font-size: 1.1rem; }
-.cf-sheet-head .cf-icon-btn { font-size: 1.6rem; width: 40px; height: 40px; color: var(--g-muted); }
-.cf-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.cf-sheet-actions .btn { min-height: 46px; justify-content: center; }
+@keyframes cf-pullup-in { from { translate: -50% 40px; opacity: 0; } }
+.cf-pullup-head { display: flex; align-items: center; justify-content: space-between; }
+.cf-pullup-head p { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.cf-pullup-head .cf-icon-btn { font-size: 1.6rem; width: 40px; height: 40px; color: var(--g-muted); }
+.cf-pullup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cf-pullup-actions .btn { min-height: 46px; justify-content: center; }
 /* Inside the sheet the board settings are open and laid out flat, not as a pop-over. */
-.cf-sheet .cf-board-settings { margin: 0; }
-.cf-sheet .cf-board-settings-panel { position: static; width: auto; box-shadow: none; border: 0; padding: 0; background: none; }
+.cf-pullup .cf-board-settings { margin: 0; }
+.cf-pullup .cf-board-settings-panel { position: static; width: auto; box-shadow: none; border: 0; padding: 0; background: none; }
 
 @media (max-width: 900px) {
   /* A game on a phone: nothing above the board but the moves, everything else in the bottom bar. */
@@ -232,9 +232,9 @@ html:root[data-area='games'][data-area] {
   .cf-action span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cf-chess-section[data-view='game'] { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
-.cf-sheet .cf-board-settings > summary { min-height: 46px; padding: 0 14px; background: var(--g-raised); border: 0; border-radius: 6px; }
-.cf-sheet .cf-gear-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-.cf-sheet .cf-gear { width: 20px; height: 20px; fill: currentColor; }
+.cf-pullup .cf-board-settings > summary { min-height: 46px; padding: 0 14px; background: var(--g-raised); border: 0; border-radius: 6px; }
+.cf-pullup .cf-gear-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.cf-pullup .cf-gear { width: 20px; height: 20px; fill: currentColor; }
 
 @media (min-width: 901px) {
   /* During a game the board gets the height: the title and the section tabs step aside. */

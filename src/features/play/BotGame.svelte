@@ -711,13 +711,13 @@
   </div>
 
   {#if menuOpen}
-    <div class="cf-sheet-backdrop" role="presentation" onclick={() => (menuOpen = false)}></div>
-    <div class="cf-sheet" role="dialog" aria-modal="true" aria-label={t('bots.menu')}>
-      <div class="cf-sheet-head">
+    <div class="cf-pullup-backdrop" role="presentation" onclick={() => (menuOpen = false)}></div>
+    <div class="cf-pullup" role="dialog" aria-modal="true" aria-label={t('bots.menu')}>
+      <div class="cf-pullup-head">
         <p>{t('bots.menu')}</p>
         <button type="button" class="cf-icon-btn" aria-label={t('common.dismiss')} onclick={() => (menuOpen = false)}>×</button>
       </div>
-      <div class="cf-sheet-actions">
+      <div class="cf-pullup-actions">
         {#if !record.result}
           {#if myMoves === 0}
             <button type="button" class="btn" onclick={() => { menuOpen = false; void abort(); }}>{t('bots.abort')}</button>

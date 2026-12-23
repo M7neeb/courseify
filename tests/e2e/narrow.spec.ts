@@ -135,3 +135,17 @@ test('the end of a lesson leads on, without a hint about keys a phone does not h
   expect(button!.width).toBeGreaterThan(row!.width * 0.95);
   await expect(page.locator('.cf-shortcuts')).toBeVisible({ visible: !isMobile });
 });
+
+test('the starting points of a new course are one line each, and the picked one says what it does', async ({ page }) => {
+  await page.goto('./#/prompt');
+  const points = page.locator('.cf-preset');
+  await expect(points.first()).toBeVisible();
+  const maths = points.filter({ has: page.getByText('Maths', { exact: true }) });
+  const about = maths.locator('.cf-preset-desc');
+  expect((await maths.boundingBox())!.height).toBeLessThan(60);
+  // Hidden from sight only: a screen reader still hears it.
+  await expect(maths).toHaveAccessibleName(/^Maths .{10,}/);
+  await maths.click();
+  await expect(maths).toHaveAttribute('aria-pressed', 'true');
+  expect((await about.boundingBox())!.height).toBeGreaterThan(15);
+});

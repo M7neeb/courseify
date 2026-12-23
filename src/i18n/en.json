@@ -4557,5 +4557,7 @@
   "milestone.all": "Show all {n}",
   "stats.morePractice": "More to practise",
   "now.write": "Homework or a note for {subject}",
-  "snotes.saved": "Note saved."
+  "snotes.saved": "Note saved.",
+  "review.noQuestions": "No question from the courses is due right now.",
+  "testplan.again": "Practise"
 }

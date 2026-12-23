@@ -67,7 +67,7 @@ const saved = (page: Page, test: 'personality' | 'interests') =>
   );
 
 async function answerPage(page: Page, value: number, count = 10) {
-  const sets = page.locator('fieldset.cf-rate');
+  const sets = page.locator('fieldset.cf-scale');
   await expect(sets).toHaveCount(count);
   for (let i = 0; i < count; i++) await sets.nth(i).getByRole('radio').nth(value - 1).check();
 }
@@ -78,20 +78,20 @@ test('personality: gaps are pointed out, answers survive a reload, the result ad
   await page.getByTestId('personality-card').getByRole('link').click();
   expect(await narrow(page)).toBe(true);
   await page.getByRole('link', { name: 'Start the test' }).click();
-  await page.locator('fieldset.cf-rate').first().getByRole('radio').nth(3).check();
+  await page.locator('fieldset.cf-scale').first().getByRole('radio').nth(3).check();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByRole('alert')).toContainText('still need an answer');
-  await expect(page.locator('fieldset.cf-rate.open')).toHaveCount(9);
+  await expect(page.locator('fieldset.cf-scale.open')).toHaveCount(9);
   await answerPage(page, 4);
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByTestId('rate-page')).toHaveText('Page 2 of 5');
-  await page.locator('fieldset.cf-rate').first().getByRole('radio').nth(1).check();
+  await page.locator('fieldset.cf-scale').first().getByRole('radio').nth(1).check();
   await expect.poll(async () => (await saved(page, 'personality')).length).toBe(11);
   await page.reload();
   await expect(page.getByTestId('rate-page')).toHaveText('Page 2 of 5');
-  await expect(page.locator('fieldset.cf-rate').first().getByRole('radio').nth(1)).toBeChecked();
+  await expect(page.locator('fieldset.cf-scale').first().getByRole('radio').nth(1)).toBeChecked();
   await page.getByRole('button', { name: 'Page before' }).click();
-  await expect(page.locator('fieldset.cf-rate').nth(9).getByRole('radio').nth(3)).toBeChecked();
+  await expect(page.locator('fieldset.cf-scale').nth(9).getByRole('radio').nth(3)).toBeChecked();
   await page.getByRole('button', { name: 'Next page' }).click();
   for (let p = 2; p <= 5; p++) {
     await expect(page.getByTestId('rate-page')).toHaveText(`Page ${p} of 5`);
@@ -117,7 +117,7 @@ test('interests: the strongest areas are named, compared, and kept', async ({ pa
   expect(await narrow(page)).toBe(true);
   await page.getByRole('link', { name: 'Start the test' }).click();
   // Two activities per area on each page: practical comes 1st and 7th, social 4th and 10th.
-  const sets = page.locator('fieldset.cf-rate');
+  const sets = page.locator('fieldset.cf-scale');
   const rate = (i: number, value: number) => sets.nth(i).getByRole('radio').nth(value - 1).check();
   for (let p = 1; p <= 4; p++) {
     await expect(page.getByTestId('rate-page')).toHaveText(`Page ${p} of 4`);

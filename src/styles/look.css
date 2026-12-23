@@ -239,6 +239,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .block .prose :is(ul, ol) { padding-left: 1.4rem; }
 .block .prose li + li { margin-top: 0.35rem; }
 @media (max-width: 640px) {
-  .cf-course-main .cf-lesson, .cf-lesson .lesson-content { padding-inline: 0 !important; }
+  .cf-course-main .cf-lesson-page, .cf-lesson-page .lesson-content { padding-inline: 0 !important; }
   .block.example { margin-inline: calc(-1 * var(--space-4)); border-radius: 0; }
 }

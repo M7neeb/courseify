@@ -229,7 +229,7 @@
 
 
       {#if weakSkillId}
-        <button type="button" class="cf-btn cf-btn-secondary cf-weak" onclick={practiseWeak}>{t(unitPractised ? 'gate.practiseWeak' : 'gate.practiseFirst')}</button>
+        <button type="button" class="cf-btn cf-btn-secondary cf-unit-weak" onclick={practiseWeak}>{t(unitPractised ? 'gate.practiseWeak' : 'gate.practiseFirst')}</button>
       {/if}
 
       <details class="cf-unit-mobile-list">

@@ -46,6 +46,8 @@
     return due.length + fresh.length;
   });
 
+  const ownLine = $derived(ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady }));
+
   /** Begun, but not yet at home in. */
   const weak = $derived(focusSkills(active, app.mastery, 3));
   const focusMinutes = $derived(lastDays(dayKey(new Date()), 7).reduce((n, d) => n + (app.activity[d]?.focus ?? 0), 0));
@@ -207,6 +209,9 @@
           <p>{queue.cards.length === 1 ? t('review.dueOne') : t('review.dueMany', { n: queue.cards.length })}</p>
         {:else if queue.waiting > 0}
           <p>{t('review.limitReached', { n: queue.limit })}</p>
+        {:else if ownReady > 0}
+          <p>{ownLine}</p>
+          <p class="cf-muted cf-small">{t('review.noQuestions')}</p>
         {:else}
           <p>{t('review.nothingDue')}</p>
         {/if}
@@ -225,14 +230,16 @@
       </div>
       {#if queue.cards.length > 0}
         <button type="button" class="cf-btn cf-btn-primary" onclick={() => startDue(queue.cards)}>{t('review.startToday')}</button>
+      {:else if ownReady > 0}
+        <a class="cf-btn cf-btn-primary" href="#/my-cards/study">{t('mycards.reviewGo')}</a>
       {:else if app.courses.length === 0}
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'import' })}>{t('home.import')}</button>
       {/if}
     </section>
 
-    {#if ownReady > 0}
+    {#if ownReady > 0 && (queue.cards.length > 0 || queue.waiting > 0)}
       <p class="cf-review-own">
-        <span>{ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })}</span>
+        <span>{ownLine}</span>
         <a class="cf-btn cf-btn-secondary cf-btn-small" href="#/my-cards/study">{t('mycards.reviewGo')}</a>
       </p>
     {/if}
@@ -254,13 +261,13 @@
     {/if}
 
     {#if busiest > 0}
-      <section class="cf-ahead" aria-labelledby="ahead-title">
+      <section class="cf-due-week" aria-labelledby="ahead-title">
         <h2 id="ahead-title">{t('review.ahead')}</h2>
         <ol>
           {#each ahead as d, i (d.day)}
             <li>
-              <span class="cf-ahead-count">{d.count}</span>
-              <span class="cf-ahead-bar" aria-hidden="true"><span style:height={(d.count / busiest) * 100 + '%'}></span></span>
+              <span class="cf-due-week-count">{d.count}</span>
+              <span class="cf-due-week-bar" aria-hidden="true"><span style:height={(d.count / busiest) * 100 + '%'}></span></span>
               <span class="cf-muted cf-small">{dayName(d.day, i)}</span>
             </li>
           {/each}
@@ -317,10 +324,7 @@
     </div>
 
     {#if total === 0}
-      <div class="cf-card cf-empty-card">
-        <h3>{t('review.empty')}</h3>
-        <p class="cf-muted">{t('review.emptyHint')}</p>
-      </div>
+      <p><span>{t('review.empty')}</span> <span class="cf-muted">{t('review.emptyHint')}</span></p>
     {:else}
       <p class="cf-muted">{t('review.hint')}</p>
       {#each groups as group (group.courseId)}
