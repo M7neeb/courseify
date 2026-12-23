@@ -69,6 +69,8 @@ test('Board looks like the Games area, and the Games area looks the same in ever
     // The page change runs in a view transition, so the Games area arrives a frame later.
     await expect.poll(() => page.evaluate(css, '--bg')).toBe('#302e2b');
     expect(await page.evaluate(css, '--radius-ctl')).toBe('6px');
+    // The same board for a logo as everywhere, in green.
+    await expect(page.locator('.cf-header .cf-brand-mark')).toHaveCSS('background-image', /conic-gradient.*rgb\(115, 149, 82\)/);
     await expect(page.getByRole('heading', { name: 'Study games' })).toHaveCSS('font-family', /Source Sans 3/);
   }
 });

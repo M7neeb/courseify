@@ -57,7 +57,7 @@
 /* ---------- the frame ---------- */
 /* A dark top bar with a little board for a logo, raised tiles instead of outlined boxes, square
    number tiles, thick bars. */
-:root[data-color-theme]:not([data-area='games']) .cf-brand-mark {
+:root[data-color-theme] .cf-brand-mark {
   width: 22px; height: 22px; border: 0; border-radius: 4px;
   background: conic-gradient(var(--square) 25%, var(--tile) 0 50%, var(--square) 0 75%, var(--tile) 0) 0 0 / 11px 11px;
 }

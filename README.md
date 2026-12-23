@@ -49,7 +49,7 @@ connection. You need no account.
 
 ### Teaches
 
-<img src="docs/screenshots/desktop-lesson.png" alt="A lesson on Ohm's law" width="49%" /> <img src="docs/screenshots/desktop-drill.png" alt="A subnetting drill" width="49%" />
+<img src="docs/screenshots/desktop-lesson.png" alt="A lesson on Ohm's law" width="49%" /> <img src="docs/screenshots/desktop-drill.png" alt="A subnetting drill, half solved" width="49%" />
 
 - Lessons come in three depths, with worked examples, diagrams, graphs you can drag, and videos that
   stop to ask you something. Switch between German and English in any lesson.

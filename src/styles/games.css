@@ -32,6 +32,7 @@ html:root[data-area='games'][data-area] {
   --mark-ink: #ffeaa8;
   --focus: #ffffff;
   --marker: transparent;
+  --tile: #739552; --tile-ink: #ffffff; --square: #ebecd0;
   --panel-border: 1px solid var(--g-line);
   --panel-shadow: none;
   --head: var(--g-panel);
