@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.96.0';
+export const VERSION = '1.97.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.97.0',
+    date: '2026-12-24',
+    changes: [
+      'New: a calculator, with fractions, angles, powers and the sums you did before.',
+      'New: 16 tools that show every step. Quadratic equations, systems of equations, curve sketching, fractions, number systems, subnets, truth tables, resistor networks and more.',
+      'The function plotter finds zeros, high and low points and crossings by itself.',
+      'A worked solution can go into your notebook, and the search finds every tool and formula.'
+    ]
+  },
   {
     version: '1.96.0',
     date: '2026-12-23',

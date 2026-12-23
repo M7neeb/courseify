@@ -11,7 +11,8 @@
     x: xRange,
     y: yRange,
     points = [],
-    lang
+    lang,
+    onlook
   }: {
     functions: { label: string; f: (scope: Record<string, number>) => number }[];
     params?: GraphParam[];
@@ -19,6 +20,8 @@
     y: [number, number];
     points?: [number, number][];
     lang: string;
+    /** What is on show: the part of the axes and the sliders. */
+    onlook?: (x: [number, number], scope: Record<string, number>) => void;
   } = $props();
 
   const tr = (key: string, vars: Record<string, string | number> = {}) => tIn(lang, key, vars);
@@ -40,6 +43,8 @@
   });
   /** Each slider's value: what the learner set, or where the slider starts. */
   const scope = $derived(Object.fromEntries(params.map((p) => [p.name, values[p.name] ?? p.value])));
+
+  $effect(() => onlook?.([...view.x], { ...scope }));
 
   const px = (x: number) => ((x - view.x[0]) / (view.x[1] - view.x[0])) * W;
   const py = (y: number) => H - ((y - view.y[0]) / (view.y[1] - view.y[0])) * H;
@@ -167,8 +172,9 @@
         <path class={`graph-curve c${i}`} {d} />
       {/each}
       {#each points as [x, y], i (i)}
+        {@const left = px(x) > W * 0.72}
         <circle class="graph-point" cx={px(x)} cy={py(y)} r="5" />
-        <text class="graph-point-label" x={px(x) + 8} y={py(y) - 8}>({shortNum(x)} | {shortNum(y)})</text>
+        <text class="graph-point-label" x={px(x) + (left ? -8 : 8)} y={py(y) - 8} text-anchor={left ? 'end' : 'start'}>({shortNum(x)} | {shortNum(y)})</text>
       {/each}
       {#if traceX !== null && Number.isFinite(traceY)}
         <line class="graph-trace-line" x1={px(traceX)} x2={px(traceX)} y1={axisY} y2={py(traceY)} />

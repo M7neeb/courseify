@@ -126,6 +126,8 @@
     <path d="M16 16l4.5 4.5" />
   {:else if name === 'play'}
     <path d="M8 5.5v13l11-6.5z" />
+  {:else if name === 'calc'}
+    <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h3.5" />
   {:else if name === 'formula'}
     <path d="M17.5 7.5V5H6.5l6 7-6 7h11v-2.5" />
   {:else if name === 'star' || name === 'star-on'}

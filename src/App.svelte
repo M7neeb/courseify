@@ -18,6 +18,9 @@
   import AddFromLink from './features/import-export/AddFromLink.svelte';
   import Gallery from './features/library/Gallery.svelte';
   import NotebookArea from './features/notebook/NotebookArea.svelte';
+  import Calc from './features/calc/Calc.svelte';
+  import PlotPage from './features/calc/PlotPage.svelte';
+  import ToolPage from './features/calc/ToolPage.svelte';
   import Formulas from './features/formulas/Formulas.svelte';
   import FormulaPage from './features/formulas/FormulaPage.svelte';
   import PromptBuilder from './features/prompt-builder/PromptBuilder.svelte';
@@ -412,6 +415,8 @@
           <AddFromLink data={route.data} />
         {:else if route.name === 'notebook'}
           {#key `${route.subject}/${route.page}`}<NotebookArea subject={route.subject} page={route.page} />{/key}
+        {:else if route.name === 'calc'}
+          {#key route.id}{#if route.id === 'plot'}<PlotPage />{:else if route.id}<ToolPage id={route.id} />{:else}<Calc />{/if}{/key}
         {:else if route.name === 'formulas'}
           {#key route.id}{#if route.id}<FormulaPage id={route.id} />{:else}<Formulas />{/if}{/key}
         {:else if route.name === 'gallery'}

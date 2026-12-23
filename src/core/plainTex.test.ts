@@ -29,3 +29,7 @@ test('anything typed can be drawn', () => {
     assert.doesNotThrow(() => katex.renderToString(texFrom(s), { throwOnError: true, strict: false }), `${s}  ->  ${texFrom(s)}`);
   }
 });
+
+test('a power with braces is TeX already', () => {
+  assert.equal(texFrom('x^{2} - 6x + 5 = 0'), 'x^{2} - 6x + 5 = 0');
+});

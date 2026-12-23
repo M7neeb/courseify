@@ -4,7 +4,7 @@
   // opens the best match (or the Library when nothing matches). No network, no dependency.
   import { activeCourses, app, courseSettings, displayTitle, navigate } from '../core/state.svelte.ts';
   import { loadOwnCards, own } from '../core/ownCardsStore.svelte.ts';
-  import { findPlaces } from '../core/places.ts';
+  import { findPlaces, placeName } from '../core/places.ts';
   import { formatHash } from '../core/router.ts';
   import { courseMatches, searchLessons, searchNotes, searchOwnCards, searchSchool, searchSchoolApps, searchTerms, type LessonHit, type SchoolHit, type TermHit } from '../core/search.ts';
   import type { Course } from '../core/types.ts';
@@ -52,7 +52,7 @@
     return searchTerms(activeCourses(), query, 3, (id) => courseSettings(id).explanationLanguage);
   });
 
-  const places = $derived(open ? findPlaces(query, t).filter((p) => p.href !== '#/games/blocky' || canPlayBlocky()) : []);
+  const places = $derived(open ? findPlaces(query, t, app.settings.uiLanguage).filter((p) => p.href !== '#/games/blocky' || canPlayBlocky()) : []);
   const notes = $derived(open ? searchNotes(activeCourses(), app.progress, query) : []);
   const cards = $derived(open ? searchOwnCards(own.cards, query) : []);
   const pages = $derived<SchoolHit[]>(open ? searchPages(notePages.pages, query).slice(0, 4).map((p) => ({ href: pageHref(p), title: p.title.trim() || t('pages.untitled'), sub: p.subject })) : []);
@@ -188,7 +188,7 @@
         {#each places as place (place.href)}
           <li>
             <button type="button" onmousedown={(event) => event.preventDefault()} onclick={() => openHref(place.href)}>
-              <span class="kh-result-title">{t(place.key)}</span>
+              <span class="kh-result-title">{placeName(place, t, app.settings.uiLanguage)}</span>
               {#if place.area}<span class="kh-result-sub muted small">{t(place.area)}</span>{/if}
             </button>
           </li>

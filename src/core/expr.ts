@@ -47,8 +47,8 @@ function normalize(src: string): string {
     .replace(/[−–]/g, '-')
     .replace(/[·×⋅∙]/g, '*')
     .replace(/[÷:]/g, '/')
-    .replace(/π/g, 'pi')
-    .replace(/√/g, 'sqrt')
+    .replace(/π/g, ' pi ')
+    .replace(/√/g, ' sqrt ')
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
     .replace(/\*\*/g, '^');

@@ -18,7 +18,6 @@
   import HashPlayground from '../../ui/security/HashPlayground.svelte';
   import PasswordMeter from '../../ui/security/PasswordMeter.svelte';
   import NetzplanBuilder from '../../ui/planning/NetzplanBuilder.svelte';
-  import GraphPlotter from './GraphPlotter.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { id }: { id?: string } = $props();
@@ -64,12 +63,7 @@
 </script>
 
 <section class="stack drills-page">
-  {#if id === 'graph'}
-    <a class="link small" href="#/drills">{t('drills.back')}</a>
-    <div class="page-head"><div class="page-title-group"><h1>{t('graph.plotter')}</h1></div></div>
-    <p class="muted">{t('graph.plotterIntro')}</p>
-    <GraphPlotter />
-  {:else if shelf}
+  {#if shelf}
     <a class="link small" href="#/drills">{t('drills.back')}</a>
     <div class="page-head"><div class="page-title-group"><h1>{t('drills.mixTitle', { shelf: t(`drills.shelf.${shelf}`) })}</h1></div></div>
     <p class="muted">{t('drills.mixIntro')}</p>

@@ -36,6 +36,8 @@ export function formatHash(route: Route): string {
       return route.id ? `#/drills/${encodeURIComponent(route.id)}` : '#/drills';
     case 'notebook':
       return ['#/notebook', ...[route.subject, route.page].flatMap((x) => (x === undefined ? [] : [encodeURIComponent(x)]))].join('/');
+    case 'calc':
+      return route.id ? `#/calc/${encodeURIComponent(route.id)}` : '#/calc';
     case 'formulas':
       return route.id ? `#/formulas/${encodeURIComponent(route.id)}` : '#/formulas';
     case 'gallery':
@@ -127,6 +129,9 @@ export function parseHash(hash: string): Route {
     return { name: 'tests', test };
   }
   if (first === 'notebook') return { name: 'notebook', ...(second ? { subject: decodeURIComponent(second) } : {}), ...(second && third ? { page: decodeURIComponent(third) } : {}) };
+  if (first === 'calc') return second ? { name: 'calc', id: decodeURIComponent(second) } : { name: 'calc' };
+  // The plotter lived among the drills before there was a calculator.
+  if (first === 'drills' && second === 'graph') return { name: 'calc', id: 'plot' };
   if (first === 'formulas') return second ? { name: 'formulas', id: decodeURIComponent(second) } : { name: 'formulas' };
   if (first === 'gallery') return second ? { name: 'gallery', id: decodeURIComponent(second) } : { name: 'gallery' };
   if (first === 'drills') return second ? { name: 'drills', id: decodeURIComponent(second) } : { name: 'drills' };

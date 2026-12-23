@@ -1,5 +1,5 @@
 // A formula typed the way it is said ("U = R * I", "x1,2 = -p/2 ± sqrt(...)") as TeX. Whoever knows
-// TeX can type it too: anything with a backslash is taken as it is.
+// TeX can type it too: anything with a backslash or a ^{ is taken as it is.
 
 const GREEK: Record<string, string> = { alpha: '\\alpha', beta: '\\beta', gamma: '\\gamma', delta: '\\delta', Delta: '\\Delta', epsilon: '\\varepsilon', eta: '\\eta', theta: '\\vartheta', kappa: '\\kappa', lambda: '\\lambda', mu: '\\mu', pi: '\\pi', rho: '\\rho', sigma: '\\sigma', tau: '\\tau', phi: '\\varphi', omega: '\\omega', Omega: '\\Omega' };
 const SIGNS: Record<string, string> = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', Δ: 'Delta', η: 'eta', ϑ: 'theta', θ: 'theta', κ: 'kappa', λ: 'lambda', µ: 'mu', μ: 'mu', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', ϕ: 'phi', ω: 'omega' };
@@ -37,7 +37,7 @@ function nameTex(raw: string, afterNumber: boolean): string {
 }
 
 export function texFrom(text: string): string {
-  if (text.includes('\\')) return text.trim().replace(/^\$+|\$+$/g, '');
+  if (/\\|\^\{/.test(text)) return text.trim().replace(/^\$+|\$+$/g, '');
   const list = tokens(text);
   let at = 0;
 

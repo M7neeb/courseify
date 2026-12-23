@@ -1,12 +1,16 @@
 // Every page, drill, game and test by name, so the search can open them.
 
+import { TOOLS } from './calc/tools.ts';
 import { DRILLS } from './drills.ts';
+import { FORMULAS } from './formulas/list.ts';
 import { OTHER_TESTS, TEST_IDS } from './types.ts';
 
 export interface Place {
   href: string;
   /** UI text with the page's name. */
   key: string;
+  /** Its name when it is kept with the thing itself, as for formulas and tools. */
+  own?: { de: string; en: string };
   /** UI text with the section it belongs to. */
   area?: string;
   /** Other words people look for, in English and German. */
@@ -76,6 +80,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/session', key: 'session.title', words: 'start study today evening jetzt lernen abend heute' },
   { href: '#/focus', key: 'focus.title', words: 'pomodoro break pause' },
   { href: '#/drills', key: 'drills.nav', words: 'practice training üben' },
+  { href: '#/calc', key: 'calc.title', words: 'calculator taschenrechner rechnen' },
   { href: '#/formulas', key: 'formulas.title', words: 'formula calculator equation sheet formeln formelbuch rechner umstellen tabellenbuch' },
   { href: '#/games', key: 'games.nav' },
   { href: '#/tests', key: 'tests.nav' },
@@ -88,7 +93,9 @@ export const PLACES: readonly Place[] = [
   { href: '#/trash', key: 'trash.title', words: 'deleted gelöscht' },
   ...Object.values(HAND_MADE).flat().map(drill),
   ...DRILLS.map((d) => drill(d.id)),
-  { href: '#/drills/graph', key: 'graph.plotter', area: 'drills.nav', words: 'function funktion' },
+  { href: '#/calc/plot', key: 'graph.plotter', area: 'calc.title', words: 'function funktion graph zeichnen nullstellen schnittpunkt' },
+  ...TOOLS.map((x): Place => ({ href: `#/calc/${x.id}`, key: 'calc.title', own: x, area: 'calc.title', words: x.words })),
+  ...FORMULAS.map((x): Place => ({ href: `#/formulas/${x.id}`, key: 'formulas.title', own: x, area: 'formulas.title', ...(x.words ? { words: x.words.toLocaleLowerCase() } : {}) })),
   ...TEST_IDS.map((id): Place => ({ href: `#/tests/${id}`, key: `tests.${id}.title`, area: 'tests.nav', words: id === 'iq' || id === 'short' ? 'intelligence intelligenz' : 'iq' })),
   ...OTHER_TESTS.map((id): Place => ({ href: `#/tests/${id}`, key: `tests.${id}.title`, area: 'tests.nav' })),
   chess('', 'play.title', 'bot'),
@@ -115,13 +122,15 @@ export const PLACES: readonly Place[] = [
   game('leaderboard', 'lb.title', 'ranking rangliste')
 ];
 
+export const placeName = (p: Place, name: (key: string) => string, lang: string): string => p.own?.[lang === 'de' ? 'de' : 'en'] ?? name(p.key);
+
 /** Places whose name holds every word typed. Names that start with it come first, other words last. */
-export function findPlaces(query: string, name: (key: string) => string, limit = 5): Place[] {
-  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+export function findPlaces(query: string, name: (key: string) => string, lang = 'en', limit = 5): Place[] {
+  const words = query.toLocaleLowerCase().split(/[\s-]+/).filter(Boolean);
   const q = words.join(' ');
   if (q.length < 2) return [];
   const rank = (p: Place): number => {
-    const title = name(p.key).toLocaleLowerCase();
+    const title = placeName(p, name, lang).toLocaleLowerCase().replace(/-/g, ' ');
     if (title.startsWith(q)) return 0;
     if (words.every((w) => title.includes(w))) return 1;
     const extra = (p.words ?? '').split(' ');

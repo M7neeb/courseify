@@ -1064,6 +1064,7 @@ export type Route =
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }
+  | { name: 'calc'; id?: string }
   | { name: 'formulas'; id?: string }
   | { name: 'notebook'; subject?: string; page?: string }
   | { name: 'exercise'; courseId: string; skillId: string }

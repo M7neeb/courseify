@@ -22,7 +22,7 @@ test('routes survive a format/parse round trip', () => {
 test('chess pages survive a round trip', () => {
   const routes: Route[] = [
     { name: 'play', view: 'games' }, { name: 'play', view: 'endgames' }, { name: 'play', view: 'board' },
-    { name: 'drills' }, { name: 'drills', id: 'subnet-network' }, { name: 'drills', id: 'graph' },
+    { name: 'drills' }, { name: 'drills', id: 'subnet-network' }, { name: 'calc' }, { name: 'calc', id: 'pq' },
     { name: 'play', view: 'game', id: 'g 1' }, { name: 'play', view: 'review', id: 'g1' }, { name: 'play', view: 'endgame', id: 'kq-k' }
   ];
   for (const r of routes) assert.deepEqual(parseHash(formatHash(r)), r);
@@ -34,6 +34,10 @@ test('chess pages survive a round trip', () => {
 test('unknown or empty hashes fall back to Home', () => {
   assert.deepEqual(parseHash(''), { name: 'home' });
   assert.deepEqual(parseHash('#/nope'), { name: 'home' });
+});
+
+test('the old link of the plotter opens it where it is now', () => {
+  assert.deepEqual(parseHash('#/drills/graph'), { name: 'calc', id: 'plot' });
 });
 
 test('the old dashboard link still opens Home', () => {

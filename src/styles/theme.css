@@ -1201,7 +1201,8 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .graph-range-fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.4rem; }
 .graph-range-fields input { width: 5rem; padding: 0.3rem 0.4rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); color: var(--ink); }
 @media (max-width: 560px) {
-  .graph-labels text { font-size: 16px; }
+  .graph-labels text { font-size: 17px; }
+  .graph-point-label { font-size: 19px; }
   .drill-answer { max-width: none; }
 }
 

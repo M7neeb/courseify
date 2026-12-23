@@ -44,7 +44,7 @@ const RANK = { '+': 1, '-': 1, '*': 2, '/': 3, '^': 4 } as const;
 const rank = (n: Node): number => (n.t === 'bin' ? RANK[n.op] : n.t === 'neg' ? 1 : 5);
 
 /** `name` writes a quantity: its sign, or its value when numbers are put in. */
-function nodeTex(n: Node, name: (v: string, inPower: boolean) => string, comma: boolean): string {
+export function nodeTex(n: Node, name: (v: string, inPower: boolean) => string, comma: boolean): string {
   const go = (x: Node) => nodeTex(x, name, comma);
   const wrap = (x: Node, least: number) => (rank(x) < least ? `\\left(${go(x)}\\right)` : go(x));
   switch (n.t) {
