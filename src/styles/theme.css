@@ -1015,6 +1015,9 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-milestones li.earned .cf-ms-icon { background: var(--accent); color: var(--accent-ink, #fff); }
 .cf-milestones li.earned[data-group='habit'] .cf-ms-icon { background: #e0a43a; color: #fff; }
 .cf-milestones li.earned[data-group='chess'] .cf-ms-icon { background: #779556; color: #fff; }
+.cf-ms-all, .drills-more { min-height: 2.75rem; }
+.cf-library-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.cf-prog-later > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-size: 0.95rem; color: var(--muted); }
 .cf-ms-text { display: grid; gap: 3px; min-width: 0; }
 .cf-ms-name { font-weight: 700; }
 .cf-ms-how, .cf-ms-when { font-size: 0.85rem; }

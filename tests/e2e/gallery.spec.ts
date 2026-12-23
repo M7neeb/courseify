@@ -6,6 +6,22 @@ test.beforeEach(({ page }) => skipLeaderboardQuestion(page));
 // The course gallery: every ready-made course by subject, a link straight to one course, and the
 // way to suggest a new one.
 
+test('the library offers only what is not in it yet, and leads to the gallery with all of them', async ({ page }) => {
+  await page.goto('./#/library');
+  const items = page.locator('.cf-catalog-item');
+  await expect(items.first()).toBeVisible();
+  const all = await items.count();
+  const first = await items.first().getByRole('heading').textContent();
+  await items.first().getByRole('button', { name: 'Add to my courses' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Unit 1');
+  await page.goto('./#/library');
+  await expect(items).toHaveCount(all - 1);
+  await expect(page.getByRole('main').getByRole('heading', { name: first!, exact: true })).toHaveCount(1);
+  await page.getByRole('link', { name: 'See all ready-made courses' }).click();
+  await expect(items).toHaveCount(all);
+  await expect(page.getByText('In your library', { exact: true })).toHaveCount(1);
+});
+
 test('filter the gallery by subject and add a course from it', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

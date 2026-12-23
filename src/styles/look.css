@@ -176,7 +176,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-breadcrumb .cf-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* The last step stays whole, the course before it gives way. Alone, the course has to shrink itself. */
   .cf-breadcrumb > :is(.cf-link, .cf-crumb:not(.cf-crumb-subject)) ~ .cf-link:last-child { flex: none; }
-  .cf-breadcrumb .cf-crumb { flex: 0 1 auto; display: flex; min-width: 0; overflow: hidden; }
+  .cf-breadcrumb .cf-crumb:not(.cf-crumb-subject) { flex: 0 1 auto; display: flex; min-width: 0; overflow: hidden; }
 }
 .cf-unit-title { margin-top: 10px; }
 .cf-unit-about { max-width: 62ch; margin: 6px 0 14px; color: var(--muted); font-size: 1.05rem; }

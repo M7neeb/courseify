@@ -11,9 +11,8 @@ test('the courses that come with the app are installed on the first start, and a
   for (const entry of CATALOG_INFO) {
     await expect(page.getByRole('main').getByRole('heading', { name: entry.title, exact: true }).first()).toBeVisible();
   }
-  // In the library already, so the ready-made list has nothing left to add.
-  await expect(page.getByRole('button', { name: 'Add to my courses' })).toHaveCount(0);
-  await expect(page.getByText('In your library', { exact: true })).toHaveCount(CATALOG_INFO.length);
+  // In the library already, so the ready-made ones are not listed a second time.
+  await expect(page.locator('.cf-catalog-item')).toHaveCount(0);
 
   // Deleting one moves it to the trash, and a new start does not put it back: it is offered instead.
   const card = page.locator('.course-card, li, article').filter({ has: page.getByRole('heading', { name: 'Das Pflichtenheft verstehen', exact: true }) }).filter({ has: page.getByLabel('More course actions') }).last();
@@ -104,6 +103,6 @@ test('adding a deleted course again brings back the progress waiting in the tras
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
   await page.reload();
   await page.locator('.cf-catalog-item', { hasText: entry.title }).getByRole('button', { name: 'Add to my courses' }).click();
-  await expect(page.getByText('In your library', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Unit 1');
   await expect.poll(() => done(entry.id)).toBe(1);
 });

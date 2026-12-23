@@ -4548,5 +4548,15 @@
   "grades.close.marks": "Mit einer {n} oder besser wird aus der {now} eine {next}.",
   "grades.close.points": "Mit {n} Punkten oder mehr werden aus {now} Punkten {next}.",
   "grades.closeHint": "Gerechnet mit einer weiteren Note, die einfach zählt.",
-  "grades.latest": "Letzte Noten"
+  "grades.latest": "Letzte Noten",
+  "library.gallery": "Alle fertigen Kurse ansehen",
+  "week.xpOne": "Punkt",
+  "week.correctOne": "richtige Antwort",
+  "week.lessonsOne": "Lektion",
+  "week.daysOne": "aktiver Tag",
+  "week.focusOne": "Fokus-Minute",
+  "stats.coursesLater": "{n} Kurse noch nicht begonnen",
+  "stats.coursesLaterOne": "1 Kurs noch nicht begonnen",
+  "milestone.all": "Alle {n} anzeigen",
+  "stats.morePractice": "Mehr zum Üben"
 }

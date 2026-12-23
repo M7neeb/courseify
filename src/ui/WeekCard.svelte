@@ -39,11 +39,11 @@
       {/each}
     </div>
     <ul class="cf-report-stats">
-      <li><strong>{report.xp}</strong> {t('week.xp')}</li>
-      <li><strong>{report.correct}</strong> {t('week.correct')}</li>
-      <li><strong>{report.lessons}</strong> {t('week.lessons')}</li>
-      <li><strong>{report.activeDays}</strong> {t('week.days')}</li>
-      {#if focused > 0}<li><strong>{focused}</strong> {t('week.focus')}</li>{/if}
+      <li><strong>{report.xp}</strong> {t(report.xp === 1 ? 'week.xpOne' : 'week.xp')}</li>
+      <li><strong>{report.correct}</strong> {t(report.correct === 1 ? 'week.correctOne' : 'week.correct')}</li>
+      <li><strong>{report.lessons}</strong> {t(report.lessons === 1 ? 'week.lessonsOne' : 'week.lessons')}</li>
+      <li><strong>{report.activeDays}</strong> {t(report.activeDays === 1 ? 'week.daysOne' : 'week.days')}</li>
+      {#if focused > 0}<li><strong>{focused}</strong> {t(focused === 1 ? 'week.focusOne' : 'week.focus')}</li>{/if}
     </ul>
   {/if}
   {#if report.bestDay}<p class="cf-muted cf-small">{t('week.bestDay', { day: dayName(report.bestDay.day, 'long'), xp: report.bestDay.xp })}</p>{/if}

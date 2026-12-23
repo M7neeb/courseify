@@ -247,6 +247,12 @@ test('a milestone is named under the date, covers nothing and goes away once it 
   await expect(news).toContainText('Milestone reached');
   await news.getByRole('link').click();
   await expect(page.getByRole('heading', { name: 'Milestones' })).toBeVisible();
+  // What was reached and what is next; the rest on demand.
+  const stones = page.locator('.cf-milestones > li');
+  await expect(stones.first()).toHaveClass(/earned/);
+  await expect(stones).toHaveCount(4);
+  await page.getByRole('button', { name: 'Show all 16' }).click();
+  await expect(stones).toHaveCount(16);
   await page.goto('./#/home');
   await expect(page.locator('.cf-mast')).toBeVisible();
   await expect(news).toHaveText('');

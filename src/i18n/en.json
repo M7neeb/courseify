@@ -4548,5 +4548,15 @@
   "grades.close.marks": "With a {n} or better, the {now} becomes a {next}.",
   "grades.close.points": "With {n} points or more, {now} points become {next}.",
   "grades.closeHint": "Worked out for one more mark that counts once.",
-  "grades.latest": "Latest marks"
+  "grades.latest": "Latest marks",
+  "library.gallery": "See all ready-made courses",
+  "week.xpOne": "point",
+  "week.correctOne": "right answer",
+  "week.lessonsOne": "lesson",
+  "week.daysOne": "active day",
+  "week.focusOne": "focus minute",
+  "stats.coursesLater": "{n} courses not begun yet",
+  "stats.coursesLaterOne": "1 course not begun yet",
+  "milestone.all": "Show all {n}",
+  "stats.morePractice": "More to practise"
 }

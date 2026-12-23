@@ -150,6 +150,19 @@
     else if (result === 'tooBig') showToast(t('share.linkTooBig'));
     else if (result === 'failed') showToast(t('share.failed'));
   }
+
+  /** The menu opens where there is more room, and scrolls when that is too little. Behind the bar at the bottom its last entries were out of reach. */
+  function placeMenu(box: HTMLDetailsElement) {
+    const menu = box.querySelector<HTMLElement>('.course-menu');
+    if (!box.open || !menu) return box.classList.remove('up');
+    const { top, bottom } = box.getBoundingClientRect();
+    const [head, bar] = ['.cf-header', '.cf-tabbar'].map((s) => document.querySelector(s)?.getBoundingClientRect().height ?? 0) as [number, number];
+    const GAP = 12;
+    const [above, below] = [top - head - GAP, innerHeight - bar - bottom - GAP];
+    const up = menu.scrollHeight > below && above > below;
+    box.classList.toggle('up', up);
+    menu.style.maxHeight = `${Math.max(160, up ? above : below)}px`;
+  }
 </script>
 
 <section class="stack">
@@ -267,7 +280,7 @@
             <button type="button" class="btn primary" onclick={() => openCourse(course.id)}>
               {app.progress[course.id]?.position ? t('library.continue') : t('library.open')}
             </button>
-            <details class="course-more">
+            <details class="course-more" ontoggle={(e) => placeMenu(e.currentTarget)}>
               <summary class="btn" aria-label={t('library.moreActions')}>···</summary>
               <div class="course-menu">
                 <button type="button" onclick={() => rename(course.id, displayTitle(course))}>{t('library.rename')}</button>
@@ -288,5 +301,6 @@
     </section>
     {/each}
   {/if}
-  <CourseCatalog />
+  <CourseCatalog news />
+  <p class="cf-library-more"><a href="#/gallery">{t('library.gallery')}</a></p>
 </section>

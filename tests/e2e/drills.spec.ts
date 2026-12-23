@@ -244,3 +244,14 @@ test('the practice page leads on when nothing is due', async ({ page }) => {
   await more.getByRole('link', { name: /Drills/ }).click();
   await expect(page.getByPlaceholder('Find a drill')).toBeVisible();
 });
+
+test('a long shelf shows its first drills and the rest on demand, a search shows all that match', async ({ page }) => {
+  await page.goto('./#/drills');
+  const shelf = page.getByRole('region', { name: 'Networks' });
+  await expect(shelf.locator('.drills-item')).toHaveCount(4);
+  await shelf.getByRole('button', { name: /^\d+ more: Networks/ }).click();
+  expect(await shelf.locator('.drills-item').count()).toBeGreaterThan(8);
+  await expect(shelf.getByRole('button')).toHaveCount(0);
+  await page.getByPlaceholder('Find a drill').fill('ipv6');
+  await expect(page.locator('.drills-item')).toHaveCount(4);
+});

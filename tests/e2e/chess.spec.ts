@@ -70,7 +70,8 @@ test('add the chess course and step through a worked example', async ({ page }) 
   await expect(example.getByText('1. Nc7+ Kd7 2. Nxa8')).toBeVisible();
   // The practice board shows up once a chess course is in the library.
   await page.goto('./#/library');
-  await expect(page.getByText('In your library', { exact: true })).toBeVisible();
+  await expect(page.locator('.cf-catalog-item').first()).toBeVisible();
+  await expect(page.locator('.cf-catalog-item', { hasText: 'Chess: from improver to 1000' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

@@ -10,16 +10,17 @@
 
   let {
     onlyMissing = false,
+    news = false,
     compact = false,
     subject = '',
     highlight = '',
     shareable = false,
     titled = true
-  }: { onlyMissing?: boolean; compact?: boolean; subject?: string; highlight?: string; shareable?: boolean; titled?: boolean } = $props();
+  }: { onlyMissing?: boolean; /** Leaves out what is in the library already in its newest version. */ news?: boolean; compact?: boolean; subject?: string; highlight?: string; shareable?: boolean; titled?: boolean } = $props();
 
   let busy = $state<string | null>(null);
   const entries = $derived(
-    CATALOG.filter((entry) => (!onlyMissing || !app.courses.some((c) => c.id === entry.id)) && (!subject || entry.subject === subject))
+    CATALOG.filter((entry) => (!onlyMissing || !app.courses.some((c) => c.id === entry.id)) && (!news || installedVersion(entry) !== entry.version) && (!subject || entry.subject === subject))
   );
 
   // A gallery link to one course scrolls to it once it is on screen.

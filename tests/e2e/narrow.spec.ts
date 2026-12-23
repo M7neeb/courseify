@@ -86,3 +86,40 @@ test('nothing flies across the bottom bar while the page changes', async ({ page
   // Its own layer in the change of pages, above the course titles that move.
   expect(await page.locator('.cf-tabbar').evaluate((el) => getComputedStyle(el).getPropertyValue('view-transition-name'))).toBe('cf-tabbar');
 });
+
+test('the menu of the last course can be reached to its end', async ({ page }) => {
+  const sample = JSON.parse(await readFile(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)), 'utf8')) as object;
+  const courses = Array.from({ length: 8 }, (_, i) => ({ ...sample, id: `course-${i}`, title: `Course ${i}`, subject: `Subject ${i}` }));
+  await page.goto('./#/import');
+  await page.getByLabel('Or paste it here').fill(JSON.stringify({ kind: 'course-app-backup', schemaVersion: 2, courses }));
+  await page.getByRole('button', { name: 'Check' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Restore backup' }).click();
+  await expect(page.getByRole('main').getByText('Backup restored.')).toBeVisible();
+  await page.goto('./#/library');
+  for (const n of [0, 7]) {
+    const row = page.locator('.course-row', { hasText: `Course ${n}` });
+    const more = row.getByLabel('More course actions');
+    await more.scrollIntoViewIfNeeded();
+    await more.click();
+    // Between the two bars, whichever way it opens.
+    const inside = () => row.locator('.course-menu').evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.top >= document.querySelector('.cf-header')!.getBoundingClientRect().bottom && box.bottom <= document.querySelector('.cf-tabbar')!.getBoundingClientRect().top;
+    });
+    await expect.poll(inside, `Course ${n}`).toBe(true);
+    // A real click fails while something covers it.
+    await row.getByRole('button', { name: 'Delete' }).click({ trial: true, timeout: 5000 });
+    await more.click();
+  }
+});
+
+test('the line at the top of a unit names the course and leaves the subject out', async ({ page }) => {
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)));
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText(/^Imported/)).toBeVisible();
+  await page.goto('./#/unit/networking-basics/m1');
+  await expect(page.locator('.cf-breadcrumb').getByRole('button', { name: 'Networking basics' })).toBeVisible();
+  await expect(page.locator('.cf-crumb-subject')).toBeHidden();
+});

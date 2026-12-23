@@ -38,6 +38,10 @@
       .map(([id]) => id)
   );
   const browsing = $derived(words.length === 0 && !only);
+  /** While browsing a shelf shows its first few. */
+  const FIRST = 4;
+  let unfolded = $state<DrillShelf[]>([]);
+  const short = (shelf: DrillShelf, ids: readonly string[]) => browsing && ids.length > FIRST + 1 && !unfolded.includes(shelf);
 </script>
 
 {#snippet row(id: string)}
@@ -78,7 +82,8 @@
       <h2 id="drills-{shelf}" class="drills-group">{t(`drills.shelf.${shelf}`)}</h2>
       {#if mixOf(shelf).length > 2 && words.length === 0}<a class="cf-btn cf-btn-secondary cf-btn-small" href="#/drills/mix-{shelf}" aria-label={t('drills.mixOf', { shelf: t(`drills.shelf.${shelf}`) })}>{t('drills.mix')}</a>{/if}
     </div>
-    <ul class="drills-list">{#each ids as id (id)}{@render row(id)}{/each}</ul>
+    <ul class="drills-list">{#each short(shelf, ids) ? ids.slice(0, FIRST) : ids as id (id)}{@render row(id)}{/each}</ul>
+    {#if short(shelf, ids)}<button type="button" class="cf-link drills-more" aria-label={`${t('homework.more', { n: ids.length - FIRST })}: ${t(`drills.shelf.${shelf}`)}`} onclick={() => (unfolded = [...unfolded, shelf])}>{t('homework.more', { n: ids.length - FIRST })}</button>{/if}
   </section>
 {:else}
   <p role="status">{t('drills.none')}</p>

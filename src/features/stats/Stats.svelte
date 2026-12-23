@@ -66,9 +66,14 @@
   /** What was never opened says nothing about progress, so it waits below. */
   const begun = $derived(subjects.filter((s) => s.summary.points > 0));
   const later = $derived(subjects.filter((s) => s.summary.points === 0));
+  /** The courses of a subject that were begun, and the rest; all of them when none was. */
+  function parted({ courses, summary }: SubjectProgress) {
+    if (summary.points === 0) return { begun: courses, later: [] };
+    return { begun: courses.filter((v) => v.summary.points > 0), later: courses.filter((v) => v.summary.points === 0) };
+  }
   const studied = $derived(lastDays(today, 7).some((d) => (app.activity[d]?.focus ?? 0) > 0));
   const everything = $derived(combine(subjects.map((s) => s.summary)));
-  const focus = $derived(focusSkills(active, app.mastery, 6));
+  const focus = $derived(focusSkills(active, app.mastery, 3));
 
   function titleOf(course: Course): string {
     return app.meta[course.id]?.customTitle || course.title;
@@ -130,7 +135,42 @@
   </ul>
 {/snippet}
 
+{#snippet courseRow(view: SubjectProgress['courses'][number])}
+  <li>
+    <details class="cf-prog-course">
+      <summary>
+        <span class="cf-course-dot cf-course-dot-small" style:background={courseAccent(view.course.id)} aria-hidden="true"></span>
+        <span class="cf-prog-course-title">{titleOf(view.course)}</span>
+        <span class="cf-prog-course-bar">{@render tierBar(view.summary, `${titleOf(view.course)}: ${view.summary.percent}%`)}</span>
+        <span class="cf-percent cf-percent-small">{view.summary.percent}%</span>
+      </summary>
+      <div class="cf-prog-units">
+        {#if view.summary.total === 0}
+          <p class="cf-muted cf-small">{t('stats.noSkills')}</p>
+        {:else}
+          {#each view.units as unit, index (unit.moduleId)}
+            {@const squares = unitSquares(view.course, unit.moduleId)}
+            <div class="cf-prog-unit">
+              <button type="button" class="cf-link" onclick={() => openUnit(view.course.id, unit.moduleId)}>
+                {t('unit.heading', { n: index + 1, title: unit.title })}
+              </button>
+              <span class="cf-skill-squares">
+                {#each squares as square (square.id)}
+                  <MasteryIcon tier={square.tier} size={18} label={`${square.title}: ${t('mastery.tier.' + square.tier)}`} />
+                {/each}
+              </span>
+              <span class="cf-percent cf-percent-small">{unit.summary.total === 0 ? t('stats.noPractice') : unit.summary.percent + '%'}</span>
+            </div>
+          {/each}
+        {/if}
+        <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => openCourse(view.course)}>{t('library.open')}</button>
+      </div>
+    </details>
+  </li>
+{/snippet}
+
 {#snippet subjectCard(subject: SubjectProgress)}
+      {@const split = parted(subject)}
       <article class="cf-subject-card">
         <header class="cf-prog-subject-head">
           <div class="cf-subject-name">
@@ -143,40 +183,14 @@
         {@render tierCounts(subject.summary)}
 
         <ul class="cf-prog-courses">
-          {#each subject.courses as view (view.course.id)}
-            <li>
-              <details class="cf-prog-course">
-                <summary>
-                  <span class="cf-course-dot cf-course-dot-small" style:background={courseAccent(view.course.id)} aria-hidden="true"></span>
-                  <span class="cf-prog-course-title">{titleOf(view.course)}</span>
-                  <span class="cf-prog-course-bar">{@render tierBar(view.summary, `${titleOf(view.course)}: ${view.summary.percent}%`)}</span>
-                  <span class="cf-percent cf-percent-small">{view.summary.percent}%</span>
-                </summary>
-                <div class="cf-prog-units">
-                  {#if view.summary.total === 0}
-                    <p class="cf-muted cf-small">{t('stats.noSkills')}</p>
-                  {:else}
-                    {#each view.units as unit, index (unit.moduleId)}
-                      {@const squares = unitSquares(view.course, unit.moduleId)}
-                      <div class="cf-prog-unit">
-                        <button type="button" class="cf-link" onclick={() => openUnit(view.course.id, unit.moduleId)}>
-                          {t('unit.heading', { n: index + 1, title: unit.title })}
-                        </button>
-                        <span class="cf-skill-squares">
-                          {#each squares as square (square.id)}
-                            <MasteryIcon tier={square.tier} size={18} label={`${square.title}: ${t('mastery.tier.' + square.tier)}`} />
-                          {/each}
-                        </span>
-                        <span class="cf-percent cf-percent-small">{unit.summary.total === 0 ? t('stats.noPractice') : unit.summary.percent + '%'}</span>
-                      </div>
-                    {/each}
-                  {/if}
-                  <button type="button" class="cf-btn cf-btn-secondary cf-btn-small" onclick={() => openCourse(view.course)}>{t('library.open')}</button>
-                </div>
-              </details>
-            </li>
-          {/each}
+          {#each split.begun as view (view.course.id)}{@render courseRow(view)}{/each}
         </ul>
+        {#if split.later.length > 0}
+          <details class="cf-more cf-prog-later">
+            <summary>{t(split.later.length === 1 ? 'stats.coursesLaterOne' : 'stats.coursesLater', { n: split.later.length })}</summary>
+            <ul class="cf-prog-courses">{#each split.later as view (view.course.id)}{@render courseRow(view)}{/each}</ul>
+          </details>
+        {/if}
       </article>
 {/snippet}
 
@@ -260,6 +274,7 @@
           </li>
         {/each}
       </ul>
+      <p class="cf-small"><a href="#/review">{t('stats.morePractice')}</a></p>
     {/if}
   </section>
 
@@ -267,6 +282,7 @@
   <section class="cf-prog-section">
     <h2>{t('stats.calibration')}</h2>
     <p class="cf-muted cf-small">{t('stats.calibrationHint')}</p>
+    {#if calib.rows.some((row) => row.percent !== null)}
     <ul class="cf-calibration">
       {#each calib.rows as row (row.confidence)}
         <li>
@@ -278,6 +294,7 @@
         </li>
       {/each}
     </ul>
+    {/if}
     <p class="cf-small">{t('stats.calibration.' + calib.advice)}</p>
   </section>
 
