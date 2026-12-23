@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.82.1';
+export const VERSION = '1.84.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,27 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.84.0',
+    date: '2026-12-23',
+    changes: [
+      'Drills are sorted by topic, with a search. On top are the ones for your next test and those you practised last.',
+      'Mixed sets: ten problems from one topic, a different kind each time, the way a test asks.',
+      'The last tab is called Practice and leads on when nothing is due: skills that are not solid yet, your cards, the drills and the timer.',
+      'The focus timer and Progress show your study time day by day, in the colours of your subjects.',
+      'Progress starts with the subjects you have begun.'
+    ]
+  },
+  {
+    version: '1.83.0',
+    date: '2026-12-23',
+    changes: [
+      'A plus at the top of every page. Write "Maths p. 43 by Friday" or "Dentist tomorrow 15:30" and it becomes homework, a test, a date or a note, with the subject and the day filled in. On a computer, press N.',
+      'During a lesson the plus already knows the subject, and homework without a day goes to the next lesson.',
+      'Photos in notes and homework: take a picture of the board. With Google Drive connected they show up on your other devices too.',
+      'The page with your notes shows the notes first. The form for a new one opens when you tap it.'
+    ]
+  },
   {
     version: '1.82.1',
     date: '2026-12-23',

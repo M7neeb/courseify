@@ -14,7 +14,11 @@
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
   import { slippingPrompt, slippingQuestions } from '../../core/reports.ts';
+  import { focusSkills } from '../../core/progressView.ts';
+  import { lastDays } from '../../core/activity.ts';
   import { copyText } from '../../ui/clipboard.ts';
+  import MasteryIcon from '../../ui/MasteryIcon.svelte';
+  import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   type Mode = 'list' | 'due' | 'mistakes';
@@ -41,6 +45,16 @@
     const { due, fresh } = todaysCards(own.cards);
     return due.length + fresh.length;
   });
+
+  /** Begun, but not yet at home in. */
+  const weak = $derived(focusSkills(active, app.mastery, 3));
+  const focusMinutes = $derived(lastDays(dayKey(new Date()), 7).reduce((n, d) => n + (app.activity[d]?.focus ?? 0), 0));
+  const more = $derived([
+    { href: '#/session', icon: 'play', name: t('session.title'), about: t('practice.session') },
+    { href: '#/my-cards', icon: 'cards', name: t('mycards.title'), about: ownReady > 0 ? (ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })) : t('practice.cards') },
+    { href: '#/drills', icon: 'exercise', name: t('drills.title'), about: t('practice.drills') },
+    { href: '#/focus', icon: 'timer', name: t('focus.title'), about: focusMinutes > 0 ? t('practice.focusWeek', { n: focusMinutes }) : t('practice.focus') }
+  ]);
 
   // The next seven days, with the learner's own cards.
   const ahead = $derived(
@@ -223,6 +237,22 @@
       </p>
     {/if}
 
+    {#if weak.length > 0}
+      <section class="cf-weak" aria-labelledby="weak-title">
+        <h2 id="weak-title">{t('practice.weak')}</h2>
+        <ul>
+          {#each weak as x (x.courseId + x.skillId)}
+            <li>
+              <a href="#/exercise/{encodeURIComponent(x.courseId)}/{encodeURIComponent(x.skillId)}">
+                <MasteryIcon tier={x.tier} size={24} />
+                <span><strong>{x.title}</strong><span class="cf-muted cf-small">{courseName(x.courseId)}</span></span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
     {#if busiest > 0}
       <section class="cf-ahead" aria-labelledby="ahead-title">
         <h2 id="ahead-title">{t('review.ahead')}</h2>
@@ -308,5 +338,12 @@
         </section>
       {/each}
     {/if}
+
+    <section class="cf-more-practice" aria-labelledby="more-practice">
+      <h2 id="more-practice">{t('practice.more')}</h2>
+      <ul>
+        {#each more as x (x.href)}<li><a href={x.href}><NavIcon name={x.icon} size={24} /><span><strong>{x.name}</strong><span class="cf-muted cf-small">{x.about}</span></span></a></li>{/each}
+      </ul>
+    </section>
   {/if}
 </section>

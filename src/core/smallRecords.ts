@@ -1,10 +1,14 @@
 // Drill counts and milestone dates: how they are read from a file and joined.
 
+import { isDay } from './listRecords.ts';
+
 /** Drill stats as the Drills page keeps them (same shape as `DrillStat`). */
 export interface SyncDrillStat {
   solved: number;
   best: number;
   level?: 1 | 2 | 3;
+  /** YYYY-MM-DD */
+  last?: string;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -27,6 +31,7 @@ export function readDrills(raw: unknown): Record<string, SyncDrillStat> {
     if (!isObject(value)) continue;
     const stat: SyncDrillStat = { solved: count(value.solved), best: count(value.best) };
     if (value.level === 1 || value.level === 2 || value.level === 3) stat.level = value.level;
+    if (isDay(value.last)) stat.last = value.last;
     out[id] = stat;
   }
   return out;
@@ -44,6 +49,8 @@ export function mergeDrills(l: Record<string, SyncDrillStat>, r: Record<string, 
     const out: SyncDrillStat = { solved: Math.max(a.solved, b.solved), best: Math.max(a.best, b.best) };
     const level = a.level ?? b.level;
     if (level) out.level = level;
+    const last = [a.last, b.last].filter(isDay).sort().at(-1);
+    if (last) out.last = last;
     return out;
   });
 }

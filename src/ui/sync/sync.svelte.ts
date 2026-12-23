@@ -2,6 +2,7 @@
 // copy, merges it with this device's data (core/syncMerge.ts), saves the result here and uploads it.
 // It runs when the app opens, when it goes to the background after a change, and on "Sync now".
 
+import { syncPhotos } from './photos.ts';
 import { stopReminders } from '../reminders/reminders.svelte.ts';
 import { storage } from '../../core/storage.ts';
 import { canonical, mergeSyncData, parseSyncFile, sameData, SYNC_FORMAT_VERSION, SYNCED_EVENT, type SyncData, type SyncFile } from '../../core/syncMerge.ts';
@@ -191,6 +192,10 @@ async function run(reason: Reason): Promise<void> {
       const email = await accountEmail(token);
       if (email) setAccount({ email });
     }
+    // The notes are safe by now: photos that fail go up with the next sync.
+    const photosAt = storage.writeCount();
+    const sent = await syncPhotos(token).then(() => true, () => false);
+    if (!sent && isShared()) writesAtLastSync = Math.min(writesAtLastSync, photosAt - 1);
     setAccount({ lastSyncAt: new Date().toISOString(), needsSignIn: false });
     sync.status = 'ok';
     if (pulled && reason !== 'hide') showToast(t('sync.pulled'));

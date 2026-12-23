@@ -41,7 +41,9 @@ connection. You need no account.
 - Homework is planned too, around school, the way home and your own dates.
 - Missed a few days? Courseify lists the lessons you missed and turns them into tasks.
 - Marks with averages, and the mark you need next.
-- Notes from school, sorted by subject. The lesson that is on is filled in already.
+- Write things down the way they are said in class: *Maths p. 43 by Friday* becomes homework,
+  *Dentist tomorrow 15:30* a date. The plus at the top of every page takes both.
+- Notes from school, sorted by subject, with photos of the board.
 - Reminders in the evening, before school and when it is time to study, also with the app closed. On
   an iPhone, add Courseify to the Home Screen first.
 
@@ -56,7 +58,7 @@ connection. You need no account.
 - Fifteen question types, including Python, JavaScript, SQL and command-line tasks that are checked
   in the browser.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
-  IPv6, electronics, cost accounting and maths.
+  IPv6, electronics, cost accounting and maths. Mixed sets ask a different kind each time.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
   when you stop practising.
 - Mock exams, printable cheat sheets, your own flashcards (paste a list, or bring an Anki or Quizlet

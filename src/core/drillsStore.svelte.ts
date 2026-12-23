@@ -1,6 +1,7 @@
 // What the Drills page remembers per drill: the level last chosen, problems solved, and the best
 // run of right-first-time answers.
 
+import { dayKey } from './activity.ts';
 import { storage } from './storage.ts';
 import type { Level } from './drills.ts';
 import { SYNCED_EVENT } from './syncMerge.ts';
@@ -9,6 +10,8 @@ export interface DrillStat {
   solved: number;
   best: number;
   level?: Level;
+  /** The day it was last practised. */
+  last?: string;
 }
 
 export const drillStats = $state({ loaded: false, stats: {} as Record<string, DrillStat> });
@@ -54,6 +57,6 @@ export function setDrillLevel(id: string, level: Level): Promise<void> {
 /** Counts one solved problem, and a run length when it beats the best. */
 export function recordDrill(id: string, solved: boolean, streak: number): Promise<void> {
   const s = statFor(id);
-  drillStats.stats[id] = { ...s, solved: s.solved + (solved ? 1 : 0), best: Math.max(s.best, streak) };
+  drillStats.stats[id] = { ...s, solved: s.solved + (solved ? 1 : 0), best: Math.max(s.best, streak), last: dayKey(new Date()) };
   return save();
 }

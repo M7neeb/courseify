@@ -33,6 +33,9 @@ export const subjectColor = (name: string): string => {
 
 const shorts = $derived(new Map(Object.values(school.state).flatMap((s) => s.data.lessons).flatMap((l) => (l.short ? [[subjectKey(l.subject), l.short] as const] : []))));
 
+/** The school's short forms with the full name each stands for. */
+export const schoolShorts = (): Map<string, string> => new Map(Object.values(school.state).flatMap((s) => s.data.lessons).flatMap((l) => (l.short ? [[l.short, l.subject] as const] : [])));
+
 /** The usual short forms where the school app has none. */
 const USUAL: Record<string, string> = { datenbanken: 'DB', softwareentwicklung: 'SE', betriebssysteme: 'BS', programmieren: 'PR', hardware: 'HW', elektrotechnik: 'ET', informationstechnik: 'IT', schach: 'SC', chess: 'CH', netzwerke: 'NW', 'it-sicherheit': 'ITS', 'it-systeme': 'IT' };
 

@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import type { Task } from '../../core/homework.ts';
   import { subjectColor } from '../subjects/color.svelte.ts';
+  import PhotoStrip from '../photos/PhotoStrip.svelte';
   import { tickTask } from './tick.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -16,6 +17,7 @@
     <span class="cf-task-text"><span>{task.text || task.subject}</span>{#if note}<span class="cf-muted cf-small">{#if task.subject}<span class="cf-dot" aria-hidden="true"></span>{/if}{note}</span>{/if}</span>
   </label>
   {@render children?.()}
+  {#if task.photos}<PhotoStrip ids={task.photos} />{/if}
   {#if task.detail || task.link}
     <details class="cf-task-more">
       <summary>{t('homework.more_about')}<span class="sr-only">: {task.text || task.subject}</span></summary>

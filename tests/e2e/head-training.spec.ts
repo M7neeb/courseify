@@ -22,7 +22,7 @@ test('n-back: a perfect round gives 100 % and the best stays', async ({ page }) 
   await page.reload();
   await expect(page.getByText('Your best at this level: 100 %')).toBeVisible();
   await page.goto('./#/drills');
-  await expect(page.getByRole('link', { name: /Remember the square/ })).toContainText('Rounds played: 1');
+  await expect(page.getByRole('link', { name: /Remember the square/ }).first()).toContainText('Rounds played: 1');
 });
 
 test('mental arithmetic: a right answer brings the next sum, a skipped one is shown at the end', async ({ page }) => {

@@ -13,7 +13,7 @@
   });
 
   const groups: { title: string; keys: [string, string][] }[] = $derived([
-    { title: t('keys.everywhere'), keys: [['/', t('keys.search')], ['?', t('keys.this')], ['Esc', t('keys.close')]] },
+    { title: t('keys.everywhere'), keys: [['N', t('keys.new')], ['/', t('keys.search')], ['?', t('keys.this')], ['Esc', t('keys.close')]] },
     { title: t('keys.lesson'), keys: [['F', t('keys.focus')], ['← →', t('keys.prevNext')]] },
     { title: t('keys.quiz'), keys: [['1–9', t('keys.pick')], ['Enter', t('keys.check')]] },
     { title: t('keys.cards'), keys: [[t('keys.space'), t('keys.turn')], ['1', t('keys.again')], ['2', t('keys.know')]] }

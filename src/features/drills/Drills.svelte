@@ -1,10 +1,11 @@
 <script lang="ts">
   // The Drills section: endless generated practice for IT and maths, plus a graph plotter.
   import { onMount } from 'svelte';
-  import { DRILLS, drillById, type DrillGroup, type Level } from '../../core/drills.ts';
-  import { HAND_MADE } from '../../core/places.ts';
+  import { drillById, type Level } from '../../core/drills.ts';
+  import { DRILL_SHELVES, HAND_MADE, mixOf, type DrillShelf } from '../../core/places.ts';
   import { drillStats, loadDrillStats, recordDrill, setDrillLevel, statFor } from '../../core/drillsStore.svelte.ts';
   import { app } from '../../core/state.svelte.ts';
+  import DrillShelves from '../../ui/drills/DrillShelves.svelte';
   import DrillRunner from '../../ui/drills/DrillRunner.svelte';
   import SubnetDrill from '../../ui/drills/SubnetDrill.svelte';
   import ResistorColors from '../../ui/drills/ResistorColors.svelte';
@@ -25,17 +26,14 @@
   onMount(() => void loadDrillStats());
 
   /** Hand-built drills (several boxes, tiles, a terminal): not in the one-answer list of DRILLS. */
-  const handMade: Partial<Record<DrillGroup, readonly string[]>> = HAND_MADE;
   const CUSTOM = Object.values(HAND_MADE).flat() as string[];
-  const groups: { group: DrillGroup; key: string }[] = [
-    { group: 'it', key: 'drills.group.it' },
-    { group: 'electric', key: 'drills.group.electric' },
-    { group: 'business', key: 'drills.group.business' },
-    { group: 'maths', key: 'drills.group.maths' },
-    { group: 'mind', key: 'drills.group.mind' }
-  ];
   const levels: Level[] = [1, 2, 3];
 
+  /** "mix-maths": the drills of one topic in turn. */
+  const shelf = $derived.by(() => {
+    const name = id?.startsWith('mix-') ? id.slice(4) : '';
+    return name in DRILL_SHELVES && mixOf(name as DrillShelf).length > 1 ? (name as DrillShelf) : null;
+  });
   const def = $derived(id ? drillById(id) : undefined);
   /** The subnet drill has several boxes per task, so it is not in the one-answer list. */
   const drillId = $derived(id && CUSTOM.includes(id) ? id : def?.id);
@@ -53,6 +51,11 @@
     void recordDrill(drillId, r.solved, streak);
   }
 
+  function onMixed(r: { firstTry: boolean; solved: boolean; drill: string }) {
+    streak = r.firstTry ? streak + 1 : 0;
+    void recordDrill(r.drill, r.solved, 0);
+  }
+
   function chooseLevel(l: Level) {
     if (!drillId || l === level) return;
     streak = 0;
@@ -66,6 +69,13 @@
     <div class="page-head"><div class="page-title-group"><h1>{t('graph.plotter')}</h1></div></div>
     <p class="muted">{t('graph.plotterIntro')}</p>
     <GraphPlotter />
+  {:else if shelf}
+    <a class="link small" href="#/drills">{t('drills.back')}</a>
+    <div class="page-head"><div class="page-title-group"><h1>{t('drills.mixTitle', { shelf: t(`drills.shelf.${shelf}`) })}</h1></div></div>
+    <p class="muted">{t('drills.mixIntro')}</p>
+    {#if drillStats.loaded}
+      {#key shelf}<DrillRunner drill={mixOf(shelf)[0]!} mix={mixOf(shelf)} levelOf={(d) => statFor(d).level ?? 1} level={1} count={10} lang={app.settings.uiLanguage} sounds={app.settings.sounds} onResult={onMixed} />{/key}
+    {/if}
   {:else if drillId}
     <a class="link small" href="#/drills">{t('drills.back')}</a>
     <div class="page-head">
@@ -122,37 +132,6 @@
       </div>
     </div>
     <p class="muted">{t('drills.intro')}</p>
-    {#each groups as g (g.group)}
-      <h2 class="drills-group">{t(g.key)}</h2>
-      <ul class="drills-list">
-        {#each handMade[g.group] ?? [] as cid (cid)}
-          <li>
-            <a class="drills-item" href={`#/drills/${cid}`}>
-              <span class="drills-name">{t(`drill.${cid}.name`)}</span>
-              <span class="drills-desc muted small">{t(`drill.${cid}.desc`)}</span>
-              {#if statFor(cid).solved > 0}<span class="drills-count small">{t(g.group === 'mind' ? 'drills.rounds' : 'drills.solved', { n: statFor(cid).solved })}</span>{/if}
-            </a>
-          </li>
-        {/each}
-        {#each DRILLS.filter((d) => d.group === g.group) as d (d.id)}
-          {@const s = statFor(d.id)}
-          <li>
-            <a class="drills-item" href={`#/drills/${d.id}`}>
-              <span class="drills-name">{t(`drill.${d.id}.name`)}</span>
-              <span class="drills-desc muted small">{t(`drill.${d.id}.desc`)}</span>
-              {#if s.solved > 0}<span class="drills-count small">{t('drills.solved', { n: s.solved })}</span>{/if}
-            </a>
-          </li>
-        {/each}
-        {#if g.group === 'maths'}
-          <li>
-            <a class="drills-item" href="#/drills/graph">
-              <span class="drills-name">{t('graph.plotter')}</span>
-              <span class="drills-desc muted small">{t('graph.plotterDesc')}</span>
-            </a>
-          </li>
-        {/if}
-      </ul>
-    {/each}
+    <DrillShelves />
   {/if}
 </section>

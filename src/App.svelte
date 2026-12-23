@@ -45,6 +45,9 @@
   import Unit from './features/unit/Unit.svelte';
   import Challenge from './features/challenge/Challenge.svelte';
   import Cards from './features/cards/Cards.svelte';
+  import QuickAdd from './ui/quick/QuickAdd.svelte';
+  import { quick } from './ui/quick/quick.svelte.ts';
+  import { tidyPhotos } from './ui/sync/photos.ts';
   import AskPanel from './ui/ask/AskPanel.svelte';
   import { ask, openAsk } from './ui/ask/ask.svelte.ts';
   import { noHelpHere } from './ui/ask/page.ts';
@@ -112,6 +115,14 @@
         box.focus();
       }
     }
+    // "n" for something new, from anywhere outside a lesson's own keys.
+    if (event.key === 'n' && !event.ctrlKey && !event.metaKey && !event.altKey && app.ready && !app.focusMode && !noHelpHere() && !quick.open) {
+      const busy = (event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], .cm-editor, [role="dialog"], dialog') || document.querySelector('dialog[open]');
+      if (!busy && !isGamesRoute(route)) {
+        event.preventDefault();
+        quick.open = true;
+      }
+    }
     if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const typing = (event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], .cm-editor');
       if (!typing) {
@@ -145,6 +156,7 @@
       // Results played offline go out once the app is open again.
       void loadLeaderboard();
       leaveReminders = watchReminders();
+      setTimeout(() => void tidyPhotos().catch(() => {}), 20_000);
     });
     watchDiagrams();
     watchGlossary();
@@ -302,6 +314,7 @@
             <a class="cf-focus-chip" class:rest={focus.run.kind === 'break'} href={session.now ? '#/session' : '#/focus'} aria-label={t(focus.run.kind === 'work' ? 'focus.chip' : 'focus.chipBreak', { n: Math.ceil(focus.left / 60_000) })}>{clockText(focus.left)}</a>
           {/if}
           {#if app.ready && !noHelpHere()}
+            <button type="button" class="cf-icon-btn cf-quick-btn" aria-label={t('quick.open')} title={t('quick.open')} onclick={() => (quick.open = true)}><NavIcon name="plus" size={24} /></button>
             <button type="button" class="cf-icon-btn cf-ask-btn" aria-label={t('ask.open')} title={t('ask.open')} aria-expanded={ask.open} onclick={() => (ask.open ? (ask.open = false) : openAsk())}><NavIcon name="ask" size={22} /></button>
           {/if}
           <details class="cf-user" bind:open={profileMenuOpen}>
@@ -456,6 +469,10 @@
 
 {#if isGamesRoute(route)}
   <AchievementToast />
+{/if}
+
+{#if app.ready && quick.open}
+  <QuickAdd />
 {/if}
 
 {#if app.ready && ask.open}

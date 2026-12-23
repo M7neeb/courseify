@@ -33,10 +33,12 @@ interface CourseAppDB extends DBSchema {
   games: { key: string; value: SavedGame };
   /** Recorded voices, one MP3 per text, keyed by course and `clipKey`. Kept on this device only. */
   clips: { key: [string, string]; value: ArrayBuffer };
+  /** Photos of notes and tasks, one JPEG per id (core/photos.ts). */
+  photos: { key: string; value: ArrayBuffer };
   kv: { key: string; value: unknown };
 }
 
-export const DB_VERSION = 6;
+export const DB_VERSION = 7;
 
 /** Small records kept in `kv` beside the settings. `tombstones` remembers things deleted for good, for sync. */
 type RecordKey = 'weekly' | 'milestones' | 'drills' | 'tombstones' | 'lbQueue' | 'iq' | 'ownCards' | 'marks' | 'tasks' | 'timetable' | 'events' | 'subjectNotes' | 'schoolLogins' | 'schoolData' | 'schoolLocked' | 'schoolCode' | 'schoolPrivate' | 'reminders' | 'reminderPrefs' | 'reminderLog' | 'reminderTimer' | 'ask';
@@ -48,7 +50,8 @@ let writes = 0;
 
 function db(): Promise<IDBPDatabase<CourseAppDB>> {
   // Version 2 added the `activity` store; version 3 added `trash`; version 4 added `mastery`;
-  // version 5 added `games` (chess games against the bots); version 6 added `clips` (recorded voices).
+  // version 5 added `games` (chess games against the bots); version 6 added `clips` (recorded voices);
+  // version 7 added `photos`.
   // Existing databases keep their data and each new store is created only when the old database
   // predates it.
   // The database keeps its original name so existing progress survives the rename to Courseify.
@@ -75,6 +78,9 @@ function db(): Promise<IDBPDatabase<CourseAppDB>> {
       }
       if (oldVersion < 6) {
         database.createObjectStore('clips');
+      }
+      if (oldVersion < 7) {
+        database.createObjectStore('photos');
       }
     },
     // A newer version opened in another tab: let it upgrade, and open again next time.
@@ -129,6 +135,21 @@ export const storage = {
     const jobs: Promise<unknown>[] = [tx.done, tx.store.delete(IDBKeyRange.bound([courseId], [courseId, []]))];
     for (const [key, sound] of sounds) jobs.push(tx.store.put(sound, [courseId, key]));
     await Promise.all(jobs);
+  },
+  /** `known` when it came from Drive and need not go up again. */
+  async savePhoto(id: string, picture: ArrayBuffer, known = false): Promise<void> {
+    if (!known) writes++;
+    await (await db()).put('photos', picture, id);
+  },
+  async getPhoto(id: string): Promise<ArrayBuffer | undefined> {
+    return (await db()).get('photos', id);
+  },
+  async photoIds(): Promise<string[]> {
+    return (await db()).getAllKeys('photos');
+  },
+  async deletePhotos(ids: readonly string[]): Promise<void> {
+    const tx = (await db()).transaction('photos', 'readwrite');
+    await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
   },
   async clipKeys(): Promise<[string, string][]> {
     return (await db()).getAllKeys('clips');

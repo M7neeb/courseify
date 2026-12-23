@@ -16,6 +16,8 @@ const kindsCourse = fileURLToPath(new URL('../fixtures/new-kinds-course.json', i
 interface FakeDrive {
   file: { id: string; version: number; bytes: Buffer } | null;
   uploads: number;
+  /** Photos, by their name in Drive. */
+  photos: Map<string, Buffer>;
   prompts: string[];
   /** Calls to the sign-in helper, by path. */
   helper: string[];
@@ -24,7 +26,7 @@ interface FakeDrive {
 }
 
 function newDrive(): FakeDrive {
-  return { file: null, uploads: 0, prompts: [], helper: [], validRefresh: new Set() };
+  return { file: null, uploads: 0, photos: new Map(), prompts: [], helper: [], validRefresh: new Set() };
 }
 
 const CORS = {
@@ -80,8 +82,10 @@ async function fakeGoogle(context: BrowserContext, drive: FakeDrive) {
     if (url.pathname === '/drive/v3/about') return json({ user: { emailAddress: 'learner@example.com' } });
     if (url.pathname === '/drive/v3/files' && req.method() === 'GET') {
       expect(url.searchParams.get('spaces')).toBe('appDataFolder');
+      if (url.searchParams.get('q')!.includes('courseify-photo-')) return json({ files: [...drive.photos.keys()].map((name) => ({ id: name, name })) });
       return json({ files: drive.file ? [{ id: drive.file.id, version: String(drive.file.version) }] : [] });
     }
+    if (url.pathname.startsWith('/drive/v3/files/courseify-photo-')) return route.fulfill({ status: 200, headers: CORS, body: drive.photos.get(url.pathname.split('/').at(-1)!)! });
     if (url.pathname.startsWith('/drive/v3/files/') && req.method() === 'GET') {
       if (url.searchParams.get('alt') === 'media') return route.fulfill({ status: 200, headers: CORS, body: drive.file!.bytes });
       return json({ version: String(drive.file!.version) });
@@ -89,11 +93,16 @@ async function fakeGoogle(context: BrowserContext, drive: FakeDrive) {
     if (url.pathname === '/upload/drive/v3/files' && req.method() === 'POST') {
       // multipart: the metadata part, then the gzip part.
       const body = req.postDataBuffer()!;
-      const marker = Buffer.from('Content-Type: application/gzip\r\n\r\n');
+      const picture = body.includes('Content-Type: image/jpeg\r\n\r\n');
+      const marker = Buffer.from(`Content-Type: ${picture ? 'image/jpeg' : 'application/gzip'}\r\n\r\n`);
       const start = body.indexOf(marker) + marker.length;
       const end = body.lastIndexOf(Buffer.from('\r\n--'));
       const meta = JSON.parse(body.subarray(body.indexOf(Buffer.from('{')), body.indexOf(Buffer.from('}\r\n')) + 1).toString());
       expect(meta.parents).toEqual(['appDataFolder']);
+      if (picture) {
+        drive.photos.set(meta.name, Buffer.from(body.subarray(start, end)));
+        return json({ id: meta.name });
+      }
       drive.file = { id: 'file-1', version: 1, bytes: Buffer.from(body.subarray(start, end)) };
       drive.uploads += 1;
       return json({ id: 'file-1' });
@@ -531,4 +540,37 @@ test('one person is one player on every device, also when both had joined before
   expect(await players()).toEqual([tag]);
   await phone.context().close();
   await tablet.context().close();
+});
+
+test('a photo in a note reaches the other device', async ({ browser, context, page }) => {
+  const drive = newDrive();
+  await fakeGoogle(context, drive);
+  await connect(page);
+  await page.goto('./#/notes');
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 60;
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.getByLabel('New note').fill('The board in Maths');
+  await page.getByRole('combobox', { name: 'Subject' }).fill('Maths');
+  await page.locator('.cf-note-new input[type="file"]').setInputFiles({ name: 'board.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(page.getByTestId('subject-note').getByRole('button', { name: 'Open photo 1' })).toBeVisible();
+  await syncNow(page);
+  expect(drive.photos.size).toBe(1);
+  // A JPEG, whole from its first byte to its last.
+  const [sent] = [...drive.photos.values()];
+  expect([sent![0], sent![1], sent!.at(-2), sent!.at(-1)]).toEqual([0xff, 0xd8, 0xff, 0xd9]);
+  await syncNow(page);
+  expect(drive.photos.size).toBe(1);
+
+  const other = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'courseify.settingsWhole', value: '1' }] }] } });
+  await fakeGoogle(other, drive);
+  const pc = await other.newPage();
+  await pc.goto('./#/home');
+  await connect(pc);
+  await pc.goto('./#/notes');
+  await expect(pc.getByTestId('subject-note').getByRole('button', { name: 'Open photo 1' })).toBeVisible();
+  await other.close();
 });

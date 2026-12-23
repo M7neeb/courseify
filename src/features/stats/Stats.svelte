@@ -1,8 +1,8 @@
 <script lang="ts">
   import { today as clock } from '../../core/today.svelte.ts';
   import { activeCourses, app, navigate } from '../../core/state.svelte.ts';
-  import { activityWeeks, computeStats, dayKey, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
-  import { focusSkills, measuredSkills, progressBySubject, tierSegments, type MasterySummary } from '../../core/progressView.ts';
+  import { activityWeeks, computeStats, dayKey, lastDays, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
+  import { focusSkills, measuredSkills, progressBySubject, tierSegments, type MasterySummary, type SubjectProgress } from '../../core/progressView.ts';
   import { combine } from '../../core/progressView.ts';
   import { courseAccent, entryModuleId } from '../../core/home.ts';
   import { skillPoints, tierForPoints } from '../../core/mastery.ts';
@@ -12,6 +12,7 @@
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
   import WeekCard from '../../ui/WeekCard.svelte';
+  import StudyTime from '../../ui/StudyTime.svelte';
   import Milestones from '../../ui/Milestones.svelte';
   import { onMount } from 'svelte';
   import { goals, syncMilestones, syncWeek, thisWeekReport } from '../../core/goalsStore.svelte.ts';
@@ -62,6 +63,10 @@
   // ---- mastery: subjects -> courses -> units ----
   const active = $derived(activeCourses());
   const subjects = $derived(progressBySubject(active, app.mastery, app.settings.uiLanguage));
+  /** What was never opened says nothing about progress, so it waits below. */
+  const begun = $derived(subjects.filter((s) => s.summary.points > 0));
+  const later = $derived(subjects.filter((s) => s.summary.points === 0));
+  const studied = $derived(lastDays(today, 7).some((d) => (app.activity[d]?.focus ?? 0) > 0));
   const everything = $derived(combine(subjects.map((s) => s.summary)));
   const focus = $derived(focusSkills(active, app.mastery, 6));
 
@@ -125,52 +130,7 @@
   </ul>
 {/snippet}
 
-<section class="cf-progress-page">
-  <div class="cf-section-head"><h1>{t('stats.title')}</h1></div>
-
-  {#if goals.loaded}
-    <WeekCard report={thisWeekReport()} title={t('week.thisWeek')} />
-  {/if}
-
-  <div class="cf-overall">
-    <p>{t('stats.overallMastery')}: <CountUp id="stats.percent" value={everything.percent} format={(n) => n + '%'} /></p>
-    {@render tierBar(everything, t('stats.overallMastery'))}
-    <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
-  </div>
-  <dl class="cf-ledger">
-    <div>
-      <dt>{t('stats.skillsMastered')}</dt>
-      <dd><CountUp id="stats.mastered" value={everything.counts.mastered} /></dd>
-      <dd class="cf-muted cf-small cf-ledger-note">{t('stats.proficientLine', { n: proficientUp(everything), total: everything.total })}</dd>
-    </div>
-    <div>
-      <dt>{t('stats.streak')}</dt>
-      <dd>{stats.streak === 1 ? t('stats.streakDay') : t('stats.streakDays', { n: stats.streak })}</dd>
-      <dd class="cf-muted cf-small cf-ledger-note">{stats.activeDays === 1 ? t('stats.activeDayLine') : t('stats.activeDaysLine', { n: stats.activeDays })}</dd>
-    </div>
-    <div>
-      <dt>{t('stats.level')} {stats.level}</dt>
-      <dd><CountUp id="stats.xp" value={stats.totalXp} /> {t('stats.xp')}</dd>
-      <dd class="cf-ledger-note"><span class="cf-progress cf-progress-full" role="progressbar" aria-valuenow={stats.totalXp} aria-valuemin={levelBase} aria-valuemax={levelNext} aria-label={`${t('stats.level')} ${stats.level}`}><span style:width={levelPercent + '%'}></span></span></dd>
-      <dd class="cf-muted cf-small cf-ledger-note">{atTopLevel ? t('stats.maxLevel') : t('stats.toNextLevel', { n: stats.xpToNext ?? 0, level: stats.level + 1 })}</dd>
-    </div>
-  </dl>
-
-  {#if deep}
-  <section class="cf-prog-section">
-    <div class="cf-prog-head">
-      <div>
-        <h2>{t('stats.bySubject')}</h2>
-        <p class="cf-muted cf-small">{t('stats.bySubjectHint')}</p>
-      </div>
-    </div>
-    <MasteryLegend />
-
-    {#if subjects.length === 0}
-      <p class="cf-muted">{t('stats.none')}</p>
-    {/if}
-
-    {#each subjects as subject (subject.subject)}
+{#snippet subjectCard(subject: SubjectProgress)}
       <article class="cf-subject-card">
         <header class="cf-prog-subject-head">
           <div class="cf-subject-name">
@@ -218,7 +178,67 @@
           {/each}
         </ul>
       </article>
-    {/each}
+{/snippet}
+
+<section class="cf-progress-page">
+  <div class="cf-section-head"><h1>{t('stats.title')}</h1></div>
+
+  {#if goals.loaded}
+    <WeekCard report={thisWeekReport()} title={t('week.thisWeek')} />
+  {/if}
+
+  {#if studied}
+    <section class="cf-prog-section cf-studied" aria-labelledby="stats-time">
+      <h2 id="stats-time">{t('stats.time')}</h2>
+      <StudyTime />
+    </section>
+  {/if}
+
+  <div class="cf-overall">
+    <p>{t('stats.overallMastery')}: <CountUp id="stats.percent" value={everything.percent} format={(n) => n + '%'} /></p>
+    {@render tierBar(everything, t('stats.overallMastery'))}
+    <p class="cf-muted cf-small">{t('stats.masteryPoints', { points: everything.points.toLocaleString(app.settings.uiLanguage), max: everything.maxPoints.toLocaleString(app.settings.uiLanguage) })}</p>
+  </div>
+  <dl class="cf-ledger">
+    <div>
+      <dt>{t('stats.skillsMastered')}</dt>
+      <dd><CountUp id="stats.mastered" value={everything.counts.mastered} /></dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{t('stats.proficientLine', { n: proficientUp(everything), total: everything.total })}</dd>
+    </div>
+    <div>
+      <dt>{t('stats.streak')}</dt>
+      <dd>{stats.streak === 1 ? t('stats.streakDay') : t('stats.streakDays', { n: stats.streak })}</dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{stats.activeDays === 1 ? t('stats.activeDayLine') : t('stats.activeDaysLine', { n: stats.activeDays })}</dd>
+    </div>
+    <div>
+      <dt>{t('stats.level')} {stats.level}</dt>
+      <dd><CountUp id="stats.xp" value={stats.totalXp} /> {t('stats.xp')}</dd>
+      <dd class="cf-ledger-note"><span class="cf-progress cf-progress-full" role="progressbar" aria-valuenow={stats.totalXp} aria-valuemin={levelBase} aria-valuemax={levelNext} aria-label={`${t('stats.level')} ${stats.level}`}><span style:width={levelPercent + '%'}></span></span></dd>
+      <dd class="cf-muted cf-small cf-ledger-note">{atTopLevel ? t('stats.maxLevel') : t('stats.toNextLevel', { n: stats.xpToNext ?? 0, level: stats.level + 1 })}</dd>
+    </div>
+  </dl>
+
+  {#if deep}
+  <section class="cf-prog-section">
+    <div class="cf-prog-head">
+      <div>
+        <h2>{t('stats.bySubject')}</h2>
+        <p class="cf-muted cf-small">{t('stats.bySubjectHint')}</p>
+      </div>
+    </div>
+    <MasteryLegend />
+
+    {#if subjects.length === 0}
+      <p class="cf-muted">{t('stats.none')}</p>
+    {/if}
+
+    {#each begun as subject (subject.subject)}{@render subjectCard(subject)}{/each}
+    {#if later.length > 0}
+      <details class="cf-more cf-stats-later" open={begun.length === 0}>
+        <summary>{t('stats.notBegun', { n: later.length })}</summary>
+        {#each later as subject (subject.subject)}{@render subjectCard(subject)}{/each}
+      </details>
+    {/if}
   </section>
   {/if}
 

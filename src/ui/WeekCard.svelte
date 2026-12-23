@@ -27,7 +27,7 @@
     <h2 id="cf-report-title">{title}</h2>
     {#if ondismiss}<button type="button" class="link small" onclick={ondismiss}>{t('week.dismiss')}</button>{/if}
   </div>
-  {#if report.xp === 0 && report.lessons === 0 && report.correct === 0 && focused === 0}
+  {#if report.xp === 0 && report.lessons === 0 && report.correct === 0 && focused === 0 && grown.length === 0}
     <p class="cf-report-empty">{t('week.empty')}</p>
   {:else}
     <div class="cf-report-bars" role="img" aria-label={t('week.barsLabel', { xp: report.xp })}>

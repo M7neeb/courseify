@@ -67,6 +67,7 @@ test('a note that speaks of a test shows on the subject, in the plan and on the 
   await page.clock.setFixedTime(new Date(2026, 11, 22, 15));
   await addTest(page, 'ET', 'Circuits', '2027-01-10');
   await page.goto('./#/notes');
+  await page.getByLabel('New note').click();
   await page.getByRole('combobox', { name: 'Subject' }).fill('ET');
   await page.getByLabel('New note').fill('Teacher said series circuits are on the test on 10.01.');
   await expect(page.getByLabel(/About the test ET: Circuits on/)).toBeChecked();

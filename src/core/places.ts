@@ -20,6 +20,20 @@ export const HAND_MADE = {
   mind: ['nback', 'sprint']
 } as const;
 
+export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'business' | 'maths' | 'mind';
+/** The drills as the page sorts them. A test makes sure none is missing. */
+export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
+  numbers: ['bits', 'bin-dec', 'dec-bin', 'hex-dec', 'dec-hex', 'bin-hex', 'units', 'transfer'],
+  nets: ['subnet', 'cidr', 'subnet-hosts', 'subnet-network', 'subnet-broadcast', 'ipv6-short', 'ipv6-long', 'ipv6-type', 'ipv6-split', 'walk', 'terminal', 'capture'],
+  planning: ['netzplan', 'hash', 'password'],
+  electric: ['ohm', 'series', 'parallel', 'power', 'energy-cost', 'efficiency', 'wire', 'voltage-drop', 'load-current', 'sine', 'prefixes', 'resistor'],
+  business: ['purchase', 'vat', 'selling-price', 'break-even', 'interest', 'depreciation'],
+  maths: ['linear', 'percent', 'fractions', 'scientific', 'quadratic', 'line', 'graph'],
+  mind: ['nback', 'sprint']
+};
+/** One-answer drills of a shelf, which can be mixed. */
+export const mixOf = (shelf: DrillShelf): string[] => DRILL_SHELVES[shelf].filter((id) => DRILLS.some((d) => d.id === id));
+
 const DRILL_WORDS: Record<string, string> = {
   subnet: 'ip cidr network netzwerk',
   bits: 'binary binär dual',
@@ -39,6 +53,8 @@ const DRILL_WORDS: Record<string, string> = {
   depreciation: 'book value asset afa buchwert restwert anlage',
   resistor: 'ohm colour color code farbringe widerstand electronics elektronik'
 };
+
+export const drillWords = (id: string): string => DRILL_WORDS[id] ?? '';
 
 const drill = (id: string): Place => ({ href: `#/drills/${id}`, key: `drill.${id}.name`, area: 'drills.nav', words: DRILL_WORDS[id] });
 const game = (id: string, key: string, words?: string): Place => ({ href: `#/games/${id}`, key, area: 'games.nav', words });

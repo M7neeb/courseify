@@ -160,9 +160,12 @@ export function sourcesFor(topic: Pick<Topic, 'name'>, subject: string, { course
   }
   // Where a lesson has the topic for its name, the rest of its unit is about something else.
   const units = lessons.some((x) => x.own > 0.5) ? lessons.filter((x) => x.own > 0.5 || x.score < 0.5) : lessons;
-  const drills: Source[] = everything ? [] : DRILLS.filter((d) => DRILL_WORDS[d.id]?.test(topic.name)).map((d) => ({ kind: 'drill', drill: d.id }));
+  const drills: Source[] = everything ? [] : drillsFor(topic.name).map((drill) => ({ kind: 'drill', drill }));
   return [...units.sort((a, b) => b.score - a.score).map((x) => x.source), ...drills, ...cardsFor(wanted, subject, cards)];
 }
+
+/** Drills that practise a topic of this name. */
+export const drillsFor = (topic: string): string[] => DRILLS.filter((d) => DRILL_WORDS[d.id]?.test(topic)).map((d) => d.id);
 
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
 

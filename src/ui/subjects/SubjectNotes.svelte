@@ -13,6 +13,8 @@
   import { taskName } from '../homework/plan.ts';
   import { shortSubject, subjectColor } from './color.svelte.ts';
   import { allSubjects, loadSubjects } from './list.ts';
+  import AddPhoto from '../photos/AddPhoto.svelte';
+  import PhotoStrip from '../photos/PhotoStrip.svelte';
   import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -47,7 +49,12 @@
   const about = $derived(subject === undefined ? chosen : name);
   const found = $derived(text.trim() ? testFor({ subject: about, text }, homework.tasks, today) : null);
   let link = $state(true);
-  const ready = $derived(text.trim() !== '' && about.trim() !== '');
+  let photos = $state<string[]>([]);
+  let shrinking = $state(false);
+  const ready = $derived(!shrinking && (text.trim() !== '' || photos.length > 0) && about.trim() !== '');
+  /** One line until it is used, so that the notes are what the page shows. */
+  let writing = $state(false);
+  const wide = $derived(writing || editing !== '' || text !== '' || photos.length > 0);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
@@ -55,22 +62,28 @@
     const old = subjectNotes.notes.find((n) => n.id === editing);
     // A test the words no longer lead to stays only when the note was about it before.
     const test = link ? (found?.id ?? old?.test) : undefined;
-    const note = { subject: about, text, date: old?.date ?? today, ...(test ? { test } : {}) };
+    const note = { subject: about, text, date: old?.date ?? today, ...(test ? { test } : {}), ...(photos.length > 0 ? { photos: $state.snapshot(photos) } : {}) };
     await changeSubjectNotes((all) => (old ? editNote(all, old.id, note) : addNote(all, note)));
+    clear();
+  }
+  function clear() {
     text = '';
     editing = '';
+    photos = [];
     link = true;
+    writing = false;
   }
   function edit(n: SubjectNote) {
     editing = n.id;
     text = n.text;
+    photos = [...(n.photos ?? [])];
     typed = n.subject;
     link = true;
     document.getElementById(`${uid}-text`)?.focus();
   }
   async function remove(n: SubjectNote) {
     const copy = $state.snapshot(n) as SubjectNote;
-    if (editing === copy.id) editing = text = '';
+    if (editing === copy.id) clear();
     await changeSubjectNotes((all) => all.filter((x) => x.id !== copy.id));
     showToast(t('snotes.deleted'), { actionLabel: t('common.undo'), onAction: () => void bringBackNote(copy) });
   }
@@ -79,7 +92,12 @@
 <section class="cf-homework-day cf-wide cf-snotes" aria-labelledby="{uid}-title">
   <h2 id="{uid}-title">{t('snotes.title')}</h2>
   <form class="cf-note-new" style={about.trim() ? subjectColor(about) : ''} onsubmit={save}>
-    <label class="cf-field"><span>{t('snotes.text')}</span><textarea id="{uid}-text" rows="2" maxlength="1000" placeholder={t('snotes.example')} bind:value={text}></textarea></label>
+    <div class="cf-note-line">
+      <textarea id="{uid}-text" class:small={!wide} rows={wide ? 3 : 1} maxlength="1000" aria-label={t('snotes.text')} placeholder={t(wide ? 'snotes.example' : 'snotes.text')} bind:value={text} onfocus={() => (writing = true)}></textarea>
+      <AddPhoto bind:ids={photos} bind:busy={shrinking} />
+    </div>
+    {#if photos.length > 0}<PhotoStrip ids={photos} onremove={(id) => (photos = photos.filter((x) => x !== id))} />{/if}
+    {#if wide}
     {#if subject === undefined}
       <div class="cf-note-for">
         <label class="cf-field"><span>{t('grades.subject')}</span><input type="text" maxlength="60" list="{uid}-subjects" autocomplete="off" bind:value={() => chosen, (v) => (typed = v)} /></label>
@@ -94,8 +112,9 @@
     {#if found}<label class="check"><input type="checkbox" bind:checked={link} />{t('snotes.about', { test: taskName(found), day: dateText(found.due) })}</label>{/if}
     <div class="cf-actions">
       <button type="submit" class="cf-btn cf-btn-primary" disabled={!ready}>{t(editing ? 'common.save' : 'snotes.add')}</button>
-      {#if editing}<button type="button" class="cf-btn cf-btn-ghost" onclick={() => { editing = ''; text = ''; }}>{t('common.cancel')}</button>{/if}
+      <button type="button" class="cf-btn cf-btn-ghost" onclick={clear}>{t('common.cancel')}</button>
     </div>
+    {/if}
   </form>
   {#if subject === undefined && groups.length > 1}
     <div class="cf-note-filter" role="group" aria-label={t('snotes.filter')}>
@@ -109,12 +128,13 @@
         {@const test = testOf(n)}
         <li data-testid="subject-note" style={n.subject ? subjectColor(n.subject) : ''}>
           <p class="cf-note-head">{#if subject === undefined && n.subject}<a href="#/subjects/{encodeURIComponent(subjectKey(n.subject))}">{n.subject}</a>{/if}<span>{dateText(n.date)}</span></p>
-          <p class="cf-note-text">{n.text}</p>
+          {#if n.text}<p class="cf-note-text">{n.text}</p>{/if}
+          {#if n.photos}<PhotoStrip ids={n.photos} />{/if}
           <div class="cf-note-foot">
             {#if test}<a href={test.study ? `#/homework/plan/${encodeURIComponent(test.id)}` : `#/calendar/${test.due}`}>{t('snotes.for', { test: taskName(test), day: dateText(test.due) })}</a>{/if}
             <span class="cf-grades-do">
-              <RowButton icon="edit" label={t('mycards.editLabel', { card: n.text.slice(0, 60) })} onclick={() => edit(n)} />
-              <RowButton icon="trash" label={t('mycards.deleteLabel', { card: n.text.slice(0, 60) })} onclick={() => remove(n)} />
+              <RowButton icon="edit" label={t('mycards.editLabel', { card: (n.text.slice(0, 60) || t('photo.title')) })} onclick={() => edit(n)} />
+              <RowButton icon="trash" label={t('mycards.deleteLabel', { card: (n.text.slice(0, 60) || t('photo.title')) })} onclick={() => remove(n)} />
             </span>
           </div>
         </li>

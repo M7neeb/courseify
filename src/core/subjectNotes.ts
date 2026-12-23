@@ -2,13 +2,14 @@
 // to a subject and, when it speaks of a test, to that test.
 
 import { byId, dated, isDay, isTime, mergeList } from './listRecords.ts';
+import { readPhotos, withPhotos } from './photos.ts';
 import { subjectKey } from './subjects.ts';
 import type { SubjectNote, Task } from './types.ts';
 export type { SubjectNote } from './types.ts';
 
-export type NewSubjectNote = Pick<SubjectNote, 'subject' | 'text' | 'date' | 'test'>;
+export type NewSubjectNote = Pick<SubjectNote, 'subject' | 'text' | 'date' | 'test' | 'photos'>;
 
-const tidy = (n: NewSubjectNote): NewSubjectNote => ({ subject: n.subject.trim(), text: n.text.trim(), date: n.date, ...(n.test ? { test: n.test } : {}) });
+const tidy = (n: NewSubjectNote): NewSubjectNote => ({ subject: n.subject.trim(), text: n.text.trim(), date: n.date, ...(n.test ? { test: n.test } : {}), ...withPhotos(n.photos) });
 
 export const addNote = (all: readonly SubjectNote[], note: NewSubjectNote, now: Date = new Date()): SubjectNote[] => [...all, { ...tidy(note), ...dated(now) }];
 
@@ -56,9 +57,10 @@ export const byDate = (notes: readonly SubjectNote[]): SubjectNote[] => [...note
 export function readSubjectNotes(raw: unknown): SubjectNote[] {
   const out = new Map<string, SubjectNote>();
   for (const n of Array.isArray(raw) ? (raw as (Partial<SubjectNote> | null)[]) : []) {
-    if (!n || typeof n.id !== 'string' || typeof n.subject !== 'string' || typeof n.text !== 'string' || !n.text.trim()) continue;
+    if (!n || typeof n.id !== 'string' || typeof n.subject !== 'string' || typeof n.text !== 'string') continue;
+    if (!n.text.trim() && readPhotos(n.photos).length === 0) continue;
     if (!isDay(n.date) || !isTime(n.createdAt) || !isTime(n.changedAt)) continue;
-    out.set(n.id, { id: n.id, subject: n.subject, text: n.text, date: n.date, ...(typeof n.test === 'string' && n.test ? { test: n.test } : {}), createdAt: n.createdAt, changedAt: n.changedAt });
+    out.set(n.id, { id: n.id, subject: n.subject, text: n.text, date: n.date, ...(typeof n.test === 'string' && n.test ? { test: n.test } : {}), ...withPhotos(n.photos), createdAt: n.createdAt, changedAt: n.changedAt });
   }
   return byId([...out.values()]);
 }

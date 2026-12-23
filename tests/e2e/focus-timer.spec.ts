@@ -24,6 +24,7 @@ test('the focus timer goes on over pages and a closed app, and saves its minutes
   await expect(page.getByTestId('focus-today')).toHaveText('25 min');
   await page.reload();
   await expect(page.getByTestId('focus-today')).toHaveText('25 min');
+  await expect(page.locator('.cf-time-days li').last()).toContainText('Tuesday: 25 min');
 });
 
 test('a run stopped early counts from ten minutes on, and a break never does', async ({ page }) => {

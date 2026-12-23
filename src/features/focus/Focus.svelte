@@ -7,10 +7,12 @@
   import HowWasIt from '../../ui/homework/HowWasIt.svelte';
   import { today as clock } from '../../core/today.svelte.ts';
   import { dayKey, lastDays } from '../../core/activity.ts';
-  import { BREAK_LENGTHS, clockText, focusBySubject, KEEP_MINUTES, WORK_LENGTHS, type FocusStep } from '../../core/focus.ts';
+  import { BREAK_LENGTHS, clockText, KEEP_MINUTES, WORK_LENGTHS, type FocusStep } from '../../core/focus.ts';
   import { focus, startFocus, stopFocus } from '../../core/focusStore.svelte.ts';
   import { subjectKey } from '../../core/subjects.ts';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
+  import NavIcon from '../../ui/NavIcon.svelte';
+  import StudyTime from '../../ui/StudyTime.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   loadSubjects();
@@ -26,7 +28,6 @@
   const today = $derived(dayKey(new Date(clock.now)));
   const days = $derived(lastDays(today, 7).map((d) => app.activity[d]));
   const week = $derived(days.reduce((n, d) => n + (d?.focus ?? 0), 0));
-  const bySubject = $derived(focusBySubject(days));
   const picked = $derived(subjects.find((s) => s.key === subjectKey(focus.subject))?.name ?? focus.subject);
   const breaks = $derived(focus.ended?.kind === 'work' && focus.ended.kept > 0);
 </script>
@@ -73,7 +74,7 @@
     {/if}
     <div class="cf-focus-pick" role="group" aria-label={t('focus.pick')}>
       <h2>{t('focus.pick')}</h2>
-      {#each WORK_LENGTHS as n (n)}<button type="button" class="btn" class:primary={n === 25 && !breaks} onclick={() => startFocus(n)}>{t('focus.minutes', { n })}</button>{/each}
+      {#each WORK_LENGTHS as n (n)}<button type="button" class="btn" class:primary={n === 25 && !breaks} onclick={() => startFocus(n)}><NavIcon name="play" size={18} />{t('focus.minutes', { n })}</button>{/each}
     </div>
   {/if}
 
@@ -81,13 +82,6 @@
     <div><dt>{t('focus.today')}</dt><dd data-testid="focus-today">{t('focus.minutes', { n: app.activity[today]?.focus ?? 0 })}</dd></div>
     <div><dt>{t('focus.week')}</dt><dd>{t('focus.minutes', { n: week })}</dd></div>
   </dl>
-  {#if bySubject.length > 0}
-    <section aria-labelledby="focus-subjects">
-      <h2 id="focus-subjects" class="cf-focus-by">{t('focus.bySubject')}</h2>
-      <ul class="cf-focus-subjects">
-        {#each bySubject as s (s.key)}<li><a href="#/subjects/{encodeURIComponent(s.key)}">{subjects.find((x) => x.key === s.key)?.name ?? s.name}</a><span>{t('focus.minutes', { n: s.minutes })}</span></li>{/each}
-      </ul>
-    </section>
-  {/if}
+  <StudyTime />
   <p class="muted small">{t('focus.note', { n: KEEP_MINUTES })}</p>
 </section>

@@ -59,19 +59,48 @@ export async function upload(token: string, text: string, existing: RemoteFile |
     });
     return;
   }
+  await call(token, `${UPLOAD}/files?uploadType=multipart`, multipart(SYNC_FILE_NAME, 'application/gzip', await body.arrayBuffer()));
+}
+
+/** A new file with its name and its contents in one request. */
+function multipart(name: string, type: string, content: ArrayBuffer): RequestInit {
   const boundary = `courseify${Date.now()}`;
-  const meta = JSON.stringify({ name: SYNC_FILE_NAME, parents: ['appDataFolder'], mimeType: 'application/gzip' });
-  const multipart = new Blob([
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n`,
-    `--${boundary}\r\nContent-Type: application/gzip\r\n\r\n`,
-    body,
-    `\r\n--${boundary}--`
-  ]);
-  await call(token, `${UPLOAD}/files?uploadType=multipart`, {
-    method: 'POST',
-    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-    body: await multipart.arrayBuffer()
-  });
+  const text = new TextEncoder();
+  const before = text.encode(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: ['appDataFolder'], mimeType: type })}\r\n--${boundary}\r\nContent-Type: ${type}\r\n\r\n`);
+  const after = text.encode(`\r\n--${boundary}--`);
+  // Plain bytes rather than a Blob: every browser sends these the same way.
+  const body = new Uint8Array(before.length + content.byteLength + after.length);
+  body.set(before);
+  body.set(new Uint8Array(content), before.length);
+  body.set(after, before.length + content.byteLength);
+  return { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body };
+}
+
+const PHOTO = 'courseify-photo-';
+
+/** Every photo in the hidden folder: its id in the app and its id in Drive. */
+export async function listPhotos(token: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const q = encodeURIComponent(`name contains '${PHOTO}' and trashed=false`);
+  for (let page = ''; ; ) {
+    const res = await call(token, `${API}/files?spaces=appDataFolder&q=${q}&fields=nextPageToken,files(id,name)&pageSize=1000${page ? `&pageToken=${encodeURIComponent(page)}` : ''}`);
+    const body = (await res.json()) as { files?: { id: string; name: string }[]; nextPageToken?: string };
+    for (const f of body.files ?? []) if (f.name.startsWith(PHOTO)) out.set(f.name.slice(PHOTO.length), f.id);
+    page = body.nextPageToken ?? '';
+    if (!page) return out;
+  }
+}
+
+export async function uploadPhoto(token: string, id: string, picture: ArrayBuffer): Promise<void> {
+  await call(token, `${UPLOAD}/files?uploadType=multipart`, multipart(`${PHOTO}${id}`, 'image/jpeg', picture));
+}
+
+export async function downloadPhoto(token: string, driveId: string): Promise<ArrayBuffer> {
+  return (await call(token, `${API}/files/${encodeURIComponent(driveId)}?alt=media`)).arrayBuffer();
+}
+
+export async function deletePhoto(token: string, driveId: string): Promise<void> {
+  await call(token, `${API}/files/${encodeURIComponent(driveId)}`, { method: 'DELETE' });
 }
 
 /** The Google account's address, to show which account is connected. Optional: null when not allowed. */

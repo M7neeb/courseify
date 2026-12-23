@@ -28,6 +28,8 @@
     <path d="M12 3v10" />
     <path d="M8 9l4 4 4-4" />
     <path d="M5 20h14" />
+  {:else if name === 'plus'}
+    <path d="M12 5v14M5 12h14" />
   {:else if name === 'ask'}
     <path d="M4 5.5h16v11h-8.5L7 20.5v-4H4z" />
     <path d="M8.5 9.5h7M8.5 12.7h4.5" />

@@ -5,6 +5,7 @@ const sampleCourse = fileURLToPath(new URL('../../examples/sample-course.json', 
 
 async function importSample(page: Page) {
   await page.goto('./#/import');
+  await expect(page.getByRole('heading', { name: 'Import', level: 1 })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles(sampleCourse);
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('main').getByText('Imported “Networking basics”.')).toBeVisible();
@@ -61,6 +62,9 @@ test('notes from school know the lesson that is on, are searched together and na
   await page.goto('./#/notes');
   await page.reload();
   const subject = page.getByRole('combobox', { name: 'Subject' });
+  // The form is one line until it is used.
+  await expect(subject).toHaveCount(0);
+  await page.getByLabel('New note').click();
   await expect(subject).toHaveValue('English');
   await page.getByLabel('New note').fill('Learn page 12');
   await page.getByRole('button', { name: 'Save note' }).click();

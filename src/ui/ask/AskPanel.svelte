@@ -11,7 +11,7 @@
   import { answer, ask, loadAsk, newChat, sendAsk, stopAsk } from './ask.svelte.ts';
   import AskSetup from './AskSetup.svelte';
   import { noHelpHere, openPage } from './page.ts';
-  import { smallPicture } from './picture.ts';
+  import { smallPicture } from '../picture.ts';
 
   void loadAsk();
   const page = $derived(openPage());

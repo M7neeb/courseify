@@ -3,10 +3,11 @@
 import { dayKey } from './activity.ts';
 import { escapeText, icsStamp } from './habit.ts';
 import { byId, dated, isDay, isTime, mergeList, touch } from './listRecords.ts';
+import { withPhotos } from './photos.ts';
 import type { Hard, Known, Paper, Rating, StudyLog, Task, TestScope, Topic, TrialResult } from './types.ts';
 export type { Task } from './types.ts';
 
-export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study' | 'hard'>;
+export type NewTask = Pick<Task, 'subject' | 'text' | 'kind' | 'due' | 'study' | 'hard' | 'photos'>;
 
 /** Tests show on Home this many days ahead, homework from the day before. */
 const TEST_DAYS = 7;
@@ -24,7 +25,8 @@ const tidy = (task: NewTask): NewTask => ({
   kind: task.kind,
   due: task.due,
   ...(task.kind === 'test' && task.study && task.study.moduleIds.length > 0 ? { study: task.study } : {}),
-  ...(task.kind === 'homework' && task.hard ? { hard: task.hard } : {})
+  ...(task.kind === 'homework' && task.hard ? { hard: task.hard } : {}),
+  ...withPhotos(task.photos)
 });
 
 export const addTask = (tasks: readonly Task[], task: NewTask, now: Date = new Date()): Task[] => [...tasks, { ...tidy(task), ...dated(now) }];
@@ -204,7 +206,7 @@ export function readTasks(raw: unknown): Task[] {
     if (!isTime(createdAt) || !isTime(changedAt)) continue;
     const study = kind === 'test' ? readStudy(item.study) : undefined;
     const from = SCHOOL_APPS.find((a) => a === item.from);
-    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail } : {}), ...(typeof item.link === 'string' && /^https:\/\//.test(item.link) ? { link: item.link } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...(study ? { study } : {}), ...readPlanning(item), createdAt, changedAt });
+    out.set(id, { id, subject, text, kind, due, ...(from ? { from } : {}), ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail } : {}), ...(typeof item.link === 'string' && /^https:\/\//.test(item.link) ? { link: item.link } : {}), ...(item.noMark === true && kind === 'test' ? { noMark: true } : {}), ...(isTime(done) ? { done } : {}), ...withPhotos(item.photos), ...(study ? { study } : {}), ...readPlanning(item), createdAt, changedAt });
   }
   return byId([...out.values()]);
 }

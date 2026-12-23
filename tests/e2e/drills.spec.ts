@@ -85,7 +85,9 @@ test('the Drills page keeps a run and the best run, per level', async ({ page })
   await expect(page.getByText('3 solved')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hard' })).toHaveAttribute('aria-pressed', 'true');
   await page.goto('./#/drills');
-  await expect(page.getByRole('link', { name: /Hosts in a subnet/ })).toContainText('3 solved');
+  // Once under what was practised last, once on its shelf.
+  await expect(page.getByRole('link', { name: /Hosts in a subnet/ })).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Practised last' })).toContainText('3 solved, best run 3');
 });
 
 test('the graph plotter draws typed functions with sliders', async ({ page }) => {
@@ -121,7 +123,7 @@ test('a sync landing in the middle of a drill keeps the problem and what was typ
 
 test('electrical drills: German writes decimal commas and takes them as an answer', async ({ page }) => {
   await page.goto('./#/drills');
-  await expect(page.getByRole('heading', { name: 'Electrical engineering' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Electronics' })).toBeVisible();
   await page.goto('./#/settings');
   await page.getByLabel('App language').selectOption('de');
   await page.goto('./#/drills/wire');
@@ -188,4 +190,57 @@ test('business drills: listed in their own group, solved with a German comma, sh
   await expect(card).toHaveAttribute('data-state', 'right');
   await expect(card.locator('.katex').first()).toBeVisible();
   await expect(card.locator('.katex-error')).toHaveCount(0);
+});
+
+test('drills are found by search and by topic, and a coming test brings its own to the top', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 12, 15));
+  await page.goto('./#/home');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => new Promise<void>((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const at = '2027-01-01T10:00:00.000Z';
+      const tx = open.result.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put([{ id: 't', kind: 'test', subject: 'Maths', text: 'Percentages', due: '2027-01-19', topics: [{ id: 'a', name: 'Fractions', hard: 2, known: 0 }], createdAt: at, changedAt: at }], 'tasks');
+      tx.oncomplete = () => (open.result.close(), done());
+    };
+  }));
+  await page.reload();
+  await page.goto('./#/drills');
+  await expect(page.getByRole('region', { name: 'For your test: Maths: Percentages' }).getByRole('link')).toHaveCount(2);
+
+  await page.getByPlaceholder('Find a drill').fill('wireshark');
+  await expect(page.locator('.drills-item')).toHaveCount(1);
+  await page.getByPlaceholder('Find a drill').fill('zzz');
+  await expect(page.getByText('No drill matches.')).toBeVisible();
+  await page.getByPlaceholder('Find a drill').fill('');
+  await page.getByRole('group', { name: 'Topics' }).getByRole('button', { name: 'Business' }).click();
+  await expect(page.locator('.drills-item')).toHaveCount(6);
+});
+
+test('a mixed set asks ten problems, never the same kind twice in a row, and counts each for its drill', async ({ page }) => {
+  await page.goto('./#/drills');
+  await page.getByRole('link', { name: 'Business, mixed' }).click();
+  await expect(page.getByRole('heading', { name: 'Business, mixed' })).toBeVisible();
+  const kinds: string[] = [];
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByText(`Problem ${i} of 10`)).toBeVisible();
+    kinds.push(await page.locator('.drill-count').nth(1).innerText());
+    await page.getByRole('button', { name: 'Show the solution' }).click();
+    await page.getByRole('button', { name: i < 10 ? 'Next problem' : 'See the result' }).click();
+  }
+  for (let i = 1; i < kinds.length; i++) expect(kinds[i]).not.toBe(kinds[i - 1]);
+  await expect(page.getByRole('status').filter({ hasText: '0' })).toBeVisible();
+  // An address that is no shelf is the list again.
+  await page.goto('./#/drills/mix-nothing');
+  await expect(page.getByPlaceholder('Find a drill')).toBeVisible();
+});
+
+test('the practice page leads on when nothing is due', async ({ page }) => {
+  await page.goto('./#/review');
+  await expect(page.getByRole('heading', { name: 'Practice', level: 1 })).toBeVisible();
+  const more = page.getByRole('region', { name: 'More ways to practise' });
+  await expect(more.getByRole('link')).toHaveCount(4);
+  await more.getByRole('link', { name: /Drills/ }).click();
+  await expect(page.getByPlaceholder('Find a drill')).toBeVisible();
 });

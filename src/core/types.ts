@@ -464,6 +464,8 @@ export interface Task {
   unlogged?: string[];
   /** A test that never gets a mark. */
   noMark?: boolean;
+  /** Photos of the task, by their id (core/photos.ts). */
+  photos?: string[];
   createdAt: string;
   changedAt: string;
 }
@@ -517,6 +519,8 @@ export interface SubjectNote {
   date: string;
   /** The test it is about. */
   test?: string;
+  /** Photos of the board or a worksheet, by their id (core/photos.ts). */
+  photos?: string[];
   createdAt: string;
   changedAt: string;
 }

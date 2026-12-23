@@ -1,0 +1,81 @@
+/* The sheet behind the plus: from the bottom on a phone, in the middle on a computer. */
+.cf-quick {
+  position: fixed; z-index: 81; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); translate: -50% 0; width: min(34rem, calc(100vw - 20px)); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 18px 18px; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); outline: none;
+  --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145));
+}
+@media (min-width: 700px) { .cf-quick { top: 12vh; max-height: 80vh; padding: 18px 24px 24px; } }
+.cf-quick-head { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 8px 0; }
+.cf-quick-head h2 { margin: 0; font-size: 1.25rem; }
+.cf-quick form { display: grid; gap: 14px; }
+.cf-quick p { margin: 0; }
+.cf-quick-line, .cf-note-line { display: flex; align-items: flex-end; gap: 6px; }
+.cf-quick-line textarea { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; resize: none; font-family: inherit; font-size: 1.15rem; line-height: 1.4; }
+.cf-quick[style*='--subject'] .cf-quick-line textarea { border-color: var(--subject-full); }
+.cf-photo-add.cf-icon-btn { flex: none; width: 48px; height: 48px; border: 1px solid var(--line); }
+.cf-quick-kind { display: flex; }
+.cf-quick-kind button { flex: 1 1 0; min-height: 44px; padding: 0 6px; font-size: 0.95rem; }
+.cf-quick-text { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.cf-quick-hint { line-height: 1.5; }
+.cf-quick-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 12px; }
+@media (max-width: 699px) { .cf-quick-fields:has(input[list]) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .cf-quick-fields:has(input[list]):not(:has(input[type='date'])) { grid-template-columns: 1fr; } }
+.cf-quick-fields .cf-field { min-width: 0; }
+.cf-quick-fields input { width: 100%; min-width: 0; font-size: max(16px, 1rem); }
+.cf-quick-save { min-height: 50px; justify-content: center; font-size: 1.05rem; }
+
+/* Photos of a note or a task */
+.cf-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0 !important; list-style: none; }
+.cf-photos li { position: relative; display: block !important; min-height: 0 !important; margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.cf-photo { display: grid; place-items: center; width: 6.5rem; height: 6.5rem; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--bg); color: var(--muted); font-size: 0.8rem; text-align: center; cursor: zoom-in; }
+.cf-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* One photo on a card is the point of the card. */
+.cf-notecards .cf-photos li:only-child { width: 100%; }
+.cf-notecards .cf-photos li:only-child .cf-photo { width: 100%; height: 11rem; }
+.cf-photo.empty { padding: 6px; cursor: default; }
+.cf-photo-remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink); color: var(--surface); cursor: pointer; }
+.cf-task > .cf-photos { flex-basis: 100%; padding: 4px 0 10px 40px !important; }
+.cf-photo-big { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #111; }
+.cf-photo-page { display: grid; width: 100%; height: 100%; padding: 0; border: 0; background: none; overflow: auto; cursor: zoom-in; }
+.cf-photo-page img { width: 100%; height: 100%; object-fit: contain; }
+.cf-photo-page.real { place-items: start; cursor: zoom-out; }
+.cf-photo-page.real img { width: auto; height: auto; max-width: none; }
+.cf-photo-close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px; width: 48px; height: 48px; background: rgb(0 0 0 / 0.6); color: #fff; }
+
+/* The line for a new note is small until it is used. */
+.cf-note-line textarea { flex: 1; min-width: 0; }
+.cf-note-new .cf-note-line textarea.small { min-height: 0; height: 50px; padding: 12px 14px; border-top-width: 1px; border-top-color: var(--line); resize: none; }
+
+/* The practice page: what is not solid yet, and the other ways to practise */
+.cf-weak h2, .cf-more-practice h2 { margin: var(--space-6) 0 var(--space-3); font-size: 1.35rem; }
+.cf-weak { margin-bottom: var(--space-6); }
+.cf-weak ul, .cf-more-practice ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.cf-weak a, .cf-more-practice a { display: flex; align-items: center; gap: var(--space-4); height: 100%; min-height: 4.25rem; padding: var(--space-3) var(--space-4); border: var(--panel-border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--panel-shadow); color: var(--ink); text-decoration: none; }
+.cf-weak a:hover, .cf-more-practice a:hover { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+.cf-weak a > span, .cf-more-practice a > span { display: grid; min-width: 0; }
+.cf-more-practice a > .icon { flex: none; color: var(--accent); }
+
+/* Training */
+.drills-filter { margin-top: var(--space-3); }
+@media (max-width: 700px) {
+  .cf-note-filter { flex-wrap: nowrap; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .cf-note-filter button { flex: none; }
+}
+.drills-shelf { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.drills-page .drills-count .muted { font-weight: 400; }
+
+/* Time on the focus timer */
+.cf-focus-pick .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 3rem; }
+.cf-time-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 32rem; height: 11rem; margin: var(--space-3) 0 var(--space-4); padding: 0; list-style: none; }
+.cf-time-days li { display: grid; grid-template-rows: 1.4rem minmax(0, 1fr) 1.5rem; justify-items: center; min-width: 0; }
+.cf-time-n { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cf-time-bar { align-self: end; display: flex; flex-direction: column; gap: 2px; width: min(100%, 2.6rem); min-height: 2px; overflow: hidden; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: var(--line); }
+.cf-time-bar span { flex: 1 1 0; min-height: 3px; background: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
+.cf-time-bar .plain { background: var(--muted); }
+.cf-time-day { align-self: end; color: var(--muted); font-size: 0.85rem; }
+.cf-focus-subjects .cf-dot { background: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
+.cf-studied { margin-bottom: var(--space-6); }
+@media (min-width: 1000px) {
+  .cf-study-time { display: grid; grid-template-columns: minmax(0, 32rem) minmax(14rem, 1fr); align-items: end; gap: var(--space-6); }
+  .cf-study-time > * { margin: 0; }
+}
+.cf-stats-later > summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; }

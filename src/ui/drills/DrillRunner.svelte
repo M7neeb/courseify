@@ -10,6 +10,8 @@
 
   let {
     drill,
+    mix = [],
+    levelOf,
     level,
     count = null,
     lang,
@@ -17,18 +19,28 @@
     onResult
   }: {
     drill: string;
+    /** Several drills in turn instead of the one. */
+    mix?: readonly string[];
+    levelOf?: (drill: string) => Level;
     level: Level;
     /** Problems in the set; null keeps going. */
     count?: number | null;
     lang: string;
     sounds?: boolean;
     /** Each finished problem: right first time, and solved at all (without the full solution). */
-    onResult?: (r: { firstTry: boolean; solved: boolean }) => void;
+    onResult?: (r: { firstTry: boolean; solved: boolean; drill: string }) => void;
   } = $props();
 
   const tr = (key: string, vars: Record<string, string | number> = {}) => tIn(lang, key, vars);
 
-  let problem = $state<DrillProblem | null>(untrack(() => makeProblem(drill, level)));
+  let last = '';
+  /** In a mix never the same drill twice in a row: choosing the way to solve it is half the practice. */
+  function make(): DrillProblem | null {
+    const others = mix.filter((id) => id !== last);
+    last = others.length > 0 ? others[Math.floor(Math.random() * others.length)]! : drill;
+    return makeProblem(last, levelOf?.(last) ?? level);
+  }
+  let problem = $state<DrillProblem | null>(untrack(make));
   let given = $state('');
   let phase = $state<'asking' | 'wrong' | 'right' | 'shown'>('asking');
   let tries = $state(0);
@@ -83,7 +95,7 @@
       done++;
       if (sounds) playCorrect();
       void recordActivity('correct');
-      onResult?.({ firstTry, solved: true });
+      onResult?.({ firstTry, solved: true, drill: problem.drill });
       void tick().then(() => nextBtn?.focus());
     } else {
       phase = 'wrong';
@@ -100,7 +112,7 @@
     if (!problem || phase === 'right' || phase === 'shown') return;
     phase = 'shown';
     done++;
-    onResult?.({ firstTry: false, solved: false });
+    onResult?.({ firstTry: false, solved: false, drill: problem.drill });
     void tick().then(() => nextBtn?.focus());
   }
 
@@ -109,7 +121,7 @@
       finished = true;
       return;
     }
-    problem = makeProblem(drill, level);
+    problem = make();
     given = '';
     phase = 'asking';
     tries = 0;
@@ -139,12 +151,13 @@
     <p class="drill-done-score">{tr('drill.setResult', { right: firstTries, total: count ?? 0 })}</p>
     <div class="drill-actions">
       <button type="button" class="btn" onclick={again}>{tr('drill.again')}</button>
-      <a class="btn secondary" href={`#/drills/${drill}`}>{tr('drill.moreInDrills')}</a>
+      <a class="btn secondary" href={mix.length > 0 ? '#/drills' : `#/drills/${drill}`}>{tr('drill.moreInDrills')}</a>
     </div>
   </div>
 {:else if problem}
   <div class="drill-card" data-state={phase}>
     {#if count !== null}<p class="drill-count muted small">{tr('drill.progress', { n: done + 1, total: count })}</p>{/if}
+    {#if mix.length > 0}<p class="drill-count muted small">{tr(`drill.${problem.drill}.name`)}</p>{/if}
     <div class="drill-prompt">
       {#each problem.prompt as line, i (i)}
         {#if 'mono' in line}<p class="drill-mono">{line.mono}</p>{:else}<div class="drill-line">{@html lineHtml(line)}</div>{/if}
