@@ -102,6 +102,7 @@
 .cf-paper-score strong { font-family: var(--display); font-size: clamp(4rem, 18vw, 6.5rem); font-weight: var(--head-weight, 700); line-height: 0.9; font-variant-numeric: tabular-nums; }
 .cf-paper-score p { display: grid; gap: 4px; margin: 0; }
 .cf-paper-parts { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-exam-parts { margin-block: var(--space-4) var(--space-5); }
 .cf-paper-parts li { display: grid; gap: 6px; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .cf-paper-parts p { margin: 0; }
 .cf-paper-part-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--space-4); font-variant-numeric: tabular-nums; }

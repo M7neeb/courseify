@@ -135,7 +135,7 @@
       return;
     }
     s.material = [s.material.trim(), ...parts].filter(Boolean).join('\n\n');
-    materialNote = t('create.materialFileAdded', { n: parts.length });
+    materialNote = parts.length === 1 ? t('create.materialFileAddedOne') : t('create.materialFileAdded', { n: parts.length });
   }
 
   function choosePreset(preset: Preset) {

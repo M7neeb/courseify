@@ -1,6 +1,7 @@
 // All shared data shapes live here. Content (Course) is read-only; user data
 // (progress, settings, library meta) is stored separately and refers to content by stable ids.
 
+import type { Snippet } from 'svelte';
 import type { QuestionEdit } from './editQuestion.ts';
 import type { SyncDrillStat } from './smallRecords.ts';
 import type { IqRecord } from './iq/syncIq.ts';
@@ -974,7 +975,9 @@ export interface BlockContext {
    */
   examDeadline?: number;
   /** Called once when a mock exam is handed in. */
-  onExamDone?(right: number, total: number): void;
+  onExamDone?(right: number, total: number, rightIds: readonly string[]): void;
+  /** Shown under the grade of a mock exam. */
+  underGrade?: Snippet;
   /** The screen around it shows the score, and these questions are marked there. */
   markedOutside?: ReadonlySet<string>;
 }

@@ -14,6 +14,7 @@ import {
   updateProgress,
   updateSettings
 } from './state.svelte.ts';
+import type { Snippet } from 'svelte';
 import { answerInTest, skillIndex, skillPoints, skillTitle } from './mastery.ts';
 import { editValues, findQuestion, isEditable } from './editQuestion.ts';
 import type { BlockContext } from './types.ts';
@@ -38,7 +39,9 @@ export interface StudyOptions {
   /** A timed mock exam: when it ends (ms since 1970). No hints, no feedback until the end. */
   examDeadline?: number;
   /** Called once when the mock exam is handed in. */
-  onExamDone?: (right: number, total: number) => void;
+  onExamDone?: (right: number, total: number, rightIds: readonly string[]) => void;
+  /** Shown under the grade of the mock exam. */
+  underGrade?: Snippet;
 }
 
 export function studyContext(courseId: string, item: StudyItem, options: StudyOptions = {}): BlockContext {
@@ -128,6 +131,7 @@ export function studyContext(courseId: string, item: StudyItem, options: StudyOp
     onSetContinue: options.onSetContinue,
     freshRun: options.freshRun === true,
     onExamDone: options.onExamDone,
+    underGrade: options.underGrade,
     ...(options.examDeadline ? { examDeadline: options.examDeadline } : {})
   };
 }

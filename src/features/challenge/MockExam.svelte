@@ -7,13 +7,14 @@
   import { changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { testCourse } from '../../core/testPlan.ts';
   import { taskName } from '../../ui/homework/plan.ts';
-  import { buildMockExam, EXAM_SIZES, examMinutes } from '../../core/exercise.ts';
+  import { buildMockExam, EXAM_SIZES, examMinutes, examParts, type ExamPart } from '../../core/exercise.ts';
   import { courseSkills } from '../../core/mastery.ts';
   import { entryModuleId } from '../../core/home.ts';
   import { studyContext } from '../../core/studyContext.ts';
   import { getBlockRenderer } from '../../blocks/registry.ts';
   import type { Block, BlockContext, Question } from '../../core/types.ts';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
+  import SourceLinks from '../../ui/homework/SourceLinks.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -27,8 +28,10 @@
   const course = $derived(getCourse(courseId));
   const part = $derived(course && task?.study ? (testCourse(course, task.study) ?? course) : course);
   const pool = $derived(part ? courseSkills(part).filter((s) => s.lessonId !== null).reduce((n, s) => n + s.questionIds.length, 0) : 0);
-  const sizes = $derived(EXAM_SIZES.filter((n, i) => i === 0 || n <= pool));
-  let size = $state<number>(EXAM_SIZES[1]);
+  const sizes = $derived(EXAM_SIZES.filter((n, i) => i === 0 || EXAM_SIZES[i - 1]! < pool));
+  let wanted = $state<number>(EXAM_SIZES[1]);
+  // A small course has no such length: the longest there is.
+  const size = $derived(Math.min(wanted, sizes.at(-1)!));
   let seed = $state(Math.floor(Math.random() * 2 ** 31));
   let deadline = $state<number | null>(null);
 
@@ -44,10 +47,15 @@
 
   const ctx = $derived.by<BlockContext | undefined>(() => {
     if (!course || deadline === null) return undefined;
-    return studyContext(courseId, { lessonId: 'exam', itemKind: 'test', moduleId: null }, { inTest: true, onSetContinue: backToCourse, freshRun: true, examDeadline: deadline, onExamDone: keepResult });
+    return studyContext(courseId, { lessonId: 'exam', itemKind: 'test', moduleId: null }, { inTest: true, onSetContinue: backToCourse, freshRun: true, examDeadline: deadline, onExamDone: keepResult, underGrade: byUnit });
   });
 
-  function keepResult(right: number, total: number) {
+  // With one unit there is nothing to compare.
+  let parts = $state.raw<ExamPart[]>([]);
+
+  function keepResult(right: number, total: number, rightIds: readonly string[]) {
+    const all = part ? examParts(part, questions, new Set(rightIds)) : [];
+    parts = all.length > 1 ? all : [];
     const id = task?.id;
     if (id && total > 0) void changeTasks((all) => addTrial(all, id, right, total)).catch(() => {});
   }
@@ -77,9 +85,27 @@
   function again() {
     seed = Math.floor(Math.random() * 2 ** 31);
     deadline = null;
+    parts = [];
     window.scrollTo({ top: 0 });
   }
 </script>
+
+{#snippet byUnit()}
+  {#if parts.length > 0}
+    <section class="cf-exam-parts" aria-labelledby="exam-parts">
+      <h3 id="exam-parts">{t('exam.byUnit')}</h3>
+      <ul class="cf-paper-parts">
+        {#each parts as p (p.moduleId)}
+          <li data-testid="exam-part">
+            <div class="cf-paper-part-head"><strong>{p.title}</strong><span>{t('testplan.score', { right: p.right, total: p.total })}</span></div>
+            <span class="cf-progress cf-progress-wide" aria-hidden="true"><span style:width={(p.right / p.total) * 100 + '%'}></span></span>
+            {#if p.lessons.length > 0}<p class="cf-small">{t('paper.lookAt')} <SourceLinks sources={p.lessons.map((l) => ({ kind: 'lesson', courseId, lessonId: l.id, title: l.title, questions: [] }))} max={3} /></p>{/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+{/snippet}
 
 <section class="cf-exercise cf-challenge">
   {#if !course}
@@ -115,7 +141,7 @@
         <fieldset class="cf-exam-size">
           <legend>{t('exam.length')}</legend>
           {#each sizes as n (n)}
-            <label class="cf-choice"><input type="radio" name="exam-size" value={n} bind:group={size} />{t('exam.questions', { n: Math.min(n, pool) })}</label>
+            <label class="cf-choice"><input type="radio" name="exam-size" value={n} checked={size === n} onchange={() => (wanted = n)} />{t('exam.questions', { n: Math.min(n, pool) })}</label>
           {/each}
         </fieldset>
         <ul class="cf-challenge-points">

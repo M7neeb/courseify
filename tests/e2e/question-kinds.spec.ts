@@ -104,9 +104,9 @@ test('a reported question is fixed with one prompt and an import', async ({ page
   await page.goto('./#/import');
   await page.locator('#import-text').fill(JSON.stringify(fixed));
   await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.getByText('1 corrected question(s)')).toBeVisible();
+  await expect(page.getByText('1 corrected question')).toBeVisible();
   await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await expect(page.getByRole('main').getByText('1 question(s) in "New question kinds" are fixed.')).toBeVisible();
+  await expect(page.getByRole('main').getByText('1 question in "New question kinds" is fixed.')).toBeVisible();
 
   await page.goto('./#/settings/new-kinds');
   await expect(page.getByText('Reported questions (0)')).toBeVisible();

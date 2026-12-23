@@ -43,7 +43,7 @@
   import { onMount } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { examPlan, weekStart } from '../../core/goals.ts';
-  import { dismissReport, goals, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
+  import { dismissReport, goals, milestoneNews, syncMilestones, syncWeek } from '../../core/goalsStore.svelte.ts';
   import { todaysCards } from '../../core/ownCards.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { previousDay } from '../../core/activity.ts';
@@ -63,6 +63,7 @@
 
   /** Next to the day there is room for the tests; on a phone they come before it. */
   const wide = new MediaQuery('min-width: 1080px');
+  const phone = new MediaQuery('max-width: 700px');
 
   const layout = $derived(app.settings.layout);
   const today = $derived(dayKey(new Date(clock.now)));
@@ -170,7 +171,7 @@
 
   onMount(() => {
     void syncWeek();
-    void syncMilestones();
+    void syncMilestones('home');
     // Without storage there are no own cards to announce.
     void loadOwnCards().catch(() => {});
   });
@@ -211,8 +212,12 @@
     window.scrollTo({ top: 0 });
   }
 
+  /** On a phone a course is one row, the unit to go on with; the rest is one tap away. */
   function modulesOf(course: Course): Module[] {
-    return expanded[course.id] || shows(layout, 'allUnits') ? course.modules : course.modules.slice(0, MODULE_LIMIT);
+    if (expanded[course.id] || shows(layout, 'allUnits')) return course.modules;
+    if (!phone.current) return course.modules.slice(0, MODULE_LIMIT);
+    const entry = entryModuleId(course, app.progress[course.id]);
+    return course.modules.filter((m, i) => (entry ? m.id === entry : i === 0));
   }
 
   /** The unit to carry on with in a course, for the big course cards of the Simple layout. */
@@ -247,7 +252,7 @@
 <div class="cf-page cf-with-nav">
   <LearnerNav />
   <main class="cf-main">
-    <Masthead info={dayShown} {weeks} level={stats.level} points={stats.totalXp} next={stats.xpToNext ?? 0} tally={shows(layout, 'streakBar')} />
+    <Masthead info={dayShown} {weeks} level={stats.level} points={stats.totalXp} next={stats.xpToNext ?? 0} tally={shows(layout, 'streakBar')} news={milestoneNews()} />
     <div class="cf-home-board">
       <HomeCalendar bind:picked>{#if !wide.current}<TestsAhead tiles />{/if}</HomeCalendar>
       <div class="cf-home-side">
@@ -402,7 +407,7 @@
                   <span class="cf-small cf-muted">{t('home.courseMeta', { percent: pct, units: units(course.modules.length) })}</span>
                 </span>
               </div>
-              {#if course.modules.length > MODULE_LIMIT && !shows(layout, 'allUnits')}
+              {#if course.modules.length > (phone.current ? 1 : MODULE_LIMIT) && !shows(layout, 'allUnits')}
                 <button type="button" class="cf-link" onclick={() => (expanded[course.id] = !expanded[course.id])}>
                   {expanded[course.id] ? t('home.showLess') : t('home.seeAll', { n: course.modules.length })}
                 </button>
@@ -412,12 +417,12 @@
               <p class="cf-muted">{t('home.noModules')}</p>
             {:else}
               <ol class="cf-timeline">
-                {#each modulesOf(course) as module, index (module.id)}
+                {#each modulesOf(course) as module (module.id)}
                   {@const shown = unitMasteryFor(course.id, module.id)}
                   {@const percent = shown ?? 0}
                   {@const status = moduleStatus(percent, tierForPoints(percent), module.test !== undefined)}
                   <li class:current={module.id === entryId}>
-                    <span class="cf-unit-dot" style:background={accent} aria-hidden="true">{index + 1}</span>
+                    <span class="cf-unit-dot" style:background={accent} aria-hidden="true">{course.modules.indexOf(module) + 1}</span>
                     <div class="cf-unit-text">
                       <button type="button" class="cf-link cf-unit-link" onclick={() => openModule(course, module)}>{module.title}</button>
                       {#if shown !== null && statusText(status)}<span class="cf-unit-status">{statusText(status)}</span>{/if}
@@ -442,7 +447,7 @@
       </div>
       {/if}
 
-      {#if split.compact.length > 0}
+      {#if split.compact.length > 0 && !(phone.current && split.full.length > 0)}
         <section class="cf-waiting" aria-labelledby="home-waiting">
           <div class="cf-waiting-head">
             <h2 id="home-waiting">{split.full.length > 0 ? t('home.notStarted') : t('home.pickCourse')}</h2>
@@ -466,7 +471,7 @@
         </section>
       {/if}
     {/if}
-    {#if split.full.length > COURSE_LIMIT || split.compact.length > COURSE_LIMIT}<p class="cf-home-all"><a class="cf-btn cf-btn-secondary" href="#/library">{t('home.allCourses', { n: courses.length })}</a></p>{/if}
+    {#if split.full.length > COURSE_LIMIT || split.compact.length > COURSE_LIMIT || (phone.current && split.full.length > 0 && split.compact.length > 0)}<p class="cf-home-all"><a class="cf-btn cf-btn-secondary" href="#/library">{t('home.allCourses', { n: courses.length })}</a></p>{/if}
     <CourseCatalog onlyMissing compact />
   </main>
 </div>

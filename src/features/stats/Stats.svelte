@@ -19,7 +19,7 @@
 
   onMount(() => {
     void syncWeek();
-    void syncMilestones(false);
+    void syncMilestones('progress');
   });
   import CountUp from '../../ui/CountUp.svelte';
   import { t } from '../../i18n/i18n.ts';

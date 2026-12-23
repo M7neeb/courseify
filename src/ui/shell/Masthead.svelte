@@ -8,7 +8,7 @@
   import { taskName } from '../homework/plan.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { info, weeks, level, points, next, tally }: { info: DayInfo; weeks: number; level: number; points: number; next: number; tally: boolean } = $props();
+  let { info, weeks, level, points, next, tally, news }: { info: DayInfo; weeks: number; level: number; points: number; next: number; tally: boolean; news: string } = $props();
 
   const german = $derived(app.settings.uiLanguage === 'de');
   const locale = $derived(app.settings.uiLanguage === 'de' ? 'de-DE' : 'en-GB');
@@ -39,4 +39,5 @@
       <a href="#/stats"><span class="cf-points"><CountUp id="home.xp" value={points} format={(n) => n.toLocaleString(app.settings.uiLanguage)} /></span> {t('stats.xp')}</a>
     </p>
   {/if}
+  <p class="cf-mast-news" role="status">{#if news}<a href="#/stats">{news}</a>{/if}</p>
 </header>

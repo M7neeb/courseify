@@ -138,7 +138,7 @@ test('slipping questions can be rewritten in a chat, and the rewrite keeps their
   await slipping.getByRole('button', { name: 'Go to Import' }).click();
   await page.locator('input[type="file"]').setInputFiles({ name: 'reply.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(reply)) });
   await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await expect(page.getByRole('main').getByText('1 question(s) in "Smart review" are fixed.')).toBeVisible();
+  await expect(page.getByRole('main').getByText('1 question in "Smart review" is fixed.')).toBeVisible();
 
   // Same id, so the question keeps its place on the list until it is learned.
   await page.goto('./#/review');

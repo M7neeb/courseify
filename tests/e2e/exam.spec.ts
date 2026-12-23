@@ -61,6 +61,6 @@ test('a mock exam saves answers without feedback and grades at the end', async (
 
   await page.getByRole('button', { name: 'Hand in' }).click();
   await expect(page.locator('.exam-grade')).toHaveText(/^Grade [1-6]$/);
-  await expect(page.getByText(/question\(s\) not answered/)).toBeVisible();
+  await expect(page.getByText(/^\d+ questions? not answered\.$/)).toBeVisible();
   expect(errors).toEqual([]);
 });

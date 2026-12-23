@@ -79,3 +79,10 @@ test('the Explore menu fits a laptop screen and scrolls to its last course', asy
   await page.mouse.wheel(0, 9000);
   await expect(panel.getByRole('button', { name: 'Create a course' })).toBeInViewport();
 });
+
+test('nothing flies across the bottom bar while the page changes', async ({ page }) => {
+  await page.goto('./#/home');
+  await expect(page.locator('.cf-tabbar')).toBeVisible();
+  // Its own layer in the change of pages, above the course titles that move.
+  expect(await page.locator('.cf-tabbar').evaluate((el) => getComputedStyle(el).getPropertyValue('view-transition-name'))).toBe('cf-tabbar');
+});

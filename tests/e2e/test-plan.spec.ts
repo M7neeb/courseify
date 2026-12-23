@@ -66,7 +66,7 @@ test('the mock exam asks only about the units of the test and its result stays i
   await page.getByRole('button', { name: 'See the plan' }).click();
   await steps(page, 'Today').getByRole('link', { name: 'Mock exam' }).click();
   await expect(page.getByText('Questions from the units of your test')).toBeVisible();
-  await page.getByRole('radio', { name: '8 questions' }).check();
+  await expect(page.getByRole('radio', { name: '8 questions' })).toBeChecked();
   await page.getByRole('button', { name: 'Start the exam' }).click();
   for (let i = 0; i < 8; i++) {
     await expect(page.locator('.quiz-progress')).toContainText(`Question ${i + 1} of 8`);
@@ -75,6 +75,8 @@ test('the mock exam asks only about the units of the test and its result stays i
     await page.getByRole('button', { name: 'Check', exact: true }).click();
   }
   await expect(page.locator('.exam-grade')).toHaveText('Grade 3');
+  // One unit alone has nothing to compare.
+  await expect(page.getByTestId('exam-part')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back to the plan' }).click();
   await expect(page.getByTestId('trial')).toHaveText(/6 of 8 right.*75%/);
   await expect(steps(page, 'Today').filter({ hasText: 'Mock exam' })).toContainText('done');
@@ -166,4 +168,86 @@ test('from the days left on Home to a plan in two taps, or to a new course with 
   await expect(page.getByLabel('Topic', { exact: true })).toHaveValue('The Weimar Republic');
   await expect(page.locator('main')).toContainText('Subject');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('course-app:create')!).examDetails)).toBe('The test is on Mon 21 Dec.');
+});
+
+test('a mock exam over several units names the weak one and links its lessons', async ({ page }) => {
+  await start(page);
+  await addTest(page, ['Unit A', 'Unit B'], '2026-12-23');
+  await page.getByRole('button', { name: 'See the plan' }).click();
+  await steps(page, 'Today').getByRole('link', { name: 'Mock exam' }).click();
+  // 16 questions in all: the longest exam has every one of them, and it is the one that is ticked.
+  await expect(page.getByRole('radio', { name: '16 questions' })).toBeChecked();
+  await page.getByRole('radio', { name: '10 questions' }).check();
+  await page.getByRole('button', { name: 'Start the exam' }).click();
+  // Everything about unit B is wrong.
+  for (let i = 0; i < 10; i++) {
+    await expect(page.locator('.quiz-progress')).toContainText(`Question ${i + 1} of 10`);
+    const b = /Question b/.test((await page.locator('.question').textContent())!);
+    await page.locator('.options .option').filter({ hasText: b ? 'Wrong' : 'Right' }).click();
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+  }
+  const parts = page.getByTestId('exam-part');
+  await expect(parts).toHaveCount(2);
+  await expect(parts.first()).toContainText('Unit B');
+  await expect(parts.first()).toContainText(/0 of [1-9] right/);
+  await expect(parts.last().getByRole('link')).toHaveCount(0);
+  await parts.first().getByRole('link').first().click();
+  await expect(page).toHaveURL(/#\/course\/[^/]+\/b[12]$/);
+  // A new exam starts without the old result.
+  await page.goBack();
+  await expect(page.getByTestId('exam-part')).toHaveCount(0);
+});
+
+test('Home on a phone shows one unit of a course, the rest opens; a wide screen shows more', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await page.goto('./#/course/physics-10/a1');
+  await expect(page.getByRole('heading', { name: 'Lesson a1' })).toBeVisible();
+  await page.goto('./#/home');
+  const units = page.locator('.cf-timeline > li');
+  await expect(units).toHaveCount(1);
+  await expect(units).toContainText('Unit A');
+  await page.getByRole('button', { name: 'See all (3)' }).click();
+  await expect(units).toHaveCount(3);
+  await expect(units.last().locator('.cf-unit-dot')).toHaveText('3');
+  await page.getByRole('button', { name: 'Show less' }).click();
+  await expect(units).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(units).toHaveCount(3);
+});
+
+test('a milestone is named under the date, covers nothing and goes away once it was looked at', async ({ page }) => {
+  await start(page);
+  await page.goto('./#/home');
+  const news = page.locator('.cf-mast-news');
+  await expect(page.locator('.cf-mast')).toBeVisible();
+  // The first look at an old library is quiet.
+  await expect.poll(() => page.evaluate(() => new Promise((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const get = open.result.transaction('kv').objectStore('kv').get('milestones');
+      get.onsuccess = () => (open.result.close(), done(Boolean(get.result)));
+    };
+  }))).toBe(true);
+  await expect(news).toHaveText('');
+  await page.evaluate(() => new Promise<void>((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('progress', 'readwrite');
+      tx.objectStore('progress').put({ courseId: 'physics-10', answers: {}, videoOverrides: {}, completedLessons: ['a1'] });
+      tx.oncomplete = () => (open.result.close(), done());
+    };
+  }));
+  await page.reload();
+  await expect(news).toContainText('Milestone reached');
+  await expect(page.locator('.toast')).toHaveCount(0);
+  // Still there after a look at another page.
+  await page.goto('./#/calendar');
+  await page.goto('./#/home');
+  await expect(news).toContainText('Milestone reached');
+  await news.getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Milestones' })).toBeVisible();
+  await page.goto('./#/home');
+  await expect(page.locator('.cf-mast')).toBeVisible();
+  await expect(news).toHaveText('');
 });

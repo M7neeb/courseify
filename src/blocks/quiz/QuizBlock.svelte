@@ -95,7 +95,7 @@
   $effect(() => {
     if (!exam || !finished || handedIn) return;
     handedIn = true;
-    untrack(() => ctx.onExamDone?.(solvedFirstTry, active.length));
+    untrack(() => ctx.onExamDone?.(solvedFirstTry, active.length, rightAtOnce.map((q) => q.id)));
   });
   const hintsAllowed = $derived(ctx.allowHints !== false);
   function needsRecall(q: Question): boolean {
@@ -164,7 +164,8 @@
   const shownHints = $derived(hintSteps.slice(0, Math.min(hintStep, hintSteps.length)));
   const solutionShown = $derived(hintStep > hintSteps.length);
 
-  const solvedFirstTry = $derived(active.filter((q) => answerOf(q.id)?.solvedOnFirstTry === true).length);
+  const rightAtOnce = $derived(active.filter((q) => answerOf(q.id)?.solvedOnFirstTry === true));
+  const solvedFirstTry = $derived(rightAtOnce.length);
   const unanswered = $derived(active.filter((q) => answerOf(q.id) === undefined && !ctx.markedOutside?.has(q.id)));
   const accuracy = $derived(active.length === 0 ? 0 : Math.round((solvedFirstTry / active.length) * 100));
   const deltas = $derived(
@@ -604,8 +605,17 @@
       {/if}
       {#if !ctx.markedOutside}
         <p class="results-kicker">{t('results.title')}</p>
-        <p class="results-score">{t('results.firstTry', { correct: solvedFirstTry, total: active.length })}</p>
+        <p class="results-score">{exam ? t('testplan.score', { right: solvedFirstTry, total: active.length }) : t('results.firstTry', { correct: solvedFirstTry, total: active.length })}</p>
         <p class="results-accuracy muted">{t('results.accuracy', { percent: accuracy })}</p>
+      {/if}
+
+      {#if exam && !ctx.markedOutside}
+        <div class="exam-result">
+          <p class="exam-grade">{t('exam.grade', { grade: markOf(accuracy) })}</p>
+          <p class="muted small">{t('exam.gradeKey')}</p>
+          {#if unanswered.length > 0}<p>{unanswered.length === 1 ? t('exam.unansweredOne') : t('exam.unanswered', { n: unanswered.length })}</p>{/if}
+        </div>
+        {@render ctx.underGrade?.()}
       {/if}
 
       {#if modulePercent !== null}
@@ -640,14 +650,6 @@
             </li>
           {/each}
         </ul>
-      {/if}
-
-      {#if exam && !ctx.markedOutside}
-        <div class="exam-result">
-          <p class="exam-grade">{t('exam.grade', { grade: markOf(accuracy) })}</p>
-          <p class="muted small">{t('exam.gradeKey')}</p>
-          {#if unanswered.length > 0}<p>{t('exam.unanswered', { n: unanswered.length })}</p>{/if}
-        </div>
       {/if}
 
       {#if exam && unanswered.length > 0}

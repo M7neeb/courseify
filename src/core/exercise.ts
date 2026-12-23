@@ -330,6 +330,32 @@ export function buildMockExam(course: Course, seed: number, size: number): Quest
   return buildChallengeSet(course, seed, { perSkill, maxSize: size });
 }
 
+export interface ExamPart {
+  moduleId: string;
+  title: string;
+  right: number;
+  total: number;
+  /** Lessons with something wrong or left out, the most first. */
+  lessons: { id: string; title: string }[];
+}
+
+/** How a mock exam went by unit, the weakest first. */
+export function examParts(course: Course, questions: readonly Question[], right: ReadonlySet<string>): ExamPart[] {
+  const missed = new Map<string, number>();
+  const lessonOf = new Map(courseSkills(course).flatMap((s) => s.questionIds.map((id) => [id, s] as const)));
+  const parts = course.modules.flatMap((m): ExamPart[] => {
+    const mine = questions.filter((q) => lessonOf.get(q.id)?.moduleId === m.id);
+    if (mine.length === 0) return [];
+    for (const q of mine) {
+      const lesson = lessonOf.get(q.id)?.lessonId;
+      if (lesson && !right.has(q.id)) missed.set(lesson, (missed.get(lesson) ?? 0) + 1);
+    }
+    const lessons = m.lessons.filter((l) => missed.has(l.id)).sort((a, b) => missed.get(b.id)! - missed.get(a.id)!);
+    return [{ moduleId: m.id, title: m.title, right: mine.filter((q) => right.has(q.id)).length, total: mine.length, lessons: lessons.map(({ id, title }) => ({ id, title })) }];
+  });
+  return parts.sort((a, b) => a.right / a.total - b.right / b.total);
+}
+
 /** Minutes for a mock exam: written answers and chess puzzles take longer than a quick question. */
 export function examMinutes(questions: readonly Question[]): number {
   let seconds = 0;

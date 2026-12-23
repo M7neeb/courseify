@@ -139,7 +139,7 @@
       }
       await saveCourse(merged.course);
       await clearReports(target.id, analysis.questions.map((q) => q.id));
-      done = { courseId: target.id, message: t('import.questionsDone', { n: analysis.questions.length, title: target.title }) };
+      done = { courseId: target.id, message: t(analysis.questions.length === 1 ? 'import.questionsDoneOne' : 'import.questionsDone', { n: analysis.questions.length, title: target.title }) };
     } else if (analysis.kind === 'exam') {
       const found = getCourse(targetId);
       if (!found) return;
@@ -220,7 +220,7 @@
         <p>{t('import.courseSummary', { modules: analysis.course.modules.length, lessons })}</p>
         {#if getCourse(analysis.course.id)}<p>{t('import.willReplace')}</p>{/if}
       {:else if analysis.kind === 'module' || analysis.kind === 'exam' || analysis.kind === 'questions'}
-        <h2>{analysis.kind === 'module' ? analysis.module.title : analysis.kind === 'questions' ? t('import.questionsFound', { n: analysis.questions.length }) : t('import.examFound')}</h2>
+        <h2>{analysis.kind === 'module' ? analysis.module.title : analysis.kind === 'questions' ? t(analysis.questions.length === 1 ? 'import.questionsFoundOne' : 'import.questionsFound', { n: analysis.questions.length }) : t('import.examFound')}</h2>
         {#if app.courses.length === 0}
           <p>{t('import.noCourses')}</p>
         {:else}

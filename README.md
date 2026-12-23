@@ -62,8 +62,8 @@ connection. You need no account.
   IPv6, electronics, cost accounting and maths. Mixed sets ask a different kind each time.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
   when you stop practising.
-- Mock exams, printable cheat sheets, your own flashcards (paste a list, or bring an Anki or Quizlet
-  export) and a focus timer.
+- Mock exams with a result for each unit, printable cheat sheets, your own flashcards (paste a list,
+  or bring an Anki or Quizlet export) and a focus timer.
 
 ### Answers questions
 

@@ -263,6 +263,13 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-unit-status { font-size: 0.8rem; color: var(--ink); }
 .cf-course-head-text { display: grid; gap: var(--space-2); min-width: 0; flex: 1 1 auto; }
 .cf-course-meter { display: flex; align-items: center; gap: var(--space-3); }
+.cf-course-meter .cf-small { flex: none; }
+@media (max-width: 700px) {
+  /* The bar gets the whole width under the title and "See all". */
+  .cf-course-group header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); }
+  .cf-course-head-text { display: contents; }
+  .cf-course-meter { grid-row: 2; grid-column: 1 / -1; }
+}
 .cf-progress-thin { flex: 0 1 7rem; height: 6px; }
 /* The unit to carry on with stands out a little from the rest of its course. */
 .cf-timeline li.current .cf-unit-link { font-weight: 700; }
@@ -1638,6 +1645,11 @@ dialog.cf-keys:not([open])::backdrop { opacity: 0; }
 ::view-transition-group(cf-header) { animation: none; }
 ::view-transition-old(cf-header) { display: none; }
 ::view-transition-new(cf-header) { animation: none; }
+/* The bar at the bottom too, or course titles fly across it. */
+.cf-tabbar { view-transition-name: cf-tabbar; }
+::view-transition-group(cf-tabbar) { animation: none; z-index: 1; }
+::view-transition-old(cf-tabbar) { display: none; }
+::view-transition-new(cf-tabbar) { animation: none; }
 
 /* ---------- iPhone status bar ----------
    The home-screen app runs edge to edge (black-translucent), so the clock sits over the page.

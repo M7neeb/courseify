@@ -6,6 +6,7 @@ import {
   applyReview,
   buildExerciseSet,
   clampSetSize,
+  examParts,
   isDue,
   reviewInterval,
   scheduleMiss,
@@ -211,4 +212,23 @@ test('a mock exam spreads questions over the course and gives time per question 
   const q = (kind: string) => ({ id: kind, kind, prompt: 'p' }) as never;
   assert.equal(examMinutes([q('written'), q('written'), q('multiple-choice')]), 10);
   assert.equal(examMinutes([q('true-false')]), 5);
+});
+
+test('a mock exam is broken down by unit, the weakest first, with the lessons to go over', () => {
+  const quiz = (ids: string[]) => ({ id: `quiz-${ids[0]}`, type: 'quiz', questions: ids.map((id) => ({ id, kind: 'true-false', prompt: id, answer: true })) });
+  const lesson = (id: string, ids: string[]) => ({ id, title: `Lesson ${id}`, blocks: [quiz(ids)] });
+  const course = {
+    id: 'c', title: 'C', schemaVersion: 1,
+    modules: [
+      { id: 'a', title: 'A', lessons: [lesson('a1', ['a1x', 'a1y']), lesson('a2', ['a2x'])] },
+      { id: 'b', title: 'B', lessons: [lesson('b1', ['b1x']), lesson('b2', ['b2x', 'b2y'])] },
+      { id: 'c', title: 'Not asked', lessons: [lesson('c1', ['c1x'])] }
+    ]
+  } as unknown as Course;
+  const asked = ['a1x', 'b2y', 'a1y', 'b1x', 'a2x', 'b2x'].map((id) => ({ id }) as Question);
+  assert.deepEqual(examParts(course, asked, new Set(['a1x', 'a1y'])), [
+    { moduleId: 'b', title: 'B', right: 0, total: 3, lessons: [{ id: 'b2', title: 'Lesson b2' }, { id: 'b1', title: 'Lesson b1' }] },
+    { moduleId: 'a', title: 'A', right: 2, total: 3, lessons: [{ id: 'a2', title: 'Lesson a2' }] }
+  ]);
+  assert.deepEqual(examParts(course, [], new Set()), []);
 });

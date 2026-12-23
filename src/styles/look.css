@@ -52,6 +52,8 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-mast-line { margin: 0; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; }
 .cf-mast-tally { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .cf-mast-tally a { color: inherit; text-decoration: none; }
+.cf-mast-news { margin: 0; font-size: 0.95rem; }
+.cf-mast-news:empty { display: none; }
 .cf-mast-tally a:hover { color: var(--ink); text-decoration: underline; }
 .cf-mast .cf-points { padding: 0; background: none; color: inherit; font: inherit; }
 @media (min-width: 901px) { .cf-mast h1 { font-size: 2.6rem; } }
@@ -86,7 +88,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
   .cf-mast-weekday, .cf-mast-month { grid-column: 2; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
   .cf-mast-weekday { grid-row: 1; font-size: 1.75rem; }
   .cf-mast-line { grid-column: 2; font-size: 1rem; }
-  .cf-mast-tally { grid-column: 2; }
+  .cf-mast-tally, .cf-mast-news { grid-column: 2; }
   .cf-lesson, .cf-times > li > .cf-times-what, .cf-ahead a, .cf-now, .cf-week .cf-block { box-shadow: var(--edge); }
   .cf-times > .work > .cf-times-what { box-shadow: inset 4px 0 0 var(--subject-full), var(--edge); }
   .cf-times > :is(.home, .free) > .cf-times-what { box-shadow: none; }

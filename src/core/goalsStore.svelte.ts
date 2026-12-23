@@ -3,7 +3,7 @@
 // dates milestones were first earned.
 
 import { milestonesToAnnounce } from './bigMoments.ts';
-import { app, showToast } from './state.svelte.ts';
+import { app } from './state.svelte.ts';
 import { storage } from './storage.ts';
 import { t } from '../i18n/i18n.ts';
 import { computeStats, dayKey } from './activity.ts';
@@ -23,7 +23,9 @@ interface WeeklyRecord {
 export const goals = $state({
   loaded: false,
   weekly: {} as WeeklyRecord,
-  milestones: [] as MilestoneState[]
+  milestones: [] as MilestoneState[],
+  /** Reached just now and not looked at yet. */
+  news: [] as string[]
 });
 
 /** Every skill's points right now, per course. */
@@ -120,8 +122,9 @@ async function milestoneInput(): Promise<MilestoneInput> {
   };
 }
 
-/** Works out the milestones; newly earned ones get their date saved and a short celebration. */
-export async function syncMilestones(announce = true): Promise<void> {
+/** Works out the milestones; newly earned ones get their date saved and are named on Home. Progress shows them all. */
+export async function syncMilestones(where: 'home' | 'progress'): Promise<void> {
+  if (where === 'progress') goals.news = [];
   let seen: Record<string, string> = {};
   try {
     seen = (await storage.getRecord<Record<string, string>>('milestones')) ?? {};
@@ -141,13 +144,9 @@ export async function syncMilestones(announce = true): Promise<void> {
   } catch {
     /* not kept */
   }
-  const toAnnounce = milestonesToAnnounce(fresh, app.settings.celebrations);
-  if (announce && !firstLook && toAnnounce.length > 0) {
-    showToast(toAnnounce.length === 1 ? t('milestone.new', { name: t('milestone.' + toAnnounce[0] + '.name') }) : t('milestone.newMany', { n: toAnnounce.length }), {
-      actionLabel: t('milestone.see'),
-      onAction: () => {
-        location.hash = '#/stats';
-      }
-    });
-  }
+  if (where === 'home' && !firstLook) goals.news = [...goals.news, ...milestonesToAnnounce(fresh, app.settings.celebrations)];
 }
+
+/** One line for what was just reached, or nothing. */
+export const milestoneNews = (): string =>
+  goals.news.length === 0 ? '' : goals.news.length === 1 ? t('milestone.new', { name: t('milestone.' + goals.news[0] + '.name') }) : t('milestone.newMany', { n: goals.news.length });

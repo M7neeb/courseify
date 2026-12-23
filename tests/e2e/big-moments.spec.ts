@@ -61,7 +61,7 @@ test('day 7 of a streak gets one celebration that closes with Continue', async (
   await expect(dialog(page).getByRole('heading', { name: '7 days in a row' })).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Continue' }).click();
   await expect(dialog(page)).toHaveCount(0);
-  // The same milestone is not also announced as a toast.
+  // The same milestone is not named on Home as well.
   await expect(page.getByText(/Milestone reached/)).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'New question kinds' })).toBeVisible();
