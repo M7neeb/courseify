@@ -40,6 +40,11 @@ test('a saved theme that no longer exists moves to the closest new one', () => {
   assert.equal(mergeSettings({ colorTheme: 'neon' }).colorTheme, 'board');
 });
 
+test('the time for one day is read, checked and may be missing', () => {
+  assert.deepEqual(mergeSettings({ studyToday: { day: '2027-01-12', minutes: 30 } }).studyToday, { day: '2027-01-12', minutes: 30 });
+  for (const studyToday of [null, 5, { day: 'x', minutes: 3 }, { day: '2027-01-12', minutes: -1 }, { day: '2027-01-12' }]) assert.equal(mergeSettings({ studyToday }).studyToday, null);
+});
+
 test('a first start is dark in the Board theme, and a saved choice is kept', () => {
   const fresh = mergeSettings(undefined);
   assert.equal(fresh.theme, 'dark');

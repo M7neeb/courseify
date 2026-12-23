@@ -9,6 +9,7 @@
   import { allPlans } from '../homework/plan.ts';
   import { dayInfo, dayLabel, isEmpty, longDay, shortWeekday } from './day.ts';
   import SessionStart from '../session/SessionStart.svelte';
+  import TimeToday from '../session/TimeToday.svelte';
   import DayLines from './DayLines.svelte';
   import DayTimes from './DayTimes.svelte';
   import DayChips from './DayChips.svelte';
@@ -37,7 +38,7 @@
 
 <section class="cf-cal-home" aria-labelledby="home-calendar" data-testid="home-calendar">
   {#if hasSchool}<SchoolNow /><Changes />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
-  <SessionStart {today} />
+  <div class="cf-session-line"><SessionStart {today} /><TimeToday {today} minutes={week[0]!.minutes} /></div>
   <div class="cf-cal-strip" role="group" aria-label={t('calendar.week')}>
     {#each week as info (info.day)}
       <button type="button" class:test={info.tests.length + info.exams.length > 0} class:today={info.day === today} class:holiday={!!holidayOn(info.day)} aria-pressed={info.day === shown.day} aria-label={dayLabel(info, today)} onclick={() => (picked = info.day)}>

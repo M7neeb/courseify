@@ -69,7 +69,8 @@ test('units without quizzes never show progress on any screen', async ({ page })
 
   // Progress: the units say "No practice" instead of a percentage.
   await page.goto('./#/stats');
-  const row = page.getByRole('main').locator('details', { hasText: 'Mixed units' }).first();
+  const row = page.getByRole('main').locator('details.cf-prog-course', { hasText: 'Mixed units' }).first();
+  // Nothing begun yet, so the subjects lie under "Not begun yet", which is open then.
   await row.locator('summary').click();
   await expect(row.locator('.cf-prog-unit')).toHaveCount(3);
   await expect(row.locator('.cf-prog-unit').nth(1)).toContainText('No practice');

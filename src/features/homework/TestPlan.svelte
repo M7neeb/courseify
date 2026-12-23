@@ -39,7 +39,7 @@
   const now = $derived(found?.plan.days[0]?.steps ?? []);
   const later = $derived(found?.plan.days.slice(1) ?? []);
   const left = $derived(found?.plan.days.reduce((n, d) => n + dayMinutes({ steps: d.steps.filter((s) => !s.done) }), 0) ?? 0);
-  const tight = $derived(found?.plan.days.some((d) => dayMinutes(d) > Math.max(15, minutesFor(app.settings.studyTime, d.day) * 1.25)) ?? false);
+  const tight = $derived(found?.plan.days.some((d) => dayMinutes(d) > Math.max(15, minutesFor(app.settings.studyTime, d.day, app.settings.studyToday) * 1.25)) ?? false);
   // A course that fits teaches more than a list of topics, so it is offered until topics were chosen.
   const fits = $derived(!!task && !task.study && !task.topics && coursesFor(task, activeCourses().filter((c) => c.modules.length > 0)).length > 0);
   const trials = $derived([...(task?.study?.trials ?? []), ...(task?.papers ?? [])].sort((a, b) => b.at.localeCompare(a.at)));

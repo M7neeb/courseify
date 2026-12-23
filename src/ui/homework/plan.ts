@@ -114,8 +114,8 @@ export function allPlans(tasks: readonly Task[], today: string): Planned[] {
   homeworkOf.set(plans, homeworkDays({
     tasks,
     today,
-    room: (day) => minutesFor(app.settings.studyTime, day) - studyOn(plans, day).reduce((n, s) => n + s.minutes, 0),
-    isFree: (day) => free.has(day) || app.settings.restDays.includes(new Date(`${day}T12:00:00`).getDay())
+    room: (day) => minutesFor(app.settings.studyTime, day, app.settings.studyToday) - studyOn(plans, day).reduce((n, s) => n + s.minutes, 0),
+    isFree: (day) => free.has(day) || (app.settings.studyToday?.day === day && app.settings.studyToday.minutes === 0) || app.settings.restDays.includes(new Date(`${day}T12:00:00`).getDay())
   }));
   return plans;
 }
@@ -137,6 +137,7 @@ function testPlans(tasks: readonly Task[], today: string): Planned[] {
     mastery: app.mastery,
     restDays: app.settings.restDays,
     studyTime: app.settings.studyTime,
+    only: app.settings.studyToday,
     freeDays: freeDays(calendar.events, today, daysBetween(today, goals.at(-1)!.due)),
     minutesOf: lessonMinutes,
     trialMinutes
@@ -155,7 +156,7 @@ export function planOf(task: Task, today: string): { course?: Course; plan: Test
   if (!goal) return null;
   const found = allPlans(homework.tasks, today).find((p) => p.key === task.id);
   if (found) return found;
-  const plan = studyPlans({ goals: [goal], today, progress: app.progress, mastery: app.mastery, restDays: app.settings.restDays, studyTime: app.settings.studyTime, minutesOf: lessonMinutes, trialMinutes }).get(task.id);
+  const plan = studyPlans({ goals: [goal], today, progress: app.progress, mastery: app.mastery, restDays: app.settings.restDays, studyTime: app.settings.studyTime, only: app.settings.studyToday, minutesOf: lessonMinutes, trialMinutes }).get(task.id);
   return plan ? { ...('course' in goal ? { course: goal.course } : {}), plan } : null;
 }
 

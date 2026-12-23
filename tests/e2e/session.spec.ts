@@ -78,7 +78,9 @@ test('things can be left out, put off and dropped, and ticking one off elsewhere
   await page.getByRole('button', { name: 'Not today' }).click();
   await expect(heading(page)).toHaveText('Three');
   await page.goto('./#/homework');
-  await page.getByRole('checkbox', { name: /Three/ }).check();
+  // Ticked, it moves into the folded list of done things, where check() would look for it in vain.
+  await page.getByRole('checkbox', { name: /Three/ }).click();
+  await expect(page.getByRole('checkbox', { name: /Three/ })).toHaveCount(0);
   await page.getByTestId('session-bar').click();
   await expect(heading(page)).toHaveText('One');
   await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -117,4 +119,38 @@ test('with nothing planned it says so, and it fits a narrow phone', async ({ pag
   await page.goto('./#/calendar');
   await expect(page.getByTestId('session-bar')).toBeVisible();
   await fits();
+});
+
+test('less time today moves the studying to later days, for this one day', async ({ page }) => {
+  await start(page, { tasks: [{ ...homework('t1', 'Functions', 'Maths', 1, '2027-01-19'), kind: 'test', topics: [{ id: 'a', name: 'Zeros', hard: 3, known: 0 }, { id: 'b', name: 'Slope', hard: 3, known: 0 }] }] });
+  await page.goto('./#/home');
+  await expect(page.getByRole('link', { name: /^Study now/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Less time today?' }).click();
+  await page.getByRole('group', { name: 'Time for studying today' }).getByRole('button', { name: 'Not at all' }).click();
+  await expect(page.getByText('No studying today.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Study now/ })).toHaveCount(0);
+  // Still so after a restart, and the plan has not lost anything.
+  await page.reload();
+  await expect(page.getByText('No studying today.')).toBeVisible();
+  await page.goto('./#/homework/plan/t1');
+  await expect(page.getByRole('main')).toContainText('Zeros');
+  await page.goto('./#/home');
+  await page.getByRole('button', { name: 'As usual' }).click();
+  await expect(page.getByRole('link', { name: /^Study now/ })).toBeVisible();
+  // Tomorrow is an ordinary day again.
+  await page.getByRole('button', { name: 'Less time today?' }).click();
+  await page.getByRole('button', { name: 'Not at all' }).click();
+  await expect(page.getByText('No studying today.')).toBeVisible();
+  await page.clock.setFixedTime(new Date(2027, 0, 13, 15));
+  await page.reload();
+  await expect(page.getByRole('link', { name: /^Study now/ })).toBeVisible();
+});
+
+test('what a test tomorrow needs stays, and the page says so', async ({ page }) => {
+  await start(page, { tasks: [{ ...homework('t1', 'Functions', 'Maths', 1), kind: 'test', topics: [{ id: 'a', name: 'Zeros', hard: 3, known: 0 }] }] });
+  await page.goto('./#/home');
+  await page.getByRole('button', { name: 'Less time today?' }).click();
+  await page.getByRole('button', { name: 'Not at all' }).click();
+  await expect(page.getByText(/are left for today: the test is too close/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Study now/ })).toBeVisible();
 });

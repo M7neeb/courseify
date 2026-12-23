@@ -15,13 +15,19 @@ function spellings({ answer, type }: DrillProblem): string[] {
   const bare = answer.replace(/\s/g, '');
   if (type === 'bin') return [bare, answer, bare.replace(/^0+(?=\d)/, ''), `0b${bare}`];
   if (type === 'hex') return [bare, answer, bare.replace(/^0+(?=.)/, ''), `0x${bare}`, `${bare}h`];
+  if (type === 'set') {
+    // "2; -3", "-3 und 2", "x1 = 2, x2 = -3": the order and the way to join them are free.
+    const [a, b] = bare.split(',') as [string, string];
+    const joins = [', ', ',', '; ', ';', ' und ', ' and ', ' oder ', ' or ', ' '];
+    return [answer, ...[[a, b], [b, a]].flatMap(([p, q]) => [...joins.map((j) => `${p}${j}${q}`), ...[', ', '; ', ' und ', ' and '].flatMap((j) => [`x1 = ${p}${j}x2 = ${q}`, `x1=${p}${j}x2=${q}`])])];
+  }
   return [answer, bare];
 }
 
 function drillQuestion(id: string, problem: DrillProblem, lang: string): Question {
   const prompt = problem.prompt.map((line) => lineText(line, lang)).join('\n\n');
   const explanation = problem.steps.map((line) => lineText(line, lang)).join('\n\n');
-  if (problem.type === 'int' || problem.type === 'number') {
+  if (problem.type === 'int' || problem.type === 'number' || (problem.type === 'set' && !problem.answer.includes(','))) {
     return { id, kind: 'numeric', prompt: problem.unit ? `${prompt}\n\n${tIn(lang, 'paper.inUnit', { unit: problem.unit })}` : prompt, answer: Number(problem.answer), tolerance: problem.tolerance ?? Math.abs(Number(problem.answer)) * 1e-9, explanation };
   }
   return { id, kind: 'short-answer', prompt, answer: [...new Set(spellings(problem))], explanation };

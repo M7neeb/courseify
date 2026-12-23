@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayMinutes, studyPlans, type StudyInput } from './studyPlan.ts';
+import { dayMinutes, minutesFor, studyPlans, type StudyInput } from './studyPlan.ts';
 import type { Block, Course, CourseProgress } from './types.ts';
 
 const quiz = (id: string) => ({ id: `${id}-quiz`, type: 'quiz', questions: [1, 2, 3, 4].map((n) => ({ id: `${id}-q${n}`, kind: 'short-answer', prompt: '?', answer: ['x'] })) }) as unknown as Block;
@@ -34,6 +34,21 @@ test('weekdays with more time get more, and one without any stays free', () => {
   assert.equal(by['23'], undefined);
   assert.ok(by['24']! > by['22']!, JSON.stringify(by));
   assert.equal(Object.values(by).reduce((a, b) => a + b, 0), 12);
+});
+
+test('less time today moves the rest to the days that are left, and none at all empties the day', () => {
+  const goals = [goal('t', course('x', 8), '2026-12-30')];
+  const usual = plans({ goals });
+  const some = plans({ goals, only: { day: TODAY, minutes: 15 } });
+  const none = plans({ goals, only: { day: TODAY, minutes: 0 } });
+  const all = (p: ReturnType<typeof plans>) => learned(p, 't').reduce((n, [, l]) => n + l, 0);
+  assert.ok(minutes(some, TODAY) <= 15 && minutes(usual, TODAY) >= minutes(some, TODAY));
+  assert.equal(minutes(none, TODAY), 0);
+  assert.deepEqual([all(usual), all(some), all(none)], [8, 8, 8]);
+  // The day before the test there is nowhere to go, so it stays.
+  assert.ok(all(plans({ goals: [goal('t', course('x', 4), '2026-12-23')], only: { day: TODAY, minutes: 15 } })) === 4);
+  // It is for one day only.
+  assert.equal(minutesFor([45, 45, 45, 45, 45, 45, 45], '2026-12-29', { day: TODAY, minutes: 0 }), 45);
 });
 
 test('single days off stay free', () => {

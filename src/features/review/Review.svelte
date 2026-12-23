@@ -51,7 +51,7 @@
   const focusMinutes = $derived(lastDays(dayKey(new Date()), 7).reduce((n, d) => n + (app.activity[d]?.focus ?? 0), 0));
   const more = $derived([
     { href: '#/session', icon: 'play', name: t('session.title'), about: t('practice.session') },
-    { href: '#/my-cards', icon: 'cards', name: t('mycards.title'), about: ownReady > 0 ? (ownReady === 1 ? t('mycards.reviewLineOne') : t('mycards.reviewLine', { n: ownReady })) : t('practice.cards') },
+    { href: '#/my-cards', icon: 'cards', name: t('mycards.title'), about: t('practice.cards') },
     { href: '#/drills', icon: 'exercise', name: t('drills.title'), about: t('practice.drills') },
     { href: '#/focus', icon: 'timer', name: t('focus.title'), about: focusMinutes > 0 ? t('practice.focusWeek', { n: focusMinutes }) : t('practice.focus') }
   ]);

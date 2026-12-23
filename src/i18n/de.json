@@ -4480,5 +4480,13 @@
   "drills.shelf.maths": "Mathe",
   "drills.shelf.mind": "Kopftraining",
   "stats.time": "Gelernte Zeit",
-  "stats.notBegun": "Noch nicht angefangen ({n})"
+  "stats.notBegun": "Noch nicht angefangen ({n})",
+  "today.ask": "Heute weniger Zeit?",
+  "today.pick": "Lernzeit für heute",
+  "today.hint": "Sonst {time}. Was nicht passt, rückt auf die Tage, die noch bleiben. Hausaufgaben bleiben.",
+  "today.none": "Gar nicht",
+  "today.set": "Heute {time} zum Lernen. Der Rest ist auf spätere Tage gerückt.",
+  "today.setNone": "Heute kein Lernen. Es ist auf spätere Tage gerückt.",
+  "today.stays": "Für heute bleiben {time}: Der Test ist zu nah, um sie zu verschieben.",
+  "today.usual": "Wie sonst"
 }

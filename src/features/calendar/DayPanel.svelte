@@ -7,6 +7,7 @@
   import { dateText } from '../../ui/homework/days.ts';
   import { taskName, whenText } from '../../ui/homework/plan.ts';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
+  import TimeToday from '../../ui/session/TimeToday.svelte';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
   import { duration, eventTime, isEmpty, longDay, plannedName, type DayInfo } from '../../ui/calendar/day.ts';
   import DayTimes from '../../ui/calendar/DayTimes.svelte';
@@ -75,12 +76,13 @@
   </section>
 {/if}
 
-{#if now && info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day)) })}</p>{/if}
+{#if now && info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day, app.settings.studyToday)) })}</p>{/if}
+{#if now}<TimeToday today={info.day} minutes={info.minutes} />{/if}
 <!-- Today's steps are in the plan by the clock already. -->
 {#if info.study.length > 0 && !now}
   <section class="cf-cal-part" aria-labelledby="cal-study" data-testid="calendar-study">
     <h3 id="cal-study">{t('calendar.toLearn')} <span>{t('calendar.about', { time: duration(info.minutes) })}</span></h3>
-    {#if info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day)) })}</p>{/if}
+    {#if info.full}<p class="cf-cal-full">{t('calendar.full', { time: duration(minutesFor(app.settings.studyTime, info.day, app.settings.studyToday)) })}</p>{/if}
     {#each info.study as s (s.planned.key)}
       <div class="cf-cal-for">
         <p><strong>{plannedName(s.planned)}</strong> <span class="cf-muted">{whenText(s.planned.due, info.day)}, {duration(s.minutes)}</span></p>

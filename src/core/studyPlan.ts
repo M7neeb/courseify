@@ -31,6 +31,8 @@ export interface StudyInput {
   restDays?: readonly number[];
   /** Minutes for each weekday, Sunday first; 0 is a day off. */
   studyTime: readonly number[];
+  /** One day with its own time. */
+  only?: OneDay | null;
   freeDays?: ReadonlySet<string>;
   minutesOf: (course: Course, lessonId: string) => number;
   trialMinutes: (goal: CourseGoal) => number;
@@ -40,17 +42,24 @@ export interface StudyInput {
 const AHEAD = 14;
 
 export const dayMinutes = (day: Pick<PlanDay, 'steps'>): number => day.steps.reduce((n, s) => n + s.minutes, 0);
-export const minutesFor = (studyTime: readonly number[], day: string): number => studyTime[new Date(`${day}T12:00:00`).getDay()] ?? 0;
+export interface OneDay {
+  day: string;
+  minutes: number;
+}
+/** The time for studying on a day: its own, or what its weekday has. */
+export const minutesFor = (studyTime: readonly number[], day: string, only?: OneDay | null): number => (only?.day === day ? only.minutes : (studyTime[new Date(`${day}T12:00:00`).getDay()] ?? 0));
 
 /** The plan of every goal that has one, by its key. */
-export function studyPlans({ goals, today, progress, mastery, restDays = [], studyTime, freeDays, minutesOf, trialMinutes }: StudyInput): Map<string, TestPlan> {
+export function studyPlans({ goals, today, progress, mastery, restDays = [], studyTime, only, freeDays: taken, minutesOf, trialMinutes }: StudyInput): Map<string, TestPlan> {
   const out = new Map<string, TestPlan>();
   const busy = new Map<string, number>();
   const learn = new Map<string, Map<string, string>>();
   const days = new Map<string, Set<string>>();
+  // A day without any time is as good as a day off.
+  const freeDays = only?.minutes === 0 ? new Set([...(taken ?? []), only.day]) : taken;
   const off = [...new Set([...restDays, ...studyTime.flatMap((n, day) => (n === 0 ? [day] : []))])];
   for (const goal of [...goals].sort((a, b) => a.due.localeCompare(b.due))) {
-    const room = (day: string) => minutesFor(studyTime, day) - (busy.get(day) ?? 0);
+    const room = (day: string) => minutesFor(studyTime, day, only) - (busy.get(day) ?? 0);
     if (!('course' in goal)) {
       const plan = topicPlan({ topics: goal.topics, log: goal.log, due: goal.due, today, restDays: off, freeDays, room, from: dayAfter(goal.due, -AHEAD) });
       if (!plan) continue;

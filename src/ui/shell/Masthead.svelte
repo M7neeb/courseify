@@ -23,7 +23,7 @@
       info.toDo.length > 0 ? t(info.toDo.length === 1 ? 'mast.taskOne' : 'mast.tasks', { n: info.toDo.length }) : '',
       info.minutes > 0 ? t('mast.study', { time: duration(info.minutes) }) : ''
     ].filter(Boolean);
-    return out.length > 0 ? out.join(', ') : t(minutesFor(app.settings.studyTime, info.day) > 0 ? 'mast.open' : 'mast.free');
+    return out.length > 0 ? out.join(', ') : t(minutesFor(app.settings.studyTime, info.day, app.settings.studyToday) > 0 ? 'mast.open' : 'mast.free');
   });
 </script>
 

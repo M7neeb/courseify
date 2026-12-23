@@ -203,10 +203,11 @@ const shuffled = <T>(list: readonly T[], rng: Rng): T[] => {
   return out;
 };
 
-/** Answers that are checked by their form, which only the drill itself can do, stay in the drills. */
-const TYPED = new Set<DrillProblem['type']>(['int', 'number', 'bin', 'hex', 'ip', 'fraction']);
-/** New problems from one drill in a test. */
+/** An address that may be written in many ways, which only the drill itself can check, stays in the drills. */
+const TYPED = new Set<DrillProblem['type']>(['int', 'number', 'bin', 'hex', 'ip', 'fraction', 'set', 'ipv6short', 'ipv6full']);
+/** New problems from one drill in a test: a few beside other sources, more when it is all there is. */
 const PER_DRILL = 3;
+const ALONE = 8;
 
 function* pool(topic: Topic, sources: readonly Source[], rng: Rng, taken: Set<string>): Generator<PaperItem> {
   const key = (i: number) => `${topic.id}#${i}`;
@@ -224,7 +225,8 @@ function* pool(topic: Topic, sources: readonly Source[], rng: Rng, taken: Set<st
   for (const s of sources) {
     if (s.kind === 'drill') {
       const made = new Map<string, DrillProblem>();
-      for (let i = 0; i < PER_DRILL * 3 && made.size < PER_DRILL; i += 1) {
+      const most = sources.length === 1 ? ALONE : PER_DRILL;
+      for (let i = 0; i < most * 3 && made.size < most; i += 1) {
         const problem = makeProblem(s.drill, topic.hard as Level, rng);
         if (problem && TYPED.has(problem.type)) made.set(JSON.stringify(problem.prompt), problem);
       }

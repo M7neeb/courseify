@@ -22,8 +22,8 @@ export default defineConfig({
       output: {
         // The interface texts get a file of their own: the main file stays under the 2 MB that the
         // offline cache takes per file, and a release that only changes code doesn't reload them. The same goes
-        // for the IQ puzzles.
-        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : id.endsWith('/assets/iq/bank.json') ? 'iq-puzzles' : undefined)
+        // for the IQ puzzles, and for the libraries, which hardly ever change.
+        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : id.endsWith('/assets/iq/bank.json') ? 'iq-puzzles' : /\/node_modules\/(katex|marked|dompurify|chess\.js|ts-fsrs|idb)\//.test(id) && !id.endsWith('.css') ? 'libraries' : undefined)
       }
     }
   },

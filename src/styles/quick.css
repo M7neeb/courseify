@@ -79,3 +79,12 @@
   .cf-study-time > * { margin: 0; }
 }
 .cf-stats-later > summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+
+/* Less time today? */
+.cf-session-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-3); }
+.cf-session-line .cf-session-start { margin: 0; }
+.cf-time-today > .cf-link { min-height: 2.75rem; }
+.cf-time-today p { margin: 0; }
+.cf-time-today:has([role='group']) { flex-basis: 100%; }
+.cf-time-today [role='group'] { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-time-today [role='group'] p { flex-basis: 100%; }

@@ -692,6 +692,8 @@ export interface Settings {
   restDays: number[];
   /** Minutes to study for tests on each weekday, Sunday first. */
   studyTime: number[];
+  /** One day with more or less time than its weekday usually has. */
+  studyToday: { day: string; minutes: number } | null;
   /** When a day has school, travel, learning and an end. */
   dayTimes: DayPrefs;
   /** Per subject: how much of the final mark is written work, in percent. Without one all marks count by their weight. */

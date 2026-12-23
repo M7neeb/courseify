@@ -122,3 +122,9 @@ test('results are kept when reading and from both devices, and broken ones are d
   const merged = mergeTasks([{ ...school, papers: [paper('12')] }], [{ ...school, papers: [paper('11')], changedAt: '2027-01-15T10:00:00.000Z' }], {});
   assert.deepEqual(merged[0]!.papers, [paper('11'), paper('12')]);
 });
+
+test('a topic that only a drill knows still makes a whole test, with problems that differ', () => {
+  const items = buildPaper([{ topic: topic('Quadratische Funktionen', 2, 1), sources: [{ kind: 'drill', drill: 'quadratic' }] }], 8, 5);
+  assert.deepEqual(items.map((x) => x.from), Array(8).fill('drill'));
+  assert.equal(new Set(items.map((x) => (x.from === 'drill' ? JSON.stringify(x.problem.prompt) : ''))).size, 8);
+});

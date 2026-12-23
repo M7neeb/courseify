@@ -98,19 +98,19 @@ test('questions from the courses and drills are marked by the app, and the cours
 
   await page.getByRole('link', { name: 'Take a practice test' }).click();
   await page.getByRole('button', { name: 'Start the test' }).click();
-  await expect(page.locator('.quiz-progress')).toContainText('Question 1 of 7');
+  await expect(page.locator('.quiz-progress')).toContainText('Question 1 of 8');
   // One right, one wrong, and no word about it until the end.
   for (const pick of ['Right', 'Wrong']) {
     await page.locator('.options .option').filter({ hasText: pick }).click();
     await page.getByRole('button', { name: 'Check', exact: true }).click();
   }
-  await expect(page.locator('.quiz-progress')).toContainText('Question 3 of 7');
+  await expect(page.locator('.quiz-progress')).toContainText('Question 3 of 8');
   // Time is up: it hands itself in, and what was missed is explained underneath.
   await page.clock.fastForward(60 * 60_000);
-  await expect(page.getByTestId('paper-score')).toContainText('1 of 7 points, 14%');
+  await expect(page.getByTestId('paper-score')).toContainText('1 of 8 points, 13%');
   await expect(page.getByTestId('paper-part').first()).toContainText("Drill: Ohm's law");
   await expect(page.getByTestId('paper-part').last().getByRole('link', { name: 'Induction' })).toBeVisible();
-  await expect(page.locator('.results-mistakes > li')).toHaveCount(6);
+  await expect(page.locator('.results-mistakes > li')).toHaveCount(7);
   await expect(page.locator('.exam-grade')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Diodes');
   const saved = await page.evaluate(() => new Promise<{ skills: Record<string, unknown>; mistakes: unknown[] }>((done) => {
@@ -166,4 +166,24 @@ test('it fits a narrow phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByTestId('paper-score')).toBeVisible();
   await fits();
+});
+
+test('two solutions count in any order, however they are joined', async ({ page }) => {
+  await start(page, { tasks: [{ ...school([topic('q', 'Quadratic equations', 1)]), subject: 'Maths' }] });
+  await page.goto('./#/homework/test/t1');
+  await expect(page.getByText(/^8 questions/)).toBeVisible();
+  await page.getByRole('button', { name: 'Start the test' }).click();
+  for (let i = 0; i < 8; i++) {
+    // Reads the equation back out of the formula and solves it.
+    const shown = (await page.locator('.question math').first().textContent())!.replace(/\s/g, '').replaceAll('\u2212', '-');
+    const [, a, b, c] = /^(-?\d*)x2(?:([+-]\d*)x)?(?:([+-]\d+))?=0/.exec(shown)!;
+    const n = (s: string | undefined, empty: number) => (s === undefined ? empty : s === '' || s === '+' ? 1 : s === '-' ? -1 : Number(s));
+    const [A, B, C] = [n(a, 1), n(b, 0), n(c, 0)];
+    const root = Math.sqrt(B * B - 4 * A * C);
+    const [x, y] = [(-B + root) / (2 * A), (-B - root) / (2 * A)];
+    const given = x === y ? `${x}` : [`${Math.max(x, y)}; ${Math.min(x, y)}`, `${Math.min(x, y)} and ${Math.max(x, y)}`, `x1 = ${x}, x2 = ${y}`][i % 3]!;
+    await answer(page, given);
+  }
+  // Everything is marked by the app, so it hands itself in.
+  await expect(page.getByTestId('paper-score')).toContainText('8 of 8 points');
 });

@@ -48,6 +48,7 @@ export function defaultSettings(): Settings {
     habitTime: '',
     restDays: [],
     studyTime: [45, 45, 45, 45, 45, 45, 45],
+    studyToday: null,
     calendarView: 'month',
     dayTimes: DAY_PREFS,
     written: {},
@@ -124,6 +125,8 @@ export function mergeSettings(saved: unknown): Settings {
   if (typeof s.dailyReviewLimit === 'number' && Number.isFinite(s.dailyReviewLimit)) {
     out.dailyReviewLimit = Math.min(100, Math.max(5, Math.round(s.dailyReviewLimit)));
   }
+  const only = s.studyToday as { day?: unknown; minutes?: unknown } | null | undefined;
+  if (only && isDay(only.day) && typeof only.minutes === 'number' && only.minutes >= 0 && only.minutes <= 600) out.studyToday = { day: only.day, minutes: Math.round(only.minutes) };
   if (typeof s.askConfidence === 'boolean') out.askConfidence = s.askConfidence;
   if (typeof s.desiredRetention === 'number' && Number.isFinite(s.desiredRetention)) {
     out.desiredRetention = Math.min(0.95, Math.max(0.8, Math.round(s.desiredRetention * 100) / 100));

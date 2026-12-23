@@ -16,6 +16,23 @@ for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'p
   });
 }
 
+test('a long course title makes no page of the course wider than the phone', async ({ page }) => {
+  const course = JSON.parse(await readFile(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)), 'utf8')) as Record<string, unknown>;
+  await page.goto('./#/import');
+  await page.getByLabel('Or paste it here').fill(JSON.stringify({ ...course, title: 'Electrical engineering: power, effective values and the dimensioning of cables' }));
+  await page.getByRole('button', { name: 'Check' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText(/^Imported/)).toBeVisible();
+  for (const route of ['cards/networking-basics', 'sheet/networking-basics', 'sheet/networking-basics/m1', 'unit/networking-basics/m1', 'course/networking-basics/m1-l1', 'exercise/networking-basics/m1-l1', 'challenge/networking-basics', 'exam/networking-basics']) {
+    await page.goto(`./#/${route}`);
+    const crumbs = page.locator('.cf-breadcrumb');
+    await expect(crumbs, route).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), route).toBeLessThanOrEqual(0);
+    // Shortened with dots, not cut off at the edge.
+    expect(await crumbs.evaluate((el) => el.scrollWidth - el.clientWidth), route).toBeLessThanOrEqual(0);
+  }
+});
+
 test('every chess tab is fully on screen on a 360 px phone, in English and German', async ({ page }) => {
   for (const lang of ['en', 'de']) {
     await page.goto('./#/play/endgames');

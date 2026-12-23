@@ -54,7 +54,7 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
     toDo: homeworkOn(plans, day),
     study,
     minutes,
-    full: minutes > minutesFor(app.settings.studyTime, day),
+    full: minutes > minutesFor(app.settings.studyTime, day, app.settings.studyToday),
     // School holidays are no reason not to study; days the learner took off are.
     free: eventsOn(calendar.events, day).some((x) => x.event.free)
   };

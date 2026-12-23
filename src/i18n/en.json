@@ -4480,5 +4480,13 @@
   "drills.shelf.maths": "Maths",
   "drills.shelf.mind": "Head training",
   "stats.time": "Time spent studying",
-  "stats.notBegun": "Not begun yet ({n})"
+  "stats.notBegun": "Not begun yet ({n})",
+  "today.ask": "Less time today?",
+  "today.pick": "Time for studying today",
+  "today.hint": "Usually {time}. What does not fit moves to the days that are left. Homework stays.",
+  "today.none": "Not at all",
+  "today.set": "Today {time} for studying. The rest has moved to later days.",
+  "today.setNone": "No studying today. It has moved to later days.",
+  "today.stays": "{time} are left for today: the test is too close to move them.",
+  "today.usual": "As usual"
 }
