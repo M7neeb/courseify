@@ -11,15 +11,31 @@
 .cf-cal-views button { flex: 1; min-height: 2.75rem; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-ctl); background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
 .cf-cal-views button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
 
-.cf-cal-head, .cf-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cf-cal-head, .cf-cal-line { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cf-cal-head span { padding: var(--space-1) var(--space-2); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .cf-cal-grid { border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); }
-.cf-cal-grid button { position: relative; min-width: 0; min-height: 7.25rem; display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.35rem; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cf-cal-grid button { position: relative; min-width: 0; min-height: 6.9rem; display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; padding: 0.35rem; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .cf-cal-grid button:hover { background: var(--accent-soft); }
 .cf-cal-grid button:is(.free, .holiday), .cf-cal-strip button.holiday { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--line) 70%, transparent) 0 1px, transparent 1px 9px); }
 .cf-cal-grid button.outside > * { opacity: 0.6; }
 .cf-cal-grid button[aria-pressed='true'] { z-index: 1; box-shadow: inset 0 0 0 2px var(--accent); }
 .cf-cal-grid button:focus-visible { z-index: 2; outline-offset: -4px; }
+.cf-cal-line { position: relative; }
+.cf-cal-top { margin-bottom: calc(var(--lanes, 0) * var(--bar)); }
+.cf-cal-grid, .cf-week { --bar: 1.55rem; }
+/* What lasts longer than a day runs through the row. */
+.cf-bar { position: absolute; top: calc(2.4rem + var(--lane) * var(--bar)); height: calc(var(--bar) - 3px); padding: 0 4px; pointer-events: none; }
+.cf-bar.before { padding-left: 0; }
+.cf-bar.after { padding-right: 0; }
+.cf-bar > span { display: block; height: 100%; overflow: hidden; padding: 0 7px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 16%, var(--surface)); color: var(--ink); font-size: 0.8rem; font-weight: 600; line-height: calc(var(--bar) - 3px); text-overflow: ellipsis; white-space: nowrap; }
+.cf-bar.holiday > span { background: var(--accent-soft); }
+.cf-bar.before > span { border-start-start-radius: 0; border-end-start-radius: 0; }
+.cf-bar.after > span { border-start-end-radius: 0; border-end-end-radius: 0; }
+/* The school day: each lesson as long as it lasts. */
+.cf-strip { display: flex; gap: 2px; height: 5px; margin-top: auto; }
+.cf-strip > span { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); flex: 1 1 0; min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--subject-full) 70%, var(--surface)); }
+.cf-strip > .cancelled { background: none; box-shadow: inset 0 0 0 1px var(--muted); }
+.past > .cf-strip { opacity: 0.45; }
 .cf-cal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
 .cf-cal-number { width: 1.85rem; height: 1.85rem; display: grid; place-items: center; font-variant-numeric: tabular-nums; font-weight: 600; }
 .past > .cf-cal-top > .cf-cal-number { color: var(--muted); }
@@ -31,6 +47,10 @@
 .cf-daychip { --chip: color-mix(in oklab, var(--subject-full) var(--chip-mix, 45%), var(--surface)); min-width: 0; display: flex; gap: 0.35em; overflow: hidden; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; line-height: 1.35; white-space: nowrap; color: var(--ink); }
 .cf-daychip.test { background: var(--chip); }
 .cf-daychip.homework { box-shadow: inset 0 0 0 1.5px var(--chip); }
+/* Different from usual at school: words only, so it does not look like an entry. */
+.cf-daychip.change { padding-inline: 2px; color: var(--accent); font-weight: 700; }
+.cf-daychip.away { color: var(--muted); }
+.cf-daychip.change .cf-daychip-short { text-overflow: ellipsis; }
 .cf-daychip.event { background: color-mix(in srgb, var(--ink) 11%, var(--surface)); }
 .cf-daychip-short { flex: none; max-width: 100%; overflow: hidden; font-weight: 700; }
 .cf-daychip.event .cf-daychip-short { font-weight: 500; flex: 0 1 auto; text-overflow: ellipsis; }
@@ -42,8 +62,19 @@
 .cf-cal-mark.event { border-radius: 50%; background: var(--ink); }
 .cf-cal-mark.homework { border: 2px solid var(--muted); border-radius: 50%; }
 .cf-cal-mark.study { width: 12px; height: 4px; background: var(--accent); }
-.cf-cal-legend { display: none; gap: var(--space-2); margin: var(--space-3) 0 0; }
-.cf-cal-legend .cf-daychip { --subject-full: var(--muted); }
+
+/* Show and hide; each switch carries the mark of what it stands for */
+.cf-layers { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
+.cf-layers button { display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-ctl); background: none; color: var(--ink); font: inherit; font-size: 0.92rem; cursor: pointer; }
+.cf-layers button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-layers button[aria-pressed='false'] { color: var(--muted); text-decoration: line-through; }
+.cf-layers button[aria-pressed='false'] .cf-layer-mark { opacity: 0.35; }
+.cf-layer-mark { flex: none; width: 1.1rem; height: 0.85rem; border-radius: 3px; --mark: color-mix(in oklab, var(--accent) 55%, var(--surface)); }
+.cf-layer-mark.school { height: 5px; border-radius: 2px; background: linear-gradient(90deg, var(--mark) 0 42%, transparent 42% 56%, var(--mark) 56%); }
+.cf-layer-mark.tests { background: var(--mark); }
+.cf-layer-mark.homework { box-shadow: inset 0 0 0 2px var(--mark); }
+.cf-layer-mark.events { background: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+.cf-layer-mark.study { background: repeating-linear-gradient(135deg, var(--mark) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--mark); }
 
 .cf-cal-week { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .cf-cal-week li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
@@ -65,7 +96,7 @@
 .cf-cal-row .cf-cal-when { flex: none; width: 5.6rem; }
 .cf-cal-row .cf-task-text { flex: 1 1 auto; }
 .cf-cal-test { padding: 0 var(--space-3); background: var(--accent-soft); font-weight: 700; }
-.cf-cal-test + .cf-cal-test { margin-top: 1px; }
+.cf-cal-test { margin-bottom: var(--space-2); border-radius: var(--radius-ctl); }
 .cf-cal-test p { margin: 0; padding: var(--space-3) 0; }
 .cf-cal-part { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .cf-cal-part h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin: 0; font-size: 1rem; }
@@ -106,14 +137,23 @@
   .cf-cal-bar h1 { flex: 1 1 0; min-width: 0; font-size: clamp(1.35rem, 6.6vw, 1.8rem); }
   .cf-cal-turn .cf-btn { padding: 0 var(--space-2); }
   .cf-cal-views { flex: 1 1 100%; }
-  .cf-cal-grid button { min-height: 4.6rem; align-items: center; gap: 2px; padding: 3px 2px; }
+  .cf-cal-grid button { min-height: 5rem; align-items: center; gap: 2px; padding: 3px 2px 4px; }
+  .cf-cal-grid { --bar: 1.3rem; }
+  .cf-bar { padding: 0 2px; }
+  .cf-cal-grid .cf-bar { top: calc(2.15rem + var(--lane) * var(--bar)); }
+  .cf-bar > span { padding: 0 4px; font-size: 0.72rem; }
+  .cf-cal-grid .cf-strip { width: 88%; height: 4px; gap: 1px; }
+  .cf-layers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0 0 var(--space-2); }
+  .cf-layers button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 3rem; font-size: 0.8rem; }
+  .cf-layer-mark { align-self: center; }
+  .cf-layers button { grid-template-rows: 0.9rem auto; }
   .cf-cal-grid .cf-cal-minutes, .cf-cal-grid .cf-daychip-long { display: none; }
   .cf-cal-grid .cf-daychips { width: 100%; gap: 2px; }
   .cf-cal-grid .cf-daychip { justify-content: center; padding: 1px 2px; font-size: 0.74rem; border-radius: 3px; }
-  .cf-cal-grid .cf-daychip.event .cf-daychip-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; hyphens: auto; overflow-wrap: anywhere; text-align: center; font-size: 0.68rem; line-height: 1.15; }
+  .cf-cal-grid .cf-daychip.change { padding: 0; letter-spacing: -0.01em; }
+  .cf-cal-grid .cf-daychip:is(.event, .change) .cf-daychip-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; hyphens: auto; overflow-wrap: anywhere; text-align: center; font-size: 0.68rem; line-height: 1.15; }
   .cf-cal-grid .cf-daychip-more { padding: 0; text-align: center; font-size: 0.74rem; }
   .cf-cal-head span { padding: var(--space-1) 0; text-align: center; }
-  .cf-cal-legend { display: flex; flex-wrap: wrap; }
 }
 
 /* A day by the clock */
@@ -132,7 +172,7 @@
 @media (max-width: 640px) { .cf-times details li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 
 /* School apps */
-.cf-school-app { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; }
+.cf-school-app { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-2) 0; }
 .cf-school-app .cf-link { flex: none; min-height: 2.75rem; margin-left: auto; }
 .cf-school-problem { color: var(--bad); }
 .cf-school-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); max-width: 32rem; margin: var(--space-2) 0; border: 1px solid var(--line); border-radius: var(--radius-ctl); }
@@ -186,3 +226,51 @@
 .cf-ahead.tiles .cf-ahead-what strong { font-size: 0.95rem; }
 .cf-ahead-ready { display: grid; gap: 4px; }
 .cf-ahead.tiles .cf-small { font-size: 0.8rem; }
+
+/* ---------- the list ---------- */
+.cf-homework .cf-days { margin: 0; padding: 0; list-style: none; }
+.cf-days > li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-4); align-items: start; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.cf-days > .cf-days-month { display: block; padding: var(--space-6) 0 var(--space-2); border-top: 0; }
+.cf-days-month h2 { margin: 0; font-size: 1.35rem; }
+.cf-days > .plain { padding: var(--space-1) 0; }
+.cf-days-date { display: grid; justify-items: center; gap: 2px; width: 3.5rem; min-height: 3.25rem; align-content: center; padding: var(--space-1) 0; border: 0; border-radius: var(--radius-ctl); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.cf-days-date:hover { background: var(--accent-soft); }
+.cf-days-date .cf-cal-number { font-size: 1.25rem; width: 2.1rem; height: 2.1rem; }
+.cf-days > .plain .cf-days-date { display: flex; align-items: center; justify-content: center; gap: 0.3em; min-height: 2.75rem; }
+.cf-days > .plain .cf-cal-number { width: auto; height: auto; font-size: 1rem; font-weight: 500; }
+.cf-days > .today .cf-cal-number { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.cf-days-what { display: grid; gap: var(--space-2); min-width: 0; align-content: center; min-height: 2.75rem; }
+.cf-days-what > p, .cf-days-school p { margin: 0; }
+.cf-days-test, .cf-lesson-open { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
+.cf-days-test { display: grid; padding: var(--space-2) var(--space-3); min-height: 2.75rem; align-content: center; border-radius: var(--radius-ctl); background: color-mix(in oklab, var(--subject-full) var(--chip-mix, 45%), var(--surface)); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.cf-days-test:hover strong { text-decoration: underline; }
+.cf-days-test.done { opacity: 0.65; }
+.cf-days-event { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-ctl); background: color-mix(in srgb, var(--ink) 11%, var(--surface)); overflow-wrap: anywhere; }
+.cf-days-time { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink) 80%, var(--surface)); }
+.cf-days-school { display: grid; gap: 5px; color: var(--muted); font-size: 0.95rem; }
+.cf-days-school .cf-strip { max-width: 22rem; margin: 0; }
+.cf-days-change { margin: 0; color: var(--ink); }
+.cf-days-study { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.95rem; }
+.cf-days-study > span:first-child { margin-right: var(--space-2); }
+.cf-days-open { min-width: 0; padding-bottom: var(--space-4); }
+@media (max-width: 640px) {
+  .cf-days > li { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-3); }
+  .cf-days-date { width: 3rem; }
+  .cf-days-event { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ---------- one lesson ---------- */
+.cf-lesson-open { margin: var(--space-2) 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); background: color-mix(in oklab, var(--subject-full) 24%, var(--surface)); }
+.cf-lesson-open header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.cf-lesson-open h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cf-lesson-open header p { grid-column: 1 / -1; margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
+.cf-lesson-open.cancelled h3 { text-decoration: line-through; }
+.cf-lesson-open :is(h4, .cf-notelines h2) { margin: var(--space-4) 0 0; font-size: 1rem; }
+.cf-lesson-open .cf-actions { margin-top: var(--space-4); }
+button.cf-lesson { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+
+/* Which school apps this comes from */
+.cf-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); border-top: 1px solid var(--line); }
+.cf-status p { flex: 1 1 11rem; margin: 0; padding: var(--space-2) 0; }
+.cf-status .cf-link { min-height: 2.75rem; }
+.cf-status .cf-school-problem { flex-basis: 100%; }

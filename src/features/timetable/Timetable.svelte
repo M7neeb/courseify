@@ -7,12 +7,15 @@
   import { bringBackHour, changeTimetable, loadTimetable, timetable } from '../../core/timetableStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { weekdayName } from '../../ui/homework/days.ts';
+  import type { SchoolLesson } from '../../core/school/types.ts';
   import { fetchedSubjects, holidayOn, loadSchool } from '../../core/schoolStore.svelte.ts';
   import { weekStart } from '../../core/goals.ts';
   import { dayAfter } from '../../core/homework.ts';
-  import { dayInfo, shortDate } from '../../ui/calendar/day.ts';
+  import { dayInfo, weekText } from '../../ui/calendar/day.ts';
   import Changes from '../../ui/school/Changes.svelte';
   import SchoolNow from '../../ui/school/SchoolNow.svelte';
+  import UntilBreak from '../../ui/school/UntilBreak.svelte';
+  import LessonCard from '../../ui/school/LessonCard.svelte';
   import WeekGrid from '../../ui/school/WeekGrid.svelte';
   import HourForm from './HourForm.svelte';
   import RowButton from '../../ui/RowButton.svelte';
@@ -27,6 +30,7 @@
   const has = $derived(fetched || timetable.hours.length > 0);
   // On a weekend the coming week is the one to look at.
   let weeks = $state(0);
+  let lesson = $state.raw<SchoolLesson | null>(null);
   const first = $derived(dayAfter(weekStart(date), 7 * (weeks + (weekday(date) > 5 ? 1 : 0))));
   const days = $derived(Array.from({ length: 7 }, (_, i) => dayInfo(dayAfter(first, i), date, [])));
   const empty = $derived(days.every((d) => d.school.length === 0 && !holidayOn(d.day)));
@@ -71,18 +75,19 @@
     <p role="alert">{t('timetable.blocked')}</p>
   {:else if timetable.loaded}
     {#if has}
-      <SchoolNow />
+      <div><SchoolNow /><UntilBreak /></div>
       <Changes />
       <div>
         <header class="cf-cal-bar">
-          <h2 aria-live="polite">{shortDate(first)} – {shortDate(dayAfter(first, 6))}</h2>
+          <h2 aria-live="polite">{weekText(first)}</h2>
           <div class="cf-cal-turn">
             <button type="button" class="cf-btn cf-btn-ghost" onclick={() => (weeks -= 1)} aria-label={t('calendar.prevWeek')}><span aria-hidden="true">‹</span></button>
             <button type="button" class="cf-btn cf-btn-ghost" onclick={() => (weeks = 0)}>{t('timetable.thisWeek')}</button>
             <button type="button" class="cf-btn cf-btn-ghost" onclick={() => (weeks += 1)} aria-label={t('calendar.nextWeek')}><span aria-hidden="true">›</span></button>
           </div>
         </header>
-        <WeekGrid {days} today={date} lessonsOnly />
+        <WeekGrid {days} today={date} lessonsOnly onBlock={(block, info) => (lesson = info.school[Number(block.key.slice(1))] ?? null)} />
+        {#if lesson}{#key lesson}<LessonCard {lesson} onClose={() => (lesson = null)} />{/key}{/if}
         {#if empty}<p class="cf-muted">{t('timetable.empty')}</p>{/if}
       </div>
     {:else}<p><a href="#/school">{t('calendar.school')}</a></p>{/if}

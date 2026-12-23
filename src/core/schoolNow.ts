@@ -80,3 +80,24 @@ export function place<T extends Span>(items: readonly T[], hours: readonly [numb
   close();
   return out;
 }
+
+// ---------- the next holidays ----------
+
+const day = (d: string): number => new Date(`${d}T12:00:00Z`).getTime() / 86_400_000;
+/** Shorter than this is a day off, not holidays. */
+const BREAK = 4;
+
+/** The next holidays and the school days until then, today included while it has any. */
+export function nextBreak(free: readonly SchoolEvent[], today: string): { holiday: SchoolEvent; days: number } | null {
+  const end = (e: SchoolEvent) => e.end ?? e.day;
+  if (free.some((e) => e.day <= today && end(e) >= today)) return null;
+  const holiday = free.filter((e) => e.day > today && day(end(e)) - day(e.day) + 1 >= BREAK).sort((a, b) => a.day.localeCompare(b.day))[0];
+  if (!holiday) return null;
+  let days = 0;
+  for (let n = day(today); n < day(holiday.day); n++) {
+    const date = new Date(n * 86_400_000).toISOString().slice(0, 10);
+    const weekday = new Date(n * 86_400_000).getUTCDay();
+    if (weekday !== 0 && weekday !== 6 && !free.some((e) => e.day <= date && end(e) >= date)) days += 1;
+  }
+  return { holiday, days };
+}

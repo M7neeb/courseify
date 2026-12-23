@@ -23,9 +23,10 @@
     if (!ready) return;
     saving = true;
     const name = deck.trim() || t('mycards.defaultDeck');
+    const sent = { front, back };
     let added: number;
     try {
-      ({ added } = await addOwnCards([{ front, back }], name));
+      ({ added } = await addOwnCards([sent], name));
     } catch {
       showToast(t('mycards.blocked'));
       return;
@@ -37,8 +38,9 @@
       return;
     }
     showToast(t('mycards.addedOne', { deck: name }));
-    front = '';
-    back = '';
+    // What was typed for the next card meanwhile stays.
+    if (front === sent.front) front = '';
+    if (back === sent.back) back = '';
     deck = name;
     frontField?.focus();
   }

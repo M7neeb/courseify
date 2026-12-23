@@ -1,5 +1,7 @@
 // What comes from a school's own app, in one shape whichever app it was.
 
+import type { SchoolChange } from './news.ts';
+
 export type SchoolApp = 'untis' | 'moodle' | 'iserv' | 'link';
 
 export interface SchoolLesson {
@@ -100,10 +102,12 @@ export interface SchoolData {
   tasks: SchoolTask[];
   events: SchoolEvent[];
   courses?: SchoolCourse[];
-  /** These three stay on the device that fetched them (see share.ts). */
+  /** The rest stays on the device that fetched it (see share.ts). */
   news?: SchoolNews[];
   absences?: SchoolAbsence[];
   parts?: SchoolPart[];
+  /** What was different each time it was asked, newest first. */
+  changes?: SchoolChange[];
 }
 
 export const noData = (): SchoolData => ({ lessons: [], tasks: [], events: [] });

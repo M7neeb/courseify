@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hoursAround, place, placeIn, schoolNow } from './schoolNow.ts';
+import { hoursAround, place, placeIn, schoolNow, nextBreak } from './schoolNow.ts';
 
 const l = (start: string, end: string, subject = 'M', state?: 'cancelled') => ({ day: '2026-12-22', start, end, subject, room: '', ...(state ? { state } : {}) });
 const day = [l('09:20', '10:50', 'E'), l('07:30', '09:00'), l('11:00', '12:30', 'D', 'cancelled'), l('13:00', '14:30', 'ET')];
@@ -33,4 +33,13 @@ test('blocks take the room their time takes, and share it when two are at once',
   const placed = place([l('08:00', '10:00'), l('09:00', '10:00', 'E'), l('10:00', '12:00', 'D')], [8, 12]);
   assert.deepEqual(placed.map((p) => [p.item.subject, p.from, p.size, p.lane, p.lanes]), [['M', 0, 50, 0, 2], ['E', 25, 25, 1, 2], ['D', 50, 50, 0, 1]]);
   assert.deepEqual(place([], [8, 12]), []);
+});
+
+test('school days until the next holidays, without weekends and single days off', () => {
+  const free = [{ id: 'a', title: 'Easter', day: '2027-03-22', end: '2027-04-03' }, { id: 'b', title: 'Carnival', day: '2027-03-15' }];
+  // Wed to Fri, Mon off, Tue to Fri.
+  assert.deepEqual(nextBreak(free, '2027-03-10'), { holiday: free[0], days: 7 });
+  assert.equal(nextBreak(free, '2027-03-25'), null);
+  assert.equal(nextBreak([free[1]!], '2027-03-10'), null);
+  assert.equal(nextBreak(free, '2027-03-20')!.days, 0);
 });

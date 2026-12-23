@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.86.0';
+export const VERSION = '1.87.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,20 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.87.0',
+    date: '2026-12-23',
+    changes: [
+      'Calendar: holidays and trips run through the month as one bar, every day shows its lessons in their colours, and a cancelled lesson or a later start is written on the day.',
+      'Calendar: a list of the coming weeks next to month and week. A tap on a date opens the whole day.',
+      'Calendar: show or hide school, tests, homework, dates and studying. On a phone a swipe turns the page.',
+      'The week is readable down to the last block, and each one opens: a lesson with its room, what is due in it, your last notes and a button for new homework.',
+      'School apps: a list of everything that changed since the last look, such as a cancelled lesson, a test that was moved, new material or a new mark.',
+      'School apps: what is still to be handed in and what was missed, with a link to the page.',
+      'What you type right after saving a note, homework, a mark or a card is no longer wiped.',
+      'The school days left until the next holidays.'
+    ]
+  },
   {
     version: '1.86.0',
     date: '2026-12-23',

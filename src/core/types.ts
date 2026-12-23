@@ -700,7 +700,9 @@ export interface Settings {
   /** Per subject: how much of the final mark is written work, in percent. Without one all marks count by their weight. */
   written: Record<string, number>;
   gradeSpan: 'half' | 'year' | 'all';
-  calendarView: 'month' | 'week';
+  calendarView: 'month' | 'week' | 'list';
+  /** What the calendar leaves out. */
+  calendarHide: CalendarLayer[];
   /** Reading font: the app font, or Atkinson Hyperlegible (designed for easy reading). */
   readingFont: 'default' | 'hyperlegible';
   /** Line spacing for lesson text. */
@@ -844,6 +846,9 @@ export interface SavedGame {
 }
 
 /** Ratings are kept apart by speed, as on chess.com: a bullet win says little about rapid. */
+/** What can be shown or hidden in the calendar. */
+export type CalendarLayer = 'school' | 'tests' | 'homework' | 'events' | 'study';
+
 export type RatingPool = 'bullet' | 'blitz' | 'rapid' | 'untimed';
 
 /** One speed's rating (Glicko): the value, how sure it is (rd), and how it got there. */

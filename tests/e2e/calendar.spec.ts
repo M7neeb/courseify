@@ -178,3 +178,94 @@ test('a month says in words what a day holds, also on a phone, and other themes 
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'December 2026' })).toBeVisible();
 });
+
+test('the list goes through the coming weeks and opens a day in its place', async ({ page }) => {
+  await page.goto('./#/calendar');
+  await addDate(page, 'Trip', async () => {
+    await page.getByLabel('Day', { exact: true }).fill('2026-12-28');
+    await page.getByText('Several days, repeat, note').click();
+    await page.getByLabel('Last day').fill('2027-01-02');
+  });
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const list = page.getByTestId('day-list');
+  await expect(list.getByTestId('list-day').filter({ hasText: 'Trip' })).toHaveCount(1);
+  // It is open, because it was picked. A second tap closes it.
+  await expect(day(page).getByRole('heading', { level: 2 })).toHaveText('Monday 28 December');
+  await cell(page, '2026-12-28').click();
+  await expect(day(page)).toHaveCount(0);
+  await expect(list).toContainText(/until Sat 2 Jan\s*Trip/);
+  await cell(page, '2026-12-22').click();
+  await addDate(page, 'Dentist');
+  await expect(day(page)).toContainText('Dentist');
+  expect(await sideways(page)).toBe(false);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(list).toContainText('Dentist');
+  await page.getByRole('button', { name: 'Next month' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'January 2027' })).toBeVisible();
+  await expect(list).toContainText('Trip');
+});
+
+test('what lasts longer runs through the month as one bar, and parts can be hidden for good', async ({ page }) => {
+  await page.goto('./#/calendar');
+  await addDate(page, 'Trip', async () => {
+    await page.getByLabel('Day', { exact: true }).fill('2026-12-26');
+    await page.getByText('Several days, repeat, note').click();
+    await page.getByLabel('Last day').fill('2026-12-29');
+  });
+  await addDate(page, 'Dentist', async () => { await page.getByLabel('Day', { exact: true }).fill('2026-12-30'); });
+  // Over a weekend: one piece in each row, as wide as its days.
+  const bars = page.locator('.cf-bar');
+  await expect(bars).toHaveCount(2);
+  const [first, second] = await bars.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width * 7)));
+  expect([first, second]).toEqual([2, 2]);
+  await expect(cell(page, '2026-12-28')).toHaveAccessibleName(/Trip/);
+  await expect(cell(page, '2026-12-28').locator('.cf-daychip')).toHaveCount(0);
+  await expect(cell(page, '2026-12-30').locator('.cf-daychip')).toHaveCount(1);
+
+  const dates = page.getByRole('group', { name: 'What the calendar shows' }).getByRole('button', { name: 'Dates' });
+  await dates.click();
+  await expect(bars).toHaveCount(0);
+  await expect(cell(page, '2026-12-30').locator('.cf-daychip')).toHaveCount(0);
+  await page.reload();
+  await expect(dates).toHaveAttribute('aria-pressed', 'false');
+  await expect(bars).toHaveCount(0);
+  // The day itself keeps nothing back.
+  await cell(page, '2026-12-30').click();
+  await expect(day(page)).toContainText('Dentist');
+  await dates.click();
+  await expect(bars).toHaveCount(2);
+});
+
+test('a swipe turns the page, scrolling does not', async ({ page }) => {
+  await page.goto('./#/calendar');
+  const swipe = (from: [number, number], to: [number, number]) =>
+    page.locator('.cf-cal-sheet').evaluate((el, [a, b]) => {
+      const touch = ([x, y]: number[]) => new Touch({ identifier: 1, target: el, clientX: x!, clientY: y! });
+      el.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(a!)], changedTouches: [touch(a!)], bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(b!)], bubbles: true }));
+    }, [from, to]);
+  await expect(page.getByRole('heading', { level: 1, name: 'December 2026' })).toBeVisible();
+  await swipe([300, 300], [100, 320]);
+  await expect(page.getByRole('heading', { level: 1, name: 'January 2027' })).toBeVisible();
+  await swipe([100, 300], [180, 500]);
+  await expect(page.getByRole('heading', { level: 1, name: 'January 2027' })).toBeVisible();
+  await swipe([100, 300], [300, 310]);
+  await expect(page.getByRole('heading', { level: 1, name: 'December 2026' })).toBeVisible();
+});
+
+test('in the week a click on a free hour starts an entry there; a finger only picks the day', async ({ page, isMobile }) => {
+  await page.goto('./#/calendar');
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
+  const lane = page.getByRole('region', { name: 'Wednesday 23 December' }).getByRole('list').last();
+  const { width, height } = (await lane.boundingBox())!;
+  // The hours shown are 8 to 14 on an empty week.
+  await lane.click({ position: { x: width / 2, y: (height * 2.6) / 6 } });
+  await expect(day(page).getByRole('heading', { level: 2 })).toHaveText('Wednesday 23 December');
+  if (isMobile) return expect(day(page).getByLabel('What is it?')).toHaveCount(0);
+  await expect(page.getByLabel('Starts at')).toHaveValue('10:30');
+  await page.getByLabel('What is it?').fill('Dentist');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByTestId('week-grid').getByRole('button', { name: /10:30.*Dentist/ }).click();
+  await expect(page.getByLabel('What is it?')).toHaveValue('Dentist');
+});

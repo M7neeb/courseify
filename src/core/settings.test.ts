@@ -45,6 +45,13 @@ test('the time for one day is read, checked and may be missing', () => {
   for (const studyToday of [null, 5, { day: 'x', minutes: 3 }, { day: '2027-01-12', minutes: -1 }, { day: '2027-01-12' }]) assert.equal(mergeSettings({ studyToday }).studyToday, null);
 });
 
+test('what the calendar shows is read, and only what it knows', () => {
+  const { calendarView, calendarHide } = mergeSettings({ calendarView: 'list', calendarHide: ['study', 'x', 'school', 'school'] });
+  assert.deepEqual([calendarView, calendarHide], ['list', ['school', 'study']]);
+  const usual = mergeSettings({ calendarView: 'year', calendarHide: 'school' });
+  assert.deepEqual([usual.calendarView, usual.calendarHide], ['month', []]);
+});
+
 test('a first start is dark in the Board theme, and a saved choice is kept', () => {
   const fresh = mergeSettings(undefined);
   assert.equal(fresh.theme, 'dark');

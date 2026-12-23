@@ -12,7 +12,7 @@ const course = {
 
 /** A pretend WebUntis behind the real relay. `state` can be changed while a test runs. */
 async function untis(page: Page) {
-  const state = { exam: 20270105, refused: false, sent: [] as string[] };
+  const state = { exam: 20270105, refused: false, off: 0, homework: [] as object[], sent: [] as string[] };
   const json = (body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { headers });
   const server = (async (address: string, init: RequestInit) => {
     const url = new URL(address);
@@ -24,9 +24,9 @@ async function untis(page: Page) {
     if (url.pathname.endsWith('/weekly/data')) {
       const date = Number(url.searchParams.get('date')!.replace(/-/g, ''));
       const period = (startTime: number, endTime: number, id: number, more = {}) => ({ date, startTime, endTime, elements: [{ type: 3, id }, { type: 2, id: 9 }], ...more });
-      return json({ data: { result: { data: { elements: [{ type: 3, id: 1, longName: 'Maths' }, { type: 3, id: 2, longName: 'Physics' }, { type: 3, id: 3, longName: 'Sport' }, { type: 2, id: 9, name: 'MIL' }], elementPeriods: { 42: [period(730, 900, 1), period(920, 1430, 2), period(1440, 1610, 3, { cellState: 'CANCEL' })] } } } } });
+      return json({ data: { result: { data: { elements: [{ type: 3, id: 1, longName: 'Maths' }, { type: 3, id: 2, longName: 'Physics' }, { type: 3, id: 3, longName: 'Sport' }, { type: 2, id: 9, name: 'MIL' }], elementPeriods: { 42: [period(730, 900, 1, date === state.off ? { cellState: 'CANCEL' } : {}), period(920, 1430, 2), period(1440, 1610, 3, { cellState: 'CANCEL' })] } } } } });
     }
-    if (url.pathname.endsWith('/homeworks/lessons')) return json({ data: { homeworks: [{ id: 5, lessonId: 1, dueDate: 20261223, text: 'Page 43' }], lessons: [{ id: 1, subject: 'Maths (M)' }] } });
+    if (url.pathname.endsWith('/homeworks/lessons')) return json({ data: { homeworks: [{ id: 5, lessonId: 1, dueDate: 20261223, text: 'Page 43' }, ...state.homework], lessons: [{ id: 1, subject: 'Maths (M)' }] } });
     if (url.pathname.endsWith('/exams')) return json({ data: { exams: [{ id: 3, examDate: state.exam, startTime: 800, subject: 'Physics', name: '' }] } });
     if (url.pathname.endsWith('/newsWidgetData')) return json({ data: { messagesOfDay: [{ id: 8, subject: 'Canteen closed', text: 'No warm food <b>on Friday</b>.' }] } });
     if (url.pathname.endsWith('/token/new')) return new Response('aa.bb.cc');
@@ -124,8 +124,10 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await expect(page.getByText('Finished (1)')).toBeVisible();
   state.exam = 20270115;
   await page.goto('./#/school');
+  await expect(page.getByTestId('school-change')).toHaveCount(0);
   await page.getByRole('button', { name: 'Refresh now' }).click();
   await expect(page.getByRole('button', { name: 'Refresh now' })).toBeEnabled();
+  await expect(page.getByTestId('school-change')).toHaveText(/Physics: new date\s*Fri 15 Jan instead of Tue 5 Jan/);
   await page.goto('./#/homework');
   await expect(page.getByRole('heading', { name: 'Fri 15 Jan' })).toBeVisible();
   await expect(page.getByText('Finished (1)')).toBeVisible();
@@ -159,6 +161,92 @@ test('Untis: connect once, and lessons, homework and tests are in the calendar, 
   await expect(page.getByRole('heading', { name: 'Fri 15 Jan' })).toBeVisible();
 });
 
+async function connect(page: Page) {
+  await page.goto('./#/school');
+  await page.getByLabel('Name or town of your school').fill('Berufskolleg');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('button', { name: /Berufskolleg Nord/ }).click();
+  await page.getByLabel('User name').fill('max');
+  await page.getByLabel('Password').fill('right');
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByTestId('school-app')).toContainText('Berufskolleg Nord');
+}
+
+test('what changes at school is told once, leads to its day, and counts until it was looked at', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 7));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const state = await untis(page);
+  await connect(page);
+  await expect(page.getByText('As soon as something changes in your school apps')).toBeVisible();
+  // Two weeks later than now, after the holidays.
+  state.off = 20270105;
+  state.homework = [{ id: 6, lessonId: 1, dueDate: 20270105, text: 'Page 50' }];
+  await page.goto('./#/calendar');
+  const link = page.getByRole('navigation').getByRole('link', { name: /School apps/ });
+  await expect(link).toHaveText('School apps');
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 8));
+  await page.getByTestId('school-status').getByRole('button', { name: 'Refresh now' }).click();
+  await expect(link).toHaveText(/School apps\s*New:\s*2/);
+  // The month says it, too.
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page.locator(`[data-day='2027-01-05']`)).toHaveAccessibleName(/from 09:20.*Maths: Page 50/);
+
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
+  await link.click();
+  const changes = page.getByTestId('school-change');
+  await expect(changes).toHaveCount(2);
+  await expect(changes.filter({ hasText: 'New homework in Maths' })).toContainText('Page 50. Due Tue 5 Jan');
+  await expect(changes.first()).toHaveClass(/unread/);
+  await expect(link).toHaveText('School apps');
+  // Only the changes, only the letters.
+  await page.getByRole('button', { name: 'Letters', exact: true }).click();
+  await expect(changes).toHaveCount(0);
+  await expect(page.getByTestId('school-news').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Changes', exact: true }).click();
+  await expect(page.getByTestId('school-news')).toHaveCount(0);
+  await changes.filter({ hasText: 'Maths is cancelled' }).getByRole('link').click();
+  await expect(page.getByTestId('calendar-day').getByRole('heading', { level: 2 })).toHaveText('Tuesday 5 January');
+  await expect(page.getByTestId('calendar-day')).toContainText('Starts at 09:20 instead of 07:30.');
+
+  // Asked again and after a restart there is nothing new, and the list is still there.
+  await page.getByRole('button', { name: 'Refresh now' }).click();
+  await expect(page.getByRole('button', { name: 'Refresh now' })).toBeEnabled();
+  await page.reload();
+  await expect(link).toHaveText('School apps');
+  await page.goto('./#/school');
+  await expect(changes).toHaveCount(2);
+  await expect(changes.first()).not.toHaveClass(/unread/);
+  await expect(page.getByTestId('until-break')).toHaveText(/2 school days, then Winter holidays\s*from Thu 24 Dec/);
+});
+
+test('a lesson opens from the week and the timetable, and homework from it is due in the next one', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 7));
+  await untis(page);
+  await connect(page);
+  await page.goto('./#/calendar');
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
+  await page.getByTestId('week-grid').getByRole('button', { name: /07:30 to 09:00, Maths/ }).click();
+  const card = page.getByTestId('lesson-open');
+  await expect(card).toContainText(/Maths\s*07:30–09:00, Miller/);
+  await card.getByRole('button', { name: 'Add homework' }).click();
+  await expect(card.getByLabel('Subject')).toHaveValue('Maths');
+  await expect(card.getByLabel('Due', { exact: true })).toHaveValue('2026-12-29');
+  await card.getByLabel('What do you have to do?', { exact: false }).fill('Page 99');
+  await card.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.locator('.toast')).toContainText('Tue 29 Dec');
+  await card.getByRole('button', { name: 'Close' }).click();
+  await expect(card).toHaveCount(0);
+
+  await page.goto('./#/timetable');
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByTestId('week-grid').getByRole('button', { name: /07:30 to 09:00, Maths/ }).click();
+  await expect(card.getByTestId('task')).toContainText('Page 99');
+  // Homework written down in a coming lesson is due after that one.
+  await card.getByRole('button', { name: 'Add homework' }).click();
+  await expect(card.getByLabel('Due', { exact: true })).toHaveValue('2027-01-05');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 test('a search that does not get through says so and can be tried again', async ({ page }) => {
   const cors = { 'access-control-allow-origin': '*' };
   let up = false;
@@ -185,7 +273,7 @@ test('Moodle is asked directly, and a missing relay only hides what needs it', a
     const body = route.request().postData() ?? '';
     const reply = route.request().url().includes('token.php')
       ? body.includes('password=right') ? { token: 'abc' } : { errorcode: 'invalidlogin' }
-      : body.includes('get_action_events') ? { events: [{ id: 1, activityname: 'Essay', modulename: 'assign', timesort: new Date(2026, 11, 28, 20).getTime() / 1000, course: { shortname: 'English' } }] } : body.includes('get_users_courses') ? [{ id: 7, fullname: 'English 10b Miller' }]
+      : body.includes('get_action_events') ? { events: [{ id: 1, activityname: 'Essay', modulename: 'assign', url: 'https://moodle.schule.de/mod/assign/view.php?id=72', timesort: new Date(2026, 11, 28, 20).getTime() / 1000, course: { shortname: 'English' } }] } : body.includes('get_users_courses') ? [{ id: 7, fullname: 'English 10b Miller' }]
       : body.includes('course_get_contents') ? [{ name: 'Week 1', modules: [{ id: 70, name: 'Reading list', modname: 'resource', url: 'https://moodle.schule.de/mod/resource/view.php?id=70' }] }]
       : body.includes('assign_get_assignments') ? { courses: [{ shortname: 'English', assignments: [{ cmid: 71, name: 'Book report', duedate: new Date(2026, 11, 30, 20).getTime() / 1000, intro: '<p>Two pages about a book.</p>' }] }] }
       : body.includes('get_site_info') ? { userid: 5, functions: [] } : { weeks: [] };
@@ -207,6 +295,19 @@ test('Moodle is asked directly, and a missing relay only hides what needs it', a
   await report.getByText('Details').click();
   await expect(report).toContainText('Two pages about a book.');
   await expect(report.getByRole('link', { name: 'Open in Moodle' })).toHaveAttribute('href', 'https://moodle.schule.de/mod/assign/view.php?id=71');
+  // Everything to hand in, with the page to do it on; what was missed can be put aside.
+  await page.goto('./#/school');
+  await expect(page.getByTestId('hand-in')).toHaveCount(2);
+  await expect(page.getByTestId('hand-in').first()).toContainText(/Essay\s*English\s*Mon 28 Dec/);
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 7));
+  await page.reload();
+  await expect(page.getByTestId('hand-in')).toHaveCount(1);
+  await page.getByText('1 not handed in').click();
+  await page.getByRole('button', { name: 'Essay is settled' }).click();
+  await expect(page.getByTestId('hand-in-late')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('hand-in')).toHaveCount(1);
+  await expect(page.getByText('1 not handed in')).toHaveCount(0);
   // The course room shows on the page of its subject.
   await page.goto('./#/subjects/englisch');
   await expect(page.getByTestId('school-room')).toContainText('English 10b Miller');

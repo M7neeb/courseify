@@ -111,7 +111,7 @@ test('letters and absences stay on the device, the rest may travel', () => {
   assert.deepEqual(Object.keys(readData(data)!), ['lessons', 'tasks', 'events', 'courses']);
   assert.equal(readData(data)!.courses![0]!.items.length, 1);
   assert.equal(readPrivate(data).news!.length, 1);
-  assert.deepEqual(readPrivate(null), { news: [], absences: [], parts: [] });
+  assert.deepEqual(readPrivate(null), { news: [], absences: [], parts: [], changes: [] });
   assert.ok(!JSON.stringify(readShared({ a: { at: TODAY, data } })).includes('news'));
 });
 

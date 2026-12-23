@@ -2,6 +2,7 @@
 // off, planned with a course and shown everywhere, and what the learner changed stays theirs.
 
 import { parseMark } from '../grades.ts';
+import { readChanges } from './news.ts';
 import { subjectIn, subjectKey, type SubjectInfo } from '../subjects.ts';
 import type { Mark, Task } from '../types.ts';
 import type { CourseItem, SchoolAbsence, SchoolApp, SchoolCourse, SchoolData, SchoolLesson, SchoolNews, SchoolPart, SchoolTask } from './types.ts';
@@ -87,11 +88,11 @@ export function readData(raw: unknown): SchoolData | null {
 }
 
 /** What only the device that fetched it keeps: letters, absences, and how the last look went. */
-export type PrivateData = Pick<SchoolData, 'news' | 'absences' | 'parts'>;
+export type PrivateData = Pick<SchoolData, 'news' | 'absences' | 'parts' | 'changes'>;
 
 export function readPrivate(raw: unknown): PrivateData {
   const d = raw as PrivateData | null | undefined;
-  return { news: those<SchoolNews>(d?.news, 'id', 'kind', 'title', 'text', 'day'), absences: those<SchoolAbsence>(d?.absences, 'id', 'day', 'start', 'endTime', 'reason'), parts: those<SchoolPart>(d?.parts, 'part', 'state') };
+  return { news: those<SchoolNews>(d?.news, 'id', 'kind', 'title', 'text', 'day'), absences: those<SchoolAbsence>(d?.absences, 'id', 'day', 'start', 'endTime', 'reason'), parts: those<SchoolPart>(d?.parts, 'part', 'state'), changes: readChanges(d?.changes) };
 }
 
 /** The lessons of a day, or null when the school's timetable doesn't reach that far. */

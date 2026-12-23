@@ -1,6 +1,10 @@
 <script lang="ts">
   // Course rooms from Moodle with everything in them, by section, and a filter over all of it.
   import type { SchoolCourse } from '../../core/school/types.ts';
+  import { subjectIn } from '../../core/subjects.ts';
+  import NavIcon from '../NavIcon.svelte';
+  import { subjectColor } from '../subjects/color.svelte.ts';
+  import { allSubjects } from '../subjects/list.ts';
   import { t } from '../../i18n/i18n.ts';
 
   /** `open`: a single room on a subject's page starts unfolded. */
@@ -13,6 +17,9 @@
     const items = fits(c.name) ? c.items : c.items.filter((x) => fits(`${c.name} ${x.section ?? ''} ${x.name}`));
     return items.length > 0 ? [{ ...c, sections: sectionsOf(items) }] : [];
   }));
+  const ICON = { file: 'article', link: 'link', task: 'homework', page: 'notes' } as const;
+  const color = (name: string) => subjectColor(subjectIn(name, allSubjects()) || name);
+  const undone = (c: SchoolCourse) => c.items.filter((x) => x.kind === 'task' && !x.done).length;
   const total = $derived(rooms.reduce((n, c) => n + c.items.length, 0));
 
   function sectionsOf(items: SchoolCourse['items']): { name: string; items: SchoolCourse['items'] }[] {
@@ -29,13 +36,13 @@
 {#if total > 12}<label class="cf-field cf-rooms-find"><span>{t('rooms.find')}</span><input type="search" autocomplete="off" bind:value={query} /></label>{/if}
 <ul class="cf-rooms">
   {#each shown as c (c.id)}
-    <li data-testid="school-room">
+    <li data-testid="school-room" style={color(c.name)}>
       <details open={open || words.length > 0}>
-        <summary><strong>{c.name}</strong><span class="cf-muted cf-small">{[t(c.items.length === 1 ? 'rooms.one' : 'rooms.many', { n: c.items.length }), c.mark ? t('rooms.mark', { mark: c.mark }) : ''].filter(Boolean).join(', ')}</span></summary>
+        <summary><strong>{c.name}</strong><span class="cf-muted cf-small">{[t(c.items.length === 1 ? 'rooms.one' : 'rooms.many', { n: c.items.length }), undone(c) > 0 ? t(undone(c) === 1 ? 'rooms.undoneOne' : 'rooms.undone', { n: undone(c) }) : '', c.mark ? t('rooms.mark', { mark: c.mark }) : ''].filter(Boolean).join(', ')}</span></summary>
         {#each c.sections as s, i (i)}
           {#if s.name}<h4>{s.name}</h4>{/if}
           <ul>
-            {#each s.items as x, k (k)}<li class:done={x.done}><a href={x.link} target="_blank" rel="noreferrer">{x.name}</a><span class="cf-muted cf-small">{[t(`rooms.kind.${x.kind}`), x.done ? t('rooms.done') : '', x.mark ?? ''].filter(Boolean).join(', ')}</span></li>{/each}
+            {#each s.items as x, k (k)}<li class:done={x.done}><a href={x.link} target="_blank" rel="noreferrer"><NavIcon name={x.done ? 'check' : ICON[x.kind]} size={17} /><span>{x.name}</span></a><span class="cf-muted cf-small">{[t(`rooms.kind.${x.kind}`), x.done ? t('rooms.done') : '', x.mark ?? ''].filter(Boolean).join(', ')}</span></li>{/each}
           </ul>
         {/each}
         <p><a href={c.link} target="_blank" rel="noreferrer">{t('rooms.open')}</a></p>

@@ -2,14 +2,15 @@
 
 import { calendar } from '../../core/eventsStore.svelte.ts';
 import { eventsOn, type EventOn } from '../../core/events.ts';
-import type { Task } from '../../core/homework.ts';
+import { dayAfter, type Task } from '../../core/homework.ts';
 import { homework } from '../../core/homeworkStore.svelte.ts';
 import { app } from '../../core/state.svelte.ts';
 import { minutesFor } from '../../core/studyPlan.ts';
 import { lessonsOn } from '../../core/timetable.ts';
 import { timetable } from '../../core/timetableStore.svelte.ts';
-import type { SchoolLesson } from '../../core/school/types.ts';
-import { fetchedEvents, fetchedLessons } from '../../core/schoolStore.svelte.ts';
+import type { SchoolAbsence, SchoolLesson } from '../../core/school/types.ts';
+import { dayChange, type DayChange } from '../../core/schoolChanges.ts';
+import { fetchedEvents, fetchedLessons, schoolAbsences } from '../../core/schoolStore.svelte.ts';
 import { displayTitle } from '../../core/state.svelte.ts';
 import { homeworkOn, studyOn, taskName, type Planned, type StudyOn } from '../homework/plan.ts';
 import { t } from '../../i18n/i18n.ts';
@@ -21,6 +22,10 @@ export interface DayInfo {
   exams: Planned[];
   events: EventOn[];
   school: SchoolLesson[];
+  /** What is different at school, from today on. */
+  change: DayChange | null;
+  /** When the learner was away. */
+  away: SchoolAbsence[];
   homework: Task[];
   /** Homework that is planned for this day. */
   toDo: string[];
@@ -44,12 +49,15 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
   const events = eventsOn([...calendar.events, ...fetchedEvents()], day);
   const study = studyOn(plans, day);
   const minutes = study.reduce((n, s) => n + s.minutes, 0);
+  const school = schoolOn(day, today);
   return {
     day,
     tests: due.filter((x) => x.kind === 'test'),
     exams: plans.filter((p) => !p.task && p.due === day),
     events,
-    school: schoolOn(day, today),
+    school,
+    change: day >= today ? dayChange(day, school) : null,
+    away: schoolAbsences().filter((a) => a.day <= day && (a.end ?? a.day) >= day),
     homework: due.filter((x) => x.kind === 'homework'),
     toDo: homeworkOn(plans, day),
     study,
@@ -60,7 +68,26 @@ export function dayInfo(day: string, today: string, plans: readonly Planned[]): 
   };
 }
 
-export const isEmpty = (d: DayInfo): boolean => d.tests.length + d.exams.length + d.events.length + d.school.length + d.homework.length + d.toDo.length + d.study.length === 0;
+export const isEmpty = (d: DayInfo): boolean => d.tests.length + d.exams.length + d.events.length + d.school.length + d.homework.length + d.toDo.length + d.study.length + d.away.length === 0;
+
+/** When school begins and ends, and how many subjects there are: a double lesson is hard to count. */
+export function schoolSpan(d: DayInfo): { from: string; to: string; n: number } | null {
+  const on = d.school.filter((l) => l.state !== 'cancelled');
+  return on.length === 0 ? null : { from: on.reduce((m, l) => (l.start < m ? l.start : m), '99'), to: on.reduce((m, l) => (l.end > m ? l.end : m), ''), n: new Set(on.map((l) => l.subject)).size };
+}
+
+export const schoolText = (d: DayInfo): string => {
+  const s = schoolSpan(d);
+  return s ? t(s.n === 1 ? 'times.schoolOverOne' : 'times.schoolOver', s) : '';
+};
+
+/** What is different at school, short enough for a small box: "off", "from 09:20", "until 12:40", "M is off". */
+export function changeText({ off, starts, ends, cancelled }: DayChange, short: (subject: string) => string): string {
+  if (off) return t('calendar.chip.off');
+  if (starts) return t('calendar.from', { time: starts.now });
+  if (ends) return t('calendar.to', { time: ends.now });
+  return cancelled.length > 0 ? t('calendar.chip.cancelled', { subject: short(cancelled[0]!.subject) }) : '';
+}
 
 export const plannedName = (p: Planned): string => (p.task ? taskName(p.task) : p.course ? displayTitle(p.course) : '');
 
@@ -113,5 +140,11 @@ export const monthName = (day: string): string => format(day, { month: 'long', y
 export const shortWeekday = (day: string): string => format(day, { weekday: 'short' }).replace('.', '');
 export const shortDate = (day: string): string => format(day, { day: 'numeric', month: 'short' });
 
+/** "11 – 17 Jan", with both months where a week has two. */
+export function weekText(first: string): string {
+  const last = dayAfter(first, 6);
+  return `${first.slice(0, 7) === last.slice(0, 7) ? `${Number(first.slice(8))}${app.settings.uiLanguage === 'de' ? '.' : ''}` : shortDate(first)} – ${shortDate(last)}`;
+}
+
 /** What a screen reader says for a day in the grid. */
-export const dayLabel = (d: DayInfo, today: string): string => [d.day === today ? t('homework.today') : '', longDay(d.day), ...lines(d).map((l) => [l.time, l.text].filter(Boolean).join(' '))].filter(Boolean).join('. ');
+export const dayLabel = (d: DayInfo, today: string): string => [d.day === today ? t('homework.today') : '', longDay(d.day), d.change ? changeText(d.change, (x) => x) : '', d.away.length > 0 ? t('calendar.away') : '', ...lines(d).map((l) => [l.time, l.text].filter(Boolean).join(' '))].filter(Boolean).join('. ');

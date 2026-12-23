@@ -2,10 +2,12 @@
   // The learner sidebar: links in groups with the current page highlighted. Shared by every learner screen so the navigation never moves.
   import { activeCourses, app } from '../core/state.svelte.ts';
   import { listMistakes } from '../core/mistakes.ts';
+  import { loadSchool, unseenChanges } from '../core/schoolStore.svelte.ts';
   import { isGamesRoute } from '../core/gamesArea.ts';
   import NavIcon from './NavIcon.svelte';
   import { t } from '../i18n/i18n.ts';
 
+  void loadSchool().catch(() => {});
   const reviewCount = $derived(listMistakes(activeCourses(), app.progress, app.settings.questionLanguage).length);
 
   const groups = [
@@ -70,6 +72,7 @@
             <NavIcon name={link.icon} size={18} />
             <span class="cf-learner-label">{t(link.key)}</span>
             {#if link.route === 'review' && reviewCount > 0}<span class="cf-count">{reviewCount}</span>{/if}
+            {#if link.route === 'school' && unseenChanges().length > 0}<span class="cf-count"><span class="sr-only">{t('news.unread')} </span>{unseenChanges().length}</span>{/if}
           </a>
         </li>
       {/each}

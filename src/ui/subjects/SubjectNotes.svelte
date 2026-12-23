@@ -63,8 +63,16 @@
     // A test the words no longer lead to stays only when the note was about it before.
     const test = link ? (found?.id ?? old?.test) : undefined;
     const note = { subject: about, text, date: old?.date ?? today, ...(test ? { test } : {}), ...(photos.length > 0 ? { photos: $state.snapshot(photos) } : {}) };
-    await changeSubjectNotes((all) => (old ? editNote(all, old.id, note) : addNote(all, note)));
+    // Before the save, or it would wipe what is typed while it runs.
     clear();
+    await changeSubjectNotes((all) => (old ? editNote(all, old.id, note) : addNote(all, note))).catch((error: unknown) => {
+      if (!wide) {
+        editing = old?.id ?? '';
+        text = note.text;
+        photos = note.photos ?? [];
+      }
+      throw error;
+    });
   }
   function clear() {
     text = '';

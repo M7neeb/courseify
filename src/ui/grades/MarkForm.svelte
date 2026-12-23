@@ -41,12 +41,19 @@
       return;
     }
     if (!draft.subject.trim()) return;
-    await onSave({ subject: draft.subject, name: draft.name, value, scale: draft.scale, weight: draft.weight, date: draft.date || dayKey(new Date()), ...(draft.oral ? { oral: true } : {}), ...(mark?.test ? { test: mark.test } : test ? { test } : {}) });
-    if (mark) return;
+    const saved = { subject: draft.subject, name: draft.name, value, scale: draft.scale, weight: draft.weight, date: draft.date || dayKey(new Date()), ...(draft.oral ? { oral: true } : {}), ...(mark?.test ? { test: mark.test } : test ? { test } : {}) };
+    if (mark) return onSave(saved);
+    const typed = draft.value;
+    // Before the save, or it would wipe what is typed while it runs.
     test = undefined;
     draft.name = '';
     draft.value = '';
     valueField?.focus();
+    await onSave(saved).catch((error: unknown) => {
+      draft.name ||= saved.name;
+      draft.value ||= typed;
+      throw error;
+    });
   }
 </script>
 

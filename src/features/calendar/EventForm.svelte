@@ -4,10 +4,10 @@
   import { REPEATS, type CalendarEvent, type EventRepeat, type NewEvent } from '../../core/events.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { event, day, onSave, onCancel, onDelete, onSkip }: { event?: CalendarEvent; day: string; onSave: (event: NewEvent) => Promise<void>; onCancel: () => void; onDelete?: () => void; onSkip?: () => void } = $props();
+  let { event, day, onSave, onCancel, onDelete, onSkip, start = '' }: { event?: CalendarEvent; day: string; start?: string; onSave: (event: NewEvent) => Promise<void>; onCancel: () => void; onDelete?: () => void; onSkip?: () => void } = $props();
 
   let draft = $state(
-    untrack(() => ({ title: event?.title ?? '', date: event?.date ?? day, end: event?.end ?? '', start: event?.start ?? '', endTime: event?.endTime ?? '', note: event?.note ?? '', repeat: (event?.repeat ?? '') as EventRepeat | '', until: event?.until ?? '', free: event?.free ?? false }))
+    untrack(() => ({ title: event?.title ?? '', date: event?.date ?? day, end: event?.end ?? '', start: event?.start ?? start, endTime: event?.endTime ?? '', note: event?.note ?? '', repeat: (event?.repeat ?? '') as EventRepeat | '', until: event?.until ?? '', free: event?.free ?? false }))
   );
   const more = untrack(() => !!(event?.end || event?.repeat || event?.note));
   let titleField = $state<HTMLInputElement>();

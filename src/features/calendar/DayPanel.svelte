@@ -2,6 +2,7 @@
   // One day in full: tests, entries, school, homework and what to learn, with the forms to change them.
   import type { EventOn } from '../../core/events.ts';
   import type { Task } from '../../core/homework.ts';
+  import type { SchoolLesson } from '../../core/school/types.ts';
   import { app } from '../../core/state.svelte.ts';
   import { minutesFor } from '../../core/studyPlan.ts';
   import { dateText } from '../../ui/homework/days.ts';
@@ -14,12 +15,13 @@
   import { timedEvents } from '../../ui/calendar/times.ts';
   import { isFetched } from '../../core/schoolStore.svelte.ts';
   import { loadSubjectNotes, subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
+  import ChangeText from '../../ui/school/ChangeText.svelte';
   import Lessons from '../../ui/school/Lessons.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
   import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { info, today, onEvent, onTask }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void } = $props();
+  let { info, today, onEvent, onTask, onLesson }: { info: DayInfo; today: string; onEvent: (event: EventOn) => void; onTask: (task: Task) => void; onLesson: (lesson: SchoolLesson) => void } = $props();
   const now = $derived(info.day === today);
   const past = $derived(info.day < today ? app.activity[info.day] : undefined);
   // Past days have no plan, so what had a time is listed here.
@@ -38,6 +40,8 @@
   </div>
 {/snippet}
 
+{#if info.change}<p class="cf-days-change"><ChangeText change={info.change} /></p>{/if}
+{#each info.away as a (a.id)}<p>{[t('calendar.away'), a.start && !a.end ? `${a.start}–${a.endTime}` : '', a.reason].filter(Boolean).join(', ')}. <strong>{t(a.excused ? 'absences.excused' : 'absences.notExcused')}</strong></p>{/each}
 {#each info.tests as task (task.id)}
   <div class="cf-cal-test" data-testid="calendar-test">
     <TaskLine {task}>
@@ -60,9 +64,9 @@
   </ul>
 {/if}
 {#if info.day >= today}
-  <DayTimes {info} {today} {onEvent} ticks={now} />
+  <DayTimes {info} {today} {onEvent} {onLesson} ticks={now} />
 {:else if info.school.length > 0}
-  <Lessons lessons={info.school} />
+  <Lessons lessons={info.school} {onLesson} />
 {/if}
 
 {#if info.homework.length > 0}

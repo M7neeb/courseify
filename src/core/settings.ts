@@ -2,7 +2,9 @@ import { DAY_PREFS } from './dayPlan.ts';
 import { isDay } from './listRecords.ts';
 import { normalizeColorTheme } from './themes.ts';
 import { RATES } from './videoCheckpoints.ts';
-import type { CourseOverrides, CourseSettingKey, Settings } from './types.ts';
+import type { CalendarLayer, CourseOverrides, CourseSettingKey, Settings } from './types.ts';
+
+export const CALENDAR_LAYERS: readonly CalendarLayer[] = ['school', 'tests', 'homework', 'events', 'study'];
 
 export function defaultSettings(): Settings {
   return {
@@ -50,6 +52,7 @@ export function defaultSettings(): Settings {
     studyTime: [45, 45, 45, 45, 45, 45, 45],
     studyToday: null,
     calendarView: 'month',
+    calendarHide: [],
     dayTimes: DAY_PREFS,
     written: {},
     gradeSpan: 'year',
@@ -144,7 +147,8 @@ export function mergeSettings(saved: unknown): Settings {
   }
   if (typeof s.written === 'object' && s.written !== null) out.written = Object.fromEntries(Object.entries(s.written).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] >= 0 && e[1] <= 100));
   if (s.gradeSpan === 'half' || s.gradeSpan === 'year' || s.gradeSpan === 'all') out.gradeSpan = s.gradeSpan;
-  if (s.calendarView === 'month' || s.calendarView === 'week') out.calendarView = s.calendarView;
+  if (s.calendarView === 'month' || s.calendarView === 'week' || s.calendarView === 'list') out.calendarView = s.calendarView;
+  if (Array.isArray(s.calendarHide)) out.calendarHide = CALENDAR_LAYERS.filter((x) => (s.calendarHide as unknown[]).includes(x));
   if (Array.isArray(s.studyTime) && s.studyTime.length === 7) out.studyTime = s.studyTime.map((n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(300, Math.max(0, Math.round(n))) : 45));
   if (typeof s.dailyGoal === 'number' && [0, 30, 50, 100, 200].includes(s.dailyGoal)) out.dailyGoal = s.dailyGoal;
   if (s.readingFont === 'default' || s.readingFont === 'hyperlegible') out.readingFont = s.readingFont;

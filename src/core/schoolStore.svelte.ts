@@ -7,9 +7,10 @@ import { changeTasks } from './homeworkStore.svelte.ts';
 import { changeMarks } from './gradesStore.svelte.ts';
 import { dated } from './listRecords.ts';
 import { fetchSchool, type SchoolLogin } from './school/connect.ts';
+import { keepChanges, whatChanged, type SchoolChange } from './school/news.ts';
 import { lessonsAt, readData, readPrivate, takeMarks, takeTasks, type PrivateData } from './school/merge.ts';
 import { joinLogins, lockLogins, newCode, oneHoliday, readCode, readLocked, readLogins, readShared, unique, unlockLogins, type LockedLogins } from './school/share.ts';
-import { SchoolError, type SchoolAbsence, type SchoolApp, type SchoolCourse, type SchoolData, type SchoolEvent, type SchoolLesson, type SchoolNews, type SchoolProblem } from './school/types.ts';
+import { SchoolError, type SchoolAbsence, type SchoolApp, type SchoolCourse, type SchoolData, type SchoolEvent, type SchoolLesson, type SchoolNews, type SchoolProblem, type SchoolTask } from './school/types.ts';
 import { subjectsOf } from './subjects.ts';
 import { storage } from './storage.ts';
 import { SYNCED_EVENT } from './syncMerge.ts';
@@ -36,7 +37,9 @@ export const school = $state({
   /** By app, also from those that are only connected on another device. */
   state: {} as Record<string, SchoolState>,
   locked: null as LockedLogins | null,
-  code: null as Code | null
+  code: null as Code | null,
+  /** When the learner last looked at what changed. */
+  seen: ''
 });
 
 type Omitted<T> = T extends unknown ? Omit<T, 'id'> : never;
@@ -60,6 +63,7 @@ async function read(): Promise<void> {
   school.code = typeof code?.code === 'string' ? code : null;
   await followBox();
   await followDisconnects();
+  school.seen = lastSeen();
   school.loaded = true;
   watch();
 }
@@ -167,12 +171,14 @@ async function forgetState(id: string): Promise<void> {
 }
 
 async function take(login: SchoolLogin, data: SchoolData): Promise<void> {
-  const before = school.state[login.id]?.data.tasks ?? [];
+  const last = $state.snapshot(school.state[login.id]?.data) as SchoolData | undefined;
+  const before = last?.tasks ?? [];
   const now = new Date();
   const deleted = ((await storage.getRecord('tombstones')) ?? {}) as Record<string, string>;
-  await changeTasks((tasks) => takeTasks(tasks, data.tasks, $state.snapshot(before), login.app, deleted, dayKey(now), now, subjectsOf([...allLessons, ...data.lessons].map((l) => l.subject))));
+  await changeTasks((tasks) => takeTasks(tasks, data.tasks, before, login.app, deleted, dayKey(now), now, subjectsOf([...allLessons, ...data.lessons].map((l) => l.subject))));
   if (data.tasks.some((x) => x.mark)) await changeMarks((marks) => takeMarks(marks, data.tasks, deleted, now));
-  school.state[login.id] = { at: now.toISOString(), data };
+  const changes = keepChanges(last?.changes ?? [], whatChanged(last, data, dayKey(now), now), now);
+  school.state[login.id] = { at: now.toISOString(), data: { ...data, changes } };
 }
 
 /** Connects an app: only kept once it has answered. */
@@ -254,6 +260,11 @@ export const fetchedSubjects = (): { subject: string }[] => allLessons;
 export const holidayOn = (day: string): SchoolEvent | undefined => holidays.find((h) => day >= h.day && day <= (h.end ?? h.day));
 const dates = $derived(oneHoliday(unique(Object.values(school.state).flatMap((s) => s.data.events), (e) => e.id)));
 const holidays = $derived(dates.filter((e) => e.free));
+export const schoolHolidays = (): SchoolEvent[] => holidays;
+
+/** Homework and tests as the school has them, old ones and finished ones too. */
+export const schoolTasks = (): SchoolTask[] => tasks;
+const tasks = $derived(unique(Object.values(school.state).flatMap((s) => s.data.tasks), (x) => x.id));
 
 /** Which app a login is, also for one that is only connected on another device. */
 export const appOf = (id: string): SchoolApp | undefined => school.logins.find((l) => l.id === id)?.app;
@@ -261,6 +272,29 @@ export const appOf = (id: string): SchoolApp | undefined => school.logins.find((
 /** Letters, news and notices, newest first. */
 export const schoolNews = (): SchoolNews[] => news;
 const news = $derived(unique(Object.values(school.state).flatMap((s) => s.data.news ?? []), (n) => n.id).sort((a, b) => b.day.localeCompare(a.day)));
+
+/** What changed at school lately, newest first, and what of it came in since the learner last looked. */
+export const schoolChangeList = (): SchoolChange[] => changes;
+const changes = $derived(unique(Object.values(school.state).flatMap((s) => s.data.changes ?? []), (c) => c.id).sort((a, b) => b.at.localeCompare(a.at)));
+export const unseenChanges = (): SchoolChange[] => unseen;
+const unseen = $derived(changes.filter((c) => c.at > school.seen));
+
+const SEEN = 'courseify.schoolSeen';
+export function seeChanges(): void {
+  school.seen = new Date().toISOString();
+  try {
+    localStorage.setItem(SEEN, school.seen);
+  } catch {
+    /* they count as new again next time */
+  }
+}
+function lastSeen(): string {
+  try {
+    return localStorage.getItem(SEEN) ?? '';
+  } catch {
+    return '';
+  }
+}
 
 export const schoolCourses = (): SchoolCourse[] => rooms;
 const rooms = $derived(unique(Object.values(school.state).flatMap((s) => s.data.courses ?? []), (c) => c.id));

@@ -5,19 +5,20 @@
   import { isFetched } from '../../core/schoolStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
   import { stepHref, type StudyOn } from '../homework/plan.ts';
+  import type { SchoolLesson } from '../../core/school/types.ts';
   import { timeOf } from '../../core/school/text.ts';
   import PlanSteps from '../homework/PlanSteps.svelte';
   import TaskLine from '../homework/TaskLine.svelte';
   import NoteLines from '../subjects/NoteLines.svelte';
   import Lessons from '../school/Lessons.svelte';
   import { subjectColor } from '../subjects/color.svelte.ts';
-  import { duration, plannedName, type DayInfo } from './day.ts';
+  import { duration, plannedName, schoolText, type DayInfo } from './day.ts';
   import { timedDay, timedEvents } from './times.ts';
   import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   /** `ticks`: what is planned can be ticked off right here, with its steps. */
-  let { info, today, onEvent, ticks = false }: { info: DayInfo; today: string; onEvent?: (event: EventOn) => void; ticks?: boolean } = $props();
+  let { info, today, onEvent, onLesson, ticks = false }: { info: DayInfo; today: string; onEvent?: (event: EventOn) => void; onLesson?: (lesson: SchoolLesson) => void; ticks?: boolean } = $props();
   const plan = $derived(timedDay(info, today, clock.now));
   const shownKeys = $derived(new Set(plan.entries.flatMap((e) => (e.kind === 'work' ? [e.key] : []))));
   /** Done already, or without a place in the day any more. */
@@ -27,7 +28,6 @@
   const firstOf = (key: string, i: number) => plan.entries.findIndex((e) => e.kind === 'work' && e.key === key) === i;
   /** Only on today, where what is over steps back. */
   const time = $derived(info.day === today ? timeOf(new Date(clock.now)) : '');
-  const lessons = $derived(info.school.filter((l) => l.state !== 'cancelled').length);
   const events = $derived(timedEvents(info));
 
   function what({ steps, planned }: StudyOn): string {
@@ -60,9 +60,9 @@
         {#if e.kind !== 'school'}<span class="cf-lesson-time">{e.from}{#if 'to' in e}<span class="sr-only">{t('timetable.until')}</span><span>{e.to}</span>{/if}</span>{/if}
         {#if e.kind === 'school'}
           {#if e.to <= time}
-            <details class="cf-school-over"><summary>{t(lessons === 1 ? 'times.schoolOverOne' : 'times.schoolOver', { from: e.from, to: e.to, n: lessons })}<span class="cf-caret" aria-hidden="true"></span></summary><Lessons lessons={info.school} {time} /></details>
+            <details class="cf-school-over"><summary>{schoolText(info)}<span class="cf-caret" aria-hidden="true"></span></summary><Lessons lessons={info.school} {time} {onLesson} /></details>
           {:else}
-            <div><span class="sr-only">{t('times.school')}</span><Lessons lessons={info.school} {time} /></div>
+            <div><span class="sr-only">{t('times.school')}</span><Lessons lessons={info.school} {time} {onLesson} /></div>
           {/if}
         {:else if e.kind === 'home'}<div class="cf-times-what"><span>{t('times.home')}</span></div>
         {:else if e.kind === 'free'}<div class="cf-times-what"><span>{t('times.free')}</span></div>

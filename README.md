@@ -32,6 +32,10 @@ connection. You need no account.
 
 - Connect WebUntis, IServ or Moodle once. Timetable, cancelled lessons, homework, tests, course
   rooms and dates then come in by themselves.
+- See what changed since the last look: a cancelled lesson, a test that was moved, new material, a new
+  mark. Hand-ins are listed with a link to the page.
+- A calendar as month, week or list. Every day shows its lessons in the colours of their subjects, and
+  a lesson opens with its room, what is due in it and your last notes.
 - Every test gets a study plan. Say how hard each topic is and how well you know it, and the days up
   to the test are filled by that.
 - Take a practice test on exactly those topics. It draws on your courses, the drills and your own

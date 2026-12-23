@@ -10,12 +10,13 @@
   import type { Hard } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { task, day, onSave, onCancel, onDelete }: { task?: NewTask; day?: string; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
+  let { task, day, subject, after, onSave, onCancel, onDelete }: { task?: NewTask; day?: string; /** Filled in, with its next lesson as the day: the next one after `after`, when that is still to come. */ subject?: string; after?: string; onSave: (task: NewTask) => Promise<void>; onCancel?: () => void; onDelete?: () => void } = $props();
 
   const uid = $props.id();
   loadSubjects();
-  const tomorrow = () => dayAfter(dayKey(new Date()));
-  let draft = $state(untrack(() => ({ subject: task?.subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? tomorrow() })));
+  const since = () => (after && after > dayKey(new Date()) ? new Date(`${after}T12:00:00`) : new Date());
+  const tomorrow = () => dayAfter(dayKey(since()));
+  let draft = $state(untrack(() => ({ subject: task?.subject ?? subject ?? '', text: task?.text ?? '', kind: task?.kind ?? ('homework' as NewTask['kind']), due: task?.due ?? day ?? (subject ? nextLessonOf(subject, since()) : null) ?? tomorrow() })));
   // A test from school has no course yet; when one of the learner's fits, it is filled in.
   const guess = untrack(() => (task?.kind === 'test' && !task.study ? courseFor(task.subject || task.text, activeCourses().filter((c) => c.modules.length > 0)) : null));
   let hard = $state<Hard | 0>(untrack(() => task?.hard ?? 0));
@@ -29,7 +30,7 @@
   const subjects = $derived(allSubjects().map((s) => s.name));
   // Homework is mostly due in the next lesson. A day the learner picked stays.
   let picked = $state(untrack(() => task !== undefined || day !== undefined));
-  const next = $derived(nextLessonOf(draft.subject));
+  const next = $derived(nextLessonOf(draft.subject, since()));
   function suggestDay() {
     if (!picked && draft.kind === 'homework') draft.due = next ?? tomorrow();
   }
@@ -40,14 +41,19 @@
     if (!ready) return;
     // The course may only be missing for now (in the trash): what was picked stays.
     const study = courseId && units.length > 0 ? { courseId, moduleIds: $state.snapshot(units) } : undefined;
-    await onSave({ ...draft, ...(study ? { study } : {}), ...(draft.kind === 'homework' && hard ? { hard } : {}) });
-    if (task) return;
+    const saved = { ...draft, ...(study ? { study } : {}), ...(draft.kind === 'homework' && hard ? { hard } : {}) };
+    if (task) return onSave(saved);
+    // Before the save, or it would wipe what is typed while it runs.
     draft.text = '';
     units = [];
     courseId = '';
     hard = 0;
     picked = false;
     textField?.focus();
+    await onSave(saved).catch((error: unknown) => {
+      draft.text ||= saved.text;
+      throw error;
+    });
   }
 </script>
 
