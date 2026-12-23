@@ -2844,7 +2844,7 @@
   "games.title": "Spiele",
   "games.chess.title": "Schach",
   "games.chess.text": "Spiel gegen die Bots, schau dir deine Partien noch einmal an und übe Endspiele.",
-  "games.chess.notRated": "Noch keine gewerteten Partien. Schalte den Hilfemodus aus, um um Wertung zu spielen.",
+  "games.chess.notRated": "Noch keine gewerteten Partien. Ohne Hilfemodus zählt eine Partie für deine Wertung.",
   "games.chess.play": "Gegen einen Bot spielen",
   "games.chess.newGame": "Neue Partie",
   "games.chess.continue": "Weiter gegen {name}",
@@ -4677,5 +4677,9 @@
   "gate.opened": "In diesem Kurs ist jetzt alles offen.",
   "gate.builds": "Baut auf „{skill}“ auf. Das sitzt noch nicht ganz.",
   "gate.buildsUnit": "Baut auf der Einheit davor auf. Die sitzt noch nicht ganz.",
-  "gate.testFirst": "Am meisten bringt er, wenn du die Lektionen oben schon geübt hast."
+  "gate.testFirst": "Am meisten bringt er, wenn du die Lektionen oben schon geübt hast.",
+  "library.more": "Weitere Kurse",
+  "library.all": "Alle Kurse",
+  "catalog.more": "Mehr dazu",
+  "grades.allMarks": "Alle {n} Noten"
 }

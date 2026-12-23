@@ -19,6 +19,7 @@
   import { taskName } from '../../ui/homework/plan.ts';
   import TaskLine from '../../ui/homework/TaskLine.svelte';
   import { school, schoolCourses } from '../../core/schoolStore.svelte.ts';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
   import Rooms from '../../ui/school/Rooms.svelte';
   import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import { isEmptyPage, notebooks } from '../../core/pages.ts';
@@ -84,7 +85,25 @@
         {#if teachers.length > 0}<p class="muted page-intro">{teachers.join(', ')}</p>{/if}
         {#if s.next}<p class="muted page-intro">{t('subjects.next', { day: dayName(s.next.day, today), time: s.next.start })}{#if s.next.room}, {t('timetable.inRoom', { room: s.next.room })}{/if}</p>{/if}
       </div>
+      <CourseArt course={{ id: '', title: s.name }} />
     </div>
+    <section class="cf-subject-learn" aria-labelledby="subject-learn" style={subjectColor(s.name)}>
+      <h2 id="subject-learn" class="sr-only">{t('subjects.learn')}</h2>
+      {#if slipped}<p>{t('subjects.slipped')}</p>{/if}
+      {#if s.course}
+        <a class="cf-subject-lesson" href="#/course/{encodeURIComponent(s.course.id)}">
+          <CourseArt course={s.course} />
+          <span><strong>{displayTitle(s.course)}</strong><span class="cf-progress" aria-hidden="true"><span style:width={ready + '%'}></span></span><span class="cf-muted cf-small">{t('testplan.ready', { n: ready })}</span></span>
+        </a>
+      {/if}
+      <div class="cf-subject-ways">
+        <button type="button" class="cf-btn cf-btn-primary" onclick={() => study(s.name)}>{t(focus.run ? 'subjects.timerOpen' : 'subjects.timer')}</button>
+        {#each decks as deck (deck)}<a class="cf-btn cf-btn-secondary" href="#/my-cards/deck/{encodeURIComponent(deck)}">{decks.length === 1 ? t('mycards.title') : t('subjects.cards', { deck })}</a>{/each}
+        {#if shelfOf(s.name)}<a class="cf-btn cf-btn-secondary" href="#/formulas">{t('formulas.title')}</a>{/if}
+        {#if notes > 0}<a class="cf-btn cf-btn-secondary" href="#/notes">{t(notes === 1 ? 'subjects.notesOne' : 'subjects.notes', { n: notes })}</a>{/if}
+      </div>
+      <p class="cf-muted cf-small">{studied > 0 ? t('subjects.studied', { n: studied }) : t('subjects.notStudied')}</p>
+    </section>
     <Awaiting subject={s.key} />
     <div class="cf-subject-cols">
     <div class="stack">
@@ -94,7 +113,7 @@
         <h2 id="subject-open">{t('homework.comingUp')}</h2>
         <ul class="cf-tasklist">
           {#each allOpen ? ahead : ahead.slice(0, AHEAD) as task (task.id)}
-            <li><TaskLine {task} when={dayName(task.due, today)}><span class="cf-grades-do">{#if task.kind === 'test'}{#if task.study}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{:else}<a class="cf-link" href="#/calendar/{task.due}">{t('subjects.planIt')}</a>{/if}{/if}</span></TaskLine></li>
+            <li><TaskLine {task} bare when={dayName(task.due, today)}><span class="cf-grades-do">{#if task.kind === 'test'}{#if task.study}<a class="cf-link" href="#/homework/plan/{encodeURIComponent(task.id)}" aria-label={t('testplan.openFor', { test: taskName(task) })}>{t('testplan.link')}</a>{:else}<a class="cf-link" href="#/calendar/{task.due}">{t('subjects.planIt')}</a>{/if}{/if}</span></TaskLine></li>
           {/each}
         </ul>
         {#if ahead.length > AHEAD}<button type="button" class="cf-link" onclick={() => (allOpen = !allOpen)}>{allOpen ? t('home.showLess') : t('homework.more', { n: ahead.length - AHEAD })}</button>{/if}
@@ -107,7 +126,7 @@
           <h2>{t('grades.title')}</h2>
           <p><span class="cf-muted cf-small">{t('grades.average')}</span> <strong>{withUnit(m.average, m.scale)}</strong></p>
         </header>
-        <SubjectMarks subject={m} />
+        <SubjectMarks subject={m} first={3} />
       </section>
     {/each}
     {#if grades.loaded}
@@ -131,22 +150,6 @@
       </section>
     {/if}
 
-    <section class="cf-homework-day" aria-labelledby="subject-time">
-      <h2 id="subject-time">{t('subjects.time')}</h2>
-      <p>{studied > 0 ? t('subjects.studied', { n: studied }) : t('subjects.notStudied')}</p>
-      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => study(s.name)}>{t(focus.run ? 'subjects.timerOpen' : 'subjects.timer')}</button></div>
-    </section>
-
-    {#if s.course || decks.length > 0 || shelfOf(s.name)}
-      <section class="cf-homework-day" aria-labelledby="subject-course">
-        <h2 id="subject-course">{t('subjects.learn')}</h2>
-        {#if slipped}<p>{t('subjects.slipped')}</p>{/if}
-        {#if s.course}<p class="cf-subject-course"><a href="#/course/{encodeURIComponent(s.course.id)}">{displayTitle(s.course)}</a> <span class="cf-muted">{t('testplan.ready', { n: ready })}</span></p>{/if}
-        {#each decks as deck (deck)}<p><a href="#/my-cards/deck/{encodeURIComponent(deck)}">{t('subjects.cards', { deck })}</a></p>{/each}
-        {#if shelfOf(s.name)}<p><a href="#/formulas">{t('formulas.title')}</a></p>{/if}
-        {#if notes > 0}<p><a href="#/notes">{t(notes === 1 ? 'subjects.notesOne' : 'subjects.notes', { n: notes })}</a></p>{/if}
-      </section>
-    {/if}
     </div>
     </div>
   {:else if grades.loaded}

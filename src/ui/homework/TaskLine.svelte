@@ -8,16 +8,16 @@
   import { tickTask } from './tick.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { task, when, children }: { task: Task; when?: string; children?: Snippet } = $props();
+  let { task, when, bare = false, children }: { task: Task; when?: string; /** Without the subject, where the whole page is about it. */ bare?: boolean; children?: Snippet } = $props();
   const uid = $props.id();
   let open = $state(false);
-  const note = $derived([task.kind === 'test' ? t('homework.kind.test') : '', task.text ? task.subject : '', when ?? ''].filter(Boolean).join(', '));
+  const note = $derived([task.kind === 'test' ? t('homework.kind.test') : '', task.text && !bare ? task.subject : '', when ?? ''].filter(Boolean).join(', '));
 </script>
 
 <div class="cf-task" class:done={!!task.done} class:test={task.kind === 'test'} data-testid="task" style={task.subject ? subjectColor(task.subject) : ''}>
   <label>
     <input type="checkbox" checked={!!task.done} onchange={(e) => void tickTask(task, e.currentTarget.checked)} />
-    <span class="cf-task-text"><span>{task.text || task.subject}</span>{#if note}<span class="cf-muted cf-small">{#if task.subject}<span class="cf-dot" aria-hidden="true"></span>{/if}{note}</span>{/if}</span>
+    <span class="cf-task-text"><span>{task.text || task.subject}</span>{#if note}<span class="cf-muted cf-small">{#if task.subject && !bare}<span class="cf-dot" aria-hidden="true"></span>{/if}{note}</span>{/if}</span>
   </label>
   {@render children?.()}
   {#if task.detail || task.link}

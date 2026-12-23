@@ -252,11 +252,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-timeline li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding-bottom: 20px; }
 .cf-timeline li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; border-radius: var(--radius-ctl); background: var(--line); }
 .cf-unit-dot { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: 0.85rem; font-weight: 700; }
-/* Course colours are picked for light pages; on dark ones they sink, so a light ring sets them off. */
-:root[data-theme='dark'] .cf-unit-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--ink) 45%, transparent); }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] .cf-unit-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--ink) 45%, transparent); }
-}
 .cf-unit-text { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; min-width: 0; }
 .cf-unit-link { font-size: 1.02rem; color: var(--ink); }
 .cf-unit-link:hover { color: var(--accent); }
@@ -284,12 +279,12 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   background: var(--surface); border: var(--panel-border); border-radius: var(--radius-md); box-shadow: var(--panel-shadow);
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur-short) var(--ease-out);
 }
-.cf-waiting-card:hover { border-color: color-mix(in srgb, var(--course-accent) 55%, var(--line)); box-shadow: var(--shadow-raised); }
+.cf-waiting-card:hover { border-color: color-mix(in srgb, var(--subject-full) 55%, var(--line)); box-shadow: var(--shadow-raised); }
 .cf-waiting-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; overflow-wrap: anywhere; }
 .cf-waiting-card p { margin: 0; }
 .cf-waiting-card .cf-btn { justify-self: start; margin-top: var(--space-1); }
 .cf-waiting-subject { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-.cf-waiting-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--course-accent); flex: none; }
+.cf-waiting-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--subject-full); flex: none; }
 
 .cf-empty { padding: 32px 0; }
 .cf-empty h1, .cf-empty h2 { margin: 0 0 8px; }
@@ -319,7 +314,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
   background: var(--surface); border-right: 1px solid var(--line); padding: 24px 0 48px;
 }
 .cf-unit-course { display: flex; align-items: center; gap: 14px; padding: 8px 24px 20px; border-bottom: 1px solid var(--line); }
-.cf-course-dot { flex: none; width: 40px; height: 40px; border-radius: 50%; }
 .cf-unit-course-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .cf-unit-course-count { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .cf-unit-list li { border-bottom: 1px solid var(--line); }
@@ -455,7 +449,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 /* lesson sidebar */
 .cf-outline { display: flex; flex-direction: column; }
 .cf-outline-course { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; font-weight: 700; }
-.cf-course-dot-small { width: 28px; height: 28px; }
+.cf-course-dot-small { flex: none; width: 28px; height: 28px; }
 .cf-outline-unit {
   display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 8px; margin-bottom: 8px;
   font: inherit; text-align: left; color: var(--ink); background: none; border: 0; border-block: 1px solid var(--line); cursor: pointer;
@@ -595,7 +589,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-empty-card h2 { font-size: 1.2rem; }
 
 /* library grouped by subject */
-.cf-subject { margin-top: 28px; }
 .cf-subject-title { margin: 0 0 4px; font-size: 1.25rem; }
 .course-row { padding: 18px 0; }
 .course-subject { text-transform: none; letter-spacing: normal; font-size: 0.8rem; }

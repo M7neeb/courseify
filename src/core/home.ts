@@ -105,16 +105,6 @@ export function courseIconRow(courses: Course[], max: number = MAX_COURSE_ICONS)
   return { shown, hidden: Math.max(0, courses.length - shown.length) };
 }
 
-/** Course colours (blue, green, red, teal, purple, orange), one per course so it looks the same everywhere. */
-export const COURSE_ACCENTS = ['#2346b5', '#1f7a4d', '#b8322f', '#0f7480', '#6a46a8', '#a8551d'] as const;
-
-/** A stable accent colour for a course, derived from its id so one course always looks the same. */
-export function courseAccent(courseId: string): string {
-  let hash = 0;
-  for (let i = 0; i < courseId.length; i += 1) hash = (hash * 31 + courseId.charCodeAt(i)) >>> 0;
-  return COURSE_ACCENTS[hash % COURSE_ACCENTS.length] as string;
-}
-
 /** Run from a single module row: Resume once anything has been earned in it, otherwise Start. */
 export function moduleAction(percent: number): CourseAction {
   return percent > 0 ? 'resume' : 'start';

@@ -24,7 +24,8 @@
   import { dueCards } from '../../core/srs.ts';
   import { indexQuestions } from '../../core/mistakes.ts';
   import CourseCatalog from '../../ui/CourseCatalog.svelte';
-  import { shortSubject, subjectColor } from '../../ui/subjects/color.svelte.ts';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
   import StorageProblem from '../../ui/StorageProblem.svelte';
@@ -121,11 +122,22 @@
     });
   }
 
-  // Courses sit under their subject heading.
-  /** What is being worked on comes first, the rest by subject. */
+  /** One subject only, once there are enough courses for that. */
+  let only = $state('');
+  const subjects = $derived(groupBySubject(visible, app.settings.uiLanguage).filter((g) => g.subject));
+  const filtered = $derived(subjects.length > 2 && visible.length > 6);
+  const inSubject = $derived(filtered && subjects.some((g) => g.subject === only) ? visible.filter((c) => (c.subject ?? '') === only) : visible);
+
+  /** What is being worked on comes first; the rest by when it was opened, then by subject. */
   const plain = $derived(!searchText.trim() && !showArchived && sortBy === 'recent');
-  const going = $derived(plain ? visible.filter((c) => app.progress[c.id]?.position && percent(c.id) < 100).slice(0, 3) : []);
-  const subjectGroups = $derived([...(going.length > 0 ? [{ subject: '', going: true, courses: going }] : []), ...groupBySubject(visible.filter((c) => !going.includes(c)), app.settings.uiLanguage).map((g) => ({ ...g, going: false }))]);
+  const going = $derived(plain ? inSubject.filter((c) => app.progress[c.id]?.position && percent(c.id) < 100).slice(0, 3) : []);
+  const rest = $derived.by(() => {
+    const left = inSubject.filter((c) => !going.includes(c));
+    if (sortBy !== 'recent') return left;
+    const opened = left.filter((c) => app.progress[c.id]?.lastOpened);
+    return [...opened, ...groupBySubject(left.filter((c) => !opened.includes(c)), app.settings.uiLanguage).flatMap((g) => g.courses)];
+  });
+  const shelves = $derived([...(going.length > 0 ? [{ going: true, courses: going }] : []), ...(rest.length > 0 ? [{ going: false, courses: rest }] : [])]);
 
   function openCourse(courseId: string) {
     const course = app.courses.find((c) => c.id === courseId);
@@ -162,6 +174,10 @@
     const up = menu.scrollHeight > below && above > below;
     box.classList.toggle('up', up);
     menu.style.maxHeight = `${Math.max(160, up ? above : below)}px`;
+    // In the left column it would start off the screen.
+    menu.style.right = '0';
+    const over = 8 - menu.getBoundingClientRect().left;
+    if (over > 0) menu.style.right = `${-over}px`;
   }
 </script>
 
@@ -220,19 +236,25 @@
       {/if}
     </div>
   {:else}
-    {#each subjectGroups as group (group.going ? 'going' : group.subject)}
-    <section class="cf-subject">
-    <h2 class="cf-subject-title">{group.going ? t('library.continueSection') : group.subject || t('explore.other')}</h2>
-    <ul class="course-list" class:going={group.going}>
+    {#if filtered}
+      <div class="cf-note-filter cf-shelf-filter" role="group" aria-label={t('gallery.subjects')}>
+        <button type="button" aria-pressed={!subjects.some((g) => g.subject === only)} onclick={() => (only = '')}>{t('snotes.all')} <span>{visible.length}</span></button>
+        {#each subjects as g (g.subject)}<button type="button" style={subjectColor(g.subject)} aria-pressed={only === g.subject} onclick={() => (only = only === g.subject ? '' : g.subject)}><span class="cf-dot" aria-hidden="true"></span>{g.subject} <span>{g.courses.length}</span></button>{/each}
+      </div>
+    {/if}
+    {#each shelves as group (group.going)}
+    <section class="cf-shelf-part">
+    <h2 class="cf-subject-title">{group.going ? t('library.continueSection') : t(going.length > 0 ? 'library.more' : 'library.all')}</h2>
+    <ul class="course-list {group.going ? 'going' : 'shelf'}">
       {#each group.courses as course (course.id)}
         {@const pct = percent(course.id)}
         {@const archived = app.meta[course.id]?.archived}
         {@const last = app.progress[course.id]?.lastOpened}
         {@const tags = tagsFor(course)}
         {@const resumeItem = flattenCourse(course).find((item) => item.id === app.progress[course.id]?.position?.lessonId)}
-        {@const label = group.going ? (course.subject ?? '') : course.subject ? '' : course.level || t('library.courseLabel')}
+        {@const label = course.subject || course.level || t('library.courseLabel')}
         <li class="course-row" class:archived class:continuing={continueCourse?.id === course.id && group.going} style={subjectColor(course.subject || displayTitle(course))}>
-          <span class="cf-subject-code" aria-hidden="true">{shortSubject(course.subject || displayTitle(course))}</span>
+          <CourseArt {course} />
           <div class="course-main">
             {#if label || archived}
               <p class="course-subject">{label}{#if archived}<span class="course-archived">{label ? ', ' : ''}{t('library.archived')}</span>{/if}</p>
@@ -281,7 +303,7 @@
               {app.progress[course.id]?.position ? t('library.continue') : t('library.open')}
             </button>
             <details class="course-more" ontoggle={(e) => placeMenu(e.currentTarget)}>
-              <summary class="btn" aria-label={t('library.moreActions')}>···</summary>
+              <summary class="btn" aria-label={t('library.moreActions')}><span class="cf-dots">···</span></summary>
               <div class="course-menu">
                 <button type="button" onclick={() => rename(course.id, displayTitle(course))}>{t('library.rename')}</button>
                 <button type="button" onclick={() => setArchived(course.id, !archived)}>{archived ? t('library.unarchive') : t('library.archive')}</button>

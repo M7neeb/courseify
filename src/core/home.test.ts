@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  COURSE_ACCENTS,
   GREETING_KEYS,
-  courseAccent,
   splitHomeCourses,
   FULL_HOME_LIMIT,
   courseAction,
@@ -155,13 +153,6 @@ test('a module row says Resume once anything is earned and Start before that', (
   assert.equal(moduleAction(0), 'start');
   assert.equal(moduleAction(1), 'resume');
   assert.equal(moduleAction(100), 'resume');
-});
-
-test('a course accent is stable per id and differs between ids', () => {
-  assert.ok((COURSE_ACCENTS as readonly string[]).includes(courseAccent('course-a')));
-  assert.equal(courseAccent('course-a'), courseAccent('course-a'));
-  const spread = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => courseAccent('course-' + id)));
-  assert.ok(spread.size > 1, 'different courses get different colours');
 });
 
 test('mastered and completed counts come from real skill points', () => {

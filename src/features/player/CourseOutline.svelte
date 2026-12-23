@@ -7,7 +7,7 @@
   import { flattenCourse, lessonKind, type FlatItem } from '../../core/course-utils.ts';
   import { gateForItem, openGate, skillGate, type Gate } from '../../core/gating.ts';
   import { courseSkills, isMasterable, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
-  import { courseAccent } from '../../core/home.ts';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
   import MasteryIcon from '../../ui/MasteryIcon.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { t } from '../../i18n/i18n.ts';
@@ -71,7 +71,7 @@
 {#if course}
   <nav class="cf-outline" aria-label={t('player.contents')}>
     <div class="cf-outline-course">
-      <span class="cf-course-dot cf-course-dot-small" style:background={courseAccent(course.id)} aria-hidden="true"></span>
+      <CourseArt {course} />
       <span class="cf-outline-course-title">{displayTitle(course)}</span>
     </div>
 

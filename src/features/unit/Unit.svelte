@@ -8,7 +8,6 @@
   import { clipsWatched, flattenCourse, lessonKind, testItemId, type FlatItem, type LessonKind } from '../../core/course-utils.ts';
   import { gateForItem, openGate, weakSkillToPractise, type Gate } from '../../core/gating.ts';
   import { MASTERY, courseSkills, itemForSkill, moduleMasteryPool, questionsToLevelUp, skillPoints, skillTitle, tierForPoints } from '../../core/mastery.ts';
-  import { courseAccent } from '../../core/home.ts';
   import { STICK_DAYS, isFading, sticking } from '../../core/srs.ts';
   import { lessonDigest, unitKeyPoints } from '../../core/reflect.ts';
   import ReflectCard from '../../ui/ReflectCard.svelte';
@@ -17,6 +16,7 @@
   import { courseDeck } from '../../core/cards.ts';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
   import OpenAll from '../../ui/OpenAll.svelte';
   import { formatHash } from '../../core/router.ts';
   import type { Route } from '../../core/types.ts';
@@ -177,7 +177,7 @@
   <div class="cf-unit-layout">
     <aside class="cf-unit-side" aria-label={t('unit.courseUnits')}>
       <div class="cf-unit-course">
-        <span class="cf-course-dot" style:background={courseAccent(course.id)} aria-hidden="true"></span>
+        <CourseArt {course} />
         <div style:view-transition-name={courseTransitionName(course.id)}>
           <p class="cf-unit-course-title">{displayTitle(course)}</p>
           <p class="cf-unit-course-count">{course.modules.length === 1 ? t('unit.countOne') : t('unit.count', { n: course.modules.length })}</p>
@@ -193,6 +193,7 @@
         <span class="cf-crumb"><span class="cf-crumb-sep" aria-hidden="true">•</span><button type="button" class="cf-link" onclick={() => openUnit(course.modules[0]?.id ?? mod.id)}>{displayTitle(course)}</button></span>
       </nav>
 
+      <div class="cf-unit-banner"><CourseArt {course} /></div>
       <h1 class="cf-unit-title">{t('unit.heading', { n: unitNumber, title: mod.title })}</h1>
       {#if mod.summary && shows(layout, 'aboutCards')}<p class="cf-unit-about">{mod.summary}</p>{/if}
       <div class="cf-unit-meta">

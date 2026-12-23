@@ -1,6 +1,8 @@
 // Each subject has its own colour, the same one on Home, in the calendar and on its page. The theme
 // mixes it into its own paper (styles/school.css), so it fits in light and dark.
 
+import { CATALOG_INFO } from '../../core/catalogEntries.ts';
+import { app } from '../../core/state.svelte.ts';
 import { subjectKey } from '../../core/subjects.ts';
 import { school } from '../../core/schoolStore.svelte.ts';
 import { allSubjects } from './list.ts';
@@ -21,6 +23,18 @@ const hues = $derived.by(() => {
     // Two subjects share a colour only when there are more of them than colours.
     if (taken.size < HUES.length) while (taken.has(i)) i = (i + 1) % HUES.length;
     taken.add(i);
+    out.set(key, HUES[i]!);
+  }
+  // Courses have subjects of their own. Those stay apart from each other, and where there are more
+  // than colours, the least used one is taken.
+  const uses = HUES.map(() => 0);
+  const courses = [...new Set([...CATALOG_INFO, ...app.courses].map((c) => subjectKey(c.subject || c.title)))];
+  for (const key of courses) if (out.has(key)) uses[HUES.indexOf(out.get(key)!)]! += 1;
+  for (const key of courses.filter((k) => !out.has(k))) {
+    let i = slot(key);
+    const least = Math.min(...uses);
+    while (uses[i]! > least) i = (i + 1) % HUES.length;
+    uses[i]! += 1;
     out.set(key, HUES[i]!);
   }
   return out;

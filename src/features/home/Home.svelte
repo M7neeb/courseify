@@ -8,7 +8,6 @@
   import { computeStats, dayKey } from '../../core/activity.ts';
   import { tierForPoints } from '../../core/mastery.ts';
   import {
-    courseAccent,
     entryModuleId,
     greetingFor,
     homeBadges,
@@ -28,6 +27,8 @@
   import { dayInfo } from '../../ui/calendar/day.ts';
   import { allPlans } from '../../ui/homework/plan.ts';
   import { homework } from '../../core/homeworkStore.svelte.ts';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
   import HomeCalendar from '../../ui/calendar/HomeCalendar.svelte';
   import Awaiting from '../../ui/grades/Awaiting.svelte';
   import CatchUp from '../../ui/school/CatchUp.svelte';
@@ -378,7 +379,7 @@
         {#each courses as course (course.id)}
           {@const entry = entryModule(course)}
           {@const pct = coursePercent(course)}
-          <li class="cf-big-course" style:--course-accent={courseAccent(course.id)}>
+          <li class="cf-big-course" style={subjectColor(course.subject || course.title)}>
             <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
             {#if entry}<p class="cf-muted">{t('unit.heading', { n: entry.index + 1, title: entry.module.title })}</p>{/if}
             <span class="cf-progress cf-progress-wide" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" aria-label={t('home.courseMastery', { percent: pct })}><span style:width={pct + '%'}></span></span>
@@ -396,10 +397,10 @@
       <div class="cf-course-grid">
         {#each split.full.slice(0, COURSE_LIMIT) as course (course.id)}
           {@const entryId = entryModuleId(course, app.progress[course.id])}
-          {@const accent = courseAccent(course.id)}
           {@const pct = coursePercent(course)}
-          <section class="cf-course-group" style:--course-accent={accent}>
+          <section class="cf-course-group" style={subjectColor(course.subject || course.title)}>
             <header>
+              <CourseArt {course} />
               <div class="cf-course-head-text">
                 <h2 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h2>
                 <span class="cf-course-meter">
@@ -407,11 +408,6 @@
                   <span class="cf-small cf-muted">{t('home.courseMeta', { percent: pct, units: units(course.modules.length) })}</span>
                 </span>
               </div>
-              {#if course.modules.length > (phone.current ? 1 : MODULE_LIMIT) && !shows(layout, 'allUnits')}
-                <button type="button" class="cf-link" onclick={() => (expanded[course.id] = !expanded[course.id])}>
-                  {expanded[course.id] ? t('home.showLess') : t('home.seeAll', { n: course.modules.length })}
-                </button>
-              {/if}
             </header>
             {#if course.modules.length === 0}
               <p class="cf-muted">{t('home.noModules')}</p>
@@ -422,7 +418,7 @@
                   {@const percent = shown ?? 0}
                   {@const status = moduleStatus(percent, tierForPoints(percent), module.test !== undefined)}
                   <li class:current={module.id === entryId}>
-                    <span class="cf-unit-dot" style:background={accent} aria-hidden="true">{course.modules.indexOf(module) + 1}</span>
+                    <span class="cf-unit-dot" aria-hidden="true">{course.modules.indexOf(module) + 1}</span>
                     <div class="cf-unit-text">
                       <button type="button" class="cf-link cf-unit-link" onclick={() => openModule(course, module)}>{module.title}</button>
                       {#if shown !== null && statusText(status)}<span class="cf-unit-status">{statusText(status)}</span>{/if}
@@ -441,6 +437,11 @@
                   </li>
                 {/each}
               </ol>
+              {#if course.modules.length > (phone.current ? 1 : MODULE_LIMIT) && !shows(layout, 'allUnits')}
+                <button type="button" class="cf-link" onclick={() => (expanded[course.id] = !expanded[course.id])}>
+                  {expanded[course.id] ? t('home.showLess') : t('home.seeAll', { n: course.modules.length })}
+                </button>
+              {/if}
             {/if}
           </section>
         {/each}
@@ -456,7 +457,8 @@
           <ul class="cf-waiting-grid">
             {#each split.compact.slice(0, COURSE_LIMIT) as course (course.id)}
               {@const first = course.modules[0]}
-              <li class="cf-waiting-card" style:--course-accent={courseAccent(course.id)}>
+              <li class="cf-waiting-card" style={subjectColor(course.subject || course.title)}>
+                <CourseArt {course} />
                 <span class="cf-waiting-subject"><span class="cf-waiting-dot" aria-hidden="true"></span>{course.subject || t('home.noSubject')}</span>
                 <h3 style:view-transition-name={courseTransitionName(course.id)}>{displayTitle(course)}</h3>
                 <p class="cf-small cf-muted">{units(course.modules.length)} · {lessons(lessonCount(course))}</p>

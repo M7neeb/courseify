@@ -136,3 +136,30 @@ test('the timer counts for a subject, and the search finds what belongs to it', 
   await page.locator('.kh-results:visible').getByRole('button', { name: 'M', exact: true }).click();
   await expect(page).toHaveURL(/#\/subjects\/mathematik$/);
 });
+
+test('a subject starts at the top like every page, shows its newest marks first and leads to its course', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 20, 15));
+  await page.goto('./#/grades');
+  for (const [mark, day] of [['3', '2026-09-10'], ['2', '2026-10-01'], ['4', '2026-10-20'], ['1', '2026-11-10'], ['2', '2026-11-18']]) {
+    await page.getByRole('combobox', { name: 'Subject' }).fill('Mathe');
+    await page.getByRole('textbox', { name: 'Mark', exact: true }).fill(mark!);
+    await page.getByLabel('Date').fill(day!);
+    await page.getByRole('button', { name: 'Add mark' }).click();
+    // The form stays open for the next one.
+    await expect(page.getByRole('textbox', { name: 'Mark', exact: true })).toHaveValue('');
+  }
+  await page.goto('./#/subjects');
+  const heading = await page.getByRole('heading', { level: 1, name: 'Subjects' }).boundingBox();
+  await page.goto('./#/subjects/mathematik');
+  const back = page.getByRole('main').getByRole('link', { name: 'All subjects' });
+  await expect(back).toBeVisible();
+  // A shared class name once pushed it down by the margin of a list in the library.
+  expect((await back.boundingBox())!.y).toBeLessThanOrEqual(heading!.y + 2);
+
+  const marks = page.getByTestId('subject-marks');
+  await expect(marks.getByRole('button', { name: /^Delete/ })).toHaveCount(3);
+  await marks.getByRole('button', { name: 'All 5 marks' }).click();
+  await expect(marks.getByRole('button', { name: /^Delete/ })).toHaveCount(5);
+  await marks.getByRole('button', { name: 'Show less' }).click();
+  await expect(marks.getByRole('button', { name: /^Delete/ })).toHaveCount(3);
+});

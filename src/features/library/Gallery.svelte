@@ -16,7 +16,7 @@
   <div class="page-head"><h1>{t('gallery.title')}</h1></div>
   <p class="lead">{t('gallery.intro', { n: CATALOG.length })}</p>
 
-  <div class="cf-gallery-filter" role="group" aria-label={t('gallery.subjects')}>
+  <div class="cf-note-filter" role="group" aria-label={t('gallery.subjects')}>
     <button type="button" aria-pressed={subject === ''} onclick={() => (subject = '')}>{t('gallery.all')}</button>
     {#each subjects as s (s)}
       <button type="button" aria-pressed={subject === s} onclick={() => (subject = s)}>{s}</button>

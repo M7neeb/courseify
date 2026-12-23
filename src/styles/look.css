@@ -127,7 +127,6 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-unit-more-title { margin: var(--space-6) 0 0; font-size: 1.3rem; }
 
 /* Courses: one row each. */
-.cf-subject { margin-top: 1.6rem; }
 /* A course is a row that opens anywhere; its menu lies above that. */
 .course-list .course-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; }
 .course-list .course-row .course-actions { grid-column: 3; display: flex; flex-wrap: nowrap; justify-content: flex-end; width: auto; margin: 0; }

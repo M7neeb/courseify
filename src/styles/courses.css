@@ -1,0 +1,91 @@
+/* Pictures of courses: flat shapes in three tones of the subject's colour. */
+.cf-art { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); --art: color-mix(in oklab, var(--subject-full) 46%, var(--surface)); --a: color-mix(in oklab, var(--subject-full) 14%, #fff); --b: color-mix(in oklab, var(--subject-full) 74%, #fff 6%); --c: color-mix(in oklab, var(--subject-full) 48%, #1d1b19); --d: color-mix(in oklab, var(--subject-full) 24%, #1a1816); display: block; overflow: hidden; background: var(--art); }
+.cf-art svg { display: block; width: 100%; height: 100%; }
+.cf-art .a { fill: var(--a); }
+.cf-art .b { fill: var(--b); }
+.cf-art .c { fill: var(--c); }
+.cf-art .d { fill: var(--d); }
+.cf-art .copper { fill: #d98a4e; }
+.cf-art .line { fill: none; stroke: var(--a); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.cf-art .line.two { stroke: var(--b); }
+.cf-art .line.fine { stroke-width: 2.5; }
+.cf-art .line.heavy { stroke-width: 7; }
+.cf-art .thin { fill: none; stroke: color-mix(in oklab, var(--a) 60%, var(--art)); stroke-width: 1.5; stroke-linecap: round; }
+.cf-art .thin.wide { stroke-width: 2.6; }
+.cf-art .edge { fill: var(--art); stroke: var(--a); stroke-width: 4; }
+.cf-art .edge.lens { fill: color-mix(in srgb, var(--a) 26%, transparent); }
+.cf-art .cut { fill: none; stroke: var(--d); stroke-width: 2; stroke-linecap: round; }
+.cf-art .cut.wide { stroke-width: 3.4; }
+.cf-art .tick { fill: none; stroke: var(--d); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The library: a shelf of courses. */
+.cf-shelf-part { margin-top: var(--space-5); }
+.course-list.shelf, .course-list.going { display: grid; gap: var(--space-5) var(--space-4); border-top: 0; }
+.course-list.shelf { grid-template-columns: repeat(auto-fill, minmax(min(100% / 2 - var(--space-4), 13rem), 1fr)); margin-top: var(--space-3); }
+.course-list.going { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+@media (min-width: 701px) { .course-list.going { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+:is(.shelf, .going) .course-row.course-row { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 0; background: none; }
+.cf-shelf-part > .cf-subject-title { margin-bottom: var(--space-3); }
+:is(.shelf, .going) .cf-art { aspect-ratio: 16 / 9; border-radius: var(--radius-md); box-shadow: var(--edge, none); }
+.going .course-row.course-row { border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, none); }
+.going .cf-art { aspect-ratio: 5 / 2; border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: none; }
+.shelf .course-main { padding: var(--space-3) 2px 0; }
+.going .course-main { padding: var(--space-3) var(--space-4) var(--space-4); }
+.shelf .course-row .course-main h2 { font-size: 1.02rem; text-wrap: pretty; hyphens: auto; overflow-wrap: anywhere; }
+.going .course-row .course-main h2 { font-size: 1.15rem; }
+:is(.shelf, .going) .course-subject { margin: 0 0 2px; font-size: 0.85rem; color: color-mix(in srgb, var(--ink) 78%, var(--bg)); }
+:is(.shelf, .going) .course-row:has(.btn.primary:hover) .cf-art { filter: brightness(1.08); }
+:is(.shelf, .going) .course-row .course-actions.course-actions { position: static; }
+:is(.shelf, .going) .course-more { position: absolute; top: 0; right: 0; }
+.course-list:is(.shelf, .going) .course-more summary.btn.btn { min-width: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: var(--radius-ctl); position: relative; background: none !important; color: #fff; }
+/* A small mark, with the whole corner to tap. */
+:is(.shelf, .going) .cf-dots { display: grid; place-items: center; width: 30px; height: 30px; margin: 7px; border-radius: calc(var(--radius-ctl) * 0.8); background: color-mix(in oklab, var(--subject-full) 24%, #1a1816); color: #fff; }
+:is(.shelf, .going) .course-row { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
+
+.cf-shelf-filter { margin-top: var(--space-4); }
+
+/* In the gallery */
+.cf-catalog-item .cf-art { flex: none; width: 10rem; aspect-ratio: 16 / 9; align-self: flex-start; border-radius: var(--radius-md); }
+.cf-catalog-more { display: none; }
+@media (max-width: 640px) {
+  .cf-gallery .cf-catalog-item { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); }
+  .cf-gallery .cf-catalog-item .cf-art { width: 100%; }
+  .cf-gallery .cf-catalog-text { display: contents; }
+  .cf-gallery .cf-catalog-text h3 { margin: 2px 0 0; font-size: 1.05rem; line-height: 1.3; }
+  .cf-gallery .cf-catalog-summary, .cf-gallery .cf-catalog-actions { grid-column: 1 / -1; }
+  .cf-gallery .cf-catalog-summary p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .cf-gallery .cf-catalog-summary.open p { display: block; }
+  .cf-gallery .cf-catalog-more { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
+
+/* On a unit and on Home */
+.cf-unit-banner { margin-top: var(--space-3); }
+.cf-unit-banner .cf-art { height: clamp(5.5rem, 15vw, 8.5rem); border-radius: var(--radius-md); box-shadow: var(--edge, none); }
+.cf-course-group header > .cf-art { flex: none; width: 5.4rem; height: 3.3rem; border-radius: var(--radius-ctl); }
+.cf-course-group .cf-course-head-text { flex: 1; min-width: 0; }
+.cf-course-group > .cf-link { min-height: 2.75rem; margin-left: 52px; }
+/* The number of a unit and the mark of a course are in the colour of the subject, dark enough for white. */
+.cf-course-group, .cf-waiting-card, .cf-big-course, .cf-course-dot { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)); }
+.cf-course-dot, .cf-course-group .cf-unit-dot { background: color-mix(in oklab, var(--subject-full) 58%, #1d1b19); }
+.cf-unit-course > .cf-art { flex: none; width: 5rem; aspect-ratio: 16 / 10; border-radius: var(--radius-ctl); }
+.cf-outline-course > .cf-art { flex: none; width: 3.6rem; aspect-ratio: 16 / 10; border-radius: var(--radius-ctl); }
+.cf-waiting-card.cf-waiting-card { grid-template-rows: auto auto 1fr auto auto; }
+.cf-waiting-card > .cf-art { aspect-ratio: 5 / 2; margin: -1px -1px var(--space-1); border-radius: var(--radius-ctl); }
+@media (max-width: 700px) { .cf-course-group.cf-course-group header { grid-template-columns: 5.4rem minmax(0, 1fr); } }
+
+/* A subject: its name with its picture, then the ways to study it. */
+.cf-subject > .cf-testplan-back { margin-bottom: calc(-1 * var(--space-3)); }
+.cf-subject-head.cf-subject-head { position: relative; display: flex; align-items: stretch; min-height: 8rem; padding: 0; overflow: hidden; }
+.cf-subject-head .page-title-group { flex: 1; min-width: 0; align-self: center; padding: var(--space-4); }
+.cf-subject-head > .cf-art { flex: none; align-self: center; width: clamp(7rem, 30%, 14rem); background: none; }
+.cf-subject-learn { display: grid; gap: var(--space-3); }
+.cf-subject-learn > p { margin: 0; }
+.cf-subject-lesson { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, none); color: var(--ink); text-decoration: none; }
+.cf-subject-lesson > .cf-art { aspect-ratio: 16 / 9; border-radius: var(--radius-ctl); }
+.cf-subject-lesson > span:last-child { display: grid; gap: 6px; }
+.cf-subject-lesson strong { line-height: 1.3; }
+.cf-subject-lesson:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-subject-ways { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cf-marks-all { min-height: 2.75rem; }
+@media (max-width: 480px) { .cf-subject-ways > * { flex: 1 1 calc(50% - var(--space-2)); } }
+@media (min-width: 900px) { .cf-subject-list.cf-subject-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); max-width: none; } .cf-subject-list > li, .cf-subject-list > li > a { height: 100%; } }

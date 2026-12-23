@@ -11,9 +11,11 @@
   import RowButton from '../RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { subject: s }: { subject: Subject } = $props();
+  let { subject: s, first }: { subject: Subject; /** Only this many of the newest marks until all are asked for. */ first?: number } = $props();
+  let all = $state(false);
   const share = $derived(app.settings.written[s.key]);
   const points = $derived(trend(s.marks, share));
+  const listed = $derived([...points].reverse());
   const both = $derived(s.marks.some((m) => m.oral) && s.marks.some((m) => !m.oral));
   let editing = $state('');
   const label = (m: Mark) => `${m.name || markDay(m.date)}, ${withUnit(m.value, m.scale)}`;
@@ -36,7 +38,7 @@
 {#if points.length > 1}<MarkChart {points} scale={s.scale} name={s.subject} />{/if}
 {#if s.scale !== 'percent'}<p class="cf-grades-final">{t('grades.final')} <strong>{withUnit(finalMark(s.average), s.scale)}</strong></p>{/if}
 <ul>
-  {#each [...points].reverse() as p (p.mark.id)}
+  {#each first && !all ? listed.slice(0, first) : listed as p (p.mark.id)}
     {@const m = p.mark}
     <li>
       {#if editing === m.id}
@@ -55,6 +57,7 @@
     </li>
   {/each}
 </ul>
+{#if first && listed.length > first}<button type="button" class="cf-link cf-marks-all" aria-expanded={all} onclick={() => (all = !all)}>{all ? t('home.showLess') : t('grades.allMarks', { n: listed.length })}</button>{/if}
 {#if both}
   <label class="cf-grades-share"><span>{t('grades.share')}</span>
     <select value={share === undefined ? '' : String(share)} onchange={(e) => setShare(e.currentTarget.value)}>

@@ -5,6 +5,7 @@
   import { validateCourse } from '../core/validate.ts';
   import { entryModuleId } from '../core/home.ts';
   import { app, getCourse, navigate, saveCourse, showToast } from '../core/state.svelte.ts';
+  import CourseArt from './courses/CourseArt.svelte';
   import { shareText } from './shareText.ts';
   import { t } from '../i18n/i18n.ts';
 
@@ -19,6 +20,8 @@
   }: { onlyMissing?: boolean; /** Leaves out what is in the library already in its newest version. */ news?: boolean; compact?: boolean; subject?: string; highlight?: string; shareable?: boolean; titled?: boolean } = $props();
 
   let busy = $state<string | null>(null);
+  /** On a phone a course shows two lines about itself until it is asked for more. */
+  let whole = $state<Record<string, boolean>>({});
   const entries = $derived(
     CATALOG.filter((entry) => (!onlyMissing || !app.courses.some((c) => c.id === entry.id)) && (!news || installedVersion(entry) !== entry.version) && (!subject || entry.subject === subject))
   );
@@ -75,10 +78,16 @@
       {#each entries as entry (entry.id)}
         {@const installed = installedVersion(entry)}
         <li class="cf-catalog-item" class:cf-catalog-picked={entry.id === highlight} id={`catalog-${entry.id}`}>
+          <CourseArt course={entry} />
           <div class="cf-catalog-text">
-            <p class="cf-catalog-subject">{entry.subject}, {t('catalog.lessons', { n: entry.lessons })}</p>
-            <h3>{entry.title}</h3>
-            <p class="muted">{entry.summary}</p>
+            <div>
+              <p class="cf-catalog-subject">{entry.subject}, {t('catalog.lessons', { n: entry.lessons })}</p>
+              <h3>{entry.title}</h3>
+            </div>
+            <div class="cf-catalog-summary" class:open={whole[entry.id] || entry.id === highlight}>
+              <p class="muted">{entry.summary}</p>
+              {#if entry.id !== highlight}<button type="button" class="cf-link cf-small cf-catalog-more" aria-expanded={whole[entry.id] ?? false} onclick={() => (whole[entry.id] = !whole[entry.id])}>{t(whole[entry.id] ? 'home.showLess' : 'catalog.more')}</button>{/if}
+            </div>
           </div>
           <div class="cf-catalog-actions">
             {#if installed === null}

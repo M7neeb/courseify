@@ -4,7 +4,8 @@
   import { activityWeeks, computeStats, dayKey, lastDays, xpForLevel, LEVEL_THRESHOLDS } from '../../core/activity.ts';
   import { focusSkills, measuredSkills, progressBySubject, tierSegments, type MasterySummary, type SubjectProgress } from '../../core/progressView.ts';
   import { combine } from '../../core/progressView.ts';
-  import { courseAccent, entryModuleId } from '../../core/home.ts';
+  import { subjectColor } from '../../ui/subjects/color.svelte.ts';
+  import { entryModuleId } from '../../core/home.ts';
   import { skillPoints, tierForPoints } from '../../core/mastery.ts';
   import type { Course } from '../../core/types.ts';
   import { calibration } from '../../core/calibration.ts';
@@ -139,7 +140,7 @@
   <li>
     <details class="cf-prog-course">
       <summary>
-        <span class="cf-course-dot cf-course-dot-small" style:background={courseAccent(view.course.id)} aria-hidden="true"></span>
+        <span class="cf-course-dot cf-course-dot-small" style={subjectColor(view.course.subject || view.course.title)} aria-hidden="true"></span>
         <span class="cf-prog-course-title">{titleOf(view.course)}</span>
         <span class="cf-prog-course-bar">{@render tierBar(view.summary, `${titleOf(view.course)}: ${view.summary.percent}%`)}</span>
         <span class="cf-percent cf-percent-small">{view.summary.percent}%</span>

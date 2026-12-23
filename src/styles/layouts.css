@@ -103,7 +103,7 @@
   display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--surface);
   border: var(--panel-border); border-radius: var(--radius-lg); box-shadow: var(--panel-shadow); }
 .cf-big-course h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 1.35rem; }
-.cf-big-course h2::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--course-accent, var(--accent)); }
+.cf-big-course h2::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--subject-full); }
 .cf-big-course p { margin: 0; }
 .cf-big-course .cf-btn { margin-top: 12px; align-self: stretch; }
 .cf-progress-wide { width: 100%; height: 10px; border-radius: var(--radius-ctl); margin-top: 8px; }
