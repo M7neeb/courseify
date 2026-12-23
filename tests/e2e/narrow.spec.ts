@@ -123,3 +123,15 @@ test('the line at the top of a unit names the course and leaves the subject out'
   await expect(page.locator('.cf-breadcrumb').getByRole('button', { name: 'Networking basics' })).toBeVisible();
   await expect(page.locator('.cf-crumb-subject')).toBeHidden();
 });
+
+test('the end of a lesson leads on, without a hint about keys a phone does not have', async ({ page, isMobile }) => {
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)));
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText(/^Imported/)).toBeVisible();
+  await page.goto('./#/course/networking-basics/m1-l1');
+  const nav = page.locator('.cf-lesson-nav');
+  const [button, row] = [await nav.locator('.cf-btn-primary').boundingBox(), await nav.boundingBox()];
+  expect(button!.width).toBeGreaterThan(row!.width * 0.95);
+  await expect(page.locator('.cf-shortcuts')).toBeVisible({ visible: !isMobile });
+});

@@ -17,6 +17,8 @@
   import { courseDeck } from '../../core/cards.ts';
   import MasteryLegend from '../../ui/MasteryLegend.svelte';
   import NavIcon from '../../ui/NavIcon.svelte';
+  import { formatHash } from '../../core/router.ts';
+  import type { Route } from '../../core/types.ts';
   import { courseTransitionName } from '../../core/navMotion.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -331,49 +333,19 @@
 
       {#if shows(layout, 'masteryLegend')}<MasteryLegend />{/if}
       <h2 class="cf-unit-more-title">{t('unit.more')}</h2>
-      <div class="cf-unit-more">
-      {#if deckSize > 0}
-        <section class="cf-card cf-test-card cf-challenge-card">
-          <MasteryIcon kind="quiz" size={32} />
-          <div class="cf-test-text">
-            <h2>{t('cards.title')}</h2>
-            <p class="cf-muted">{t('cards.cardText', { n: deckSize })}</p>
-          </div>
-          <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'cards', courseId })}>{t('cards.cta')}</button>
-        </section>
-      {/if}
-
-      <section class="cf-card cf-test-card cf-challenge-card">
-        <span class="cf-sheet-icon"><NavIcon name="article" size={22} /></span>
-        <div class="cf-test-text">
-          <h2>{t('sheet.title')}</h2>
-          <p class="cf-muted">{t('sheet.cardText')}</p>
-        </div>
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'sheet', courseId, moduleId: mod.id })}>{t('sheet.cta')}</button>
-      </section>
-
-      <section class="cf-card cf-test-card cf-challenge-card">
-        <MasteryIcon kind="test" size={32} />
-        <div class="cf-test-text">
-          <h2>{t('challenge.title')}</h2>
-          <p class="cf-muted">{t('challenge.cardText')}</p>
-        </div>
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'challenge', courseId })}>{t('challenge.cta')}</button>
-      </section>
-
-      <section class="cf-card cf-test-card cf-challenge-card">
-        <MasteryIcon kind="test" size={32} />
-        <div class="cf-test-text">
-          <h2>{t('exam.title')}</h2>
-          <p class="cf-muted">{t('exam.cardText')}</p>
-          <p class="cf-small">
-            {#if app.meta[courseId]?.examDate}{t('plan.examOn', { date: examDay(app.meta[courseId]?.examDate ?? '') })} {/if}
-            <a href={'#/settings/' + encodeURIComponent(courseId)}>{app.meta[courseId]?.examDate ? t('plan.change') : t('plan.setDate')}</a>
-          </p>
-        </div>
-        <button type="button" class="cf-btn cf-btn-secondary" onclick={() => navigate({ name: 'exam', courseId })}>{t('exam.cta')}</button>
-      </section>
-      </div>
+      {#snippet more(route: Route, icon: string, title: string, about: string)}
+        <li><a href={formatHash(route)}><NavIcon name={icon} size={22} /><span><strong>{title}</strong> <span class="cf-muted">{about}</span></span></a></li>
+      {/snippet}
+      <ul class="cf-unit-more">
+        {#if deckSize > 0}{@render more({ name: 'cards', courseId }, 'cards', t('cards.title'), t('cards.cardText', { n: deckSize }))}{/if}
+        {@render more({ name: 'sheet', courseId, moduleId: mod.id }, 'article', t('sheet.title'), t('sheet.cardText'))}
+        {@render more({ name: 'challenge', courseId }, 'exercise', t('challenge.title'), t('challenge.cardText'))}
+        {@render more({ name: 'exam', courseId }, 'timer', t('exam.title'), t('exam.cardText'))}
+      </ul>
+      <p class="cf-small">
+        {#if app.meta[courseId]?.examDate}{t('plan.examOn', { date: examDay(app.meta[courseId]?.examDate ?? '') })} {/if}
+        <a href={'#/settings/' + encodeURIComponent(courseId)}>{app.meta[courseId]?.examDate ? t('plan.change') : t('plan.setDate')}</a>
+      </p>
     </main>
   </div>
 {/if}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hoursAround, place, placeIn, schoolNow, nextBreak } from './schoolNow.ts';
+import { hoursAround, justNow, place, placeIn, schoolNow, nextBreak } from './schoolNow.ts';
 
 const l = (start: string, end: string, subject = 'M', state?: 'cancelled') => ({ day: '2026-12-22', start, end, subject, room: '', ...(state ? { state } : {}) });
 const day = [l('09:20', '10:50', 'E'), l('07:30', '09:00'), l('11:00', '12:30', 'D', 'cancelled'), l('13:00', '14:30', 'ET')];
@@ -17,6 +17,14 @@ test('before, during, between and after the lessons of a day; a cancelled one is
   assert.equal((at('09:00') as any).lesson.subject, 'E');
   assert.equal((at('13:30') as any).then, undefined);
   assert.deepEqual(at('14:30'), { kind: 'over', next });
+});
+
+test('what to write down is from the lesson that is on, or the last one for a while', () => {
+  const from = (time: string, lessons = day) => justNow(time, lessons)?.subject;
+  assert.deepEqual(['07:29', '07:30', '09:00', '09:19', '09:20'].map((x) => from(x)), [undefined, 'M', 'M', 'M', 'E']);
+  // The cancelled one at 11:00 leaves nothing to write down.
+  assert.deepEqual(['11:20', '11:35', '14:40', '15:14', '15:15'].map((x) => from(x)), ['E', undefined, 'ET', 'ET', undefined]);
+  assert.equal(from('10:00', []), undefined);
 });
 
 test('no school: holidays by name, else simply free', () => {

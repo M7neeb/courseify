@@ -29,6 +29,15 @@ export function schoolNow({ time, lessons, next, holiday }: { time: string; less
   return coming ? { kind: 'next', lesson: coming, wait: minutes(coming.start) - minutes(time), first: coming === on[0] } : { kind: 'over', next };
 }
 
+/** How long after a lesson something from it is still worth writing down. */
+const FRESH = 45;
+
+/** The lesson that is on, or the one that has just ended: what the teacher said is from there. */
+export function justNow(time: string, lessons: readonly SchoolLesson[]): SchoolLesson | undefined {
+  const begun = lessons.filter((l) => l.state !== 'cancelled' && l.start <= time).sort((a, b) => a.start.localeCompare(b.start)).at(-1);
+  return begun && minutes(time) - minutes(begun.end) < FRESH ? begun : undefined;
+}
+
 // ---------- blocks in proportion to their time ----------
 
 export interface Span {

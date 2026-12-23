@@ -119,10 +119,11 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outlin
 .cf-lesson-block.next { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--accent-soft); }
 .cf-lesson-block.next + .cf-lesson-block { border-top: 0; }
 .cf-lesson-next { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
-.cf-unit-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 12px; margin-top: var(--space-4); }
-.cf-unit-more > .cf-card { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: start; gap: 8px 14px; margin: 0; padding: var(--space-4); }
-.cf-unit-more > .cf-card > .cf-btn { grid-column: 2; justify-self: start; }
-.cf-unit-more h2 { font-size: 1.05rem; }
+.cf-unit-more { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-unit-more a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; align-items: start; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cf-unit-more a:hover strong { text-decoration: underline; }
+.cf-unit-more strong { display: block; }
+.cf-unit-more .cf-muted { font-size: 0.92rem; }
 .cf-unit-more-title { margin: var(--space-6) 0 0; font-size: 1.3rem; }
 
 /* Courses: one row each. */

@@ -507,6 +507,7 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-notes textarea { margin-top: 8px; font-family: var(--sans); font-size: 0.95rem; }
 .cf-lesson-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .cf-lesson-nav-spacer { flex: 1 1 auto; }
+@media (max-width: 600px) { .cf-lesson-nav > .cf-btn-primary { order: -1; flex: 1 0 100%; min-height: 3rem; } }
 .cf-finished { margin: 16px 0 0; font-weight: 700; color: var(--good); }
 .cf-shortcuts { margin: 24px 0 0; font-size: 0.8rem; color: var(--muted); }
 .cf-gate-card { max-width: 640px; }
@@ -894,7 +895,6 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-locked-track { display: block; height: 6px; margin: 0.3rem 0; border-radius: 3px; background: var(--line); overflow: hidden; }
 .cf-locked-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .cf-today-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.cf-challenge-card { margin-top: 1rem; }
 .cf-challenge-points { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
 .cf-challenge-points li { margin-bottom: 0.3rem; }
 .cf-unit-prompt-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
@@ -1384,7 +1384,8 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .cf-cards-card .flashcard-copy { font-size: 1.35rem !important; }
 .cf-cards-from { position: absolute; left: 24px; right: 24px; bottom: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cf-cards-keys { margin-top: 14px; }
-@media (hover: none), (pointer: coarse) { .cf-cards-keys { display: none; } }
+@media (hover: none), (pointer: coarse) { .cf-cards-keys, .cf-keys-only { display: none; } }
+.cf-range { display: block; width: 100%; min-height: 2.75rem; margin: 0; }
 .cf-cards-done h2 { margin-top: 0; }
 
 /* ---------- cheat sheet ---------- */
@@ -1413,7 +1414,6 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .cf-sheet-terms dt::after { content: ': '; }
 .cf-sheet-terms dd { display: inline; margin: 0; }
 .cf-print-only { display: none; }
-.cf-sheet-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--accent); }
 
 @media print {
   @page { margin: 14mm 12mm; }

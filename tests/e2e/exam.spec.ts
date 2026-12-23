@@ -34,7 +34,7 @@ test('a mock exam saves answers without feedback and grades at the end', async (
   await expect(page.getByRole('main').getByText('Imported “Networking basics”.')).toBeVisible();
 
   await page.goto('./#/unit/networking-basics/m1');
-  await page.getByRole('button', { name: 'Take a mock exam' }).click();
+  await page.getByRole('link', { name: /^Mock exam/ }).click();
   await expect(page.getByRole('heading', { name: 'Mock exam' })).toBeVisible();
   await page.getByRole('button', { name: 'Start the exam' }).click();
 

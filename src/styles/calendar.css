@@ -264,11 +264,14 @@
 
 /* ---------- one lesson ---------- */
 .cf-lesson-open { margin: var(--space-2) 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); background: color-mix(in oklab, var(--subject-full) 24%, var(--surface)); }
-.cf-lesson-open header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.cf-lesson-open { scroll-margin-top: calc(var(--header-h, 60px) + 12px); }
+.cf-lesson-open .cf-note-new { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.cf-now .cf-now-write { min-height: 2.75rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.cf-lesson-open header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .cf-lesson-open h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; }
-.cf-lesson-open header p { grid-column: 1 / -1; margin: var(--space-1) 0 0; font-variant-numeric: tabular-nums; }
+.cf-lesson-open header p { grid-column: 1 / -1; margin: 0; font-variant-numeric: tabular-nums; }
 .cf-lesson-open.cancelled h3 { text-decoration: line-through; }
-.cf-lesson-open :is(h4, .cf-notelines h2) { margin: var(--space-4) 0 0; font-size: 1rem; }
+.cf-lesson-open h4 { margin: var(--space-4) 0 0; font-size: 1rem; }
 .cf-lesson-open .cf-actions { margin-top: var(--space-4); }
 button.cf-lesson { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
 

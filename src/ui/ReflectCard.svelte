@@ -41,6 +41,9 @@
   const missing = $derived(points.map((point, i) => ({ point, i })).filter((entry) => !covered.includes(entry.i)));
   const jargon = $derived(longWords(explain));
   const uid = $props.id();
+  /** Two lines until it is used. */
+  let writing = $state(untrack(() => dump !== '' || explain !== ''));
+  const rows = $derived(writing ? 6 : 2);
 
   function compare() {
     covered = guessCovered(dump, points);
@@ -81,7 +84,7 @@
     {#if !compared}
       <p class="cf-muted">{scope === 'unit' ? t('reflect.dumpIntroUnit', { topic }) : t('reflect.dumpIntro', { topic })}</p>
       <label class="sr-only" for="{uid}-dump">{t('reflect.dump')}</label>
-      <textarea id="{uid}-dump" rows="6" bind:value={dump} placeholder={t('reflect.dumpPlaceholder')}></textarea>
+      <textarea id="{uid}-dump" {rows} onfocus={() => (writing = true)} bind:value={dump} placeholder={t('reflect.dumpPlaceholder')}></textarea>
       <div class="cf-actions">
         <button type="button" class="cf-btn cf-btn-primary" disabled={dump.trim() === '' || points.length === 0} onclick={compare}>{t('reflect.compare')}</button>
       </div>
@@ -115,7 +118,7 @@
   {:else}
     <p class="cf-muted">{t('reflect.explainIntro', { topic })}</p>
     <label class="sr-only" for="{uid}-explain">{t('reflect.explain')}</label>
-    <textarea id="{uid}-explain" rows="6" bind:value={explain} placeholder={t('reflect.explainPlaceholder')}></textarea>
+    <textarea id="{uid}-explain" {rows} onfocus={() => (writing = true)} bind:value={explain} placeholder={t('reflect.explainPlaceholder')}></textarea>
     {#if jargon.length > 0}
       <p class="cf-small cf-jargon">{t('reflect.jargon', { words: jargon.join(', ') })}</p>
     {/if}

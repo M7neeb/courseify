@@ -12,7 +12,7 @@ test('the cheat sheet opens from a unit, shows its formulas and warnings, and co
   await expect(page.getByRole('main').getByText(/Imported/)).toBeVisible();
 
   await page.goto('./#/unit/elektrotechnik-grundlagen/m3');
-  await page.getByRole('button', { name: 'Open the cheat sheet' }).click();
+  await page.getByRole('link', { name: /^Cheat sheet/ }).click();
   await expect(page).toHaveURL(/#\/sheet\/elektrotechnik-grundlagen\/m3$/);
   await expect(page.getByRole('heading', { name: 'Cheat sheet', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Das Ohmsche Gesetz' })).toBeVisible();

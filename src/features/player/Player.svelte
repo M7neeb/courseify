@@ -450,7 +450,7 @@
       </footer>
 
       {#if finished}<p class="cf-finished" role="status">{t('player.finished')}</p>{/if}
-      <p class="cf-shortcuts">{t('player.shortcuts')}</p>
+      <p class="cf-shortcuts cf-keys-only">{t('player.shortcuts')}</p>
     </article>
   {/if}
 {/if}

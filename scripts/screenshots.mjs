@@ -224,8 +224,8 @@ try {
   }));
 
   if (homes.length > 0) {
-    const page = await browser.newPage({ viewport: { width: 1680, height: 1056 }, deviceScaleFactor: 1 });
-    await page.setContent(sheet(1680, 1056, 'body{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,526px);gap:4px;background:#262522}div{overflow:hidden}img{width:100%}', homes.map((png) => `<div>${phone(png)}</div>`).join('')));
+    const page = await browser.newPage({ viewport: { width: 1680, height: 1176 }, deviceScaleFactor: 1 });
+    await page.setContent(sheet(1680, 1176, 'body{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,586px);gap:4px;background:#262522}div{overflow:hidden}img{width:100%}', homes.map((png) => `<div>${phone(png)}</div>`).join('')));
     await page.screenshot({ path: `${OUT}themes.png` });
     await page.setViewportSize({ width: 1600, height: 760 });
     await page.setContent(sheet(1600, 760, `

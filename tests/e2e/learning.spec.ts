@@ -73,7 +73,7 @@ test('the course challenge mixes the whole course', async ({ page }) => {
   page.on('pageerror', (err) => errors.push(err.message));
   await importSample(page);
   await page.goto('./#/unit/networking-basics/m1');
-  await page.getByRole('button', { name: 'Start course challenge' }).click();
+  await page.getByRole('link', { name: /^Course challenge/ }).click();
   await expect(page).toHaveURL(/#\/challenge\/networking-basics/);
   await expect(page.getByRole('heading', { name: 'Course challenge', level: 1 })).toBeVisible();
   await expect(page.getByText(/questions from the whole course, mixed together/)).toBeVisible();

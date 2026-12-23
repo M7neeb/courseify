@@ -289,7 +289,7 @@
         </select>
       </label>
       <label>{t('settings.fontSize')}: {app.settings.fontSize}px
-        <input type="range" min="14" max="24" step="1" value={app.settings.fontSize} oninput={(e) => updateSettings({ fontSize: Number(e.currentTarget.value) })} />
+        <input type="range" class="cf-range" min="14" max="24" step="1" value={app.settings.fontSize} oninput={(e) => updateSettings({ fontSize: Number(e.currentTarget.value) })} />
       </label>
       <label class="check">
         <input type="checkbox" checked={app.settings.reduceMotion} onchange={(e) => updateSettings({ reduceMotion: e.currentTarget.checked })} />
@@ -316,7 +316,7 @@
         <input type="checkbox" checked={app.settings.glossaryTerms} onchange={(e) => updateSettings({ glossaryTerms: e.currentTarget.checked })} />
         {t('settings.glossaryTerms')}
       </label>
-      <p class="cf-small"><button type="button" class="cf-link" onclick={() => (app.shortcutsOpen = true)}>{t('keys.title')}</button> · {t('keys.hint')}</p>
+      <p class="cf-small cf-keys-only"><button type="button" class="cf-link" onclick={() => (app.shortcutsOpen = true)}>{t('keys.title')}</button> · {t('keys.hint')}</p>
       <label>{t('settings.language')}
         <select value={app.settings.uiLanguage} onchange={(e) => updateSettings({ uiLanguage: e.currentTarget.value as Settings['uiLanguage'] })}>
           <option value="en">English</option>
