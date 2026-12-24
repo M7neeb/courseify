@@ -1,6 +1,7 @@
 // Flashcards the learner writes themselves: named decks, spaced with the same scheduler as the
 // questions, a small portion of new cards a day. Pure logic; ownCardsStore keeps them.
 
+import { faceKey, isPlain, isWhole, readPictures } from './cardPictures.ts';
 import { editDistance } from './grade.ts';
 import { plainText } from './search.ts';
 import { deckToText } from './cards.ts';
@@ -15,12 +16,13 @@ export const NEW_PER_DAY = 20;
 
 export type CardGrade = 'again' | 'hard' | 'good';
 
-export interface CardText {
+export interface CardText extends Pick<OwnCard, 'picture' | 'backPicture' | 'covers'> {
   front: string;
   back: string;
 }
 
-const key = (card: CardText) => `${card.front.trim().toLocaleLowerCase()}\n${card.back.trim().toLocaleLowerCase()}`;
+const small = (s: string) => s.trim().toLocaleLowerCase();
+const key = (card: CardText) => `${faceKey(card, 'front', small)}\n${faceKey(card, 'back', small)}`;
 
 /** Time first, then the place in the list, so ids sort in the order the cards were written. */
 function newId(now: Date, index: number): string {
@@ -37,13 +39,13 @@ export function addCards(cards: readonly OwnCard[], list: readonly CardText[], d
   for (const item of list) {
     const front = item.front.trim();
     const back = item.back.trim();
-    if (!front || !back) continue;
+    if (!isWhole(item)) continue;
     if (known.has(key(item))) {
       repeats += 1;
       continue;
     }
     known.add(key(item));
-    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at, ...(voice ? { voice } : {}) });
+    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at, ...readPictures(item), ...(voice ? { voice } : {}) });
   }
   return { cards: [...cards, ...added], added, repeats };
 }
@@ -52,8 +54,12 @@ export function editCard(cards: OwnCard[], id: string, text: CardText & { deck: 
   const front = text.front.trim();
   const back = text.back.trim();
   const deck = text.deck.trim();
-  if (!front || !back || !deck) return cards;
-  return cards.map((c) => (c.id === id ? { ...c, front, back, deck, changedAt: now.toISOString() } : c));
+  if (!deck || !isWhole(text)) return cards;
+  return cards.map((c) => {
+    if (c.id !== id) return c;
+    const { picture: _, backPicture: __, covers: ___, ...rest } = c;
+    return { ...rest, front, back, deck, ...readPictures(text), changedAt: now.toISOString() };
+  });
 }
 
 export function renameDeck(cards: OwnCard[], from: string, to: string, now: Date = new Date()): OwnCard[] {
@@ -143,7 +149,7 @@ export function compareTyped(given: string, wanted: string): 'right' | 'close' |
 
 /** The cards as a text file that Anki, Quizlet and this app's own import read. */
 export function cardsToText(cards: readonly OwnCard[]): string {
-  return deckToText(cards.map((c) => ({ id: c.id, front: c.front, back: c.back, lessonId: '', lessonTitle: c.deck, moduleId: '' })));
+  return deckToText(cards.filter(isPlain).map((c) => ({ id: c.id, front: c.front, back: c.back, lessonId: '', lessonTitle: c.deck, moduleId: '' })));
 }
 
 // ---------- reading and merging ----------
@@ -167,6 +173,7 @@ export function readOwnCards(raw: unknown): OwnCard[] {
       deck: c.deck,
       createdAt: c.createdAt,
       changedAt: c.changedAt,
+      ...readPictures(c),
       ...(typeof c.voice === 'string' && c.voice ? { voice: c.voice } : {}),
       ...(typeof c.backVoice === 'string' && c.backVoice ? { backVoice: c.backVoice } : {}),
       ...(isDate(c.startedAt) ? { startedAt: c.startedAt } : {}),
@@ -195,6 +202,7 @@ export function mergeOwnCards(mine: readonly OwnCard[], theirs: readonly OwnCard
       deck: text.deck,
       createdAt: own.createdAt,
       changedAt: text.changedAt,
+      ...readPictures(text),
       ...(text.voice ? { voice: text.voice } : {}),
       ...(text.backVoice ? { backVoice: text.backVoice } : {}),
       ...(startedAt ? { startedAt } : {}),

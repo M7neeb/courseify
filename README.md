@@ -71,6 +71,7 @@ connection. You need no account.
   when you stop practising.
 - Your own flashcards, from a pasted list or an Anki or Quizlet export. *Learn* asks each word until
   you can write it in both directions, and a practice test on the deck ends with a mark.
+- Cards from a photo: draw boxes over the labels of a circuit or a network plan, and each box is asked.
 - Mock exams with a result for each unit, printable cheat sheets and a focus timer.
 
 ### Shows the way of a calculation

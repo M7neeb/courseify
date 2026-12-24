@@ -2,6 +2,7 @@
 // is used: questions from the courses, problems from the drills, the learner's own cards. A topic
 // with nothing to ask from gets a question answered in own words and marked by the learner.
 
+import { isPlain } from './cardPictures.ts';
 import { DRILLS, makeProblem, seededRng, type DrillProblem, type Level, type Rng } from './drills.ts';
 import { courseSkills, isMasterable } from './mastery.ts';
 import { subjectKey } from './subjects.ts';
@@ -232,7 +233,7 @@ function* pool(topic: Topic, sources: readonly Source[], rng: Rng, taken: Set<st
       }
       queues.push([...made.values()].map((problem) => ({ id: '', topicId: topic.id, from: 'drill', problem })));
     }
-    if (s.kind === 'cards') queues.push(shuffled(s.cards, rng).map((card) => ({ id: '', topicId: topic.id, from: 'card', card })));
+    if (s.kind === 'cards') queues.push(shuffled(s.cards.filter(isPlain), rng).map((card) => ({ id: '', topicId: topic.id, from: 'card', card })));
   }
   // One from each in turn, so a test is not all from the first lesson.
   for (let round = 0; queues.some((q) => q.length > round); round += 1) {

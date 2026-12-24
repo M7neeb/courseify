@@ -380,9 +380,27 @@ export interface OwnCard {
   voice?: string;
   /** The same for the back, for cards written as "der Hund - the dog". */
   backVoice?: string;
+  /** A picture on the front and on the back: ids of core/photos.ts. A side is a picture, a text, or both. */
+  picture?: string;
+  backPicture?: string;
+  /** The front picture has covered spots, and this card asks for one of them. */
+  covers?: Covers;
   /** When it was first studied. */
   startedAt?: string;
   review?: ReviewCard;
+}
+
+/** A covered spot, in percent of the picture's width and height. */
+export interface Cover {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface Covers {
+  areas: Cover[];
+  /** Which one the card asks for. */
+  at: number;
 }
 
 /** One trial test taken for a school test. */
@@ -818,6 +836,8 @@ export interface Backup {
   subjectNotes?: SubjectNote[];
   /** Notebook pages. Optional: older backups have none. */
   pages?: NotePage[];
+  /** The pictures of notes, tasks, pages and cards as base64. Only in the backup file, never in the sync. */
+  photos?: Record<string, string>;
   /** Drill counts and the dates milestones were reached. Optional: older backups have none. */
   drills?: Record<string, SyncDrillStat>;
   milestones?: Record<string, string>;
@@ -1065,7 +1085,7 @@ export type Route =
   | { name: 'school' }
   | { name: 'subjects'; key?: string }
   | { name: 'calendar'; day?: string }
-  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test' }
+  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test'; /** A photo to make cards of. */ picture?: string }
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }

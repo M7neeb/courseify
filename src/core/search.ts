@@ -254,7 +254,7 @@ export function searchOwnCards(cards: readonly { id: string; front: string; back
   for (const card of cards) {
     if (hits.length >= limit) break;
     const text = `${card.front} ${card.back}`.toLocaleLowerCase();
-    if (words.every((word) => text.includes(word))) hits.push({ id: card.id, front: plainText(card.front), deck: card.deck });
+    if (words.every((word) => text.includes(word))) hits.push({ id: card.id, front: plainText(card.front) || card.deck, deck: card.deck });
   }
   return hits;
 }

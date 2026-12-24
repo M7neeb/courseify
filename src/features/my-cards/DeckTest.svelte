@@ -1,28 +1,27 @@
 <script lang="ts">
   // A test on a deck as it is written in class: all words on one page, handed in at the end, with a mark.
   import { tick } from 'svelte';
-  import { buildDeckTest, canWrite, outcomeOf, specialLetters, startLearn, testPoints, type Direction, type Outcome, type TestItem } from '../../core/deckLearn.ts';
-  import { renderMarkdown } from '../../core/markdown.ts';
-  import { cardMarkdown } from '../../core/ownCards.ts';
+  import { buildDeckTest, canTest, outcomeOf, specialLetters, startLearn, testPoints, type Direction, type Outcome, type TestItem } from '../../core/deckLearn.ts';
   import { own } from '../../core/ownCardsStore.svelte.ts';
   import { scoreIn } from '../../core/practiceTest.ts';
   import { app, navigate } from '../../core/state.svelte.ts';
   import { number, withUnit } from '../../ui/grades/format.ts';
   import { t } from '../../i18n/i18n.ts';
+  import CardFace from '../../ui/cards/CardFace.svelte';
   import AnswerField from './AnswerField.svelte';
   import LetterCheck from './LetterCheck.svelte';
   import { keepRun } from '../../ui/cards/runs.ts';
 
   let { name }: { name: string } = $props();
 
+  let direction = $state<Direction>('mixed');
   // Whole sentences and formulas are not written in a vocabulary test.
-  const cards = $derived(own.cards.filter((c) => c.deck === name && canWrite(c.front) && canWrite(c.back)));
+  const cards = $derived(own.cards.filter((c) => c.deck === name && (direction === 'mixed' ? canTest(c, 'front') || canTest(c, 'back') : canTest(c, direction))));
   const byId = $derived(new Map(own.cards.map((c) => [c.id, c])));
   const special = $derived(specialLetters(cards.flatMap((c) => [c.front, c.back])));
   const SIZES = $derived([...new Set([10, 20, 30, cards.length].filter((n) => n <= cards.length))].sort((a, b) => a - b));
 
   let size = $state(0);
-  let direction = $state<Direction>('mixed');
   const count = $derived(SIZES.includes(size) ? size : (SIZES.find((n) => n >= Math.min(20, cards.length)) ?? cards.length));
 
   let items = $state.raw<TestItem[]>([]);
@@ -71,13 +70,13 @@
   <p class="cf-mycards-back"><a href="#/my-cards/deck/{encodeURIComponent(name)}">{name}</a></p>
   <h1>{t('deck.test')}</h1>
 
-  {#if cards.length === 0}
+  {#if cards.length === 0 && direction === 'mixed'}
     <p>{t('deck.noWords')}</p>
   {:else if items.length === 0}
     <div class="cf-deck-setup">
       <fieldset><legend>{t('deck.howMany')}</legend><div class="cf-deck-choice">{#each SIZES as n (n)}<label><input type="radio" name="size" value={n} checked={count === n} onchange={() => (size = n)} /><span>{n === cards.length ? t('deck.allWords', { n }) : n}</span></label>{/each}</div></fieldset>
       <fieldset><legend>{t('deck.direction')}</legend><div class="cf-deck-choice">{#each ['front', 'back', 'mixed'] as const as d (d)}<label><input type="radio" name="direction" value={d} bind:group={direction} /><span>{t(`deck.direction.${d}`)}</span></label>{/each}</div></fieldset>
-      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" onclick={begin}>{t('deck.begin')}</button></div>
+      <div class="cf-actions"><button type="button" class="cf-btn cf-btn-primary" disabled={cards.length === 0} onclick={begin}>{t('deck.begin')}</button></div>
       <p class="cf-muted cf-small">{t('deck.rules')}</p>
     </div>
   {:else}
@@ -96,15 +95,15 @@
         {#each list as x, i (x.id)}
           {@const state = outcomes[x.id]}
           <li class={handedIn ? state : ''}>
-            <label class="prose" for="word-{x.id}" dir="auto">{@html renderMarkdown(cardMarkdown(x.card[x.shows]))}</label>
-            {#if !handedIn}<AnswerField id="word-{x.id}" bind:value={given[x.id]} special={at === i ? special : []} onfocus={() => (at = i)} label={t('deck.answerFor', { word: x.card[x.shows] })} onEnter={() => toNext(i)} />
+            <label for="word-{x.id}"><CardFace card={x.card} side={x.shows} /></label>
+            {#if !handedIn}<AnswerField id="word-{x.id}" bind:value={given[x.id]} special={at === i ? special : []} onfocus={() => (at = i)} label={t('deck.answerFor', { word: x.card[x.shows] || t('card.picture') })} onEnter={() => toNext(i)} />
             {:else}
               <div class="cf-deck-answer">
                 <LetterCheck given={given[x.id] ?? ''} wanted={x.card[other(x)]} />
                 {#if state !== 'right'}<span class="cf-muted cf-small">{(given[x.id] ?? '').trim() ? t('mycards.youWrote', { text: given[x.id]!.trim() }) : t('deck.nothing')}</span>{/if}
               </div>
               <span class="cf-deck-point">{t(`deck.short.${state}`)}</span>
-              {#if state !== 'right' && (given[x.id] ?? '').trim()}<button type="button" class="cf-link cf-small" onclick={() => (outcomes[x.id] = 'right')} aria-label={t('deck.countsFor', { word: x.card[x.shows] })}>{t('deck.counts')}</button>{/if}
+              {#if state !== 'right' && (given[x.id] ?? '').trim()}<button type="button" class="cf-link cf-small" onclick={() => (outcomes[x.id] = 'right')} aria-label={t('deck.countsFor', { word: x.card[x.shows] || t('card.picture') })}>{t('deck.counts')}</button>{/if}
             {/if}
           </li>
         {/each}

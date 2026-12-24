@@ -356,7 +356,7 @@
     {/if}
   {:else}
     {#if mode === 'quiz'}<p class="cf-muted">{t('pages.quizIntro')}</p>{/if}
-    {#key mode}<PageRead page={{ blocks }} cover={mode === 'quiz'} />{/key}
+    {#key mode}<PageRead page={{ blocks, subject: page.subject }} cover={mode === 'quiz'} />{/key}
   {/if}
 
   {#if !blank || title.trim()}

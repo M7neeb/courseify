@@ -24,7 +24,7 @@
     {@const label = `${t('homework.more_about')}: ${task.text || task.subject}`}
     <button type="button" class="cf-row-btn cf-task-toggle" aria-expanded={open} aria-controls={open ? `${uid}-more` : undefined} aria-label={label} title={t('homework.more_about')} onclick={() => (open = !open)}><NavIcon name="down" size={18} /></button>
   {/if}
-  {#if task.photos}<PhotoStrip ids={task.photos} />{/if}
+  {#if task.photos}<PhotoStrip ids={task.photos} deck={task.subject} />{/if}
   {#if open}
     <div class="cf-task-more" id="{uid}-more">
       {#if task.detail}<p>{task.detail}</p>{/if}

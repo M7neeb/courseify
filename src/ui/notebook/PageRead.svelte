@@ -6,7 +6,7 @@
   import { t } from '../../i18n/i18n.ts';
   import PlainTex from './PlainTex.svelte';
 
-  let { page, cover = false }: { page: Pick<NotePage, 'blocks'>; cover?: boolean } = $props();
+  let { page, cover = false }: { page: Pick<NotePage, 'blocks'> & { subject?: string }; cover?: boolean } = $props();
   let open = $state<string[]>([]);
   const show = (id: string) => (open = open.includes(id) ? open.filter((x) => x !== id) : [...open, id]);
 
@@ -44,7 +44,7 @@
     {:else if part.kind === 'table'}
       {@const rows = tableRows(b.text)}
       <div class="cf-read-table"><table><thead><tr>{#each rows[0] ?? [] as c, i (i)}<th>{c}</th>{/each}</tr></thead><tbody>{#each rows.slice(1) as r, i (i)}<tr>{#each r as c, j (j)}<td>{c}</td>{/each}</tr>{/each}</tbody></table></div>
-    {:else if part.kind === 'photo'}<figure><PhotoStrip ids={[b.photo!]} />{#if b.text.trim()}<figcaption>{b.text}</figcaption>{/if}</figure>
+    {:else if part.kind === 'photo'}<figure><PhotoStrip ids={[b.photo!]} deck={page.subject} />{#if b.text.trim()}<figcaption>{b.text}</figcaption>{/if}</figure>
     {:else}<p>{b.text}</p>{/if}
   {/each}
 </div>

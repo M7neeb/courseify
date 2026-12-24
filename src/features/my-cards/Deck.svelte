@@ -1,11 +1,15 @@
 <script lang="ts">
   // One deck: its cards with their next date, and everything that can be done to them.
   import { app, navigate, showToast } from '../../core/state.svelte.ts';
-  import { cardMarkdown, cardsToText, deckList, editCard, renameDeck, setVoices, todaysCards, type OwnCard } from '../../core/ownCards.ts';
+  import { boxesOf, coverGroup, isWhole } from '../../core/cardPictures.ts';
+  import CardFace from '../../ui/cards/CardFace.svelte';
+  import PictureCards from '../../ui/cards/PictureCards.svelte';
+  import PictureField from '../../ui/cards/PictureField.svelte';
+  import Picture from '../../ui/photos/Picture.svelte';
+  import { cardsToText, deckList, editCard, renameDeck, setVoices, todaysCards, type OwnCard } from '../../core/ownCards.ts';
   import { bringBack, changeOwnCards, deleteOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import { dayKey } from '../../core/activity.ts';
   import { downloadFile } from '../../core/download.ts';
-  import { renderMarkdown } from '../../core/markdown.ts';
   import { isCardDue } from '../../core/srs.ts';
   import { learnProgress } from '../../core/deckLearn.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
@@ -40,7 +44,22 @@
     return cards.filter((c) => words.every((w) => `${c.front}\n${c.back}`.toLocaleLowerCase().includes(w)));
   });
 
-  let editing = $state<{ id: string; front: string; back: string; deck: string } | null>(null);
+  /** The cards of one covered picture stand together, where the newest of them is. */
+  const rows = $derived.by(() => {
+    const seen = new Set<string>();
+    return shown.flatMap((card): { key: string; card: OwnCard; group?: OwnCard[] }[] => {
+      if (!card.covers || !card.picture) return [{ key: card.id, card }];
+      if (seen.has(card.picture)) return [];
+      seen.add(card.picture);
+      return [{ key: card.picture, card, group: coverGroup(own.cards, card.picture, name) }];
+    });
+  });
+  /** The picture whose spots are being changed. */
+  let covering = $state('');
+
+  let editing = $state<{ id: string; front: string; back: string; deck: string; picture?: string; backPicture?: string } | null>(null);
+  let busy = $state(false);
+  let backBusy = $state(false);
   let renaming = $state<string | null>(null);
 
   const link = (deck: string) => `#/my-cards/deck/${encodeURIComponent(deck)}`;
@@ -56,8 +75,8 @@
   async function saveEdit(event: SubmitEvent) {
     event.preventDefault();
     const e = editing;
-    if (!e || !e.front.trim() || !e.back.trim()) return;
-    const text = { front: e.front, back: e.back, deck: e.deck.trim() || name };
+    if (!e || !isWhole(e)) return;
+    const text = { front: e.front, back: e.back, picture: e.picture, backPicture: e.backPicture, deck: e.deck.trim() || name };
     await changeOwnCards((all) => editCard(all, e.id, text));
     editing = null;
     if (!own.cards.some((c) => c.deck === name)) navigate({ name: 'mycards', deck: text.deck });
@@ -76,6 +95,12 @@
     const copy = $state.snapshot(card) as OwnCard;
     await deleteOwnCards([card.id]);
     showToast(t('mycards.deleted'), { actionLabel: t('common.undo'), onAction: () => void bringBack([copy]) });
+  }
+
+  async function removeGroup(group: readonly OwnCard[]) {
+    const copies = $state.snapshot(group) as OwnCard[];
+    await deleteOwnCards(copies.map((c) => c.id));
+    showToast(t('covers.gone'), { actionLabel: t('common.undo'), onAction: () => void bringBack(copies) });
   }
 
   async function removeDeck() {
@@ -129,6 +154,7 @@
     <NewCard deck={name} fixedDeck />
   </section>
   <PasteCards deck={name} fixedDeck />
+  <PictureCards deck={name} fixedDeck />
   {#if cards.length > 0}
     <details class="cf-mycards-paste">
       <summary>{t('deck.more')}</summary>
@@ -154,26 +180,40 @@
         </label>
       {/if}
       <ul class="cf-mycards-list">
-        {#each shown as card (card.id)}
-          <li data-testid="own-card">
-            {#if editing?.id === card.id}
+        {#each rows as { key, card, group } (key)}
+          <li data-testid="own-card" class:wide={covering === key}>
+            {#if group && covering === key}
+              <PictureCards deck={name} fixedDeck photo={key} ondone={() => (covering = '')} />
+            {:else if group}
+              {#if card.front}<p class="cf-mycards-front">{card.front}</p>{/if}
+              <Picture id={key} covers={{ areas: boxesOf(group), at: 0 }} all />
+              <div class="cf-mycards-foot">
+                <span class="muted small">{t(group.length === 1 ? 'covers.countOne' : 'covers.count', { n: group.length })}</span>
+                <span>
+                  <RowButton icon="edit" label={t('covers.edit')} onclick={() => (covering = key)} />
+                  <RowButton icon="trash" label={t('covers.deleteAll')} onclick={() => removeGroup(group)} />
+                </span>
+              </div>
+            {:else if editing?.id === card.id}
               <form class="cf-newcard" onsubmit={saveEdit}>
-                <label class="cf-field"><span>{t('flashcards.front')}</span><textarea rows="2" bind:value={editing.front}></textarea></label>
-                <label class="cf-field"><span>{t('flashcards.back')}</span><textarea rows="2" bind:value={editing.back}></textarea></label>
+                <div class="cf-side"><label class="cf-field"><span>{t('flashcards.front')}</span><textarea rows="2" bind:value={editing.front}></textarea></label>
+                <PictureField bind:id={editing.picture} bind:busy label={t('flashcards.front')} /></div>
+                <div class="cf-side"><label class="cf-field"><span>{t('flashcards.back')}</span><textarea rows="2" bind:value={editing.back}></textarea></label>
+                <PictureField bind:id={editing.backPicture} bind:busy={backBusy} label={t('flashcards.back')} /></div>
                 <label class="cf-field"><span>{t('mycards.deck')}</span><input type="text" maxlength="80" bind:value={editing.deck} /></label>
                 <div class="cf-actions">
-                  <button type="submit" class="cf-btn cf-btn-primary" disabled={!editing.front.trim() || !editing.back.trim()}>{t('common.save')}</button>
+                  <button type="submit" class="cf-btn cf-btn-primary" disabled={!isWhole(editing) || busy || backBusy}>{t('common.save')}</button>
                   <button type="button" class="cf-btn cf-btn-ghost" onclick={() => (editing = null)}>{t('common.cancel')}</button>
                 </div>
               </form>
             {:else}
-              <div class="prose cf-mycards-front" dir="auto">{@html renderMarkdown(cardMarkdown(card.front))}</div>
-              <div class="prose" dir="auto">{@html renderMarkdown(cardMarkdown(card.back))}</div>
+              <div class="cf-mycards-front"><CardFace {card} side="front" /></div>
+              <div><CardFace {card} side="back" /></div>
               <div class="cf-mycards-foot">
                 <span class="muted small">{when(card)}</span>
                 <span>
-                  <RowButton icon="edit" label={t('mycards.editLabel', { card: card.front })} onclick={() => (editing = { id: card.id, front: card.front, back: card.back, deck: card.deck })} />
-                  <RowButton icon="trash" label={t('mycards.deleteLabel', { card: card.front })} onclick={() => remove(card)} />
+                  <RowButton icon="edit" label={t('mycards.editLabel', { card: card.front || t('card.picture') })} onclick={() => (editing = { id: card.id, front: card.front, back: card.back, deck: card.deck, picture: card.picture, backPicture: card.backPicture })} />
+                  <RowButton icon="trash" label={t('mycards.deleteLabel', { card: card.front || t('card.picture') })} onclick={() => remove(card)} />
                 </span>
               </div>
             {/if}

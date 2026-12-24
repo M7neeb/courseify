@@ -129,3 +129,50 @@
 /* In the plan of a test. */
 .cf-test-deck { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
 .cf-test-deck p { margin: 0 0 var(--space-2); }
+
+/* Pictures on cards. */
+.cf-card-pic { display: grid; justify-items: center; width: 100%; }
+.cf-card-pic.loading { min-height: 9rem; }
+.cf-card-pic-in { position: relative; display: block; max-width: 100%; line-height: 0; }
+.cf-card-pic-in img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(24rem, 46vh); border-radius: calc(var(--radius-ctl) * 0.8); }
+.cf-card-pic-none { align-self: center; color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+.cf-spot { position: absolute; display: grid; place-items: center; overflow: hidden; box-sizing: border-box; border-radius: 3px; background: #3b4552; color: #fff; font: 700 0.95rem/1 var(--font, inherit); }
+.cf-spot.asked { background: var(--cta); color: var(--cta-ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--cta); }
+.cf-spot.asked.open { background: none; box-shadow: 0 0 0 3px var(--good); }
+.cf-card-text, .cf-card-head { display: block; }
+.cf-card-head { margin-bottom: var(--space-2); font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+.cf-card-pic + .cf-card-text, .cf-card-pic + .cf-card-pic { margin-top: var(--space-3); }
+.flashcard-copy:has(.cf-card-pic) { width: 100%; }
+.cf-mycards-list .cf-card-pic { justify-items: start; }
+.cf-mycards-list .cf-card-pic-in img { max-height: 9rem; }
+.cf-mycards-list .cf-spot { border-radius: 2px; }
+.cf-mycards-list > li.wide { grid-column: 1 / -1; }
+.cf-word-asked .cf-card-pic { justify-items: start; }
+.cf-deck-paper .cf-card-pic { justify-items: start; }
+.cf-deck-paper .cf-card-pic-in img { max-height: 15rem; }
+
+.cf-side { position: relative; display: grid; gap: var(--space-2); }
+.cf-pic-add { position: absolute; top: -0.7rem; right: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 2.75rem; padding-inline: 6px 0; }
+.cf-pic-field { position: relative; justify-self: start; max-width: 14rem; }
+.cf-pic-field .cf-card-pic { justify-items: start; }
+.cf-pic-field .cf-card-pic.loading { width: 9rem; }
+.cf-pic-field img { max-height: 9rem; }
+
+/* Drawing boxes over a picture. */
+.cf-covers { display: grid; gap: var(--space-3); min-width: 0; }
+.cf-covers p { margin: 0; }
+.cf-covers-view { overflow-x: auto; min-width: 0; }
+.cf-covers-sheet { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; line-height: 0; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cf-covers-sheet img { display: block; max-width: 100%; max-height: 66vh; pointer-events: none; }
+.cf-covers-view.zoom .cf-covers-sheet { width: 220%; max-width: none; }
+.cf-covers-view.zoom .cf-covers-sheet img { width: 100%; max-height: none; }
+.cf-spot.edit { min-width: 0; min-height: 0; padding: 0; border: 0; overflow: visible; background: rgb(35 43 54 / 0.62); cursor: move; touch-action: none; }
+.cf-spot.edit.asked { background: color-mix(in srgb, var(--cta) 60%, transparent); color: var(--cta-ink); }
+.cf-spot.edit > span:first-child { position: absolute; top: -9px; left: -9px; min-width: 20px; padding: 3px 5px; border-radius: 10px; background: #fff; color: #1d232b; font-size: 0.8rem; line-height: 1.1; text-align: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.cf-spot-corner { position: absolute; right: -15px; bottom: -15px; display: grid; place-items: center; width: 30px; height: 30px; cursor: nwse-resize; }
+.cf-spot-corner::after { content: ''; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 3px; background: var(--accent); }
+.cf-covers-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-covers-list li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cf-covers-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-covers-list .on .cf-covers-n { color: var(--accent); }
+.cf-covers-list input { width: 100%; min-height: 2.75rem; font-size: 1rem; }

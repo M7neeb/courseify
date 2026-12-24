@@ -1,12 +1,10 @@
 <script lang="ts">
   // The photos of a note or a task. A tap shows one in full, another tap in its real size.
-  import { storage } from '../../core/storage.ts';
   import { t } from '../../i18n/i18n.ts';
-  import { fetchPhoto } from '../sync/photos.ts';
-  import { sync } from '../sync/sync.svelte.ts';
+  import { photoUrl } from './load.ts';
   import NavIcon from '../NavIcon.svelte';
 
-  let { ids, onremove }: { ids: readonly string[]; onremove?: (id: string) => void } = $props();
+  let { ids, onremove, deck = '' }: { ids: readonly string[]; onremove?: (id: string) => void; /** Where cards made of a photo go, usually its subject. */ deck?: string } = $props();
 
   let urls = $state<Record<string, string>>({});
   let missing = $state<Record<string, boolean>>({});
@@ -19,10 +17,9 @@
     const made: string[] = [];
     for (const id of ids) {
       void (async () => {
-        const picture = (await storage.getPhoto(id)) ?? (sync.account.connected ? await fetchPhoto(id).catch(() => null) : null);
-        if (gone) return;
-        if (!picture) return void (missing[id] = true);
-        const url = URL.createObjectURL(new Blob([picture], { type: 'image/jpeg' }));
+        const url = await photoUrl(id);
+        if (gone) return void (url && URL.revokeObjectURL(url));
+        if (!url) return void (missing[id] = true);
         made.push(url);
         urls[id] = url;
         missing[id] = false;
@@ -57,6 +54,7 @@
 <dialog bind:this={dialog} class="cf-photo-big" aria-label={t('photo.title')} onclose={() => (big = '')}>
   {#if big && urls[big]}
     <button type="button" class="cf-photo-page" class:real aria-label={t(real ? 'photo.fit' : 'photo.zoom')} onclick={() => (real = !real)}><img src={urls[big]} alt={t('photo.title')} /></button>
+    {#if !onremove}<a class="cf-btn cf-btn-primary cf-photo-cards" href="#/my-cards/picture/{big}{deck ? `/${encodeURIComponent(deck)}` : ''}" onclick={() => dialog?.close()}><NavIcon name="cards" size={20} />{t('covers.fromPhoto')}</a>{/if}
     <button type="button" class="cf-icon-btn cf-photo-close" aria-label={t('shell.close')} onclick={() => dialog?.close()}><NavIcon name="close" /></button>
   {/if}
 </dialog>

@@ -4,9 +4,10 @@
   import { tick, untrack } from 'svelte';
   import { app } from '../../core/state.svelte.ts';
   import { afterAnswer, shuffleDeck } from '../../core/cards.ts';
-  import { cardMarkdown, compareTyped, gradeCard, todaysCards, type CardGrade, type OwnCard } from '../../core/ownCards.ts';
+  import { canTurn, type Side } from '../../core/cardPictures.ts';
+  import CardFace from '../../ui/cards/CardFace.svelte';
+  import { compareTyped, gradeCard, todaysCards, type CardGrade, type OwnCard } from '../../core/ownCards.ts';
   import { gradeOwnCard, own } from '../../core/ownCardsStore.svelte.ts';
-  import { renderMarkdown } from '../../core/markdown.ts';
   import SayButton from '../../ui/SayButton.svelte';
   import { sayAll } from '../../core/say.ts';
   import { t } from '../../i18n/i18n.ts';
@@ -60,11 +61,15 @@
   });
 
   const card = $derived(queue[0]);
-  const asked = $derived(card ? (swapped ? card.back : card.front) : '');
-  const wanted = $derived(card ? (swapped ? card.front : card.back) : '');
-  const verdict = $derived(typing && revealed && typed.trim() ? compareTyped(typed, wanted) : null);
+  /** The side that is asked. A covered spot is always asked from its picture. */
+  const shows = $derived<Side>(card && swapped && canTurn(card) ? 'back' : 'front');
+  const answers = $derived<Side>(shows === 'front' ? 'back' : 'front');
+  const wanted = $derived(card ? card[answers] : '');
+  /** Only words can be typed; a picture is judged by eye. */
+  const writes = $derived(typing && wanted.trim() !== '');
+  const verdict = $derived(writes && revealed && typed.trim() ? compareTyped(typed, wanted) : null);
   /** The button to lead with: what the typed answer suggests, else "got it". */
-  const lead = $derived<CardGrade>(verdict === null ? (typing ? 'again' : 'good') : ({ right: 'good', close: 'hard', different: 'again' } as const)[verdict]);
+  const lead = $derived<CardGrade>(verdict === null ? (writes ? 'again' : 'good') : ({ right: 'good', close: 'hard', different: 'again' } as const)[verdict]);
   const done = $derived(runSize - new Set(queue.map((c) => c.id)).size);
   const dateLocale = $derived(new Intl.RelativeTimeFormat(app.settings.uiLanguage, { numeric: 'auto' }));
 
@@ -127,15 +132,15 @@
       <span class="cf-muted cf-small">{t('cards.progress', { done, total: runSize })}</span>
     </div>
     {#key card.id + ':' + queue.length}
-      <button type="button" class="flashcard cf-cards-card" class:short={typing} class:revealed onclick={() => (revealed ? (revealed = false) : void reveal())} aria-live="polite">
-        <span class="flashcard-face-label">{revealed !== swapped ? t('flashcards.back') : t('flashcards.front')}</span>
-        <span class="prose flashcard-copy" dir="auto">{@html renderMarkdown(cardMarkdown(revealed ? wanted : asked))}</span>
+      <button type="button" class="flashcard cf-cards-card" class:short={writes} class:revealed onclick={() => (revealed ? (revealed = false) : void reveal())} aria-live="polite">
+        <span class="flashcard-face-label">{t(`flashcards.${revealed ? answers : shows}`)}</span>
+        <span class="flashcard-copy"><CardFace {card} side={revealed ? answers : shows} /></span>
         {#if deck === undefined}<span class="cf-cards-from cf-muted cf-small">{card.deck}</span>{/if}
       </button>
-      {#if card.voice && revealed === swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={card.voice} big>{t('say.listen')}</SayButton></p>
-      {:else if card.backVoice && revealed !== swapped}<p class="cf-cards-say"><SayButton text={sayAll(card.back)} lang={card.backVoice} big>{t('say.listen')}</SayButton></p>{/if}
+      {#if card.voice && card.front.trim() && (revealed ? answers : shows) === 'front'}<p class="cf-cards-say"><SayButton text={sayAll(card.front)} lang={card.voice} big>{t('say.listen')}</SayButton></p>
+      {:else if card.backVoice && card.back.trim() && (revealed ? answers : shows) === 'back'}<p class="cf-cards-say"><SayButton text={sayAll(card.back)} lang={card.backVoice} big>{t('say.listen')}</SayButton></p>{/if}
     {/key}
-    {#if !revealed && typing}
+    {#if !revealed && writes}
       <form class="cf-mycards-type" onsubmit={reveal}>
         <!-- svelte-ignore a11y_autofocus -->
         <input bind:this={field} bind:value={typed} type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autofocus aria-label={t('drill.answer')} placeholder={t('drill.answer')} />

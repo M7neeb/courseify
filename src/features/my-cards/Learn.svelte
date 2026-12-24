@@ -11,6 +11,7 @@
   import SayButton from '../../ui/SayButton.svelte';
   import { playCelebrate, playCorrect, playWrong } from '../../ui/sound.ts';
   import { t } from '../../i18n/i18n.ts';
+  import CardFace from '../../ui/cards/CardFace.svelte';
   import AnswerField from './AnswerField.svelte';
   import LetterCheck from './LetterCheck.svelte';
   import { keepRun, openRun } from '../../ui/cards/runs.ts';
@@ -103,9 +104,9 @@
     </div>
     {#key learn.turn}
       <div class="cf-word">
-        <p class="cf-word-kind">{t(question.how === 'pick' ? 'deck.pick' : question.how === 'type' ? 'deck.write' : 'deck.recall')}</p>
-        <div class="prose cf-word-asked" dir="auto">{@html renderMarkdown(cardMarkdown(asked))}</div>
-        {#if voiceOf(card, question.shows)}<SayButton text={sayAll(asked)} lang={voiceOf(card, question.shows)!} />{/if}
+        <p class="cf-word-kind">{t(card.covers ? 'covers.ask' : question.how === 'pick' ? 'deck.pick' : question.how === 'type' ? 'deck.write' : 'deck.recall')}</p>
+        {#key card.id}<div class="cf-word-asked"><CardFace card={outcome && card.covers ? { ...card, back: '' } : card} side={outcome && card.covers ? 'back' : question.shows} /></div>{/key}
+        {#if asked.trim() && voiceOf(card, question.shows)}<SayButton text={sayAll(asked)} lang={voiceOf(card, question.shows)!} />{/if}
       </div>
 
       {#if question.how === 'pick'}
@@ -124,7 +125,7 @@
       {:else if !shown}
         <button type="button" class="cf-btn cf-btn-primary cf-word-go" onclick={() => (shown = true)}>{t('flashcards.reveal')}</button>
       {:else}
-        <div class="prose cf-word-back" dir="auto">{@html renderMarkdown(cardMarkdown(wanted))}</div>
+        <div class="cf-word-back"><CardFace {card} side={question.shows === 'front' ? 'back' : 'front'} /></div>
         <div class="cf-word-self"><button type="button" class="cf-btn cf-btn-secondary" onclick={() => next('wrong')}>{t('mycards.again')}</button><button type="button" class="cf-btn cf-btn-primary" onclick={() => next('right')}>{t('mycards.good')}</button></div>
       {/if}
 
@@ -135,7 +136,7 @@
             <p class="cf-word-answer"><LetterCheck {given} {wanted} /></p>
             {#if given.trim() && outcome !== 'right'}<p class="cf-muted">{t('mycards.youWrote', { text: given.trim() })}</p>{/if}
           {/if}
-          {#if voiceOf(card, question.shows === 'front' ? 'back' : 'front')}<SayButton text={sayAll(wanted)} lang={voiceOf(card, question.shows === 'front' ? 'back' : 'front')!}>{t('say.listen')}</SayButton>{/if}
+          {#if wanted.trim() && voiceOf(card, question.shows === 'front' ? 'back' : 'front')}<SayButton text={sayAll(wanted)} lang={voiceOf(card, question.shows === 'front' ? 'back' : 'front')!}>{t('say.listen')}</SayButton>{/if}
         </div>
         <div class="cf-word-after">
           <button type="button" class="cf-btn cf-btn-primary" bind:this={go} onclick={() => next()}>{t('deck.next')}</button>
@@ -149,7 +150,7 @@
       <h2>{cards.length === 0 ? t('deck.empty') : t('deck.allStick', { n: learn.done.length })}</h2>
       {#if hard.length > 0}
         <p>{t('deck.hardest')}</p>
-        <ul class="cf-word-list">{#each hard.slice(0, 8) as h (h.id)}<li><span dir="auto">{h.card.front}</span><strong dir="auto">{h.card.back}</strong></li>{/each}</ul>
+        <ul class="cf-word-list">{#each hard.slice(0, 8) as h (h.id)}<li><span dir="auto">{h.card.front || t('card.picture')}</span><strong dir="auto">{h.card.back || t('card.picture')}</strong></li>{/each}</ul>
       {/if}
       <div class="cf-actions">
         {#if cards.length > 0}<a class="cf-btn cf-btn-primary" href="#/my-cards/test/{encodeURIComponent(name)}">{t('deck.testNow')}</a>{/if}

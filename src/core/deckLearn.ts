@@ -2,6 +2,7 @@
 // then written once more or the other way round. A few are in play at a time, and one that went
 // wrong comes back two cards later. Pure logic; the page keeps the state.
 
+import { canTurn, faceKey, hasSide, type Side } from './cardPictures.ts';
 import { editDistance } from './grade.ts';
 import { compareTyped, type OwnCard } from './ownCards.ts';
 import { plainText } from './search.ts';
@@ -10,7 +11,7 @@ export const STEPS = 3;
 /** Cards in play at once. */
 const ACTIVE = 6;
 
-export type Side = 'front' | 'back';
+export type { Side };
 export type Outcome = 'right' | 'close' | 'wrong';
 
 export interface InPlay {
@@ -34,7 +35,7 @@ export interface Learn {
   done: { id: string; slips: number }[];
 }
 
-type Card = Pick<OwnCard, 'id' | 'front' | 'back'>;
+type Card = Pick<OwnCard, 'id' | 'front' | 'back' | 'picture' | 'backPicture' | 'covers'>;
 
 const fill = (l: Learn): Learn => {
   const free = Math.max(0, ACTIVE - l.active.length);
@@ -128,7 +129,7 @@ export function decoys(card: Card, deck: readonly Card[], side: Side): string[] 
   const list = deck.filter((c) => {
     const s = flat(c[side]);
     // Another card with the same question has a right answer too.
-    if (c.id === card.id || !s || seen.has(s) || flat(c[side === 'back' ? 'front' : 'back']) === flat(card[side === 'back' ? 'front' : 'back'])) return false;
+    if (c.id === card.id || !s || seen.has(s) || faceKey(c, side === 'back' ? 'front' : 'back', flat) === faceKey(card, side === 'back' ? 'front' : 'back', flat)) return false;
     seen.add(s);
     return true;
   });
@@ -137,7 +138,8 @@ export function decoys(card: Card, deck: readonly Card[], side: Side): string[] 
 
 export function questionFor(card: Card, step: number, both: boolean, deck: readonly Card[], random: () => number = Math.random): Question {
   if (step === 0) {
-    const wrong = decoys(card, deck, 'back');
+    // An answer that is only a picture is not one of four to choose from.
+    const wrong = flat(card.back) ? decoys(card, deck, 'back') : [];
     if (wrong.length < 2) return { shows: 'front', how: canWrite(card.back) ? 'type' : 'self' };
     const options = [...wrong, card.back];
     for (let i = options.length - 1; i > 0; i--) {
@@ -146,7 +148,7 @@ export function questionFor(card: Card, step: number, both: boolean, deck: reado
     }
     return { shows: 'front', how: 'pick', options };
   }
-  const shows: Side = step === 2 && both ? 'back' : 'front';
+  const shows: Side = step === 2 && both && canTurn(card) ? 'back' : 'front';
   return { shows, how: canWrite(card[shows === 'front' ? 'back' : 'front']) ? 'type' : 'self' };
 }
 
@@ -207,13 +209,17 @@ export interface TestItem {
   shows: Side;
 }
 
+/** Can stand in a written test: a word or a picture is shown, and the answer is short enough to write. */
+export const canTest = (card: Card, shows: Side): boolean =>
+  canWrite(card[shows === 'front' ? 'back' : 'front']) && hasSide(card, shows) && (card[shows].trim() === '' || canWrite(card[shows])) && (shows === 'front' || canTurn(card));
+
 export function buildDeckTest(cards: readonly Card[], size: number, direction: Direction, random: () => number = Math.random): TestItem[] {
-  const list = [...cards];
+  const list = cards.filter((c) => (direction === 'mixed' ? canTest(c, 'front') || canTest(c, 'back') : canTest(c, direction)));
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [list[i], list[j]] = [list[j]!, list[i]!];
   }
-  return list.slice(0, size).map((c, i) => ({ id: c.id, shows: direction === 'mixed' ? (i % 2 ? 'back' : 'front') : direction }));
+  return list.slice(0, size).map((c, i) => ({ id: c.id, shows: direction !== 'mixed' ? direction : !canTest(c, 'back') || (canTest(c, 'front') && i % 2 === 0) ? 'front' : 'back' }));
 }
 
 export const POINTS: Record<Outcome, number> = { right: 1, close: 0.5, wrong: 0 };

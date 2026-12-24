@@ -1,6 +1,8 @@
 // Photos go to Drive as files of their own, beside the one file with everything else, so that a sync
 // does not send every picture again. They come back one by one, when a note that has them is shown.
 
+import { picturesOf } from '../../core/cardPictures.ts';
+import { readOwnCards } from '../../core/ownCards.ts';
 import { orphans } from '../../core/photos.ts';
 import { photosOf, readPages } from '../../core/pages.ts';
 import { readSubjectNotes } from '../../core/subjectNotes.ts';
@@ -9,7 +11,7 @@ import { storage } from '../../core/storage.ts';
 import { getAccessToken } from './auth.ts';
 import { deletePhoto, downloadPhoto, listPhotos, uploadPhoto } from './drive.ts';
 
-const entries = async () => [...readSubjectNotes(await storage.getRecord('subjectNotes')), ...readTasks(await storage.getRecord('tasks')), ...readPages(await storage.getRecord('pages')).map((p) => ({ photos: photosOf(p) }))];
+const entries = async () => [...readSubjectNotes(await storage.getRecord('subjectNotes')), ...readTasks(await storage.getRecord('tasks')), ...readPages(await storage.getRecord('pages')).map((p) => ({ photos: photosOf(p) })), ...readOwnCards(await storage.getRecord('ownCards')).map((c) => ({ photos: picturesOf(c) }))];
 
 /** Clears out photos on this device whose note is gone. */
 export async function tidyPhotos(): Promise<void> {

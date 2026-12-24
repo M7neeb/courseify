@@ -109,6 +109,8 @@ test('the Tests pages have their own addresses', () => {
     { name: 'calendar', day: '2026-12-22' },
     { name: 'mycards' },
     { name: 'mycards', study: true },
+    { name: 'mycards', picture: 'p-mabc1234-abcd1234' },
+    { name: 'mycards', picture: 'p-mabc1234-abcd1234', deck: 'Deutsch/Kommunikation' },
     { name: 'mycards', deck: 'Lektion 3/4 & Übung' },
     { name: 'mycards', study: true, deck: 'Netze' },
     { name: 'focus' }, { name: 'session' },

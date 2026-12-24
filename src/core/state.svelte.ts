@@ -19,6 +19,7 @@ import { splitClips } from './clips.ts';
 import { makeTrashed, purgeExpired } from './trash.ts';
 import { CATALOG } from './catalog.ts';
 import { validateCourse } from './validate.ts';
+import { fromBase64, toBase64 } from './cardPictures.ts';
 import { applyEdit, type QuestionEdit } from './editQuestion.ts';
 import {
   MASTERY,
@@ -599,10 +600,18 @@ export function recordMasteryAttempt(courseId: string, attempt: MasteryAttempt, 
 }
 
 export async function exportBackup(): Promise<Backup> {
-  return storage.exportBackup();
+  // The pictures lie in a store of their own. The file has them too, or a restored note would point at nothing.
+  const photos: Record<string, string> = {};
+  for (const id of await storage.photoIds()) {
+    const picture = await storage.getPhoto(id);
+    if (picture) photos[id] = toBase64(picture);
+  }
+  return { ...(await storage.exportBackup()), ...(Object.keys(photos).length > 0 ? { photos } : {}) };
 }
 
 export async function restoreBackup(backup: Backup): Promise<void> {
+  // Pictures first: the notes that show them must not be there without them.
+  for (const [id, picture] of Object.entries(backup.photos ?? {})) await storage.savePhoto(id, fromBase64(picture));
   await storage.importBackup(asRestoredAt(backup, new Date()));
   await loadAll();
   // Chess and drills keep their own copy; they reload on the same signal a sync sends, or their next

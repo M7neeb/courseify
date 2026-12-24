@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.105.0';
+export const VERSION = '1.106.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.106.0',
+    date: '2026-12-24',
+    changes: [
+      'New for your own cards: a picture with covered spots. Take a photo of a circuit, a network plan or the board, draw boxes over the labels, and every box becomes a card that asks what is under it.',
+      'Any card can have a picture on its front or back. On a computer you can paste one.',
+      'A photo in a notebook, a note or a task can be made into cards: open it and tap "Make cards of it".',
+      'The backup file now has your photos in it. Before, they were missing.'
+    ]
+  },
   {
     version: '1.105.0',
     date: '2026-12-24',

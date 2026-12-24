@@ -39,6 +39,7 @@
 .cf-photo-page img { width: 100%; height: 100%; object-fit: contain; }
 .cf-photo-page.real { place-items: start; cursor: zoom-out; }
 .cf-photo-page.real img { width: auto; height: auto; max-width: none; }
+.cf-photo-cards { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .cf-photo-close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px; width: 48px; height: 48px; background: rgb(0 0 0 / 0.6); color: #fff; }
 
 /* The line for a new note is small until it is used. */

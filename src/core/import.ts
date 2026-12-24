@@ -10,6 +10,7 @@ import { readTimetable } from './timetable.ts';
 import { readEvents } from './events.ts';
 import { readPages } from './pages.ts';
 import { readSubjectNotes } from './subjectNotes.ts';
+import { readBackupPhotos } from './cardPictures.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readDrills, readStringMap } from './smallRecords.ts';
 import { mergeSettings } from './settings.ts';
@@ -166,6 +167,7 @@ function analyzeBackup(value: Record<string, unknown>): ImportAnalysis {
     games,
     ...(chess ? { chess } : {}),
     ...(isObject(b.iq) ? { iq: readIq(b.iq) } : {}),
+    ...(b.photos ? { photos: readBackupPhotos(b.photos) } : {}),
     ...(Array.isArray(b.ownCards) ? { ownCards: readOwnCards(b.ownCards) } : {}),
     ...(Array.isArray(b.marks) ? { marks: readMarks(b.marks) } : {}),
     ...(Array.isArray(b.tasks) ? { tasks: readTasks(b.tasks) } : {}),

@@ -16,6 +16,6 @@
 {#if shown.length > 0}
   <div class="cf-notelines" data-testid="note-lines">
     {#if title}<svelte:element this={inLesson ? 'h4' : 'h2'}>{t('snotes.title')}</svelte:element>{/if}
-    <ul>{#each shown as n (n.id)}<li><span>{n.text || t('photo.title')}</span> <span class="cf-muted cf-small">{notes && !inLesson ? `${n.subject}, ` : ''}{dateText(n.date)}</span>{#if title && n.photos}<PhotoStrip ids={n.photos} />{/if}</li>{/each}</ul>
+    <ul>{#each shown as n (n.id)}<li><span>{n.text || t('photo.title')}</span> <span class="cf-muted cf-small">{notes && !inLesson ? `${n.subject}, ` : ''}{dateText(n.date)}</span>{#if title && n.photos}<PhotoStrip ids={n.photos} deck={n.subject} />{/if}</li>{/each}</ul>
   </div>
 {/if}

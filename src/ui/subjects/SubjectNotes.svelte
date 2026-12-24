@@ -137,7 +137,7 @@
         <li data-testid="subject-note" style={n.subject ? subjectColor(n.subject) : ''}>
           <p class="cf-note-head">{#if subject === undefined && n.subject}<a href="#/subjects/{encodeURIComponent(subjectKey(n.subject))}">{n.subject}</a>{/if}<span>{dateText(n.date)}</span></p>
           {#if n.text}<p class="cf-note-text">{n.text}</p>{/if}
-          {#if n.photos}<PhotoStrip ids={n.photos} />{/if}
+          {#if n.photos}<PhotoStrip ids={n.photos} deck={n.subject} />{/if}
           <div class="cf-note-foot">
             {#if test}<a href={test.study ? `#/homework/plan/${encodeURIComponent(test.id)}` : `#/calendar/${test.due}`}>{t('snotes.for', { test: taskName(test), day: dateText(test.due) })}</a>{/if}
             <span class="cf-grades-do">

@@ -28,7 +28,7 @@ export async function changeOwnCards(change: (cards: OwnCard[]) => OwnCard[]): P
 /** Adds cards and says how many were new and how many the deck already had. */
 export async function addOwnCards(list: CardText[], deck: string, voice?: string): Promise<{ added: number; repeats: number }> {
   let result = { added: 0, repeats: 0 };
-  const texts = list.map(({ front, back }) => ({ front, back }));
+  const texts = list.map(({ front, back, picture, backPicture, covers }) => ({ front, back, picture, backPicture, covers }));
   await changeOwnCards((cards) => {
     const r = addCards(cards, texts, deck, new Date(), voice);
     result = { added: r.added.length, repeats: r.repeats };
