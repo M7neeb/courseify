@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { CATALOG_INFO } from './src/core/catalogEntries.ts';
+import { VERSION } from './src/core/version.ts';
 
 const ORIGIN = 'http://localhost:4173';
 
@@ -20,7 +21,9 @@ export default defineConfig({
       origins: [{ origin: ORIGIN, localStorage: [
         { name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) },
         // Phones start Settings with a list (settings.spec.ts checks it); the tests want it all on one page.
-        { name: 'courseify.settingsWhole', value: '1' }
+        { name: 'courseify.settingsWhole', value: '1' },
+        // Nothing new to tell (whats-new.spec.ts checks the page that opens after an update).
+        { name: 'courseify.newsSeen', value: VERSION }
       ] }]
     },
     // The PWA service worker would cache the app shell between runs; tests always want the fresh build.

@@ -121,6 +121,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/stats', key: 'home.nav.progress', words: 'statistics streak level statistik serie' },
   { href: '#/profile', key: 'home.nav.profile', words: 'name avatar' },
   { href: '#/settings', key: 'home.nav.settings', words: 'reminders notifications push erinnerungen mitteilungen benachrichtigungen dark light theme language backup sync font size design dunkel hell sprache sicherung schrift' },
+  { href: '#/settings/section/whats-new', key: 'whatsnew.title', area: 'home.nav.settings', words: 'news update version changelog neu neues neuigkeiten änderungen' },
   { href: '#/trash', key: 'trash.title', words: 'deleted gelöscht' },
   ...Object.values(HAND_MADE).flat().map(drill),
   ...DRILLS.map((d) => drill(d.id)),

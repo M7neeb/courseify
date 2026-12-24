@@ -22,6 +22,7 @@ import { readPages } from './pages.ts';
 import { readSubjectNotes } from './subjectNotes.ts';
 import { readOwnCards } from './ownCards.ts';
 import { readIq, restoreIq, type IqRecord } from './iq/syncIq.ts';
+import { readVersion, takeRead } from './newsSeen.ts';
 import { isShared } from './shared.ts';
 
 interface CourseAppDB extends DBSchema {
@@ -420,7 +421,7 @@ export const storage = {
       this.getRecord('schoolData'),
       this.getRecord('schoolLocked')
     ]);
-    return syncDataFrom(backup, { tombstones, school, schoolLocked });
+    return syncDataFrom(backup, { tombstones, school, schoolLocked, newsRead: readVersion() });
   },
 
   /**
@@ -471,6 +472,7 @@ export const storage = {
     jobs.push(kv.put(Object.fromEntries(Object.entries(data.school).map(([id, s]) => [id, { ...s, ...(own[id]?.problem ? { problem: own[id].problem } : {}) }])), 'schoolData'));
     if (data.schoolLocked) jobs.push(kv.put(data.schoolLocked, 'schoolLocked'));
     await Promise.all(jobs);
+    takeRead(data.newsRead);
   },
 
   /** Drops what a school app said and notes it, so the other devices drop it too. */

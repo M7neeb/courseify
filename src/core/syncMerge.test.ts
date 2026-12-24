@@ -46,7 +46,8 @@ function empty(): SyncData {
     subjectNotes: [],
     pages: [],
     school: {},
-    schoolLocked: null
+    schoolLocked: null,
+    newsRead: ''
   };
 }
 
@@ -692,4 +693,14 @@ test('focus runs on two devices on one day add up, and syncing again changes not
   const backup = analyzeImport(JSON.stringify({ kind: 'course-app-backup', schemaVersion: USERDATA_SCHEMA_VERSION, exportedAt: 'x', ...merged }));
   assert.ok(backup.kind === 'backup');
   assert.deepEqual(backup.backup.activity, merged.activity);
+});
+
+test('the news read on one device counts on the other, and the newest wins', () => {
+  assert.equal(mergeSyncData(data({ newsRead: '1.99.0' }), data({ newsRead: '1.100.0' }), NOW).newsRead, '1.100.0');
+  assert.equal(mergeSyncData(data({ newsRead: '1.99.0' }), data({}), NOW).newsRead, '1.99.0');
+  assert.equal(mergeSyncData(data({}), data({}), NOW).newsRead, '');
+  const file = { kind: 'courseify-sync', formatVersion: SYNC_FORMAT_VERSION, updatedAt: 'x', deviceId: 'd', data: data({ newsRead: '1.100.0' }) };
+  const parsed = parseSyncFile(JSON.stringify(file));
+  assert.ok(parsed.ok);
+  assert.equal(parsed.file.data.newsRead, '1.100.0');
 });

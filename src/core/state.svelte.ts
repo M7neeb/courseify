@@ -2,6 +2,7 @@
 // only these functions write to storage.
 
 import { SYNCED_EVENT, asRestoredAt } from './syncMerge.ts';
+import { startNews } from './newsSeen.ts';
 import { isShared } from './shared.ts';
 import { storage } from './storage.ts';
 import { DEVICE_SETTINGS, defaultSettings, patchOverrides, settingsFor } from './settings.ts';
@@ -170,6 +171,7 @@ function showRoute(next: Route, event?: HashChangeEvent): void {
 export async function initApp(): Promise<void> {
   window.addEventListener('hashchange', (event) => showRoute(parseHash(location.hash), event));
   passTapsThrough();
+  startNews(!catalogOffered());
   try {
     await loadAll();
     // Drop anything that has sat in the trash past the grace period.
@@ -190,6 +192,15 @@ export async function initApp(): Promise<void> {
 
 // Catalog courses already put in the library once. A course the learner removes is not put back.
 const CATALOG_SEEN_KEY = 'course-app:catalogSeen';
+
+/** Whether the app was open on this device before. */
+function catalogOffered(): boolean {
+  try {
+    return localStorage.getItem(CATALOG_SEEN_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 
 function catalogSeen(): string[] {
   try {

@@ -15,13 +15,20 @@
   import Study from './Study.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { deck, study = false, way, picture }: { deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; picture?: string } = $props();
+  let { add, deck, study = false, way, picture }: { add?: 'one' | 'many' | 'picture'; deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; picture?: string } = $props();
 
   let blocked = $state(false);
   void loadOwnCards().catch(() => (blocked = true));
   const decks = $derived(deckList(own.cards));
   const today = $derived(todaysCards(own.cards));
   const ready = $derived(today.due.length + today.fresh.length);
+  /** An address for new cards leads down to the form, past the decks. */
+  const arrive = (node: HTMLElement) => {
+    if (add) requestAnimationFrame(() => {
+      node.scrollIntoView({ block: 'start' });
+      node.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
+  };
   const cardCount = (n: number) => t(n === 1 ? 'mycards.countOne' : 'mycards.count', { n });
 </script>
 
@@ -83,9 +90,9 @@
       </section>
     {/if}
 
-    <section aria-labelledby="mycards-new">
-      <h2 id="mycards-new">{t('mycards.newCards')}</h2>
-      <AddCards />
+    <section class="cf-mycards-new" aria-labelledby="mycards-new" {@attach arrive}>
+      <h2 id="mycards-new" tabindex="-1">{t('mycards.newCards')}</h2>
+      <AddCards start={add} />
     </section>
     {#if app.courses.length > 0}<p class="muted small">{t('mycards.fromCourse')}</p>{/if}
   </section>

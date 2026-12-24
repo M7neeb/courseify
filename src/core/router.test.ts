@@ -135,3 +135,9 @@ test('the Tests pages have their own addresses', () => {
   // A result needs its attempt; without one, show the test's intro.
   assert.deepEqual(parseHash('#/tests/iq/result'), { name: 'tests', test: 'iq' });
 });
+
+test('new cards have an address for each way to add them', () => {
+  for (const add of ['one', 'many', 'picture'] as const) assert.deepEqual(parseHash(`#/my-cards/new/${add}`), { name: 'mycards', add });
+  assert.equal(formatHash({ name: 'mycards', add: 'picture' }), '#/my-cards/new/picture');
+  assert.deepEqual(parseHash('#/my-cards/new/else'), { name: 'mycards', add: 'one' });
+});

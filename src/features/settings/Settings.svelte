@@ -21,7 +21,8 @@
   import { entryModuleId } from '../../core/home.ts';
   import { backupStatus } from '../../core/backup.ts';
   import { STUDY_STYLES, currentStudyStyle, type StudyStyle } from '../../core/settings.ts';
-  import { CHANGELOG, VERSION } from '../../core/version.ts';
+  import { VERSION } from '../../core/version.ts';
+  import { news } from '../../ui/news/news.svelte.ts';
   import type { CourseSettingKey, ExplanationLevel, LayoutMode, Settings } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
   import { prefersLessMotion } from '../../ui/motion.ts';
@@ -77,7 +78,7 @@
   });
   let whole = $state(localStorage.getItem(WHOLE) !== null);
   const list = $derived(narrow && !whole && !scope);
-  const part = $derived(section && (section === 'whats-new' || sections.some(([id]) => id === section)) ? section : '');
+  const part = $derived(section && sections.some(([id]) => id === section) ? section : '');
   const visible = (id: string) => !list || part === id;
   function showWhole(on: boolean) {
     whole = on;
@@ -88,6 +89,11 @@
   // A link to one part also works where the whole page shows.
   $effect(() => {
     if (part && !list) requestAnimationFrame(() => jumpTo(part));
+  });
+
+  // The address the release notes used to have.
+  $effect(() => {
+    if (section === 'whats-new') news.open = 'all';
   });
 
   function jumpTo(id: string) {
@@ -211,7 +217,7 @@
     {#if scope}
       <span class="muted small">{t('settings.version', { version: VERSION })}</span>
     {:else}
-      <button type="button" class="link small cf-version-link" onclick={() => jumpTo('whats-new')}>{t('settings.version', { version: VERSION })}</button>
+      <button type="button" class="link small cf-version-link" onclick={() => (news.open = 'all')}>{t('settings.version', { version: VERSION })}</button>
     {/if}
   </div>
 
@@ -606,32 +612,6 @@
         <p class="muted small">{app.persisted ? t('settings.persisted.yes') : t('settings.persisted.no')}</p>
         <p class="muted">{t('erase.hint')}</p>
         <div class="row"><button type="button" class="btn" onclick={eraseDevice}>{t('erase.button')}</button></div>
-      {/if}
-    </fieldset>
-
-    <fieldset id="settings-whats-new" class="cf-settings-section" hidden={!visible('whats-new')}>
-      <legend tabindex="-1">{t('settings.whatsNew')}</legend>
-      {#snippet release(entry: (typeof CHANGELOG)[number])}
-        <li>
-          <p class="changelog-head">
-            <span class="badge">{entry.version}</span>
-            <span class="muted small">{entry.date}</span>
-          </p>
-          <ul>
-            {#each entry.changes as change (change)}<li>{change}</li>{/each}
-          </ul>
-        </li>
-      {/snippet}
-      <ul class="changelog">
-        {#each CHANGELOG.slice(0, 1) as entry (entry.version)}{@render release(entry)}{/each}
-      </ul>
-      {#if CHANGELOG.length > 1}
-        <details class="cf-changelog-older">
-          <summary>{t('settings.olderReleases', { n: CHANGELOG.length - 1 })}</summary>
-          <ul class="changelog">
-            {#each CHANGELOG.slice(1) as entry (entry.version)}{@render release(entry)}{/each}
-          </ul>
-        </details>
       {/if}
     </fieldset>
   {/if}

@@ -1,6 +1,7 @@
 // Combines this device's data with the copy in Google Drive, so the PC and the phone can both be used
 // between syncs without either one overwriting the other. Pure logic: no storage, no network.
 
+import { newerVersion, readVersionText } from './version.ts';
 import { readSpells, type ActivityDay } from './activity.ts';
 import type {
   AnswerRecord,
@@ -84,6 +85,8 @@ export interface SyncData {
   school: SharedSchool;
   /** The school sign-ins, locked with the learner's code. Never open. */
   schoolLocked: LockedLogins | null;
+  /** The newest version whose news was read on any device. */
+  newsRead: string;
 }
 
 export interface SyncFile {
@@ -154,7 +157,8 @@ export function parseSyncFile(text: string): ParsedSync {
         subjectNotes: readSubjectNotes(b.subjectNotes),
         pages: readPages(b.pages),
         school: readShared(data.school),
-        schoolLocked: readLocked(data.schoolLocked)
+        schoolLocked: readLocked(data.schoolLocked),
+        newsRead: readVersionText(data.newsRead)
       }
     }
   };
@@ -187,7 +191,7 @@ export function asRestoredAt(backup: Backup, now: Date): Backup {
 /** The data part of a backup, for building the sync data from local storage. */
 export function syncDataFrom(
   backup: Backup,
-  extra: { tombstones?: unknown; school?: unknown; schoolLocked?: unknown }
+  extra: { tombstones?: unknown; school?: unknown; schoolLocked?: unknown; newsRead?: unknown }
 ): SyncData {
   return {
     courses: backup.courses,
@@ -212,7 +216,8 @@ export function syncDataFrom(
     subjectNotes: readSubjectNotes(backup.subjectNotes),
     pages: readPages(backup.pages),
     school: readShared(extra.school),
-    schoolLocked: readLocked(extra.schoolLocked)
+    schoolLocked: readLocked(extra.schoolLocked),
+    newsRead: readVersionText(extra.newsRead)
   };
 }
 
@@ -243,7 +248,8 @@ export function mergeSyncData(local: SyncData, remote: SyncData, now: Date = new
     subjectNotes: mergeSubjectNotes(local.subjectNotes, remote.subjectNotes, tombstones),
     pages: mergePages(local.pages, remote.pages, tombstones),
     school: mergeShared(local.school, remote.school, tombstones),
-    schoolLocked: mergeLocked(local.schoolLocked, remote.schoolLocked)
+    schoolLocked: mergeLocked(local.schoolLocked, remote.schoolLocked),
+    newsRead: local.newsRead && remote.newsRead ? newerVersion(local.newsRead, remote.newsRead) : local.newsRead || remote.newsRead
   };
   return canonical(out);
 }

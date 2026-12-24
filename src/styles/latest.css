@@ -1,0 +1,127 @@
+/* What is new: a full page on a phone, a large panel on a computer. */
+:root:has(.cf-latest[open]) { overflow: hidden; }
+.cf-latest { width: min(56rem, calc(100vw - 4rem)); max-width: none; height: fit-content; max-height: calc(100dvh - 4rem); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); color: var(--ink); box-shadow: var(--shadow-float); }
+.cf-latest::backdrop { background: rgb(10 12 16 / 0.6); }
+.cf-latest-page { display: grid; gap: var(--space-5); padding: var(--space-6); }
+.cf-latest header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); align-items: start; }
+.cf-latest header h2 { margin: 0; font-size: clamp(2rem, 6vw, 2.6rem); line-height: 1.1; outline: none; }
+.cf-latest header p { grid-row: 2; margin: var(--space-2) 0 0; max-width: 65ch; color: var(--muted); text-wrap: pretty; }
+.cf-latest-close { grid-column: 2; grid-row: 1; margin: -4px -8px 0 0; color: var(--ink); }
+
+.cf-latest-cards { display: grid; gap: var(--space-5); }
+.cf-latest-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--edge, 0 0 0 1px var(--line)); }
+/* Picture and title share one cell. A long title makes the cell taller, so it can never stand outside the picture. */
+.cf-latest-pic { display: grid; isolation: isolate; overflow: hidden; background: #14181e; }
+.cf-latest-pic > * { grid-area: 1 / 1; }
+.cf-latest-art { position: relative; min-height: 100%; aspect-ratio: 16 / 10.5; overflow: hidden; --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject)); background: color-mix(in oklab, var(--subject-full) 46%, var(--surface)); }
+.cf-latest-art > .cf-art { display: block; height: 100%; }
+.cf-latest-art > .cf-art svg { height: auto; aspect-ratio: 16 / 9; margin-top: -2%; }
+.cf-latest-pic > :is(h3, h4) { z-index: 1; align-self: end; margin: 0; padding: 2.75rem var(--space-4) var(--space-3); background: linear-gradient(to top, rgb(12 15 19 / 0.92), rgb(12 15 19 / 0.84) calc(100% - 3.25rem), rgb(12 15 19 / 0.5) calc(100% - 1.6rem), transparent); color: #fff; font-size: 1.5rem; line-height: 1.18; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; hyphens: manual; }
+.cf-latest-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); }
+.cf-latest-text p { margin: 0; line-height: 1.5; }
+.cf-latest-text ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.15rem; line-height: 1.5; }
+.cf-latest-more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: -0.5rem 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cf-latest-more::before { content: ''; width: 0.5rem; height: 0.5rem; margin-right: 0.15rem; border: solid var(--accent); border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--dur-fast), translate var(--dur-fast); }
+.cf-latest-more[aria-expanded='true']::before { rotate: 225deg; translate: 0 2px; }
+.cf-latest-more:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-latest-show { min-height: 2.75rem; }
+.cf-latest-card .cf-latest-show { margin-top: auto; }
+
+.cf-latest section { min-width: 0; }
+.cf-latest section > h3 { margin: 0 0 var(--space-4); font-size: 1.4rem; outline: none; }
+.cf-latest-cards + .cf-latest-rows { margin-top: var(--space-4); }
+.cf-latest-groups { display: grid; gap: var(--space-5) var(--space-6); align-items: start; }
+.cf-latest-groups > h3 { margin-bottom: 0; }
+.cf-latest-groups h4 { margin: 0 0 var(--space-2); font-size: 1rem; color: var(--muted); }
+.cf-latest-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-latest-rows li { border-bottom: 1px solid var(--line); }
+.cf-latest-rows summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: 3.25rem; padding: var(--space-2) 0.4rem var(--space-2) 0; font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; }
+.cf-latest-rows summary::-webkit-details-marker { display: none; }
+.cf-latest-rows summary::after { content: ''; width: 0.5rem; height: 0.5rem; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--dur-fast); }
+.cf-latest-rows [open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.cf-latest-rows summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.cf-latest-rows .cf-latest-text { padding: 0 0 var(--space-4); max-width: 60ch; }
+.cf-latest-older { justify-self: start; min-height: 2.75rem; }
+.cf-latest-done { width: 100%; min-height: 3.25rem; justify-content: center; font-size: 1.1rem; }
+
+@media (min-width: 700px) {
+  .cf-latest-cards, .cf-latest-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-latest-groups > h3 { grid-column: 1 / -1; }
+  /* An odd number: the first one takes the whole width. */
+  .cf-latest-cards:has(> :nth-child(odd):last-child) > :first-child { grid-column: 1 / -1; }
+  .cf-latest-cards:has(> :nth-child(odd):last-child) > :first-child .cf-latest-art { aspect-ratio: 2 / 1; }
+  .cf-latest-cards:has(> :nth-child(odd):last-child) > :first-child :is(h3, h4) { font-size: 2.1rem; }
+}
+@media (max-width: 699px) {
+  .cf-latest { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .cf-latest-page { padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom)); }
+}
+.cf-latest[open] { animation: cf-latest-in var(--dur-long) var(--ease-out, ease-out) both; }
+@keyframes cf-latest-in { from { opacity: 0; translate: 0 24px; } }
+
+/* The small pieces of the app, on a sheet 400 wide. The first 150 or so are free, below that lies the title. */
+.cf-latest-sheet { position: absolute; top: 0; left: 0; width: 400px; height: 225px; transform-origin: 0 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.cf-latest-sheet p { margin: 0; }
+.cf-latest-paper { position: absolute; inset: 20px 34px auto; min-height: 260px; box-sizing: border-box; padding: 16px 20px; border-radius: 8px; background: var(--surface); }
+.cf-latest-sheet .good { color: var(--good); font-weight: 700; }
+.cf-latest-sheet.courses { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 76px; gap: 8px; padding: 8px; box-sizing: border-box; }
+.cf-latest-sheet.courses .cf-art { display: block; overflow: hidden; border-radius: 6px; }
+.cf-latest-sheet.covers > .cf-art { display: block; }
+.cf-latest-sheet.decks .cf-latest-paper { position: static; display: grid; grid-template-columns: 92px 1fr; min-height: 0; margin: 14px 28px 0; padding: 0; overflow: hidden; }
+.cf-latest-sheet.decks .cf-latest-paper > div { display: grid; align-content: center; gap: 8px; padding: 9px 16px; }
+.cf-latest-sheet.decks .cf-art { display: block; }
+.cf-latest-sheet.dictation .cf-latest-paper { align-content: start; gap: 14px; padding: 18px 22px; }
+.cf-latest-sheet.dictation .cf-dictation-text { font-size: 19px; }
+.cf-latest-sheet.verbs table { width: 100%; border-collapse: collapse; font-size: 19px; }
+.cf-latest-sheet.verbs td { width: 33%; padding: 5px 0; border: 0; border-bottom: 1px solid var(--line); background: none; }
+.cf-latest-sheet.verbs .known { color: var(--good); font-weight: 700; }
+.cf-latest-sheet.commas .cf-commas-line { font-size: 24px; line-height: 1.7; }
+.cf-latest-sheet.subjects { height: 300px; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 58px; gap: 10px; padding: 16px; box-sizing: border-box; background: var(--surface); }
+.cf-latest-sheet.subjects .tile { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject)); min-width: 0; overflow: hidden; padding: 0 10px; border-radius: 6px; background: color-mix(in oklab, var(--subject-full) 46%, var(--surface)); font-size: 14px; line-height: 58px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.cf-latest-sheet.graph .cf-latest-paper { inset: 12px 34px auto; padding: 6px; }
+.cf-latest-sheet.graph :is(.graph-zoom, .graph-readout, .graph-legend) { display: none; }
+.cf-latest-sheet.steps .cf-latest-paper { display: grid; gap: 10px; align-content: start; font-size: 20px; }
+.cf-latest-sheet.page .cf-read { font-size: 15px; }
+.cf-latest-sheet.page .cf-read > * { margin: 0 0 8px; }
+.cf-latest-sheet.page .cf-read h2 { font-size: 20px; }
+.cf-latest-sheet.formula .cf-latest-paper { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-content: start; align-items: center; justify-items: center; padding-top: 26px; font-size: 23px; }
+.cf-latest-sheet.formula .to { width: 30px; height: 2.5px; background: var(--muted); position: relative; }
+.cf-latest-sheet.formula .to::after { content: ''; position: absolute; right: 1px; top: -4px; width: 8px; height: 8px; border: solid var(--muted); border-width: 2.5px 2.5px 0 0; rotate: 45deg; }
+.cf-latest-sheet.month .cf-latest-paper { inset: 12px 16px auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; row-gap: 4px; padding: 8px 10px; font-size: 13px; }
+.cf-latest-sheet.month b { color: var(--muted); font-weight: 600; }
+.cf-latest-sheet.month .day { display: grid; align-content: start; gap: 3px; min-height: 62px; padding: 4px 4px 0 0; border-top: 1px solid var(--line); }
+.cf-latest-sheet .cf-daychip { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject)); }
+.cf-latest-sheet.quick .cf-latest-paper { display: grid; gap: 14px; align-content: start; }
+.cf-latest-sheet.quick .line { padding: 10px 12px; border: 2px solid var(--accent); border-radius: 6px; font-size: 19px; }
+.cf-latest-sheet.quick .found { display: flex; align-items: center; gap: 10px; }
+.cf-latest-sheet.quick .found .cf-daychip { font-size: 15px; }
+.cf-latest-sheet.chat .cf-latest-paper { display: grid; gap: 12px; align-content: start; }
+.cf-latest-sheet.chat .cf-ask-me { justify-self: end; }
+.cf-latest-sheet.themes { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 84px; gap: 10px; padding: 12px; box-sizing: border-box; }
+.cf-latest-sheet.themes .cf-theme-sample { height: 100%; }
+.cf-latest-sheet.year .cf-latest-paper { display: flex; justify-content: space-between; inset-inline: 22px; }
+.cf-latest-sheet.marks .cf-latest-paper { display: grid; grid-template-columns: 1fr auto; gap: 26px; align-content: start; font-size: 17px; }
+.cf-latest-sheet.marks ul, .cf-latest-sheet.learn ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.cf-latest-sheet.marks li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.cf-latest-sheet.marks .mark { align-self: start; color: var(--bad); font-size: 74px; line-height: 1; }
+.cf-latest-sheet.chess > * { width: 260px; margin: -14px auto 0; }
+.cf-latest-sheet.learn .cf-latest-paper { display: grid; gap: 8px; align-content: start; padding-block: 12px; }
+.cf-latest-sheet.learn strong { font-size: 19px; }
+.cf-latest-sheet.learn ul { gap: 6px; }
+.cf-latest-sheet.learn li { padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 6px; font-weight: 400; }
+.cf-latest-sheet.learn li.good { border-color: var(--good); font-weight: 700; }
+.cf-latest-sheet.ways .cf-latest-paper { display: grid; gap: 12px; align-content: start; }
+.cf-latest-sheet.ways .tabs { display: grid; grid-template-columns: auto auto auto; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; white-space: nowrap; font-weight: 700; text-align: center; }
+.cf-latest-sheet.ways .tabs span { padding: 7px 2px; }
+.cf-latest-sheet.ways .tabs .on { background: var(--cta); color: var(--cta-ink); }
+.cf-latest-sheet.ways .list { padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; line-height: 1.55; }
+.cf-latest-sheet.word .cf-latest-paper { display: grid; gap: 14px; align-content: start; }
+.cf-latest-sheet.word .line { padding: 9px 12px; border: 2px solid var(--accent); border-radius: 6px; font-size: 19px; }
+.cf-latest-sheet.word .cf-btn { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.cf-latest-sheet.mastery .cf-latest-paper { display: grid; gap: 14px; align-content: start; }
+.cf-latest-sheet.mastery p { display: grid; grid-template-columns: 24px 92px 1fr; gap: 12px; align-items: center; }
+.cf-latest-sheet.mastery .bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--line); }
+.cf-latest-sheet.mastery .bar span { display: block; height: 100%; background: var(--accent); }
+
+.cf-mycards-new { scroll-margin-top: calc(var(--cf-header-h) + var(--space-3)); }
+.cf-mycards-new > h2 { outline: none; }

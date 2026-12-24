@@ -80,19 +80,6 @@ test('settings saved under an old theme name still open, in the theme that repla
   await expect(page.locator('[data-theme-tile="sea"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('older releases are folded away in What\'s new', async ({ page }) => {
-  await page.goto('./#/settings');
-  // The version number leads to the release notes.
-  await page.getByRole('button', { name: /^Version / }).click();
-  const section = page.locator('#settings-whats-new');
-  await expect(section).toBeInViewport();
-  await expect(section.locator(':scope > .changelog > li')).toHaveCount(1);
-  const older = section.locator('details.cf-changelog-older');
-  await expect(older).not.toHaveAttribute('open', '');
-  await older.locator('summary').click();
-  await expect(older.locator('.changelog > li').first()).toBeVisible();
-});
-
 test('on a phone Settings starts with a list, one part at a time, and back leads to the list', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   await page.goto('./#/settings');

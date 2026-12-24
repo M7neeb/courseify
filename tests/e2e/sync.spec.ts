@@ -2,6 +2,7 @@ import { test, expect, devices, type BrowserContext, type Page } from '@playwrig
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { VERSION } from '../../src/core/version.ts';
 import { CATALOG_INFO } from '../../src/core/catalogEntries.ts';
 import { handle } from '../../server/leaderboard/worker.ts';
 import { memoryDb } from '../../server/leaderboard/memoryDb.ts';
@@ -166,7 +167,7 @@ test('PC and phone stay in step through Google Drive', async ({ browser, context
     serviceWorkers: 'block',
     storageState: {
       cookies: [],
-      origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) }, { name: 'courseify.settingsWhole', value: '1' }] }]
+      origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'course-app:catalogSeen', value: JSON.stringify(CATALOG_INFO.map((e) => e.id)) }, { name: 'courseify.settingsWhole', value: '1' }, { name: 'courseify.newsSeen', value: VERSION }] }]
     }
   });
   await fakeGoogle(phoneContext, drive);
@@ -565,7 +566,7 @@ test('a photo in a note reaches the other device', async ({ browser, context, pa
   await syncNow(page);
   expect(drive.photos.size).toBe(1);
 
-  const other = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'courseify.settingsWhole', value: '1' }] }] } });
+  const other = await browser.newContext({ baseURL: 'http://localhost:4173/', serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'courseify.settingsWhole', value: '1' }, { name: 'courseify.newsSeen', value: VERSION }] }] } });
   await fakeGoogle(other, drive);
   const pc = await other.newPage();
   await pc.goto('./#/home');
@@ -573,4 +574,27 @@ test('a photo in a note reaches the other device', async ({ browser, context, pa
   await pc.goto('./#/notes');
   await expect(pc.getByTestId('subject-note').getByRole('button', { name: 'Open photo 1' })).toBeVisible();
   await other.close();
+});
+
+test('news read on one device does not open again on the other', async ({ context, page }) => {
+  await fakeGoogle(context, newDrive());
+  const old = () => page.evaluate(() => {
+    localStorage.setItem('courseify.newsSeen', '1.100.0');
+    localStorage.removeItem('courseify.newsRead');
+  });
+  const dialog = page.getByRole('dialog', { name: 'What\'s new' });
+  await connect(page);
+  await old();
+  await page.goto('./#/home');
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Got it' }).click();
+  await syncNow(page);
+  // The same app without its own note, as on a second device: Drive says it was read.
+  await old();
+  await page.goto('./#/home');
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('courseify.newsRead'))).toBe(VERSION);
+  await page.waitForTimeout(1500);
+  await expect(dialog).toHaveCount(0);
 });

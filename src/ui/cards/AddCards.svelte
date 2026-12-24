@@ -1,13 +1,14 @@
 <script lang="ts">
   // The three ways to new cards in one place: type one, paste a list, draw on a picture.
+  import { untrack } from 'svelte';
   import NewCard from './NewCard.svelte';
   import PasteCards from './PasteCards.svelte';
   import PictureCards from './PictureCards.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { deck = '', fixedDeck = false }: { deck?: string; fixedDeck?: boolean } = $props();
+  let { deck = '', fixedDeck = false, start = 'one' }: { deck?: string; fixedDeck?: boolean; start?: 'one' | 'many' | 'picture' } = $props();
   const WAYS = ['one', 'many', 'picture'] as const;
-  let way = $state<(typeof WAYS)[number]>('one');
+  let way = $state<(typeof WAYS)[number]>(untrack(() => start));
 </script>
 
 <div class="cf-add-cards">

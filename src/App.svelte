@@ -78,6 +78,7 @@
   import GamerProfile from './features/leaderboard/GamerProfile.svelte';
   import JoinSheet from './features/leaderboard/JoinSheet.svelte';
   import { loadLeaderboard } from './features/leaderboard/leaderboard.svelte.ts';
+  import News from './ui/news/News.svelte';
   import { t } from './i18n/i18n.ts';
   import { clockText } from './core/focus.ts';
   import { focus, resumeFocus } from './core/focusStore.svelte.ts';
@@ -446,7 +447,7 @@
         {:else if route.name === 'grades'}
           <Grades />
         {:else if route.name === 'mycards'}
-          {#key `${route.study}/${route.way}/${route.deck}/${route.picture}`}<MyCards deck={route.deck} study={route.study} way={route.way} picture={route.picture} />{/key}
+          {#key `${route.study}/${route.way}/${route.deck}/${route.picture}/${route.add}`}<MyCards add={route.add} deck={route.deck} study={route.study} way={route.way} picture={route.picture} />{/key}
         {:else if route.name === 'notes'}
           <Notes />
         {:else if route.name === 'trash'}
@@ -493,6 +494,7 @@
 
 {#if app.ready}
   <JoinSheet />
+  <News {drawerOpen} />
 {/if}
 
 {#if app.toast}

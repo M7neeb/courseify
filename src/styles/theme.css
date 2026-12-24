@@ -1748,7 +1748,6 @@ dialog.cf-moment[open] { animation: cf-moment-in var(--dur-long) var(--ease-spri
 .cf-settings .page-head h1 { margin-right: auto; }
 .cf-save-state { min-height: 1.2em; font-size: 0.88rem; font-weight: 700; color: var(--good); }
 .cf-save-state.failed { color: var(--bad); }
-.cf-changelog-older > summary { cursor: pointer; font-weight: 600; padding: var(--space-2) 0; }
 @media (min-width: 700px) { .cf-settings-nav ul { flex-wrap: wrap; overflow: visible; } }
 /* On a phone the menu scrolls sideways; the fade shows there is more. */
 @media (max-width: 699px) {
