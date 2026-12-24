@@ -1085,7 +1085,7 @@ export type Route =
   | { name: 'school' }
   | { name: 'subjects'; key?: string }
   | { name: 'calendar'; day?: string }
-  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test'; /** A photo to make cards of. */ picture?: string }
+  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; /** A photo to make cards of. */ picture?: string }
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }

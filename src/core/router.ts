@@ -118,7 +118,7 @@ export function parseHash(hash: string): Route {
     const deck = third ? { deck: decodeURIComponent(third) } : {};
     if (second === 'picture' && third) return { name: 'mycards', picture: decodeURIComponent(third), ...(parts[3] ? { deck: decodeURIComponent(parts[3]) } : {}) };
     if (second === 'study') return { name: 'mycards', study: true, ...deck };
-    if ((second === 'learn' || second === 'test') && third) return { name: 'mycards', way: second, ...deck };
+    if ((second === 'learn' || second === 'test' || second === 'dictate') && third) return { name: 'mycards', way: second, ...deck };
     return second === 'deck' ? { name: 'mycards', ...deck } : { name: 'mycards' };
   }
   if (first === 'notes') return { name: 'notes' };

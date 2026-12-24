@@ -5,6 +5,7 @@
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import NewCard from '../../ui/cards/NewCard.svelte';
   import Deck from './Deck.svelte';
+  import DeckDictation from './DeckDictation.svelte';
   import DeckTest from './DeckTest.svelte';
   import Learn from './Learn.svelte';
   import PictureCards from '../../ui/cards/PictureCards.svelte';
@@ -12,7 +13,7 @@
   import Study from './Study.svelte';
   import { t } from '../../i18n/i18n.ts';
 
-  let { deck, study = false, way, picture }: { deck?: string; study?: boolean; way?: 'learn' | 'test'; picture?: string } = $props();
+  let { deck, study = false, way, picture }: { deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; picture?: string } = $props();
 
   let blocked = $state(false);
   void loadOwnCards().catch(() => (blocked = true));
@@ -36,6 +37,8 @@
   </section>
 {:else if deck !== undefined && way === 'learn'}
   <Learn name={deck} />
+{:else if deck !== undefined && way === 'dictate'}
+  <DeckDictation name={deck} />
 {:else if deck !== undefined && way === 'test'}
   <DeckTest name={deck} />
 {:else if deck !== undefined}

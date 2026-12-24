@@ -17,6 +17,8 @@
   import NewCard from '../../ui/cards/NewCard.svelte';
   import PasteCards from '../../ui/cards/PasteCards.svelte';
   import RowButton from '../../ui/RowButton.svelte';
+  import { canSpeak } from '../../ui/voice.svelte.ts';
+  import { canDictate, spokenSide, VOICES, voiceName } from './voices.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { name }: { name: string } = $props();
@@ -34,9 +36,9 @@
     return l && l.active.length > 0 ? learnProgress(l) : null;
   });
 
-  const VOICES = ['en-GB', 'en-US', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 'nl-NL', 'pl-PL', 'pt-PT', 'tr-TR', 'ru-RU', 'ar-SA', 'ur-PK'];
   const speak = (front: string, back: string) => void changeOwnCards((all) => setVoices(all, name, front, back));
-  const languageName = (code: string) => new Intl.DisplayNames([app.settings.uiLanguage], { type: 'language', languageDisplay: 'standard' }).of(code) ?? code;
+  /** Something in the deck can be said and written down. */
+  const heard = $derived(canSpeak() && cards.some((c) => canDictate(c[spokenSide(cards) ?? 'front'])));
 
   let query = $state('');
   const shown = $derived.by(() => {
@@ -121,7 +123,7 @@
 
 {#snippet voices(now: string | undefined)}
   <option value="">{t('deck.voiceNone')}</option>
-  {#each now && !VOICES.includes(now) ? [now, ...VOICES] : VOICES as code (code)}<option value={code}>{languageName(code)}</option>{/each}
+  {#each now && !VOICES.includes(now) ? [now, ...VOICES] : VOICES as code (code)}<option value={code}>{voiceName(code)}</option>{/each}
 {/snippet}
 
 <section class="stack cf-mycards">
@@ -146,6 +148,7 @@
       <li><a href="#/my-cards/study/{encodeURIComponent(name)}"><NavIcon name="cards" size={24} /><span><strong>{t(ready > 0 ? 'mycards.start' : 'mycards.goThrough')}</strong><span>{t('deck.dailyAbout')}</span></span></a></li>
       <li><a href="#/my-cards/learn/{encodeURIComponent(name)}"><NavIcon name="review" size={24} /><span><strong>{t('deck.learn')}</strong><span>{learning ? t('deck.learnGoOn', { done: learning.done, total: learning.total }) : t('deck.learnAbout')}</span></span></a></li>
       <li><a href="#/my-cards/test/{encodeURIComponent(name)}"><NavIcon name="tests" size={24} /><span><strong>{t('deck.test')}</strong><span>{t('deck.testAbout')}</span></span></a></li>
+      {#if heard}<li><a href="#/my-cards/dictate/{encodeURIComponent(name)}"><NavIcon name="volume" size={24} /><span><strong>{t('dictation.title')}</strong><span>{t('dictation.deckAbout')}</span></span></a></li>{/if}
     </ul>
   {/if}
 

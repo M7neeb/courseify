@@ -11,6 +11,7 @@
   import ResistorColors from '../../ui/drills/ResistorColors.svelte';
   import NBack from '../../ui/drills/NBack.svelte';
   import Sprint from '../../ui/drills/Sprint.svelte';
+  import DictationDrill from '../../ui/drills/DictationDrill.svelte';
   import VerbDrill from '../../ui/drills/VerbDrill.svelte';
   import SpellingDrill from '../../ui/drills/SpellingDrill.svelte';
   import BitTiles from '../../ui/drills/BitTiles.svelte';
@@ -122,6 +123,8 @@
       <BitTiles {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && (drillId === 'commas' || drillId === 'capitals' || drillId === 'wordpairs')}
       <SpellingDrill drill={drillId} {level} sounds={app.settings.sounds} {onResult} />
+    {:else if drillStats.loaded && drillId === 'dictation'}
+      <DictationDrill {level} {onResult} />
     {:else if drillStats.loaded && drillId === 'verbs'}
       <VerbDrill {level} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && def}
