@@ -4,11 +4,12 @@
 import { dayAfter } from './homework.ts';
 import type { SchoolCourse, SchoolLesson, SchoolNews } from './school/types.ts';
 import { soundsLikeTest } from './school/text.ts';
+import type { Sheet } from './sheets.ts';
 import { subjectIn, subjectKey } from './subjects.ts';
 import { topicsIn } from './topicPlan.ts';
 import type { NotePage, SubjectNote, Task } from './types.ts';
 
-export type ClueFrom = 'test' | 'note' | 'news' | 'room' | 'homework' | 'lesson' | 'page' | 'course';
+export type ClueFrom = 'test' | 'note' | 'news' | 'room' | 'homework' | 'lesson' | 'page' | 'sheet' | 'course';
 
 export interface Clue {
   from: ClueFrom;
@@ -40,11 +41,14 @@ export interface ScopeInput {
   rooms: readonly SchoolCourse[];
   lessons: readonly SchoolLesson[];
   pages: readonly NotePage[];
+  sheets: readonly Sheet[];
   courses: readonly { id: string; title: string; units: readonly { id: string; title: string }[] }[];
 }
 
 export interface Scope {
   topics: ScopeTopic[];
+  /** The worksheets that count for it, by their id. */
+  sheets: string[];
   /** The test before this one; what is older was asked there. */
   last?: { day: string; text: string };
   /** How much was looked through, by where it is. */
@@ -53,6 +57,10 @@ export interface Scope {
 
 /** Without an earlier test to start from, this far back. */
 const BACK = 84;
+/** So many headings of one worksheet become topics of their own; a long script has far more. */
+const HEADS = 8;
+/** A word this often in a worksheet is what it is about. */
+const OFTEN = 3;
 const MOST = 24;
 
 // ---------- from a file name or a homework to a topic ----------
@@ -159,6 +167,10 @@ export function pastedTopics(text: string): string[] {
   return [...new Set(parts.map((x) => x.replace(/[.;,]+$/, '').trim().slice(0, 120)).filter((x) => x.length > 1))].slice(0, 40);
 }
 
+/** What one does with a topic in a goal, not what it is. */
+const DOING = /\b(berechnen|erklären|bestimmen|beschreiben|anwenden|nennen|zeichnen|unterscheiden|ermitteln|darstellen|interpretieren|aufstellen|erläutern|begründen|wiedergeben|umformen|ablesen|benennen|skizzieren|deuten|vergleichen|einsetzen|nutzen|verwenden|durchführen|analysieren|umrechnen|messen|zuordnen|bilden|wie man|was|calculate|explain|describe|apply|name|draw|compare|determine|use|how to|what)\b/gi;
+export const goalTopic = (goal: string): string | null => topicOf(goal.split(/,\s+(?:indem|ohne|wenn|sodass|damit|by|without)\b/)[0]!.replace(/\([^)]*\)/g, ' ').replace(DOING, ' ').replace(/\s+/g, ' ').trim(), 6);
+
 // ---------- the same thing under two names ----------
 
 const stems = (name: string): string[] => (name.toLocaleLowerCase('de').match(/[\p{L}\d]+-?/gu) ?? []).filter((w) => !LINK.has(w) && !KIND.has(w) && (w.length > 3 || /\d/.test(w) || name.includes(w.toLocaleUpperCase('de'))));
@@ -182,6 +194,24 @@ export function sameTopic(a: string, b: string): boolean {
   return hits === few.length || hits * 2 > many.length;
 }
 
+/** The same, and neither says more than the other: not "Kondensator" and "Ladekurve eines Kondensators". */
+export const alike = (a: string, b: string): boolean => stems(a).length === stems(b).length && sameTopic(a, b);
+
+/** How often a topic comes up in a text: as often as the rarest of its words. */
+function counter(text: string): (name: string) => number {
+  const words = new Map<string, Map<string, number>>();
+  for (const w of text.toLocaleLowerCase('de').match(/[\p{L}\d]{2,}/gu) ?? []) {
+    const start = w.slice(0, 4);
+    const there = words.get(start) ?? new Map<string, number>();
+    there.set(w, (there.get(w) ?? 0) + 1);
+    words.set(start, there);
+  }
+  return (name) => {
+    const wanted = stems(name);
+    return wanted.length === 0 ? 0 : Math.min(...wanted.map((s) => [...(words.get(s.slice(0, 4)) ?? [])].reduce((n, [w, k]) => (sameWord(s, w) ? n + k : n), 0)));
+  };
+}
+
 // ---------- putting it together ----------
 
 interface Found {
@@ -194,7 +224,7 @@ interface Found {
   at?: number;
 }
 
-export function testScope({ test, tasks, notes, news, rooms, lessons, pages, courses }: ScopeInput): Scope {
+export function testScope({ test, tasks, notes, news, rooms, lessons, pages, sheets, courses }: ScopeInput): Scope {
   const key = subjectKey(test.subject);
   const info = [{ key, name: test.subject }];
   const same = (subject: string) => key !== '' && (subjectKey(subject) === key || subjectIn(subject, info) !== '');
@@ -206,8 +236,8 @@ export function testScope({ test, tasks, notes, news, rooms, lessons, pages, cou
 
   const found: Found[] = [];
   const out: { name: string; clue: Clue }[] = [];
-  const add = (name: string, clue: Clue, how: { said?: boolean; weight?: number; at?: number; attach?: boolean } = {}): boolean => {
-    let one = found.find((f) => sameTopic(f.name, name));
+  const add = (name: string, clue: Clue, how: { said?: boolean; weight?: number; at?: number; attach?: boolean; exact?: boolean } = {}): boolean => {
+    let one = found.find((f) => alike(f.name, name)) ?? (how.exact ? undefined : found.find((f) => sameTopic(f.name, name)));
     if (!one) {
       if (how.attach) return false;
       one = { name, clues: [], said: false, score: new Map() };
@@ -279,6 +309,23 @@ export function testScope({ test, tasks, notes, news, rooms, lessons, pages, cou
       if (head) add(head, clue(p.title || b.text), { attach: title !== null, weight: p.test === test.id ? 2 : 1 });
     }
   }
+  // One that was picked for another test belongs there, as long as there is such a test.
+  const read = sheets.filter((s) => s.test === test.id || (same(s.subject) && fresh(s.day) && !tasks.some((x) => x.id === s.test)));
+  for (const s of read) {
+    const picked = s.test === test.id;
+    const clue: Clue = { from: 'sheet', text: s.name };
+    const title = topicOf(s.name.replace(/\s*\(\d+\)/, ''));
+    const heads = s.heads.flatMap((h) => (subjectKey(h) === key || soundsLikeTest(h) ? [] : (topicOf(h) ?? [])));
+    if (title) add(title, clue, { weight: picked ? 2 : 1 });
+    heads.forEach((name, i) => add(name, clue, { weight: picked ? 2 : 1, attach: i >= HEADS, exact: true }));
+    for (const goal of s.goals) {
+      const name = goalTopic(goal);
+      if (name) add(name, { from: 'sheet', text: `${s.name}: ${goal}` }, { weight: 2, exact: true });
+    }
+  }
+  // A worksheet also speaks for what it goes on about, whatever its headings are.
+  const inSheets = read.map((s) => ({ s, count: counter(s.text) }));
+  for (const f of found) for (const { s, count } of inSheets) if (count(f.name) >= OFTEN) add(f.name, { from: 'sheet', text: s.name });
   for (const c of courses) for (const u of c.units) add(u.title, { from: 'course', text: `${c.title}: ${u.title}`, link: `#/course/${encodeURIComponent(c.id)}` }, { attach: true, weight: 0 });
 
   // Sections after the ones the last test was about are what came since.
@@ -295,9 +342,10 @@ export function testScope({ test, tasks, notes, news, rooms, lessons, pages, cou
   const rank = { said: 0, likely: 1, maybe: 2 };
   topics.sort((a, b) => Number(a.not) - Number(b.not) || rank[a.sure] - rank[b.sure] || Number(a.before) - Number(b.before) || b.score - a.score);
 
-  const counts = { room: items.length, homework: work.length, note: mine.length, news: letters.length, lesson: taught.length, page: written.length };
+  const counts = { room: items.length, homework: work.length, note: mine.length, news: letters.length, lesson: taught.length, page: written.length, sheet: read.length };
   return {
     topics: topics.slice(0, MOST).map(({ score: _, ...x }) => x),
+    sheets: read.map((s) => s.id),
     ...(earlier ? { last: { day: earlier.due, text: earlier.text } } : {}),
     read: (Object.keys(counts) as (keyof typeof counts)[]).filter((k) => counts[k] > 0).map((from) => ({ from, n: counts[from] }))
   };

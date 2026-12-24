@@ -11,8 +11,8 @@ import type { Term } from './termList.ts';
 
 // ---------- zip ----------
 
-/** The files in a zip (stored or deflated entries, which is all Anki writes). */
-export async function readZip(bytes: Uint8Array): Promise<Map<string, Uint8Array>> {
+/** The files in a zip (stored or deflated entries, which is all Anki and Office write), or only the ones that are wanted. */
+export async function readZip(bytes: Uint8Array, want: (name: string) => boolean = () => true): Promise<Map<string, Uint8Array>> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65_557); i--) {
@@ -36,6 +36,10 @@ export async function readZip(bytes: Uint8Array): Promise<Map<string, Uint8Array
     const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const data = bytes.subarray(start, start + size);
+    if (!want(name)) {
+      at += 46 + nameLength + extra + comment;
+      continue;
+    }
     if (method === 0) files.set(name, data);
     else if (method === 8) {
       const out = new Blob([data as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream('deflate-raw'));

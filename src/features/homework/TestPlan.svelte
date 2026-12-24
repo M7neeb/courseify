@@ -16,6 +16,7 @@
   import Rate from '../../ui/homework/Rate.svelte';
   import PickCourse from './PickCourse.svelte';
   import Topics from './Topics.svelte';
+  import { loadSheets } from '../../core/sheetsStore.svelte.ts';
   import { loadPages, notePages } from '../../core/pagesStore.svelte.ts';
   import PageList from '../../ui/notebook/PageList.svelte';
   import { startSummary } from '../../ui/notebook/start.ts';
@@ -35,6 +36,7 @@
   void loadTasks().catch(() => (blocked = true));
   void loadEvents().catch(() => {});
   void loadPages().catch(() => {});
+  void loadSheets().catch(() => {});
   // How hard a subject is, is guessed from its marks.
   void loadMarks().catch(() => {});
 

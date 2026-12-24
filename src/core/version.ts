@@ -1,7 +1,7 @@
 // The version of the app. Shown in Settings so it is easy to tell which one is running.
 // What is new in it stands in core/news.ts: every version has an entry there.
 
-export const VERSION = '1.116.0';
+export const VERSION = '1.117.0';
 
 /** The last version from before the "What's new" page. Who used the app without a note of what they saw starts from here. */
 export const BEFORE_NEWS = '1.105.0';

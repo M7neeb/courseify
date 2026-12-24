@@ -4,6 +4,7 @@
   import { daysBetween } from '../../core/goals.ts';
   import { homework } from '../../core/homeworkStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
+  import { loadSheets } from '../../core/sheetsStore.svelte.ts';
   import { loadPages } from '../../core/pagesStore.svelte.ts';
   import { loadSubjectNotes } from '../../core/subjectNotesStore.svelte.ts';
   import { allPlans } from '../homework/plan.ts';
@@ -18,6 +19,7 @@
   const today = $derived(dayKey(new Date(clock.now)));
   const tests = $derived(homework.tasks.filter((x) => x.kind === 'test' && !x.done && x.due >= today && daysBetween(today, x.due) <= FAR).sort((a, b) => a.due.localeCompare(b.due)).slice(0, tiles ? 3 : 4));
   void loadPages().catch(() => {});
+  void loadSheets().catch(() => {});
   void loadSubjectNotes().catch(() => {});
   /** Tests nobody has picked topics for, with how many were found. */
   const finds = $derived(new Map(tests.flatMap((x) => { const n = openFinds(x).length; return n > 0 ? [[x.id, n] as const] : []; })));

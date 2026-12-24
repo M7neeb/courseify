@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening', 'finds', 'log'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening', 'finds', 'log', 'sheets'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.117.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'worksheets-read', group: 'school', big: true, picture: 'sheets', show: '#/homework',
+        title: { en: 'Courseify reads your worksheets', de: 'Courseify liest deine Arbeitsblätter' },
+        en: ['Pick PDF, Word or PowerPoint files for a test. Their headings and learning goals join the list of topics.', 'They are read on your device. Nothing is uploaded.', 'When you make a course from the list, the text of the worksheets goes into it with its page numbers.', 'You find it under Tasks: open a test and tap "See the topics".'],
+        de: ['Wähl zu einem Test PDF-, Word- oder PowerPoint-Dateien aus. Überschriften und Lernziele daraus kommen in die Liste der Themen.', 'Gelesen wird auf deinem Gerät. Nichts wird hochgeladen.', 'Erstellst du aus der Liste einen Kurs, geht der Text der Arbeitsblätter mit Seitenzahlen hinein.', 'Du findest es unter Aufgaben: Öffne einen Test und tippe auf „Themen ansehen“.']
+      }
+    ]
+  },
   {
     version: '1.116.0',
     date: '2026-12-24',

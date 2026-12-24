@@ -1,7 +1,7 @@
 {
   "name": "courseify",
   "private": true,
-  "version": "1.116.0",
+  "version": "1.117.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -31,6 +31,7 @@
     "katex": "0.18.11",
     "marked": "^15.0.0",
     "mermaid": "11.17.2",
+    "pdfjs-dist": "^6.5.438",
     "three": "^0.187.0",
     "ts-fsrs": "^5.4.2"
   },

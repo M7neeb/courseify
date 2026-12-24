@@ -23,7 +23,7 @@ export default defineConfig({
         // The interface texts get a file of their own: the main file stays under the 2 MB that the
         // offline cache takes per file, and a release that only changes code doesn't reload them. The same goes
         // for the IQ puzzles, and for the libraries, which hardly ever change.
-        manualChunks: (id) => (/\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : id.endsWith('/assets/iq/bank.json') ? 'iq-puzzles' : /\/node_modules\/(katex|marked|dompurify|chess\.js|ts-fsrs|idb)\//.test(id) && !id.endsWith('.css') ? 'libraries' : undefined)
+        manualChunks: (id) => (/\/node_modules\/pdfjs-dist\//.test(id) ? 'pdf-reader' : /\/src\/i18n\/\w+\.json$/.test(id) ? 'texts' : id.endsWith('/assets/iq/bank.json') ? 'iq-puzzles' : /\/node_modules\/(katex|marked|dompurify|chess\.js|ts-fsrs|idb)\//.test(id) && !id.endsWith('.css') ? 'libraries' : undefined)
       }
     }
   },
@@ -40,8 +40,14 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,wav}'],
         // Python (12 MB) is only downloaded by people who run Python code, then kept.
         // The start-up pictures are fetched by iOS once, when the app is added to the home screen.
-        globIgnores: ['**/pyodide/**', '**/splash/**'],
+        // The PDF reader (2 MB) is for people who read worksheets: downloaded with the first one, then kept.
+        globIgnores: ['**/pyodide/**', '**/splash/**', '**/pdf-reader-*', '**/pdf.worker*'],
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/pdf[.-]/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pdf-reader', expiration: { maxEntries: 4 } }
+          },
           {
             urlPattern: ({ url }) => url.pathname.includes('/pyodide/'),
             handler: 'CacheFirst',

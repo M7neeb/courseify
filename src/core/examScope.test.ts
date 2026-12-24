@@ -7,7 +7,7 @@ const at = '2027-01-01T10:00:00.000Z';
 const task = (id: string, kind: Task['kind'], text: string, due: string, more: Partial<Task> = {}): Task => ({ id, kind, subject: 'Elektrotechnik', text, due, createdAt: at, changedAt: at, ...more });
 const note = (text: string, more: Partial<SubjectNote> = {}): SubjectNote => ({ id: text, subject: 'Elektrotechnik', text, date: '2027-01-08', createdAt: at, changedAt: at, ...more });
 const exam = task('t', 'test', 'Klausur', '2027-01-15');
-const scope = (more: Partial<ScopeInput> = {}) => testScope({ test: exam, tasks: [], notes: [], news: [], rooms: [], lessons: [], pages: [], courses: [], ...more });
+const scope = (more: Partial<ScopeInput> = {}) => testScope({ test: exam, tasks: [], notes: [], news: [], rooms: [], lessons: [], pages: [], sheets: [], courses: [], ...more });
 const file = (name: string, section?: string) => ({ name, kind: 'file' as const, link: `https://moodle.example/${encodeURIComponent(name)}`, ...(section ? { section } : {}) });
 const names = (s: ReturnType<typeof scope>, sure?: string) => s.topics.filter((x) => !sure || x.sure === sure).map((x) => x.name);
 
@@ -117,7 +117,7 @@ test('what is said to be left out is put aside, whatever else speaks for it', ()
 test('messages, lessons, the notebook and courses speak for a topic too', () => {
   const page = { id: 'p', subject: 'ET', title: 'Magnetfeld', blocks: [{ id: 'b', kind: 'h', text: 'Spulen', at: 1 }], createdAt: at, changedAt: '2027-01-09T10:00:00.000Z' } as NotePage;
   const s = testScope({
-    test: { ...exam, subject: 'ET' }, tasks: [], rooms: [], notes: [], pages: [page],
+    test: { ...exam, subject: 'ET' }, tasks: [], rooms: [], notes: [], pages: [page], sheets: [],
     news: [{ id: 'n', kind: 'message', title: 'Klausur ET', text: 'Themen: Spulen, Drehstrom', day: '2027-01-07' }, { id: 'n2', kind: 'message', title: 'Klausur Mathe', text: 'Themen: Ableitungen', day: '2027-01-07' }],
     lessons: [{ day: '2027-01-11', start: '08:00', end: '09:30', subject: 'ET', room: '1', note: 'Magnetfeld' }, { day: '2027-01-12', start: '08:00', end: '09:30', subject: 'ET', room: '1', note: 'Vertretung, Raum 12' }],
     courses: [{ id: 'k', title: 'ET', units: [{ id: 'u', title: 'Drehstrom' }, { id: 'v', title: 'Halbleiter' }] }]
@@ -139,8 +139,8 @@ test('the name of the test itself counts as announced', () => {
 });
 
 test('with nothing to go by there is nothing, and no subject takes nobody else’s things', () => {
-  assert.deepEqual(scope(), { topics: [], read: [] });
-  const s = testScope({ test: { ...exam, subject: '' }, tasks: [task('h', 'homework', 'Kondensator', '2027-01-06')], notes: [note('Heute Drehstrom')], news: [], rooms: [{ id: 'c', name: 'ET', link: 'https://x', items: [file('a', 'Spulen')] }], lessons: [], pages: [], courses: [] });
+  assert.deepEqual(scope(), { topics: [], sheets: [], read: [] });
+  const s = testScope({ test: { ...exam, subject: '' }, tasks: [task('h', 'homework', 'Kondensator', '2027-01-06')], notes: [note('Heute Drehstrom')], news: [], rooms: [{ id: 'c', name: 'ET', link: 'https://x', items: [file('a', 'Spulen')] }], lessons: [], pages: [], sheets: [], courses: [] });
   assert.deepEqual(s.topics, []);
 });
 

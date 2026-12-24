@@ -66,6 +66,7 @@ connection. You need no account.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
   IPv6, electronics, physics, cost accounting and maths. Mixed sets ask a different kind each time.
 - What could come up in a test, worked out from the course room, homework, notes and notebooks, with the reason for each topic. From the list comes a plan, or a course.
+- Worksheets (PDF, Word, PowerPoint, OpenDocument, text) are read on the device for the topics of a test, and their text goes into a course made from it.
 - After the last lesson of the day it asks what each subject was about. One line or one tap is enough, and the next test knows it.
 - Listening comprehension: twelve English texts read aloud, with exam questions and the text afterwards.
 - 18 ready-made decks of flashcards: exam English, false friends, technical English, rhetorical devices, IT
@@ -266,7 +267,7 @@ The full reference is in [`src/prompts/schema.md`](src/prompts/schema.md).
 - [Svelte 5](https://svelte.dev), TypeScript and [Vite](https://vite.dev), with [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for offline use
 - [idb](https://github.com/jakearchibald/idb) for storage, [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for spaced review
 - [marked](https://marked.js.org), [DOMPurify](https://github.com/cure53/DOMPurify), [KaTeX](https://katex.org) and [Mermaid](https://mermaid.js.org) for lessons
-- [Pyodide](https://pyodide.org) for Python and [sql.js](https://sql.js.org) for SQL, both downloaded on first use
+- [Pyodide](https://pyodide.org) for Python and [sql.js](https://sql.js.org) for SQL, [PDF.js](https://mozilla.github.io/pdf.js/) for worksheets, all downloaded on first use
 - [chess.js](https://github.com/jhlywa/chess.js) and [Stockfish 18](https://stockfishchess.org) (the lite build from [stockfish.js](https://github.com/nmrugg/stockfish.js)), puzzles from the [Lichess database](https://database.lichess.org/#puzzles) (CC0), pieces from [Noto Sans Symbols 2](https://github.com/notofonts/symbols)
 - [three.js](https://threejs.org) for Blocky, [Playwright](https://playwright.dev) for the end-to-end tests
 - Typefaces under the SIL Open Font License: Hanken Grotesk, Source Sans 3, Source Serif 4, Archivo, Atkinson Hyperlegible, Barlow, Lexend and JetBrains Mono

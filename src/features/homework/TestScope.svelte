@@ -1,13 +1,15 @@
 <script lang="ts">
   // What could come up in a test: found by the app, with its reasons, for the learner to pick from and add to.
   import { dayKey } from '../../core/activity.ts';
-  import { pastedTopics, sameTopic, type Clue, type ScopeTopic } from '../../core/examScope.ts';
+  import { alike, pastedTopics, type Clue, type ScopeTopic } from '../../core/examScope.ts';
   import { loadMarks } from '../../core/gradesStore.svelte.ts';
   import { pickTopics } from '../../core/homework.ts';
   import { changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { dated } from '../../core/listRecords.ts';
   import { pageText } from '../../core/pages.ts';
   import { loadPages, notePages } from '../../core/pagesStore.svelte.ts';
+  import { fileKey, sheetMaterial } from '../../core/sheets.ts';
+  import { loadSheets, sheets } from '../../core/sheetsStore.svelte.ts';
   import { navigate, showToast, stillHere } from '../../core/state.svelte.ts';
   import { loadSubjectNotes } from '../../core/subjectNotesStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -16,13 +18,17 @@
   import { newCourseFor } from '../../ui/homework/newCourse.ts';
   import { subjectHard, taskName, topicsOf, whenText } from '../../ui/homework/plan.ts';
   import { isSkipped, scopeOf } from '../../ui/homework/scope.ts';
+  import Sheets from '../../ui/sheets/Sheets.svelte';
   import { t } from '../../i18n/i18n.ts';
+
+  /** More than this is hard to paste into a chat on a phone. */
+  const MATERIAL = 60_000;
 
   let { id }: { id: string } = $props();
   let blocked = $state(false);
   let ready = $state(false);
   // The ticks depend on all of it, so nothing shows before everything was read.
-  void Promise.all([loadTasks(), loadPages().catch(() => {}), loadSubjectNotes().catch(() => {}), loadMarks().catch(() => {})]).then(() => (ready = true), () => (blocked = true));
+  void Promise.all([loadTasks(), loadPages().catch(() => {}), loadSheets().catch(() => {}), loadSubjectNotes().catch(() => {}), loadMarks().catch(() => {})]).then(() => (ready = true), () => (blocked = true));
 
   const today = $derived(dayKey(new Date(clock.now)));
   const task = $derived(homework.tasks.find((x) => x.id === id && x.kind === 'test'));
@@ -41,7 +47,7 @@
     const planned = (task.topics ?? []).map((x) => x.name);
     const taken = new Set<string>();
     const out = scope.topics.map((x): Row => {
-      const own = planned.find((p) => !taken.has(p) && sameTopic(p, x.name));
+      const own = planned.find((p) => !taken.has(p) && alike(p, x.name));
       if (own) taken.add(own);
       const name = own ?? x.name;
       const wanted = own !== undefined || (!isSkipped(task, x.name) && !x.before && !x.not && x.sure !== 'maybe');
@@ -52,7 +58,9 @@
   });
   const groups = $derived((['mine', 'said', 'likely', 'maybe', 'before', 'not'] as const).map((group) => ({ group, rows: rows.filter((r) => r.group === group) })).filter((g) => g.rows.length > 0));
   const picked = $derived(rows.filter((r) => r.on));
+  const worksheets = $derived(scope ? sheets.list.filter((s) => scope.sheets.includes(s.id)) : []);
   const files = $derived([...new Map(picked.flatMap((r) => r.clues).filter((c) => c.from === 'room' && c.link).map((c) => [c.link!, c])).values()].slice(0, 15));
+  const unread = $derived(files.filter((f) => !worksheets.some((s) => fileKey(s.name) === fileKey(f.text))));
 
   /** "Course room (3), Note" */
   function reasons(clues: Clue[]): string {
@@ -64,7 +72,7 @@
   function add(event: SubmitEvent) {
     event.preventDefault();
     for (const name of pastedTopics(typed)) {
-      const there = rows.find((r) => sameTopic(r.name, name));
+      const there = rows.find((r) => alike(r.name, name));
       if (there) choice[there.name] = true;
       else mine.push(name);
     }
@@ -89,15 +97,17 @@
     if (!task) return;
     const names = picked.map((r) => r.name);
     const written = notePages.pages.filter((p) => p.test === id || picked.some((r) => r.clues.some((c) => c.from === 'page' && c.link?.endsWith(`/${encodeURIComponent(p.id)}`))));
-    const material = written.map(pageText).join('\n\n');
+    const own = written.map((p) => ({ name: p.title.trim() || p.subject, text: pageText(p) }));
+    const { text: material, cut } = sheetMaterial([...worksheets, ...own], MATERIAL);
+    if (cut) showToast(t('sheets.cut'));
     const here = stillHere();
     await save();
     if (!here()) return;
     const about = picked.flatMap((r) => r.clues.filter((c) => c.from === 'note' || c.from === 'homework' || c.from === 'lesson').map((c) => c.text));
     newCourseFor(task, `${task.subject || task.text}: ${names.join(', ')}`, {
-      context: [t('scope.eachUnit', { topics: names.join(', ') }), ...(about.length > 0 ? [t('scope.inClass', { items: [...new Set(about)].slice(0, 12).join('; ') })] : []), ...(files.length > 0 ? [t('testplan.roomHas', { items: files.map((f) => f.text).join(', ') })] : [])].join('\n'),
+      context: [t('scope.eachUnit', { topics: names.join(', ') }), ...(about.length > 0 ? [t('scope.inClass', { items: [...new Set(about)].slice(0, 12).join('; ') })] : []), ...(unread.length > 0 ? [t('testplan.roomHas', { items: unread.map((f) => f.text).join(', ') })] : [])].join('\n'),
       // A few lines are no material to build a course on: it would be limited to them.
-      ...(material.length > 600 ? { sourceMode: 'pasted' as const, material: material.slice(0, 40_000) } : {})
+      ...(material.length > 600 ? { sourceMode: 'pasted' as const, material } : {})
     });
   }
 </script>
@@ -123,6 +133,8 @@
     {:else}
       <p><strong>{t('scope.none')}</strong> {t('scope.noneHint')} <a href="#/school">{t('scope.apps')}</a></p>
     {/if}
+
+    <Sheets {task} list={worksheets} room={files} />
 
     {#each groups as g (g.group)}
       <section class="cf-homework-day" aria-labelledby="scope-{g.group}">
@@ -159,13 +171,6 @@
         <button type="button" class="cf-btn cf-btn-primary" onclick={() => void learn()}>{t(picked.length === 1 ? 'scope.saveOne' : 'scope.save', { n: picked.length })}</button>
         <button type="button" class="cf-btn cf-btn-secondary" onclick={() => void makeCourse()}>{t('scope.course')}</button>
         <p class="cf-muted cf-small">{t('scope.courseHint')}</p>
-        {#if files.length > 0}
-          <details>
-            <summary>{t('scope.filesTitle', { n: files.length })}</summary>
-            <p class="cf-small">{t('scope.files')}</p>
-            <ul>{#each files as f (f.link)}<li><a href={f.link} target="_blank" rel="noreferrer">{f.text}</a></li>{/each}</ul>
-          </details>
-        {/if}
       </div>
     {/if}
   {/if}
