@@ -335,25 +335,25 @@ export async function resetCourseSettings(courseId: string): Promise<void> {
   await updateSettings({ courseOverrides: all });
 }
 
-/** Saves a course. If it already exists its content is replaced and progress is kept. */
 /**
  * Saves a hand-made fix to one question (see editQuestion.ts) and drops its report, since the
- * problem is fixed. Returns null, or why the edit was not saved.
+ * problem is fixed. Resolves once both are stored: null, or why the edit was not saved.
  */
-export function saveQuestionEdit(courseId: string, questionId: string, lang: string, edit: QuestionEdit): string | null {
+export async function saveQuestionEdit(courseId: string, questionId: string, lang: string, edit: QuestionEdit): Promise<string | null> {
   const current = getCourse(courseId);
   if (!current) return 'missing';
   const result = applyEdit($state.snapshot(current) as Course, questionId, lang, edit);
   if (!result.ok) return result.error;
-  void saveCourse(result.course);
-  if (app.progress[courseId]?.reports?.[questionId]) {
-    void updateProgress(courseId, (p) => {
-      delete p.reports?.[questionId];
-    });
+  try {
+    await saveCourse(result.course);
+    await clearReports(courseId, [questionId]);
+  } catch {
+    return 'storage';
   }
   return null;
 }
 
+/** Saves a course. If it already exists its content is replaced and progress is kept. */
 export async function saveCourse(added: Course): Promise<void> {
   const { course, clips } = splitClips(added);
   await storage.saveCourse(course);

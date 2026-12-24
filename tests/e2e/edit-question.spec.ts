@@ -101,3 +101,25 @@ test('a question with a list of right answers shows and can be edited', async ({
   await expect(page.getByText('Saved. The course now has your fix.')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a fix the device cannot store is not called saved', async ({ page }) => {
+  await page.goto('./#/import');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'editc.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(course)) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(page.getByRole('main').getByText('Imported', { exact: false })).toBeVisible();
+  await page.goto('./#/course/editc/l1');
+  await page.getByRole('button', { name: 'Edit question' }).click();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (this.name === 'courses') throw new DOMException('full', 'QuotaExceededError');
+      return put.apply(this, args);
+    };
+  });
+  const form = page.getByTestId('edit-question');
+  await form.getByLabel('Question').fill('Capital of France?');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form.getByRole('alert')).toContainText('could not be stored');
+  await expect(form.getByLabel('Question')).toHaveValue('Capital of France?');
+  await expect(page.getByText('Saved. The course now has your fix.')).toHaveCount(0);
+});

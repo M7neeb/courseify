@@ -11,6 +11,7 @@
   let accepted = $state('');
   let error = $state('');
   let saved = $state(false);
+  let busy = false;
 
   const canEdit = $derived(ctx.editableQuestion?.(questionId) != null);
 
@@ -29,8 +30,8 @@
     draft.answer = list.includes(i) ? list.filter((x) => x !== i) : [...list, i].sort((a, b) => a - b);
   }
 
-  function save() {
-    if (!draft || !ctx.editQuestion) return;
+  async function save() {
+    if (!draft || !ctx.editQuestion || busy) return;
     const edit: QuestionEdit = { ...$state.snapshot(draft) };
     if (kind === 'short-answer' || kind === 'fill-blank') {
       const list = accepted.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -50,9 +51,11 @@
       error = t('editq.error.answer');
       return;
     }
-    const why = ctx.editQuestion(questionId, edit);
+    busy = true;
+    const why = await ctx.editQuestion(questionId, edit);
+    busy = false;
     if (why) {
-      error = why === 'prompt' ? t('editq.error.prompt') : why === 'options' ? t('editq.error.options') : t('editq.error.other');
+      error = why === 'prompt' ? t('editq.error.prompt') : why === 'options' ? t('editq.error.options') : why === 'storage' ? t('editq.error.storage') : t('editq.error.other');
       return;
     }
     draft = null;

@@ -31,6 +31,9 @@
   const way = $derived(answer && isWay(answer) ? answer : null);
   const wrong = $derived(answer && !isWay(answer) ? answer : null);
   const graph = $derived(way?.graph ? { ...way.graph, functions: way.graph.functions.map((f) => ({ label: f.label, f: compile(f.expr, ['x']) })) } : null);
+  /** A row without formula around its fields names each of them. */
+  const plainRow = (row: (string | { tex: string })[]) => row.every((x) => typeof x === 'string' && !x.includes('/'));
+  const bare = (f: Field) => f.kind === 'number' && !f.optional && !plainRow(tool!.rows.find((r) => r.some((x) => typeof x === 'string' && x.split('/').includes(f.id))) ?? []);
   const field = (name: string): Field => tool!.fields.find((f) => f.id === name)!;
 
   // The number keys of an iPhone have no minus and no slash, so those stand next to the fields.
@@ -56,7 +59,7 @@
 </script>
 
 {#snippet input(f: Field)}
-  <input id="{uid}-{f.id}" class={f.kind ?? 'number'} type="text" inputmode={f.mode ?? (f.kind === 'number' ? 'decimal' : 'text')} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" size={f.kind === 'number' ? 4 : undefined} placeholder={f.hint} aria-label={f.kind === 'number' && !f.optional ? f.label[lang] : undefined} aria-invalid={wrong?.field === f.id} aria-describedby={wrong?.field === f.id ? `${uid}-wrong` : undefined} bind:value={typed[f.id]} onfocus={(e) => { at = f.id; last = e.currentTarget; e.currentTarget.select(); }} />
+  <input id="{uid}-{f.id}" class={f.kind ?? 'number'} type="text" inputmode={f.mode ?? (f.kind === 'number' ? 'decimal' : 'text')} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" size={f.kind === 'number' ? 4 : undefined} placeholder={f.hint} aria-label={bare(f) ? f.label[lang] : undefined} aria-invalid={wrong?.field === f.id} aria-describedby={wrong?.field === f.id ? `${uid}-wrong` : undefined} bind:value={typed[f.id]} onfocus={(e) => { at = f.id; last = e.currentTarget; e.currentTarget.select(); }} />
 {/snippet}
 
 <section class="stack cf-calc cf-tool-page">
@@ -75,8 +78,8 @@
               {@const f = field(x)}
               {#if f.kind === 'choice'}
                 <label class="cf-tool-field"><span class:sr-only={x === 'op'}>{f.label[lang]}</span><select bind:value={typed[f.id]}>{#each f.options! as o (o.id)}<option value={o.id}>{o[lang]}</option>{/each}</select></label>
-              {:else if f.kind === 'text' || f.optional}
-                <label class="cf-tool-field" class:wide={!f.optional}><span>{f.label[lang]}</span>{@render input(f)}</label>
+              {:else if f.kind === 'text' || f.optional || plainRow(row)}
+                <label class="cf-tool-field" class:wide={f.kind === 'text'}><span>{f.label[lang]}</span>{@render input(f)}</label>
               {:else}{@render input(f)}{/if}
             {/if}
           {/each}

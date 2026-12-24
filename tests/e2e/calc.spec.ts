@@ -98,6 +98,7 @@ test('a tool shows the way while typing, says what is wrong, and puts it into a 
 });
 
 test('every tool opens, works in German and fits the smallest phone', async ({ page }) => {
+  test.setTimeout(120_000); // 32 pages, one after the other
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 320, height: 640 });
@@ -105,7 +106,7 @@ test('every tool opens, works in German and fits the smallest phone', async ({ p
   await page.goto('./#/calc');
   await expect(page.locator('.cf-calc-tools a[href="#/calc/plot"]')).toBeVisible();
   const links = await page.locator('.cf-calc-tools a[href^="#/calc/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-  expect(links.length).toBe(17);
+  expect(links.length).toBe(32);
   for (const href of links) {
     await page.goto(`./${href}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -146,4 +147,39 @@ test('the search finds a tool by what it is for', async ({ page, isMobile }) => 
   await page.locator(isMobile ? '#menu-search' : '#header-search').fill('truth table');
   await page.getByRole('button', { name: /Truth table/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Truth table');
+});
+
+test('the list of tools is searched and sorted by subject, and the way back keeps the subject', async ({ page }) => {
+  await page.goto('./#/calc');
+  const main = page.getByRole('main');
+  const search = main.getByLabel('Search the tools');
+  await search.fill('half life');
+  await expect(main.getByRole('link', { name: /Growth and decay/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: /RAID/ })).toHaveCount(0);
+  await search.fill('zzz');
+  await expect(main.getByRole('status').filter({ hasText: 'no tool for that' })).toBeVisible();
+  await search.fill('');
+  await main.getByRole('button', { name: 'IT and networks' }).click();
+  await expect(main.getByRole('link', { name: /Quadratic equation/ })).toHaveCount(0);
+  await main.getByRole('link', { name: /RAID capacity/ }).click();
+  await main.getByLabel('Level').selectOption('6');
+  await main.getByLabel('Disks', { exact: true }).fill('3');
+  await expect(main.getByText('RAID 6 needs at least 4 disks.')).toBeVisible();
+  await main.getByLabel('Disks', { exact: true }).fill('6');
+  await expect(main.getByText('16 TB', { exact: true }).first()).toBeVisible();
+  await page.goBack();
+  await expect(main.getByRole('button', { name: 'IT and networks' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a triangle is solved from three values and asks for exactly three', async ({ page }) => {
+  await page.goto('./#/calc/triangle');
+  const main = page.getByRole('main');
+  await main.getByLabel('Side c').fill('6');
+  await expect(main.getByText(/Exactly three values/)).toBeVisible();
+  await main.getByLabel('Angle γ (°)').fill('');
+  await main.getByLabel('Side a').fill('3');
+  await main.getByLabel('Side b').fill('4');
+  await main.getByLabel('Side c').fill('5');
+  await expect(main.locator('.cf-tool-way')).toContainText('90');
+  await expect(main.getByText(/Exactly three values/)).toHaveCount(0);
 });

@@ -3,7 +3,7 @@
 import { about, add, div, frac, gcd, isOne, isZero, mul, neg, ONE, readFrac, root, sign, sub, tex, texIn, toNumber, ZERO, type Frac, type Lang } from './fraction.ts';
 import { pick, windowFor, type Answer, type Field, type Step, type Tool, type Wrong } from './way.ts';
 
-const num = (id: string, start: string, de = id, en = id): Field => ({ id, label: { de, en }, start, kind: 'number' });
+export const num = (id: string, start: string, de = id, en = id): Field => ({ id, label: { de, en }, start, kind: 'number' });
 const TWO = frac(2);
 
 /** All number fields read, or the first one that cannot be. Empty counts as 0 only where that is said. */
@@ -32,10 +32,10 @@ export function poly(coefs: readonly Frac[], lang: Lang, v = 'x'): string {
   return out || '0';
 }
 /** The same for the parser that draws. */
-const drawn = (coefs: readonly Frac[]): string => coefs.map((c, i) => `(${c.n})/(${c.d})*x^${coefs.length - 1 - i}`).join('+');
-const at = (coefs: readonly Frac[], x: Frac): Frac => coefs.reduce((s, c) => add(mul(s, x), c), ZERO);
-const atNum = (coefs: readonly Frac[], x: number): number => coefs.reduce((s, c) => s * x + toNumber(c), 0);
-const slope = (coefs: readonly Frac[]): Frac[] => coefs.slice(0, -1).map((c, i) => mul(c, frac(coefs.length - 1 - i)));
+export const drawn = (coefs: readonly Frac[]): string => coefs.map((c, i) => `(${c.n})/(${c.d})*x^${coefs.length - 1 - i}`).join('+');
+export const at = (coefs: readonly Frac[], x: Frac): Frac => coefs.reduce((s, c) => add(mul(s, x), c), ZERO);
+export const atNum = (coefs: readonly Frac[], x: number): number => coefs.reduce((s, c) => s * x + toNumber(c), 0);
+export const slope = (coefs: readonly Frac[]): Frac[] => coefs.slice(0, -1).map((c, i) => mul(c, frac(coefs.length - 1 - i)));
 
 export interface Root {
   v: number;
@@ -121,7 +121,7 @@ function quadratic(a: Frac, b: Frac, c: Frac, lang: Lang, v = 'x'): { roots: Roo
 }
 const plain = (a: Frac, lang: Lang) => (a.d === 1n ? `${a.n}` : about(toNumber(a), lang).replace('{,}', ','));
 
-const point = (x: string, y: string) => `(${x} \\mid ${y})`;
+export const point = (x: string, y: string) => `(${x} \\mid ${y})`;
 
 const quad: Tool = {
   id: 'pq',
@@ -467,6 +467,30 @@ function numeric(coefs: Frac[], turns: number[]): number[] {
   return out;
 }
 
+/** The zeros of a polynomial up to x³, by hand as far as that goes. */
+export function zerosOfPoly(f: Frac[], lang: Lang): { roots: Root[]; steps: Step[] } {
+  while (f.length > 1 && isZero(f[0]!)) f = f.slice(1);
+  const steps: Step[] = [{ say: pick(lang, 'Nullstellen: f(x) = 0', 'Zeros: f(x) = 0'), tex: [`${poly(f, lang)} = 0`] }];
+  if (f.length <= 3) {
+    const [a, b, c] = [f.at(-3) ?? ZERO, f.at(-2) ?? ZERO, f.at(-1)!];
+    const way = quadratic(a, b, c, lang);
+    return { roots: way.roots, steps: [...steps, ...way.steps] };
+  }
+  const start = isZero(f[3]!) ? ZERO : guess(f);
+  if (!start) {
+    const d1 = slope(f);
+    const roots = numeric(f, quadratic(d1[0]!, d1[1]!, d1[2]!, lang).roots.map((r) => r.v)).map((v): Root => ({ v, tex: about(v, lang) }));
+    return { roots, steps: [...steps, { say: pick(lang, 'Keine einfache Nullstelle zu finden. Mit einer Näherung, wie der Taschenrechner:', 'There is no simple zero to find. By approximation, like a pocket calculator:'), tex: roots.map((r, i) => `x_${i + 1} \\approx ${r.tex}`) }] };
+  }
+  const b1 = add(f[1]!, mul(f[0]!, start));
+  const rest = [f[0]!, b1, add(f[2]!, mul(b1, start))];
+  if (isZero(start)) steps.push({ say: pick(lang, 'x ausklammern, also ist 0 eine Nullstelle', 'Take out x, so 0 is a zero'), tex: [`x \\cdot (${poly(rest, lang)}) = 0`] });
+  else steps.push({ say: pick(lang, `Eine Nullstelle durch Probieren: ${plain(start, lang)}`, `One zero by trying: ${plain(start, lang)}`), tex: [`f(${tex(start, lang)}) = 0`] }, { say: pick(lang, 'Polynomdivision', 'Polynomial division'), tex: [`(${poly(f, lang)}) : (${poly([ONE, neg(start)], lang)}) = ${poly(rest, lang)}`] });
+  const way = quadratic(rest[0]!, rest[1]!, rest[2]!, lang);
+  steps.push({ say: pick(lang, 'Der Rest ist eine quadratische Gleichung', 'What is left is a quadratic equation'), tex: [`${poly(rest, lang)} = 0`] }, ...way.steps);
+  return { roots: [known(start, lang), ...way.roots].filter((r, i, all) => all.findIndex((o) => Math.abs(o.v - r.v) < 1e-9) === i).sort((a, b) => a.v - b.v), steps };
+}
+
 const curve: Tool = {
   id: 'curve',
   sign: 'f′',
@@ -500,27 +524,7 @@ const curve: Tool = {
 
     // zeros
     const turning = quadratic(deg === 3 ? d1[0]! : ZERO, d1.at(-2)!, d1.at(-1)!, lang);
-    const zero: Step[] = [{ say: pick(lang, 'Nullstellen: f(x) = 0', 'Zeros: f(x) = 0'), tex: [`${poly(f, lang)} = 0`] }];
-    let zeros: Root[] = [];
-    if (deg === 2) {
-      const way = quadratic(f[0]!, f[1]!, f[2]!, lang);
-      zeros = way.roots;
-      zero.push(...way.steps);
-    } else {
-      const start = isZero(f[3]!) ? ZERO : guess(f);
-      if (start) {
-        const b1 = add(f[1]!, mul(f[0]!, start));
-        const rest = [f[0]!, b1, add(f[2]!, mul(b1, start))];
-        if (isZero(start)) zero.push({ say: pick(lang, 'x ausklammern, also ist 0 eine Nullstelle', 'Take out x, so 0 is a zero'), tex: [`x \\cdot (${poly(rest, lang)}) = 0`] });
-        else zero.push({ say: pick(lang, `Eine Nullstelle durch Probieren: ${plain(start, lang)}`, `One zero by trying: ${plain(start, lang)}`), tex: [`f(${tex(start, lang)}) = 0`] }, { say: pick(lang, 'Polynomdivision', 'Polynomial division'), tex: [`(${poly(f, lang)}) : (${poly([ONE, neg(start)], lang)}) = ${poly(rest, lang)}`] });
-        const way = quadratic(rest[0]!, rest[1]!, rest[2]!, lang);
-        zero.push({ say: pick(lang, 'Der Rest ist eine quadratische Gleichung', 'What is left is a quadratic equation'), tex: [`${poly(rest, lang)} = 0`] }, ...way.steps);
-        zeros = [known(start, lang), ...way.roots].filter((r, i, all) => all.findIndex((o) => Math.abs(o.v - r.v) < 1e-9) === i).sort((a, b) => a.v - b.v);
-      } else {
-        zeros = numeric(f, turning.roots.map((r) => r.v)).map((v) => ({ v, tex: about(v, lang) }));
-        zero.push({ say: pick(lang, 'Keine einfache Nullstelle zu finden. Mit einer Näherung, wie der Taschenrechner:', 'There is no simple zero to find. By approximation, like a pocket calculator:'), tex: zeros.map((r, i) => `x_${i + 1} \\approx ${r.tex}`) });
-      }
-    }
+    const { roots: zeros, steps: zero } = zerosOfPoly(f, lang);
     steps.push(...zero);
 
     // extrema

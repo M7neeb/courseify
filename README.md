@@ -48,7 +48,8 @@ connection. You need no account.
 - Marks with averages, the mark you need next, and the subjects where one good test lifts your grade.
 - Write things down the way they are said in class: *Maths p. 43 by Friday* becomes homework,
   *Dentist tomorrow 15:30* a date. The plus at the top of every page takes both.
-- Notes from school, sorted by subject, with photos of the board.
+- Notes from school, sorted by subject, with photos of the board, and notebooks for summaries with
+  formulas, tables and terms that can quiz you.
 - Reminders in the evening, before school and when it is time to study, also with the app closed. On
   an iPhone, add Courseify to the Home Screen first.
 
@@ -66,8 +67,20 @@ connection. You need no account.
   IPv6, electronics, cost accounting and maths. Mixed sets ask a different kind each time.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
   when you stop practising.
-- Mock exams with a result for each unit, printable cheat sheets, your own flashcards (paste a list,
-  or bring an Anki or Quizlet export) and a focus timer.
+- Your own flashcards, from a pasted list or an Anki or Quizlet export. *Learn* asks each word until
+  you can write it in both directions, and a practice test on the deck ends with a mark.
+- Mock exams with a result for each unit, printable cheat sheets and a focus timer.
+
+### Shows the way of a calculation
+
+<img src="docs/screenshots/desktop-calc.png" alt="A curve sketched step by step: derivatives, zeros and turning points next to the graph" width="49%" /> <img src="docs/screenshots/desktop-learn.png" alt="Learning a deck of vocabulary: pick the German word for reliable" width="49%" />
+
+- A pocket calculator that can be typed on, with fractions, brackets and a list of past sums.
+- 31 tools that write down every step: quadratic equations, systems of equations, curves, integrals,
+  triangles, statistics, subnets and VLSM, number systems, truth tables, resistor networks, cable
+  sizes and more. One tap puts the way into a notebook.
+- A formula collection by subject. Fill in what you know, and it solves for the rest.
+- A function plotter that marks zeros, turning points and crossings.
 
 ### Answers questions
 

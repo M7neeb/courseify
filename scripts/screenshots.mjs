@@ -68,6 +68,8 @@ async function fill({ theme, mode, now }) {
     own({ id: 'n5', subject: 'German', date: day(-6), text: 'Essay: one argument per paragraph, each with an example from the text.' }),
     own({ id: 'n6', subject: 'Business', date: day(-5), text: 'Fixed costs stay the same however much is made. Example: the rent.' })
   ], 'subjectNotes');
+  const words = [['reliable', 'zuverlässig'], ['to improve', 'verbessern'], ['although', 'obwohl'], ['the advantage', 'der Vorteil'], ['to avoid', 'vermeiden'], ['approximately', 'ungefähr'], ['the employee', 'der Mitarbeiter'], ['to consider', 'in Betracht ziehen'], ['the increase', 'der Anstieg'], ['therefore', 'deshalb']];
+  kv.put(words.map(([front, back], i) => own({ id: `w-${i}`, deck: 'Unit 4', front, back, voice: 'en-GB' })), 'ownCards');
   kv.put([own({ id: 'e1', title: 'Judo', date: day(0), start: '17:30', endTime: '19:00' })], 'events');
 
   const studied = { 'chess-to-1000': 0.6, 'elektrotechnik-grundlagen': 0.8, 'programmieren-grundlagen': 0.5, 'linux-kommandozeile': 0.35, 'sql-detektiv': 0.3 };
@@ -150,7 +152,7 @@ async function chat(page) {
 }
 
 /** Pages whose best part comes further down. */
-const TALL = ['desktop-calendar', 'desktop-plan', 'desktop-notes', 'desktop-courses'];
+const TALL = ['desktop-calc', 'desktop-learn', 'desktop-calendar', 'desktop-plan', 'desktop-notes', 'desktop-courses'];
 
 const SHOTS = {
   'desktop-home': ['board', 'dark', false, (p) => go(p, 'home')],
@@ -166,6 +168,8 @@ const SHOTS = {
     const boxes = p.locator('main input[type=text]');
     for (const [i, value] of values.entries()) await boxes.nth(i).fill(String(value));
   }],
+  'desktop-calc': ['clock', 'light', false, (p) => go(p, 'calc/curve')],
+  'desktop-learn': ['rosewood', 'dark', false, (p) => go(p, 'my-cards/learn/Unit%204')],
   'desktop-notes': ['board', 'light', false, (p) => go(p, 'notes')],
   'desktop-courses': ['clock', 'dark', false, (p) => go(p, 'library')],
   'desktop-chat': ['board', 'dark', false, chat],

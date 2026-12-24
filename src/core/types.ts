@@ -992,7 +992,7 @@ export interface BlockContext {
   /** The question as shown, for the edit form; null when it cannot be edited here. */
   editableQuestion?(questionId: string): QuestionEdit | null;
   /** Saves a hand-made fix to a question; returns null, or why it was not saved. */
-  editQuestion?(questionId: string, edit: QuestionEdit): string | null;
+  editQuestion?(questionId: string, edit: QuestionEdit): Promise<string | null>;
   /** Display name of a skill, for the results screen. */
   skillTitleFor(skillId: string): string;
   getSkillMastery(skillId: string): SkillMastery | undefined;

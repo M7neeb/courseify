@@ -3620,6 +3620,7 @@
   "editq.error.options": "Jede Antwort braucht einen Text.",
   "editq.error.answer": "Gib mindestens eine richtige Antwort an.",
   "editq.error.number": "Die richtige Antwort muss eine Zahl sein.",
+  "editq.error.storage": "Das ließ sich auf diesem Gerät nicht speichern. Vielleicht ist kein Platz mehr frei.",
   "editq.error.other": "Diese Änderung ließ sich nicht speichern. Prüfe die Antworten und versuch es noch einmal.",
   "import.anki.reading": "Anki-Deck wird gelesen...",
   "import.anki.none": "Dieses Anki-Deck hat keine Karten mit Vorder- und Rückseite, aus denen Fragen werden können.",
@@ -4777,5 +4778,7 @@
   "testwords.title": "Wörter für diesen Test",
   "testwords.none": "Trag die Vokabeln einmal ein, dann fragt Courseify sie ab, bis sie sitzen.",
   "testwords.paste": "Vokabelliste eintragen",
-  "deck.goOn": "Weiterlernen"
+  "deck.goOn": "Weiterlernen",
+  "calc.search": "Werkzeug suchen",
+  "calc.none": "Dafür gibt es noch kein Werkzeug."
 }

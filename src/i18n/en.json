@@ -3620,6 +3620,7 @@
   "editq.error.options": "Every answer needs some text.",
   "editq.error.answer": "Give at least one right answer.",
   "editq.error.number": "The right answer has to be a number.",
+  "editq.error.storage": "This could not be stored on this device. There may be no room left.",
   "editq.error.other": "This change could not be saved. Check the answers and try again.",
   "import.anki.reading": "Reading the Anki deck...",
   "import.anki.none": "This Anki deck has no cards with a front and a back that can become questions.",
@@ -4777,5 +4778,7 @@
   "testwords.title": "Words for this test",
   "testwords.none": "Put the words in once, and Courseify asks them until they stick.",
   "testwords.paste": "Put in the list of words",
-  "deck.goOn": "Go on learning"
+  "deck.goOn": "Go on learning",
+  "calc.search": "Search the tools",
+  "calc.none": "There is no tool for that yet."
 }

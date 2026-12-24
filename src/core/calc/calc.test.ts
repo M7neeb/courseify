@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import katex from 'katex';
 import { evaluate, compile } from '../expr.ts';
 import { frac, outOfRoot, readFrac, tex, text, toNumber } from './fraction.ts';
+import { nextE12 } from './electric.ts';
 import { readLogic } from './it.ts';
 import { pq } from './maths.ts';
-import { startValues, toolById, TOOLS, TOOL_SHELVES } from './tools.ts';
+import { searchTools, startValues, toolById, TOOLS, TOOL_SHELVES } from './tools.ts';
 import { isWay, type Way } from './way.ts';
 
 let seed = 7;
 const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
-const solve = (id: string, values: Record<string, string | number>, lang: 'de' | 'en' = 'en') => toolById(id)!.solve({ ...startValues(toolById(id)!, lang), ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])) }, lang);
+const solve = (id: string, values: Record<string, string | number | undefined>, lang: 'de' | 'en' = 'en') => toolById(id)!.solve({ ...startValues(toolById(id)!, lang), ...Object.fromEntries(Object.entries(values).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))) }, lang);
 function way(id: string, values: Record<string, string | number>, lang: 'de' | 'en' = 'en'): Way {
   const a = solve(id, values, lang);
   assert.ok(isWay(a), `${id} ${JSON.stringify(values)}: ${JSON.stringify(a)}`);
@@ -19,7 +20,7 @@ function way(id: string, values: Record<string, string | number>, lang: 'de' | '
 }
 /** What a line of TeX is worth, for checking it against a plain calculation. */
 function worth(s: string): number {
-  let x = s.replace(/\\approx.*$/, '').replace(/\{,\}/g, '.');
+  let x = s.replace(/\\approx.*$/, '').replace(/\{,\}/g, '.').replace(/\^\{(-?\d+)\}/g, '^($1)');
   for (let i = 0; i < 5; i++) x = x.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
   return evaluate(x.replace(/\\cdot/g, '*').replace(/\\[;,]/g, ' '));
 }
@@ -298,6 +299,192 @@ test('resistor networks', () => {
   assert.equal(way('rings', { r1: 'brown', r2: 'black', r3: 'black', m: 'gold', t: 'brown' }).result[0], 'R = 10\\,\\Omega \\pm 1\\,\\%');
 });
 
+test('integrals and areas agree with adding up thin strips', () => {
+  for (let k = 0; k < 400; k++) {
+    const c = [int(-2, 2), int(-3, 3), int(-4, 4), int(-4, 4)];
+    const u = int(-4, 2);
+    const o = u + int(1, 4);
+    const f = (x: number) => ((c[0]! * x + c[1]!) * x + c[2]!) * x + c[3]!;
+    const got = way('integral', { a: c[0]!, b: c[1]!, c: c[2]!, d: c[3]!, u, o });
+    let [sum, area] = [0, 0];
+    const N = 4000;
+    for (let i = 0; i < N; i++) {
+      const y = f(u + ((i + 0.5) * (o - u)) / N);
+      sum += (y * (o - u)) / N;
+      area += (Math.abs(y) * (o - u)) / N;
+    }
+    const last = (line: string) => worth(line.split(/ = |\\approx /)[1]!);
+    assert.ok(Math.abs(last(got.result[0]!) - sum) < 2e-3, `${c} ${u} ${o}: ${got.result[0]} ${sum}`);
+    assert.ok(Math.abs(worth(got.result[1]!.replace(/^A (= )?/, '').replace(/^\\approx /, '')) - area) < 3e-3, `${c} ${u} ${o}: ${got.result[1]} ${area}`);
+  }
+  assert.ok('why' in solve('integral', { u: 3, o: 1 }));
+});
+
+test('a tangent touches: same value and same slope there', () => {
+  for (let k = 0; k < 300; k++) {
+    const c = [int(-2, 2), int(-3, 3), int(-4, 4), int(-4, 4)];
+    const x = int(-3, 3);
+    const got = way('tangent', { a: c[0]!, b: c[1]!, c: c[2]!, d: c[3]!, x });
+    const [f, t, n] = got.graph!.functions.map((g) => compile(g.expr, ['x']));
+    near(f!({ x }), t!({ x }), 'value');
+    near((f!({ x: x + 1e-5 }) - f!({ x: x - 1e-5 })) / 2e-5, t!({ x: x + 1 }) - t!({ x }), 'slope');
+    if (n) near((t!({ x: x + 1 }) - t!({ x })) * (n({ x: x + 1 }) - n({ x })), -1, 'right angle');
+  }
+});
+
+test('mean, median and spread, with the separators people use', () => {
+  const words = (list: string, lang: 'de' | 'en' = 'en') => Object.fromEntries(way('stats', { list }, lang).words!.map((w) => w.split(': ')));
+  assert.deepEqual(words('4; 8; 6; 5; 7'), { Mean: '6', Median: '6', Range: '4 to 8 (4)', 'Standard deviation': '1.414', Count: '5' });
+  assert.equal(words('2,5; 3,5', 'de').Mittelwert, '3');
+  assert.equal(words('2, 4, 6').Mean, '4');
+  assert.equal(words('2 4 4 10').Median, '4');
+  for (let k = 0; k < 300; k++) {
+    const list = Array.from({ length: int(1, 15) }, () => int(-20, 20));
+    const m = list.reduce((s, x) => s + x, 0) / list.length;
+    const sd = Math.sqrt(list.reduce((s, x) => s + (x - m) ** 2, 0) / list.length);
+    const got = words(list.join('; '));
+    assert.ok(Math.abs(Number(got.Mean) - m) < 1e-3 && Math.abs(Number(got['Standard deviation']) - sd) < 1e-3, `${list} ${JSON.stringify(got)}`);
+  }
+  for (const bad of ['', 'a; b', '1;;x']) assert.ok('why' in solve('stats', { list: bad }), bad);
+});
+
+test('the binomial distribution adds up to one', () => {
+  const p = (line: string) => worth(/\\approx (.*?) =/.exec(line)![1]!);
+  for (let k = 0; k < 200; k++) {
+    const n = int(1, 40);
+    const hits = int(0, n);
+    const chance = int(0, 20) / 20;
+    const got = way('binomial', { n, k: hits, p: chance }).result.map(p);
+    let c = 1;
+    for (let i = 1; i <= hits; i++) c = (c * (n - i + 1)) / i;
+    assert.ok(Math.abs(got[0]! - c * chance ** hits * (1 - chance) ** (n - hits)) < 1e-4);
+    assert.ok(Math.abs(got[1]! + got[2]! - got[0]! - 1) < 3e-4, `${n} ${hits} ${chance}: ${got}`);
+  }
+  assert.equal(way('binomial', { p: '50%', n: 2, k: 1 }).result[0], 'P(X = 1) \\approx 0.5 = 50\\,\\%');
+  for (const bad of [{ p: '2' }, { p: 'x' }, { k: 11 }, { n: 0 }, { n: 2.5 }]) assert.ok('why' in solve('binomial', bad), JSON.stringify(bad));
+});
+
+test('vectors: the cross product is at a right angle to both', () => {
+  for (let k = 0; k < 300; k++) {
+    const [a, b] = [0, 1].map(() => [int(-5, 5), int(-5, 5), int(-5, 5)]);
+    if (a!.every((x) => x === 0) || b!.every((x) => x === 0)) continue;
+    const got = way('vectors', { a1: a![0]!, a2: a![1]!, a3: a![2]!, b1: b![0]!, b2: b![1]!, b3: b![2]! });
+    const c = /pmatrix\} (.*) \\end/.exec(got.result[2]!)![1]!.split(' \\\\ ').map(Number);
+    const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i]!, 0);
+    assert.equal(dot(c, a!), 0);
+    assert.equal(dot(c, b!), 0);
+    near(Number(got.result[0]!.split(' = ')[1]), dot(a!, b!), 'dot');
+    const angle = Number(/(-?[\d.]+)\^/.exec(got.result[1]!)![1]);
+    assert.ok(Math.abs(Math.cos((angle * Math.PI) / 180) - dot(a!, b!) / Math.sqrt(dot(a!, a!) * dot(b!, b!))) < 3e-4);
+  }
+  assert.ok('why' in solve('vectors', { a1: 0, a2: 0, a3: 0 }));
+});
+
+test('triangles come out the same from whatever three values are given', () => {
+  const values = (lines: string[]) => lines.slice(0, 2).flatMap((l) => [...l.matchAll(/(?:approx|=) ([\d.]+)/g)].map((m) => Number(m[1])));
+  const empty = { a: '', b: '', c: '', aw: '', bw: '', cw: '' };
+  let double = 0;
+  for (let k = 0; k < 300; k++) {
+    const [A, B] = [int(20, 100), int(20, 60)];
+    const C = 180 - A - B;
+    if (C < 15) continue;
+    const s = int(2, 9) / Math.sin((A * Math.PI) / 180);
+    const real = [A, B, C].map((w) => s * Math.sin((w * Math.PI) / 180));
+    const f = (v: number) => v.toFixed(7);
+    const all = { a: f(real[0]!), b: f(real[1]!), c: f(real[2]!), aw: A, bw: B, cw: C };
+    for (const keys of [['a', 'b', 'c'], ['a', 'b', 'cw'], ['b', 'c', 'aw'], ['a', 'c', 'bw'], ['a', 'aw', 'bw'], ['c', 'aw', 'bw'], ['b', 'bw', 'cw'], ['a', 'b', 'aw'], ['b', 'c', 'bw']] as const) {
+      const got = way('triangle', { ...empty, ...Object.fromEntries(keys.map((x) => [x, all[x]])) });
+      const want = [...real, A, B, C];
+      const fits = (list: number[]) => list.every((v, i) => Math.abs(v - want[i]!) < 0.02);
+      if (fits(values(got.result))) continue;
+      // Then it has to be the second triangle that belongs to the same three values.
+      assert.ok(got.words, `${keys} ${A} ${B} ${C}: ${got.result}`);
+      const angles = [...got.steps.find((x) => /second/.test(x.say))!.tex![0]!.matchAll(/approx ([\d.]+)/g)].map((m) => Number(m[1]));
+      assert.ok([A, B, C].every((w, i) => Math.abs(w - angles[i]!) < 0.02), `${keys} ${A} ${B} ${C}: ${angles}`);
+      double++;
+    }
+  }
+  assert.ok(double > 10);
+  for (const bad of [{ a: 1, b: 2, c: 5 }, { a: 3 }, { aw: 60, bw: 60, cw: 60 }, { a: 1, b: 9, aw: 80 }, { a: 1, aw: 100, bw: 90 }, { a: 1, b: 2, c: 2, aw: 20 }, { a: -1, b: 2, c: 2 }]) assert.ok('why' in solve('triangle', { ...empty, ...bad }), JSON.stringify(bad));
+});
+
+test('growth goes through both points, and the doubling time doubles', () => {
+  for (let k = 0; k < 300; k++) {
+    const [x1, y1, x2, y2] = [int(-3, 3), int(1, 50), int(4, 9), int(1, 90)];
+    if (y1 === y2) continue;
+    const got = way('growth', { x1, y1, x2, y2 });
+    const f = compile(got.graph!.functions[0]!.expr, ['x']);
+    near(f({ x: x1 }), y1, 'first');
+    near(f({ x: x2 }), y2, 'second');
+    const t = Number(/approx (-?[\d.]+)/.exec(got.steps.at(-1)!.tex![0]!)![1]);
+    assert.ok(Math.abs(f({ x: t }) / f({ x: 0 }) - (y2 > y1 ? 2 : 0.5)) < 0.01);
+  }
+  for (const bad of [{ y1: 0 }, { x2: 0 }, { y2: 200 }, { y2: -4 }]) assert.ok('why' in solve('growth', bad), JSON.stringify(bad));
+});
+
+test('files, disks and rights', () => {
+  const words = (id: string, v: Record<string, string | number>) => Object.fromEntries(way(id, v).words!.map((w) => w.split(/: (.+)/).slice(0, 2)));
+  assert.deepEqual(words('image', {}), { Size: '5.93 MiB', 'In bytes': '6220800', Sending: '1 s' });
+  assert.equal(words('image', { n: '', s: '' }).Size, '5.93 MiB');
+  assert.equal(words('image', { n: 1000 }).Size, '5.79 GiB');
+  for (const [level, n, tb, fail] of [['0', 4, '16', '0'], ['1', 2, '4', '1'], ['5', 4, '12', '1'], ['6', 6, '16', '2'], ['10', 4, '8', '1 for sure, up to 2 if they are in different pairs']] as const) {
+    const got = words('raid', { level, n });
+    assert.deepEqual([got.Usable, got['May fail']], [`${tb} TB`, fail], level);
+  }
+  for (const bad of [{ level: '5', n: 2 }, { level: '6', n: 3 }, { level: '10', n: 5 }, { n: 0 }, { s: 0 }]) assert.ok('why' in solve('raid', bad), JSON.stringify(bad));
+  for (let d = 0; d < 512; d++) {
+    const o = d.toString(8).padStart(3, '0');
+    const letters = words('chmod', { r: o })['As letters']!;
+    assert.equal(words('chmod', { r: letters })['As a number'], o);
+    assert.equal(words('chmod', { r: `-${letters}` })['As a number'], o);
+  }
+  assert.equal(words('chmod', { r: '754' })['As letters'], 'rwxr-xr--');
+  for (const bad of ['', '888', 'rwx', '75', 'xwrxwrxwr']) assert.ok('why' in solve('chmod', { r: bad }), bad);
+  assert.deepEqual([words('ipv6', {}).Short, words('ipv6', { ip: '::1' }).Kind, words('ipv6', { ip: 'fe80::1/64' })['Written out']], ['2001:db8::a00:0:0:1', 'Loopback, the device itself', 'fe80:0000:0000:0000:0000:0000:0000:0001']);
+  for (const bad of ['', '1::2::3', '12345::', 'x']) assert.ok('why' in solve('ipv6', { ip: bad }), bad);
+});
+
+test('floating point: the bits are those the computer uses, and the written binary is the number', () => {
+  const view = new DataView(new ArrayBuffer(4));
+  for (let k = 0; k < 500; k++) {
+    const v = k % 3 ? int(-4000, 4000) / 2 ** int(0, 9) : int(-9999, 9999) / 1000;
+    if (v === 0) continue;
+    const got = way('float', { n: v });
+    view.setFloat32(0, v);
+    assert.equal(got.words![0]!.replace(/\D/g, ''), view.getUint32(0).toString(2).padStart(32, '0'), String(v));
+    const [whole, part = ''] = got.steps[1]!.mono![0]!.split(' = ')[1]!.replace(' ...', '').split('.');
+    const back = parseInt(whole!, 2) + (part ? parseInt(part, 2) / 2 ** part.length : 0);
+    assert.ok(Math.abs(back - Math.abs(Math.fround(v))) < 1e-9, `${v}: ${back}`);
+    assert.equal(/\.\.\./.test(got.steps[1]!.mono![0]!), Math.fround(v) !== v, String(v));
+  }
+  assert.match(way('float', { n: '-6,625' }).words![1]!, /C0D40000/);
+  assert.equal(way('float', { n: 0 }).words![1], 'Hex: 00000000');
+});
+
+test('cables, LEDs and what power costs', () => {
+  const got = way('cable', { l: 25, i: 16, u: 230, p: 3 });
+  // 2 * 25 * 16 / (56 * 6.9) = 2.07, so 2.5 mm².
+  assert.match(got.steps[1]!.tex![0]!, /approx 2\.07/);
+  assert.equal(got.result[0], 'A = 2.5\\,\\text{mm}^2');
+  assert.match(way('cable', { l: 25, i: 16, u: 400, p: 3, net: '3' }).result[0]!, /= 1\.5/);
+  assert.match(way('cable', { l: 900, i: 200 }).words![0]!, /240/);
+  for (const bad of [{ l: 0 }, { p: 100 }, { i: '' }]) assert.ok('why' in solve('cable', bad), JSON.stringify(bad));
+  assert.deepEqual(way('led', {}).result, ['R = 500\\,\\Omega \\;\\Rightarrow\\; 560\\,\\Omega', 'P \\approx 0.179\\,\\text{W}']);
+  assert.ok('why' in solve('led', { u: 5, d: 2, n: 3 }));
+  assert.deepEqual([nextE12(470), nextE12(471), nextE12(9000), nextE12(1), nextE12(0.83)], [470, 560, 10000, 1, 1]);
+  assert.deepEqual(way('cost', {}, 'de').result, ['W = 211{,}2\\,\\text{kWh}', 'K = 73{,}92\\,\\text{€}']);
+  for (const bad of [{ h: 25 }, { d: 400 }, { p: 'x' }]) assert.ok('why' in solve('cost', bad), JSON.stringify(bad));
+});
+
+test('tools are found by what the task is called', () => {
+  const ids = (q: string, lang: 'de' | 'en' = 'de') => searchTools(q, lang).map((t) => t.id);
+  assert.equal(ids('subnetz')[0], 'subnet');
+  assert.ok(ids('Gauß').includes('system3') && ids('gauss').includes('system2'));
+  assert.deepEqual(ids('kurvendiskussion'), ['curve']);
+  assert.ok(ids('half life', 'en').includes('growth'));
+  assert.deepEqual([ids(''), ids('zzz')], [[], []]);
+});
+
 test('every line of every tool draws, in both languages, with its own start values and with odd ones', () => {
   const odd: Record<string, Record<string, string>[]> = {
     pq: [{ a: '-1', b: '0', c: '-4' }, { a: '1/3', b: '0,5', c: '-7' }, { a: '0', b: '0', c: '0' }, { a: '2', b: '3', c: '0' }],
@@ -306,6 +493,15 @@ test('every line of every tool draws, in both languages, with its own start valu
     system3: [{ a1: '0', a2: '0', a3: '0' }, { a1: '0' }, { b1: '-1', c1: '0', c2: '-1/3' }],
     system2: [{ a1: '0' }, { a2: '4', b2: '6' }, { a2: '4', b2: '6', d2: '26' }],
     curve: [{ a: '0' }, { b: '1', c: '1', d: '1' }, { a: '1', b: '0', c: '0', d: '0' }, { a: '1', b: '1', c: '-5', d: '1' }, { a: '-1/3', c: '4', d: '0' }],
+    integral: [{ a: '1', b: '0', c: '-4', d: '0', u: '-2', o: '2' }, { a: '1', b: '1', c: '-5', d: '1', u: '-1', o: '3' }, { b: '-1', c: '0', u: '1/3', o: '1,5' }],
+    tangent: [{ x: '1' }, { a: '-1/3', x: '-0,5' }],
+    stats: [{ list: '1; 1; 2' }, { list: '-3; 2,5' }, { list: '7' }],
+    binomial: [{ p: '0' }, { p: '1' }, { k: '0' }, { n: '1000', k: '500', p: '50 %' }],
+    vectors: [{ b1: '4', b2: '2', b3: '4' }, { b1: '-1/3', b2: '0', b3: '1/3' }],
+    triangle: [{ a: '3', b: '4', c: '5', cw: '' }, { a: '5', b: '7', cw: '', aw: '40' }, { b: '', aw: '50' }],
+    growth: [{ y2: '50' }, { x1: '-1', y1: '1/3' }],
+    float: [{ n: '0,1' }, { n: '100000000' }, { n: '-0,75' }],
+    cable: [{ net: '3', m: '35' }, { l: '2000' }],
     fractions: [{ op: '-' }, { op: '*', n1: '-3' }, { op: '/', n2: '-5' }]
   };
   let lines = 0;
