@@ -1,6 +1,7 @@
 <script lang="ts">
   // Pass and play: two people on one device. Without an id this is the setup; with one, the game.
   // Results are stored from White's side ("won" means White won). These games are never rated.
+  import { stillHere } from '../../core/state.svelte.ts';
   import { onDestroy, untrack } from 'svelte';
   import { Chess, type Move } from 'chess.js';
   import ChessBoard from '../../ui/chess/ChessBoard.svelte';
@@ -36,7 +37,9 @@
       autoFlip: flip,
       ...(tc ? { time: { base: tc.base, inc: tc.inc }, clock: { w: tc.base * 1000, b: tc.base * 1000 } } : {})
     };
+    const here = stillHere();
     await saveGame(g);
+    if (!here()) return;
     playGameStart();
     location.hash = '#/play/friend/' + encodeURIComponent(g.id);
   }

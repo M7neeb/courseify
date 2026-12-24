@@ -1,6 +1,6 @@
 <script lang="ts">
   // One deck: its cards with their next date, and everything that can be done to them.
-  import { app, navigate, showToast } from '../../core/state.svelte.ts';
+  import { app, navigate, showToast, stillHere } from '../../core/state.svelte.ts';
   import { boxesOf, coverGroup, isWhole } from '../../core/cardPictures.ts';
   import CardFace from '../../ui/cards/CardFace.svelte';
   import PictureCards from '../../ui/cards/PictureCards.svelte';
@@ -81,9 +81,10 @@
     const e = editing;
     if (!e || !isWhole(e)) return;
     const text = { front: e.front, back: e.back, picture: e.picture, backPicture: e.backPicture, deck: e.deck.trim() || name };
+    const here = stillHere();
     await changeOwnCards((all) => editCard(all, e.id, text));
     editing = null;
-    if (!own.cards.some((c) => c.deck === name)) navigate({ name: 'mycards', deck: text.deck });
+    if (here() && !own.cards.some((c) => c.deck === name)) navigate({ name: 'mycards', deck: text.deck });
   }
 
   async function saveName(event: SubmitEvent) {

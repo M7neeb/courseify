@@ -19,7 +19,7 @@
   import { botThinkTime, canMate, capturedPieces, formatClock, timeLabel } from '../../core/clock.ts';
   import { poolFor, poolRating, ratingText } from '../../core/rating.ts';
   import LbPanel from '../leaderboard/LbPanel.svelte';
-  import { app, navigate } from '../../core/state.svelte.ts';
+  import { app, navigate, stillHere } from '../../core/state.svelte.ts';
   import type { SavedGame } from '../../core/types.ts';
   import { bestMoveFor, botAcceptsDraw, botMove, chess, deleteGame, gameById, newGameId, saveFinishedGame, saveGame } from './chessStore.svelte.ts';
   import { prefersLessMotion } from '../../ui/motion.ts';
@@ -429,8 +429,9 @@
     generation += 1;
     const gone = record.id;
     record = undefined;
+    const here = stillHere();
     await deleteGame(gone);
-    navigate({ name: 'play' });
+    if (here()) navigate({ name: 'play' });
   }
 
   async function offerDraw() {

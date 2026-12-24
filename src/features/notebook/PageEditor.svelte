@@ -7,7 +7,7 @@
   import { blocksFromText, isBlank, isEmptyPage, joinPage, kindFromStart, newBlock, pageText, termsOf, writePage, type BlockKind, type NoteBlock, type NotePage } from '../../core/pages.ts';
   import { bringBackPage, changePages, notePages } from '../../core/pagesStore.svelte.ts';
   import { addOwnCards } from '../../core/ownCardsStore.svelte.ts';
-  import { showToast } from '../../core/state.svelte.ts';
+  import { showToast, stillHere } from '../../core/state.svelte.ts';
   import { subjectKey } from '../../core/subjects.ts';
   import { loadSubjectNotes, subjectNotes } from '../../core/subjectNotesStore.svelte.ts';
   import { today as clock } from '../../core/today.svelte.ts';
@@ -305,11 +305,12 @@
     showToast((await copyText(pageText({ title, blocks }))) ? t('pages.copied') : t('mynotes.copyFailed'));
   }
   async function remove() {
+    const here = stillHere();
     await save();
     gone = true;
     const kept = $state.snapshot(notePages.pages.find((x) => x.id === page.id) ?? page) as NotePage;
     await changePages((all) => all.filter((x) => x.id !== page.id));
-    location.hash = bookHref(page.subject);
+    if (here()) location.hash = bookHref(page.subject);
     showToast(t('pages.deleted'), { actionLabel: t('common.undo'), onAction: () => void bringBackPage(kept) });
   }
 </script>

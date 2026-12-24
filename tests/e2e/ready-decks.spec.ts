@@ -54,3 +54,17 @@ test('the search finds a deck', async ({ page, isMobile }) => {
   await box.fill('false friends');
   await expect(page.getByText('English: False friends').first()).toBeVisible();
 });
+
+test('going to another page while a deck is being saved is not undone', async ({ page }) => {
+  await page.goto('./#/my-cards/ready/devices');
+  await expect(page.getByRole('button', { name: 'Add to my cards' })).toBeVisible();
+  await page.evaluate(() => {
+    [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Add to my cards'))!.click();
+    location.hash = '#/drills';
+  });
+  await expect(page.getByText('28 cards added.')).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(page).toHaveURL(/#\/drills$/);
+  await page.goto('./#/my-cards');
+  await expect(page.getByRole('main').getByText('German: Rhetorical devices')).toBeVisible();
+});

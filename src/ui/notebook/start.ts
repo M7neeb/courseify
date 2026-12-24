@@ -4,7 +4,7 @@ import { newBlock, newPage, type NoteBlock, type NotePage } from '../../core/pag
 import { changePages } from '../../core/pagesStore.svelte.ts';
 import { courseSheet } from '../../core/sheet.ts';
 import { plainText } from '../../core/search.ts';
-import { app, courseSettings, getCourse } from '../../core/state.svelte.ts';
+import { app, courseSettings, getCourse, stillHere } from '../../core/state.svelte.ts';
 import { subjectKey } from '../../core/subjects.ts';
 import { byDate, type SubjectNote } from '../../core/subjectNotes.ts';
 import type { Lang } from '../../core/localize.ts';
@@ -17,8 +17,9 @@ export const bookHref = (subject: string): string => `#/notebook/${encodeURIComp
 
 export async function startPage(subject: string, more: Partial<Pick<NotePage, 'title' | 'test' | 'blocks'>> = {}): Promise<void> {
   const page = newPage({ subject, ...more });
+  const here = stillHere();
   await changePages((all) => [...all, page]);
-  location.hash = pageHref(page);
+  if (here()) location.hash = pageHref(page);
 }
 
 /** A summary to finish: a heading for each topic, and what the course calls its key points. */

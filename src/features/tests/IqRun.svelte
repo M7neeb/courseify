@@ -2,6 +2,7 @@
   // Taking a test: part intro, practice, the puzzles or span rounds, a break, the next part.
   // Every answer is saved at once, so closing the app loses nothing; the puzzle that was on screen
   // counts as skipped on return.
+  import { stillHere } from '../../core/state.svelte.ts';
   import { onMount } from 'svelte';
   import { t } from '../../i18n/i18n.ts';
   import { iq, loadIq, saveAttempt } from '../../core/iq/iqStore.svelte.ts';
@@ -51,10 +52,11 @@
   }
 
   onMount(async () => {
+    const here = stillHere();
     await loadIq();
     const open = unfinishedAttempt(iq.record.attempts, test);
     if (!open) {
-      location.hash = `#/tests/${test}`;
+      if (here()) location.hash = `#/tests/${test}`;
       return;
     }
     await commit(resume(open, bank, seen()));

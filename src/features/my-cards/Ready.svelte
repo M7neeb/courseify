@@ -3,7 +3,7 @@
   import { addReadyDeck, own } from '../../core/ownCardsStore.svelte.ts';
   import { readyDeck, type ReadyCards } from '../../core/readyDecks.ts';
   import { READY, type ReadyInfo } from '../../core/readyIndex.ts';
-  import { app, navigate, showToast } from '../../core/state.svelte.ts';
+  import { app, navigate, showToast, stillHere } from '../../core/state.svelte.ts';
   import CourseArt from '../../ui/courses/CourseArt.svelte';
   import SayButton from '../../ui/SayButton.svelte';
   import { subjectColor } from '../../ui/subjects/color.svelte.ts';
@@ -26,9 +26,10 @@
   async function take(r: ReadyInfo, cards: ReadyCards) {
     if (taking) return;
     taking = true;
+    const here = stillHere();
     try {
       const added = await addReadyDeck(cards, r[lang]);
-      navigate({ name: 'mycards', deck: r[lang] });
+      if (here()) navigate({ name: 'mycards', deck: r[lang] });
       showToast(t('ready.taken', { n: added }));
     } finally {
       taking = false;

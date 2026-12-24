@@ -112,6 +112,15 @@ export function navigate(route: Route): void {
   else location.hash = hash;
 }
 
+/**
+ * For going on to a page after something was saved: whoever has opened another page in the meantime
+ * stays there. Call it before the saving, and what it gives back after it.
+ */
+export function stillHere(): () => boolean {
+  const hash = location.hash;
+  return () => location.hash === hash;
+}
+
 let skipNextTransition = false;
 let runningTransition: ViewTransition | null = null;
 let tapAt: { x: number; y: number; done: Promise<unknown> } | null = null;

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Opened from a course link someone sent. Shows what the link holds and adds it only when asked;
   // nothing is saved just by opening the link.
-  import { getCourse, navigate, saveCourse, showToast } from '../../core/state.svelte.ts';
+  import { getCourse, navigate, saveCourse, showToast, stillHere } from '../../core/state.svelte.ts';
   import { decodeCourse } from '../../core/courseLink.ts';
   import { validateCourse } from '../../core/validate.ts';
   import type { Course } from '../../core/types.ts';
@@ -30,10 +30,11 @@
     if (view.kind !== 'ready' || saving) return;
     saving = true;
     const course = view.course;
+    const here = stillHere();
     await saveCourse(course);
     showToast(t('import.success', { title: course.title }));
     // Replacing the route also takes the course data out of the address bar.
-    navigate({ name: 'player', courseId: course.id });
+    if (here()) navigate({ name: 'player', courseId: course.id });
   }
 </script>
 
