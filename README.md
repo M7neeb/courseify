@@ -64,7 +64,7 @@ connection. You need no account.
 - Sixteen question types: from multiple choice to setting commas in a sentence, and Python, JavaScript,
   SQL and command-line tasks that are checked in the browser.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
-  IPv6, electronics, cost accounting and maths. Mixed sets ask a different kind each time.
+  IPv6, electronics, physics, cost accounting and maths. Mixed sets ask a different kind each time.
 - German spelling with the rule for every sentence: commas, capital letters, *das* or *dass*. For English,
   the irregular verbs. For both, dictation: listen, write, and see which words were wrong.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
@@ -145,6 +145,7 @@ progress stays. Delete the ones you don't need; the course gallery brings them b
 |---|---|---|
 | Chess: from improver to 1000 | English | 17 |
 | Mathe: Funktionen von der Geraden bis zur Exponentialfunktion | German and English | 19 |
+| Physik: Bewegung, Kraft, Energie und Wärme | German and English | 22 |
 | Deutsch: Rechtschreibung, Erörterung und Textanalyse | German | 22 |
 | Englisch: Grammatik und Texte fürs Fachabitur | German | 20 |
 | Netzwerke: vom Kabel bis zum Subnetz | German and English | 15 |

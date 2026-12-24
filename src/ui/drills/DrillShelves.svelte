@@ -19,8 +19,11 @@
   let filter = $state<HTMLElement>();
   // On a phone the row of topics is wider than the screen.
   onMount(() => {
-    const on = start && filter?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (on && filter) filter.scrollLeft = on.offsetLeft - filter.offsetLeft - 16;
+    if (!start) return;
+    const show = () => filter?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    show();
+    // The names get narrower or wider once the theme's own type is there.
+    void document.fonts?.ready.then(show);
   });
 
   const name = (id: string) => t(id === 'graph' ? 'graph.plotter' : `drill.${id}.name`);

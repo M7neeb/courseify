@@ -15,7 +15,7 @@
 .cf-latest-pic > * { grid-area: 1 / 1; }
 .cf-latest-art { position: relative; min-height: 100%; aspect-ratio: 16 / 10.5; overflow: hidden; --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject)); background: color-mix(in oklab, var(--subject-full) 46%, var(--surface)); }
 .cf-latest-art > .cf-art { display: block; height: 100%; }
-.cf-latest-art > .cf-art svg { height: auto; aspect-ratio: 16 / 9; margin-top: -2%; }
+.cf-latest-art > .cf-art svg { height: auto; aspect-ratio: 16 / 9; }
 .cf-latest-pic > :is(h3, h4) { z-index: 1; align-self: end; margin: 0; padding: 2.75rem var(--space-4) var(--space-3); background: linear-gradient(to top, rgb(12 15 19 / 0.92), rgb(12 15 19 / 0.84) calc(100% - 3.25rem), rgb(12 15 19 / 0.5) calc(100% - 1.6rem), transparent); color: #fff; font-size: 1.5rem; line-height: 1.18; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; hyphens: manual; }
 .cf-latest-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); }
 .cf-latest-text p { margin: 0; line-height: 1.5; }
@@ -80,7 +80,7 @@
 .cf-latest-sheet.subjects .tile { --subject-full: oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject)); min-width: 0; overflow: hidden; padding: 0 10px; border-radius: 6px; background: color-mix(in oklab, var(--subject-full) 46%, var(--surface)); font-size: 14px; line-height: 58px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
 .cf-latest-sheet.graph .cf-latest-paper { inset: 12px 34px auto; padding: 6px; }
 .cf-latest-sheet.graph :is(.graph-zoom, .graph-readout, .graph-legend) { display: none; }
-.cf-latest-sheet.steps .cf-latest-paper { display: grid; gap: 10px; align-content: start; font-size: 20px; }
+.cf-latest-sheet:is(.steps, .physics) .cf-latest-paper { display: grid; gap: 10px; align-content: start; font-size: 20px; }
 .cf-latest-sheet.page .cf-read { font-size: 15px; }
 .cf-latest-sheet.page .cf-read > * { margin: 0 0 8px; }
 .cf-latest-sheet.page .cf-read h2 { font-size: 20px; }

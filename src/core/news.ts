@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,30 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.110.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'course-physics', group: 'courses', big: true, picture: { course: 'physik-mechanik-waerme' }, show: { course: 'lesson', id: 'physik-mechanik-waerme' },
+        title: { en: 'A course for physics', de: 'Ein Kurs für Physik' },
+        en: ['22 lessons on motion, forces, energy, pressure and heat, with worked examples and a whole exam question.'],
+        de: ['22 Lektionen zu Bewegung, Kraft, Energie, Druck und Wärme, mit Beispielen und einer ganzen Prüfungsaufgabe.']
+      },
+      {
+        id: 'physics-drills', group: 'learning', big: true, picture: 'physics', show: '#/drills/in-physics',
+        title: { en: 'Physics drills with every step', de: 'Physik üben mit jedem Schritt' },
+        en: ['Eleven drills with new numbers each time: km/h and m/s, braking distance, friction, levers, power, heat and more.', 'Tap Mixed for ten problems of different kinds, the way a test asks.'],
+        de: ['Elf Übungen mit immer neuen Zahlen: km/h und m/s, Bremsweg, Reibung, Hebel, Leistung, Wärme und mehr.', 'Tipp auf „Gemischt“ für zehn verschiedene Aufgaben, so wie im Test.']
+      },
+      {
+        id: 'graph-comma', group: 'rest', picture: 'graph',
+        title: { en: 'Graphs write German numbers right', de: 'Graphen schreiben Zahlen mit Komma' },
+        en: ['On the German pages graphs wrote 1.2 instead of 1,2. That is right now.'],
+        de: ['Auf deutschen Seiten stand an Graphen 1.2 statt 1,2. Das stimmt jetzt.']
+      }
+    ]
+  },
   {
     version: '1.109.0',
     date: '2026-12-24',

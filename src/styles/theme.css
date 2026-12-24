@@ -1023,6 +1023,8 @@ fieldset, .notice, .banner { border-radius: var(--radius-ctl); box-shadow: none;
 .cf-math { position: relative; margin: 0.8rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 .prose .katex { font-size: 1.08em; }
 .prose .katex-display { margin: 0; }
+/* A formula wider than its place scrolls by itself, wherever it stands. */
+.katex-display { max-width: 100%; padding-block: 0.25em; overflow: auto hidden; }
 .cf-diagram { margin: 0.8rem 0; overflow-x: auto; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
 .cf-diagram svg { display: block; max-width: none; height: auto; margin: 0 auto; }
 

@@ -30,6 +30,14 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 19
   },
   {
+    id: 'physik-mechanik-waerme',
+    title: 'Physik: Bewegung, Kraft, Energie und Wärme',
+    subject: 'Physik',
+    summary: 'Einheiten und Umstellen, Bewegung und Bremsweg, Newton, Reibung und Hebel, Energie und Leistung, Druck und Wärme. Mit durchgerechneten Beispielen, endlosen Übungen und einer ganzen Prüfungsaufgabe.',
+    version: '1.0',
+    lessons: 22
+  },
+  {
     id: 'deutsch-schreiben-analysieren',
     title: 'Deutsch: Rechtschreibung, Erörterung und Textanalyse',
     subject: 'Deutsch',

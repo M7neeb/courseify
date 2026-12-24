@@ -174,6 +174,11 @@ test('it fits a narrow phone', async ({ page }) => {
   if (await handIn.isVisible()) await handIn.click();
   await expect(page.getByTestId('paper-score')).toBeVisible();
   await fits();
+  // Which numbers were drawn is chance: with a formula far too wide the page keeps its width as well.
+  const formulas = page.locator('.quiz-results .katex-display');
+  await expect(formulas.first()).toBeAttached();
+  await formulas.evaluateAll((all) => all.forEach((el) => ((el.firstElementChild as HTMLElement).style.cssText = 'display: inline-block; width: 700px')));
+  await fits();
 });
 
 test('two solutions count in any order, however they are joined', async ({ page }) => {

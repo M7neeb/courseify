@@ -180,7 +180,7 @@ test('it works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   await expect(more).toBeFocused();
-  const card = dialog.getByRole('article').first();
+  const card = dialog.getByRole('article').filter({ has: page.locator('.cf-latest-more[aria-expanded="true"]') });
   await expect(card.getByRole('listitem').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

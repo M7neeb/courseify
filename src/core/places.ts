@@ -27,13 +27,14 @@ export const HAND_MADE = {
   languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation']
 } as const;
 
-export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'business' | 'maths' | 'languages' | 'mind';
+export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'physics' | 'business' | 'maths' | 'languages' | 'mind';
 /** The drills as the page sorts them. A test makes sure none is missing. */
 export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
   numbers: ['bits', 'bin-dec', 'dec-bin', 'hex-dec', 'dec-hex', 'bin-hex', 'units', 'transfer'],
   nets: ['subnet', 'cidr', 'subnet-hosts', 'subnet-network', 'subnet-broadcast', 'ipv6-short', 'ipv6-long', 'ipv6-type', 'ipv6-split', 'walk', 'terminal', 'capture'],
   planning: ['netzplan', 'hash', 'password'],
   electric: ['ohm', 'series', 'parallel', 'power', 'energy-cost', 'efficiency', 'wire', 'voltage-drop', 'load-current', 'sine', 'prefixes', 'resistor'],
+  physics: ['kmh', 'motion', 'acceleration', 'free-fall', 'force', 'lever', 'work-power', 'mech-energy', 'density', 'pressure', 'heat'],
   business: ['purchase', 'vat', 'selling-price', 'break-even', 'interest', 'depreciation'],
   maths: ['linear', 'percent', 'fractions', 'scientific', 'quadratic', 'line', 'graph'],
   languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation'],
@@ -49,7 +50,7 @@ export function drillShelfOf(subject: string): DrillShelf | null {
   const name = main.normalize('NFC');
   if (/netzwerk|network/.test(name)) return 'nets';
   if (/sicherheit|security|projekt/.test(name)) return 'planning';
-  const of = { electric: 'electric', maths: 'maths', business: 'business', it: 'numbers', physics: null } as const;
+  const of = { electric: 'electric', maths: 'maths', business: 'business', it: 'numbers', physics: 'physics' } as const;
   const shelf = shelfOf(name);
   return shelf && of[shelf];
 }
@@ -80,6 +81,17 @@ const DRILL_WORDS: Record<string, string> = {
   dictation: 'dictation listening hören hörverstehen diktat schreiben english deutsch englisch',
   nback: 'working memory brain iq arbeitsgedächtnis gehirn gedächtnis',
   sprint: 'maths brain calculate rechnen mathe gehirn',
+  kmh: 'convert speed umrechnen geschwindigkeit physik physics',
+  motion: 'speed distance time average geschwindigkeit weg zeit durchschnitt physik physics',
+  acceleration: 'braking distance beschleunigung bremsweg bremsen physik physics',
+  'free-fall': 'gravity height fallzeit fallhöhe erdbeschleunigung physik physics',
+  force: 'newton weight mass friction kraft gewichtskraft masse reibung physik physics',
+  lever: 'torque balance seesaw hebelgesetz drehmoment gleichgewicht wippe physik physics',
+  'work-power': 'lift crane watt joule mechanische arbeit leistung wirkungsgrad heben physik physics',
+  'mech-energy': 'kinetic potential conservation bewegungsenergie lageenergie energieerhaltung kinetische potentielle physik physics',
+  density: 'mass volume masse volumen physik physics',
+  pressure: 'pascal bar hydraulic water depth hydraulik schweredruck wasserdruck physik physics',
+  heat: 'temperature water kettle wärmemenge wärmekapazität temperatur wasser physik physics',
   purchase: 'discount cost business rabatt skonto listenpreis einkauf bwl kalkulation',
   vat: 'tax gross net mwst mehrwertsteuer brutto netto',
   'selling-price': 'margin overhead profit handlungskosten selbstkosten gewinn kalkulation bwl',

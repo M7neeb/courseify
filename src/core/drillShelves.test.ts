@@ -24,7 +24,7 @@ test('the day of the last practice is read, checked and joined', () => {
 });
 
 test('a school subject leads to its drills', () => {
-  for (const [subject, shelf] of [['Deutsch/Kommunikation', 'languages'], ['E', 'languages'], ['Mathe GK 2', 'maths'], ['ET', 'electric'], ['Elektrotechnik', 'electric'], ['Netzwerke', 'nets'], ['IT-Sicherheit', 'planning'], ['IT-Systeme', 'numbers'], ['Wirtschaftslehre', 'business'], ['Sport', null], ['Physik', null], ['', null]] as const) assert.equal(drillShelfOf(subject), shelf, subject);
+  for (const [subject, shelf] of [['Deutsch/Kommunikation', 'languages'], ['E', 'languages'], ['Mathe GK 2', 'maths'], ['ET', 'electric'], ['Elektrotechnik', 'electric'], ['Netzwerke', 'nets'], ['IT-Sicherheit', 'planning'], ['IT-Systeme', 'numbers'], ['Wirtschaftslehre', 'business'], ['Sport', null], ['Physik', 'physics'], ['Ph', 'physics'], ['', null]] as const) assert.equal(drillShelfOf(subject), shelf, subject);
 });
 
 test('a test on spelling or verbs finds its drill', () => {

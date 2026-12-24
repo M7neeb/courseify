@@ -6,16 +6,16 @@ import type { DrillDef, DrillProblem, Level, Line, Rng } from './drills.ts';
 
 type Made = Omit<DrillProblem, 'drill'>;
 
-const int = (rng: Rng, lo: number, hi: number): number => lo + Math.floor(rng() * (hi - lo + 1));
-const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
+export const int = (rng: Rng, lo: number, hi: number): number => lo + Math.floor(rng() * (hi - lo + 1));
+export const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
 const k = (key: string, v?: Record<string, string | number>): Line => (v ? { k: key, v } : { k: key });
 const tex = (s: string): Line => ({ tex: s });
 /** Without float noise: 0.1 + 0.2 shows as 0.3. */
-const num = (x: number): string => String(Number(x.toPrecision(12)));
+export const num = (x: number): string => String(Number(x.toPrecision(12)));
 const round2 = (x: number): number => Math.round((x + Number.EPSILON) * 100) / 100;
 const exact = (x: number): boolean => Math.abs(x - round2(x)) < 1e-9;
 /** The number with its unit, set in upright letters. */
-const u = (x: number, unit: string): string => `${num(round2(x))}\\,${unit}`;
+export const u = (x: number, unit: string): string => `${num(round2(x))}\\,${unit}`;
 
 const V = '\\text{V}';
 const A = '\\text{A}';
@@ -26,7 +26,7 @@ const MM2 = '\\text{mm}^2';
 const M = '\\text{m}';
 
 /** "I = U/R = 12/60 ≈ 0.2" as one line each: the formula, the numbers, the result. A single line is wider than a phone. */
-function lines(formula: string): Line[] {
+export function lines(formula: string): Line[] {
   const [left, ...rest] = formula.split(/ (?==|\\approx)/);
   return rest.map((part) => tex(`${left} ${part}`));
 }
@@ -35,7 +35,7 @@ function lines(formula: string): Line[] {
  * A problem with one number as its answer. When it doesn't come out even, the prompt says to round
  * to two decimals and answers worked out from rounded steps in between still count.
  */
-function solve(prompt: Line[], value: number, unit: string, steps: Line[], last: string, lastUnit: string): Made {
+export function solve(prompt: Line[], value: number, unit: string, steps: Line[], last: string, lastUnit: string): Made {
   const even = exact(value);
   return {
     prompt: even ? prompt : [...prompt, k('drill.e.round')],

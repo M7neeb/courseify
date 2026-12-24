@@ -255,3 +255,22 @@ test('a long shelf shows its first drills and the rest on demand, a search shows
   await page.getByPlaceholder('Find a drill').fill('ipv6');
   await expect(page.locator('.drills-item')).toHaveCount(4);
 });
+
+test('physics drills: the topic stands in the row of topics, and a braking distance is worked out step by step', async ({ page }) => {
+  await page.goto('./#/drills/in-physics');
+  const chip = page.getByRole('group', { name: 'Topics' }).getByRole('button', { name: 'Physics', exact: true });
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // On a phone the row is wider than the screen.
+  await expect(chip).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: 'Physics, mixed' })).toBeVisible();
+  await page.getByRole('link', { name: /^Speeding up and braking/ }).click();
+  await page.getByRole('button', { name: 'Hard' }).click();
+  const card = page.locator('.drill-card');
+  const text = (await card.innerText()).replace(/\u00a0/g, ' ');
+  const [, v, a] = /from (\d+) km\/h at (\d+) m\/s²/.exec(text)!;
+  const s = (Number(v) / 3.6) ** 2 / (2 * Number(a));
+  await card.getByRole('textbox').fill(`${s.toFixed(2)} m`);
+  await card.getByRole('textbox').press('Enter');
+  await expect(card).toHaveAttribute('data-state', 'right');
+  await expect(card.locator('.katex-error')).toHaveCount(0);
+});

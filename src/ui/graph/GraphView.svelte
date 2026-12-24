@@ -24,6 +24,7 @@
     onlook?: (x: [number, number], scope: Record<string, number>) => void;
   } = $props();
 
+  const say = (v: number): string => shortNum(v, lang);
   const tr = (key: string, vars: Record<string, string | number> = {}) => tIn(lang, key, vars);
   const helpId = `graph-help-${Math.random().toString(36).slice(2, 8)}`;
   const W = 600;
@@ -65,7 +66,7 @@
 
   const traceY = $derived(traceX === null ? NaN : evalAt(traceFn, traceX));
   const readout = $derived(
-    traceX === null ? '' : `${functions[traceFn]?.label ?? 'f'}(${shortNum(traceX)}) = ${Number.isFinite(traceY) ? shortNum(traceY) : tr('graph.undefined')}`
+    traceX === null ? '' : `${functions[traceFn]?.label ?? 'f'}(${say(traceX)}) = ${Number.isFinite(traceY) ? say(traceY) : tr('graph.undefined')}`
   );
 
   /** x under the finger, snapped to a hundredth of the visible width so readings stay tidy. */
@@ -165,8 +166,8 @@
         {#if view.x[0] <= 0 && view.x[1] >= 0}<line x1={px(0)} x2={px(0)} y1="0" y2={H} />{/if}
       </g>
       <g class="graph-labels" aria-hidden="true">
-        {#each xTicks as v (v)}{#if v !== 0 && px(v) > 14 && px(v) < W - 14}<text x={px(v)} y={axisY + 13} text-anchor="middle">{shortNum(v)}</text>{/if}{/each}
-        {#each yTicks as v (v)}{#if v !== 0 && py(v) > 12 && py(v) < H - 8}<text x={axisX + 5} y={py(v) + 4}>{shortNum(v)}</text>{/if}{/each}
+        {#each xTicks as v (v)}{#if v !== 0 && px(v) > 14 && px(v) < W - 14}<text x={px(v)} y={axisY + 13} text-anchor="middle">{say(v)}</text>{/if}{/each}
+        {#each yTicks as v (v)}{#if v !== 0 && py(v) > 12 && py(v) < H - 8}<text x={axisX + 5} y={py(v) + 4}>{say(v)}</text>{/if}{/each}
       </g>
       {#each paths as d, i (i)}
         <path class={`graph-curve c${i}`} {d} />
@@ -174,7 +175,7 @@
       {#each points as [x, y], i (i)}
         {@const left = px(x) > W * 0.72}
         <circle class="graph-point" cx={px(x)} cy={py(y)} r="5" />
-        <text class="graph-point-label" x={px(x) + (left ? -8 : 8)} y={py(y) - 8} text-anchor={left ? 'end' : 'start'}>({shortNum(x)} | {shortNum(y)})</text>
+        <text class="graph-point-label" x={px(x) + (left ? -8 : 8)} y={py(y) - 8} text-anchor={left ? 'end' : 'start'}>({say(x)} | {say(y)})</text>
       {/each}
       {#if traceX !== null && Number.isFinite(traceY)}
         <line class="graph-trace-line" x1={px(traceX)} x2={px(traceX)} y1={axisY} y2={py(traceY)} />
@@ -201,7 +202,7 @@
     <div class="graph-params">
       {#each params as p (p.name)}
         <label class="graph-param">
-          <span><strong>{p.label ?? p.name}</strong> = {shortNum(scope[p.name])}</span>
+          <span><strong>{p.label ?? p.name}</strong> = {say(scope[p.name])}</span>
           <input type="range" min={p.min} max={p.max} step={p.step} value={scope[p.name]} oninput={(e) => (values[p.name] = Number(e.currentTarget.value))} />
         </label>
       {/each}

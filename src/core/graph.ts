@@ -129,8 +129,9 @@ export function ticks(lo: number, hi: number, count = 8): number[] {
   return out;
 }
 
-/** A number for a label: at most 2 decimals, no trailing zeros. */
-export function shortNum(v: number): string {
+/** A number for a label: at most 2 decimals, no trailing zeros, in German with a comma. */
+export function shortNum(v: number, lang = 'en'): string {
   if (!Number.isFinite(v)) return '–';
-  return String(Number(v.toFixed(Math.abs(v) >= 100 ? 0 : 2)));
+  const text = String(Number(v.toFixed(Math.abs(v) >= 100 ? 0 : 2)));
+  return lang === 'de' ? text.replace('.', ',') : text;
 }
