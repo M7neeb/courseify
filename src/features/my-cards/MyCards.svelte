@@ -7,7 +7,7 @@
   import Deck from './Deck.svelte';
   import DeckTest from './DeckTest.svelte';
   import Learn from './Learn.svelte';
-  import PasteCards from './PasteCards.svelte';
+  import PasteCards from '../../ui/cards/PasteCards.svelte';
   import Study from './Study.svelte';
   import { t } from '../../i18n/i18n.ts';
 

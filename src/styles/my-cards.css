@@ -125,3 +125,7 @@
 .cf-deck-result { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-4); outline: 0; }
 .cf-deck-result p { margin: 0; }
 .cf-deck-mark { font-family: var(--display); font-size: clamp(3rem, 14vw, 4.4rem); font-weight: var(--head-weight, 700); line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* In the plan of a test. */
+.cf-test-deck { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.cf-test-deck p { margin: 0 0 var(--space-2); }

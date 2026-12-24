@@ -120,9 +120,40 @@ test('a deck gets a voice for its sides, and keeps it', async ({ page }) => {
   await page.goto('./#/my-cards/deck/Unit%204');
   await page.getByText('Pronunciation, name, delete').click();
   await page.getByLabel('Read the front aloud in').selectOption('en-GB');
+  // Written, not only shown.
+  await page.waitForFunction(async () => {
+    const db = await new Promise<IDBDatabase>((r) => { const q = indexedDB.open('course-app'); q.onsuccess = () => r(q.result); });
+    const cards = await new Promise<{ voice?: string }[]>((r) => { const q = db.transaction('kv').objectStore('kv').get('ownCards'); q.onsuccess = () => r(q.result ?? []); });
+    db.close();
+    return cards.length > 0 && cards.every((c) => c.voice === 'en-GB');
+  });
   await page.reload();
   await page.getByText('Pronunciation, name, delete').click();
   await expect(page.getByLabel('Read the front aloud in')).toHaveValue('en-GB');
   await page.goto('./#/my-cards/learn/Unit%204');
   if (await page.evaluate(() => 'speechSynthesis' in window)) await expect(page.locator('.cf-word .cf-say-btn')).toBeVisible();
+});
+
+test('the plan of a vocabulary test takes the list of words and leads to learning them', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 2, 15));
+  await page.goto('./#/calendar/2026-11-12');
+  await page.getByRole('button', { name: 'Add homework or a test' }).click();
+  await page.getByRole('radio', { name: 'Test' }).check();
+  await page.getByLabel('What is it about?', { exact: false }).fill('Vokabeltest Unit 4');
+  await page.getByRole('combobox', { name: 'Subject' }).fill('Englisch');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByTestId('calendar-test')).toContainText('Unit 4');
+  await page.goto('./#/homework');
+  await page.getByRole('link', { name: /plan/i }).first().click();
+  const words = page.getByRole('region', { name: 'Words for this test' });
+  await words.getByText('Put in the list of words').click();
+  await words.getByLabel('One card per line').fill('the dog - der Hund\nthe cat - die Katze');
+  await words.getByRole('button', { name: 'Add cards' }).click();
+  await expect(words).toContainText('2 cards');
+  await words.getByRole('link', { name: 'Learn until it sticks' }).click();
+  await turn(page);
+  await next(page);
+  await page.goBack();
+  await expect(words.getByRole('link', { name: 'Go on learning' })).toBeVisible();
+  await expect(words).toContainText('0 of 2 stick');
 });

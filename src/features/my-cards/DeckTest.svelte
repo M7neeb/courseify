@@ -11,7 +11,7 @@
   import { t } from '../../i18n/i18n.ts';
   import AnswerField from './AnswerField.svelte';
   import LetterCheck from './LetterCheck.svelte';
-  import { keepRun } from './runs.ts';
+  import { keepRun } from '../../ui/cards/runs.ts';
 
   let { name }: { name: string } = $props();
 

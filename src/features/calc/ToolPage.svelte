@@ -56,7 +56,7 @@
 </script>
 
 {#snippet input(f: Field)}
-  <input id="{uid}-{f.id}" class={f.kind ?? 'number'} type="text" inputmode={f.mode ?? (f.kind === 'number' ? 'decimal' : 'text')} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" size={f.kind === 'number' ? 4 : undefined} placeholder={f.hint} aria-label={f.kind === 'number' && tool!.rows.flat().length > tool!.fields.length ? f.label[lang] : undefined} aria-invalid={wrong?.field === f.id} aria-describedby={wrong?.field === f.id ? `${uid}-wrong` : undefined} bind:value={typed[f.id]} onfocus={(e) => { at = f.id; last = e.currentTarget; e.currentTarget.select(); }} />
+  <input id="{uid}-{f.id}" class={f.kind ?? 'number'} type="text" inputmode={f.mode ?? (f.kind === 'number' ? 'decimal' : 'text')} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" size={f.kind === 'number' ? 4 : undefined} placeholder={f.hint} aria-label={f.kind === 'number' && !f.optional ? f.label[lang] : undefined} aria-invalid={wrong?.field === f.id} aria-describedby={wrong?.field === f.id ? `${uid}-wrong` : undefined} bind:value={typed[f.id]} onfocus={(e) => { at = f.id; last = e.currentTarget; e.currentTarget.select(); }} />
 {/snippet}
 
 <section class="stack cf-calc cf-tool-page">

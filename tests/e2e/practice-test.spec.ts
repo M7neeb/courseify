@@ -162,8 +162,16 @@ test('it fits a narrow phone', async ({ page }) => {
   await fits();
   await page.getByRole('button', { name: 'Start the test' }).click();
   await expect(page.locator('.quiz-progress')).toBeVisible();
+  // Every question of the paper, whichever were drawn.
+  for (let i = 0; i < 8; i++) {
+    await fits();
+    const skip = page.getByRole('button', { name: 'Skip', exact: true });
+    if (!(await skip.isVisible())) break;
+    await skip.click();
+  }
   await fits();
-  await page.getByRole('button', { name: 'Hand in' }).click();
+  const handIn = page.getByRole('button', { name: 'Hand in' });
+  if (await handIn.isVisible()) await handIn.click();
   await expect(page.getByTestId('paper-score')).toBeVisible();
   await fits();
 });

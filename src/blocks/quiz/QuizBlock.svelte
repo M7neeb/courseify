@@ -27,6 +27,7 @@
   import { canSpeak, hush, inlineVoice, NORMAL_RATE, speak, voiceLang } from '../../ui/voice.svelte.ts';
   import { isAllTaught, rightSentence, spoken } from '../../core/say.ts';
   import { t } from '../../i18n/i18n.ts';
+  import { optionOrder } from '../../core/optionOrder.ts';
   import { shake } from '../../ui/motion.ts';
   import { buzz } from '../../ui/haptics.ts';
 
@@ -246,6 +247,18 @@
     const o = seededOrder(q.id, q.items?.length ?? 0, ':order');
     // Never hand out the list already in the right order.
     return o.length > 1 && o.every((v, i) => v === i) ? [...o.slice(1), o[0] as number] : o;
+  }
+
+  /** How the answers stand while this block is open. After an attempt they stand differently the next time, so nobody learns places. */
+  const optionPlaces = new Map<string, number[]>();
+  function optionsOf(q: Question): number[] {
+    const options = q.options ?? [];
+    let places = optionPlaces.get(q.id);
+    if (!places || places.length !== options.length) {
+      places = optionOrder(options, `${q.id}:${untrack(() => ctx.getAnswer(q.id)?.attempts ?? 0)}`);
+      optionPlaces.set(q.id, places);
+    }
+    return places;
   }
 
   /** The right-hand options shown for a matching question, as canonical indexes. */
@@ -536,9 +549,9 @@
     }
     if (!/^[1-9]$/.test(event.key) || answeredCorrect || needsRecall(q) || !hasKeyboard()) return;
     const n = Number(event.key) - 1;
-    if (q.kind === 'multiple-choice' && n < (q.options?.length ?? 0)) drafts[q.id] = n;
+    if (q.kind === 'multiple-choice' && n < (q.options?.length ?? 0)) drafts[q.id] = optionsOf(q)[n];
     else if (q.kind === 'true-false' && n < 2) drafts[q.id] = n === 0;
-    else if (q.kind === 'multi-select' && n < (q.options?.length ?? 0)) toggleMulti(q, n);
+    else if (q.kind === 'multi-select' && n < (q.options?.length ?? 0)) toggleMulti(q, optionsOf(q)[n]!);
     else return;
     event.preventDefault();
   }
@@ -827,7 +840,8 @@
           {/if}
         {:else if current.kind === 'multiple-choice'}
           <div class="options" role="radiogroup" aria-label={current.prompt}>
-            {#each current.options ?? [] as option, oi (oi)}
+            {#each optionsOf(current) as oi (oi)}
+              {@const option = current.options![oi]!}
               <button
                 type="button"
                 class="option"
@@ -857,7 +871,8 @@
         {:else if current.kind === 'multi-select'}
           <p class="muted small">{t('quiz.selectAll')}</p>
           <div class="options" role="group" aria-label={current.prompt}>
-            {#each current.options ?? [] as option, oi (oi)}
+            {#each optionsOf(current) as oi (oi)}
+              {@const option = current.options![oi]!}
               {@const selected = Array.isArray(drafts[current.id]) && (drafts[current.id] as number[]).includes(oi)}
               <button
                 type="button"
@@ -1001,7 +1016,7 @@
 
     </article>
     {#if !pretest && !exam}
-      {#key current.id}<AskQuestion question={() => current && { prompt: current.prompt, options: current.options, ...(currentRecord ? { given: givenText(current, currentRecord.given), right: currentRecord.correct, answer: answerText(current), explanation: current.explanation } : lastWrong[current.id] ? { tried: givenText(current, JSON.parse(lastWrong[current.id]!)) } : {}) }} /><ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
+      {#key current.id}<AskQuestion question={() => current && { prompt: current.prompt, options: current.options && optionsOf(current).map((i) => current!.options![i]!), ...(currentRecord ? { given: givenText(current, currentRecord.given), right: currentRecord.correct, answer: answerText(current), explanation: current.explanation } : lastWrong[current.id] ? { tried: givenText(current, JSON.parse(lastWrong[current.id]!)) } : {}) }} /><ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
     {/if}
 
     <div class="quiz-bar">

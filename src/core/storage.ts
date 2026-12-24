@@ -7,7 +7,7 @@ import { readArcade } from './arcade.ts';
 import { clipBytes, clipText, type Clips } from './clips.ts';
 import type { Backup, CalendarEvent, ChessRecord, ClassHour, Course, CourseMastery, CourseMeta, CourseProgress, Mark, NotePage, OwnCard, SavedGame, Settings, SubjectNote, Task, TrashedCourse } from './types.ts';
 import { USERDATA_SCHEMA_VERSION } from './types.ts';
-import { DEVICE_SETTINGS, mergeSettings } from './settings.ts';
+import { DEVICE_SETTINGS, firstLanguages, mergeSettings } from './settings.ts';
 import { syncDataFrom, type SyncData } from './syncMerge.ts';
 import { readPools } from './rating.ts';
 import { readPuzzleRecord } from './puzzles.ts';
@@ -313,8 +313,13 @@ export const storage = {
   },
 
   async getSettings(): Promise<Settings> {
-    const saved = await (await db()).get('kv', 'settings');
-    return mergeSettings(saved);
+    const store = await db();
+    const saved = await store.get('kv', 'settings');
+    if (saved !== undefined || typeof navigator === 'undefined') return mergeSettings(saved);
+    // The very first start. Who has studied here already keeps the language they know.
+    const first = mergeSettings({ ...((await store.count('progress')) === 0 ? firstLanguages(navigator.language) : {}) });
+    if (first.uiLanguage !== 'en') await store.put('kv', first, 'settings');
+    return first;
   },
   async saveSettings(s: Settings): Promise<void> {
     writes++;

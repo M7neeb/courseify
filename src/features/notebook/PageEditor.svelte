@@ -317,7 +317,7 @@
 <article class="cf-page-edit" style={subjectColor(page.subject)}>
   <p class="cf-testplan-back"><a href={bookHref(page.subject)}>{page.subject}</a></p>
   <div class="cf-page-top">
-    {#if mode === 'write'}<textarea class="cf-page-title" rows="1" maxlength="160" aria-label={t('pages.titleField')} placeholder={t('pages.titleField')} bind:this={titleField} bind:value={title} oninput={changed} onfocus={() => (active = '')} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void focus(blocks[0]!.id, 'start'); } }}></textarea>
+    {#if mode === 'write'}<h1 class="sr-only">{title.trim() || t('pages.untitled')}</h1><textarea class="cf-page-title" rows="1" maxlength="160" aria-label={t('pages.titleField')} placeholder={t('pages.titleField')} bind:this={titleField} bind:value={title} oninput={changed} onfocus={() => (active = '')} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void focus(blocks[0]!.id, 'start'); } }}></textarea>
     {:else}<h1 class="cf-page-title">{title.trim() || t('pages.untitled')}</h1>{/if}
     <p class="cf-page-meta">
       <span>{dateText(dayKey(new Date(page.createdAt)))}</span>

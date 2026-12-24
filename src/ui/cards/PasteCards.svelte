@@ -5,7 +5,7 @@
   import { parseTermList } from '../../core/termList.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { deck: start = '', fixedDeck = false }: { deck?: string; fixedDeck?: boolean } = $props();
+  let { deck: start = '', fixedDeck = false, label = t('mycards.paste') }: { deck?: string; fixedDeck?: boolean; label?: string } = $props();
 
   let open = $state(false);
   let text = $state('');
@@ -23,7 +23,7 @@
 </script>
 
 <details class="cf-mycards-paste" bind:open>
-  <summary>{t('mycards.paste')}</summary>
+  <summary>{label}</summary>
   <div class="cf-newcard">
     <label class="cf-field">
       <span>{t('mycards.pasteLabel')}</span>

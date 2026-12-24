@@ -564,7 +564,7 @@
   "callout.tip": "Tipp",
   "callout.warning": "Achtung",
   "callout.note": "Hinweis",
-  "example.label": "Rechenbeispiel",
+  "example.label": "Beispiel",
   "video.title": "YouTube-Video",
   "image.search": "Bilder suchen",
   "image.paste": "Bildlink einfügen",
@@ -4773,5 +4773,9 @@
   "deck.short.close": "½",
   "deck.short.wrong": "0",
   "practice.calc": "Taschenrechner und Aufgaben mit Rechenweg",
-  "stats.activityMinutes": ", {n} Minuten mit dem Timer"
+  "stats.activityMinutes": ", {n} Minuten mit dem Timer",
+  "testwords.title": "Wörter für diesen Test",
+  "testwords.none": "Trag die Vokabeln einmal ein, dann fragt Courseify sie ab, bis sie sitzen.",
+  "testwords.paste": "Vokabelliste eintragen",
+  "deck.goOn": "Weiterlernen"
 }

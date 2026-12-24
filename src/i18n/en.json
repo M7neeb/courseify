@@ -4773,5 +4773,9 @@
   "deck.short.close": "½",
   "deck.short.wrong": "0",
   "practice.calc": "Pocket calculator, and tasks with every step",
-  "stats.activityMinutes": ", {n} minutes with the timer"
+  "stats.activityMinutes": ", {n} minutes with the timer",
+  "testwords.title": "Words for this test",
+  "testwords.none": "Put the words in once, and Courseify asks them until they stick.",
+  "testwords.paste": "Put in the list of words",
+  "deck.goOn": "Go on learning"
 }

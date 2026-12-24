@@ -30,6 +30,14 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 19
   },
   {
+    id: 'englisch-grammatik-schreiben',
+    title: 'Englisch: Grammatik und Texte fürs Fachabitur',
+    subject: 'Englisch',
+    summary: 'Zeiten, if-Sätze, Passiv, indirekte Rede, false friends und die Texte aus der Klausur: summary, comment, Grafik und formelle E-Mail, mit 144 Fragen.',
+    version: '1.0',
+    lessons: 20
+  },
+  {
     id: 'netzwerke-grundlagen',
     title: 'Netzwerke: vom Kabel bis zum Subnetz',
     subject: 'Netzwerke',
@@ -106,7 +114,7 @@ export const CATALOG_INFO: CatalogInfo[] = [
     title: 'Elektrotechnik: Strom, Leistung und Wechselspannung',
     subject: 'Elektrotechnik',
     summary: 'SI-Präfixe, Arbeitsstättenverordnung, Ohmsches Gesetz, Leiterwiderstand, Reihen- und Parallelschaltung, Leistung, Wirkungsgrad, Arbeit, Stromkosten und sinusförmige Wechselspannung. Mit vielen durchgerechneten Aufgaben.',
-    version: '1.1',
+    version: '1.2',
     lessons: 23
   },
   {
@@ -114,7 +122,7 @@ export const CATALOG_INFO: CatalogInfo[] = [
     title: 'Elektrotechnik kompakt: SI-Präfixe, Arbeitsstättenverordnung und Sinus',
     subject: 'Elektrotechnik',
     summary: 'Kurz und gezielt für die Arbeit: SI-Präfixe sicher umrechnen, Arbeitsstättenverordnung mit Pflichten, Richtwerten und Sicherheitszeichen, Sinusfunktion mit Augenblickswerten, Arkussinus, Phase und Effektivwert. Mit Spickzettel zum Schluss.',
-    version: '1.0',
+    version: '1.1',
     lessons: 11
   },
   {

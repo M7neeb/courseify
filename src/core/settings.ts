@@ -6,6 +6,11 @@ import type { CalendarLayer, CourseOverrides, CourseSettingKey, Settings } from 
 
 export const CALENDAR_LAYERS: readonly CalendarLayer[] = ['school', 'tests', 'homework', 'events', 'study'];
 
+/** A device that is set to German starts in German. */
+export function firstLanguages(device: string | undefined): Partial<Settings> {
+  return /^de\b/i.test(device ?? '') ? { uiLanguage: 'de', explanationLanguage: 'de', questionLanguage: 'de' } : {};
+}
+
 export function defaultSettings(): Settings {
   return {
     // A first start opens dark, in the Board theme. A saved choice always wins over this.

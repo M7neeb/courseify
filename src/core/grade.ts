@@ -6,6 +6,8 @@ export function normalizeText(s: string): string {
     .normalize('NFC')
     .trim()
     .toLowerCase()
+    // An iPhone turns the apostrophe of "don't" into a curly one.
+    .replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'")
     // A keyboard without umlauts: "Schluessel" and "Strasse" count.
     .replace(/ä/g, 'ae')
     .replace(/ö/g, 'oe')

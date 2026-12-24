@@ -9,7 +9,7 @@
     "de",
     "en"
   ],
-  "version": "1.0",
+  "version": "1.1",
   "meta": {
     "tags": [
       "elektrotechnik",
@@ -3241,16 +3241,16 @@
               "type": "text",
               "levels": {
                 "normal": "Die 230 V der Steckdose sind der **Effektivwert**. Der Scheitelwert ist um den Faktor $\\sqrt{2} \\approx 1{,}414$ größer:\n\n$$\\hat{u} = \\sqrt{2} \\cdot U \\qquad U = \\frac{\\hat{u}}{\\sqrt{2}} = 0{,}707 \\cdot \\hat{u}$$\n\nRechnung: 230 V · 1,414 = 325 V. Eine Glühlampe leuchtet an 230 V Wechselspannung genauso hell wie an 230 V Gleichspannung. Daher kommt der Name Effektivwert.\n\n**Sinus in Excel**\n\n1. Spalte A: Zeit in Sekunden, zum Beispiel 0 bis 0,04 s in Schritten von 0,001 s.\n2. Spalte B: `=100*SIN(2*PI()*50*A2)`. Excel rechnet immer im Bogenmaß, deshalb steht `2*PI()` in der Formel.\n3. Mit Phasenverschiebung: `=10*SIN(2*PI()*50*A2+PI()/2)`.\n4. Diagrammtyp **Punkt (XY) mit glatten Linien** wählen. Ein normales Liniendiagramm skaliert die Zeitachse nicht richtig.\n\nZum Vergleich: 10 V bei 50 Hz hat T = 20 ms, 20 V bei 100 Hz hat T = 10 ms, 15 V bei 200 Hz hat T = 5 ms. Je höher die Frequenz, desto enger liegen die Wellen.",
-                "simple": "Scheitel ist 1,41 mal effektiv: 230 V · 1,41 = 325 V. Effektiv = 0,707 · Scheitel. Excel: =û*SIN(2*PI()*f*A2), Diagramm Punkt (XY)."
+                "simple": "Scheitel ist 1,41 mal effektiv: 230 V · 1,41 = 325 V. Effektiv = 0,707 · Scheitel. Excel: `=û*SIN(2*PI()*f*A2)`, Diagramm Punkt (XY)."
               },
               "i18n": {
                 "de": {
                   "normal": "Die 230 V der Steckdose sind der **Effektivwert**. Der Scheitelwert ist um den Faktor $\\sqrt{2} \\approx 1{,}414$ größer:\n\n$$\\hat{u} = \\sqrt{2} \\cdot U \\qquad U = \\frac{\\hat{u}}{\\sqrt{2}} = 0{,}707 \\cdot \\hat{u}$$\n\nRechnung: 230 V · 1,414 = 325 V. Eine Glühlampe leuchtet an 230 V Wechselspannung genauso hell wie an 230 V Gleichspannung. Daher kommt der Name Effektivwert.\n\n**Sinus in Excel**\n\n1. Spalte A: Zeit in Sekunden, zum Beispiel 0 bis 0,04 s in Schritten von 0,001 s.\n2. Spalte B: `=100*SIN(2*PI()*50*A2)`. Excel rechnet immer im Bogenmaß, deshalb steht `2*PI()` in der Formel.\n3. Mit Phasenverschiebung: `=10*SIN(2*PI()*50*A2+PI()/2)`.\n4. Diagrammtyp **Punkt (XY) mit glatten Linien** wählen. Ein normales Liniendiagramm skaliert die Zeitachse nicht richtig.\n\nZum Vergleich: 10 V bei 50 Hz hat T = 20 ms, 20 V bei 100 Hz hat T = 10 ms, 15 V bei 200 Hz hat T = 5 ms. Je höher die Frequenz, desto enger liegen die Wellen.",
-                  "simple": "Scheitel ist 1,41 mal effektiv: 230 V · 1,41 = 325 V. Effektiv = 0,707 · Scheitel. Excel: =û*SIN(2*PI()*f*A2), Diagramm Punkt (XY)."
+                  "simple": "Scheitel ist 1,41 mal effektiv: 230 V · 1,41 = 325 V. Effektiv = 0,707 · Scheitel. Excel: `=û*SIN(2*PI()*f*A2)`, Diagramm Punkt (XY)."
                 },
                 "en": {
                   "normal": "The 230 V at the socket is the **RMS value**. The peak value is larger by the factor $\\sqrt{2} \\approx 1.414$:\n\n$$\\hat{u} = \\sqrt{2} \\cdot U \\qquad U = \\frac{\\hat{u}}{\\sqrt{2}} = 0.707 \\cdot \\hat{u}$$\n\nWorked out: 230 V · 1.414 = 325 V. A light bulb glows just as brightly on 230 V AC as on 230 V DC. That is where the name “effective value” (RMS) comes from.\n\n**Sine in Excel**\n\n1. Column A: time in seconds, for example 0 to 0.04 s in steps of 0.001 s.\n2. Column B: `=100*SIN(2*PI()*50*A2)`. Excel always works in radians, which is why `2*PI()` is in the formula.\n3. With a phase shift: `=10*SIN(2*PI()*50*A2+PI()/2)`.\n4. Choose the chart type **Scatter (XY) with smooth lines**. A normal line chart doesn’t scale the time axis properly.\n\nFor comparison: 10 V at 50 Hz has T = 20 ms, 20 V at 100 Hz has T = 10 ms, 15 V at 200 Hz has T = 5 ms. The higher the frequency, the closer together the waves.",
-                  "simple": "Peak is 1.41 times RMS: 230 V · 1.41 = 325 V. RMS = 0.707 · peak. Excel: =û*SIN(2*PI()*f*A2), chart Scatter (XY)."
+                  "simple": "Peak is 1.41 times RMS: 230 V · 1.41 = 325 V. RMS = 0.707 · peak. Excel: `=û*SIN(2*PI()*f*A2)`, chart Scatter (XY)."
                 }
               }
             },
@@ -3346,24 +3346,24 @@
                 {
                   "kind": "fill-blank",
                   "id": "m3-l4-q4",
-                  "prompt": "Excel-Formel für û = 100 V bei 50 Hz, Zeit in A2: =100*SIN(2*PI()*___*A2)",
-                  "explanation": "Die Frequenz steht in der Formel: =100*SIN(2*PI()*50*A2).",
+                  "prompt": "Excel-Formel für û = 100 V bei 50 Hz, Zeit in A2: `=100*SIN(2*PI()*___*A2)`",
+                  "explanation": "Die Frequenz steht in der Formel: `=100*SIN(2*PI()*50*A2)`.",
                   "hint": "Welche Zahl ist f?",
                   "answer": [
                     "50"
                   ],
                   "i18n": {
                     "de": {
-                      "prompt": "Excel-Formel für û = 100 V bei 50 Hz, Zeit in A2: =100*SIN(2*PI()*___*A2)",
-                      "explanation": "Die Frequenz steht in der Formel: =100*SIN(2*PI()*50*A2).",
+                      "prompt": "Excel-Formel für û = 100 V bei 50 Hz, Zeit in A2: `=100*SIN(2*PI()*___*A2)`",
+                      "explanation": "Die Frequenz steht in der Formel: `=100*SIN(2*PI()*50*A2)`.",
                       "hint": "Welche Zahl ist f?",
                       "answer": [
                         "50"
                       ]
                     },
                     "en": {
-                      "prompt": "Excel formula for û = 100 V at 50 Hz, time in A2: =100*SIN(2*PI()*___*A2)",
-                      "explanation": "The frequency goes into the formula: =100*SIN(2*PI()*50*A2).",
+                      "prompt": "Excel formula for û = 100 V at 50 Hz, time in A2: `=100*SIN(2*PI()*___*A2)`",
+                      "explanation": "The frequency goes into the formula: `=100*SIN(2*PI()*50*A2)`.",
                       "hint": "Which number is f?",
                       "answer": [
                         "50"

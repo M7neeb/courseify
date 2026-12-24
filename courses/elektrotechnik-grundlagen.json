@@ -9,7 +9,7 @@
     "de",
     "en"
   ],
-  "version": "1.1",
+  "version": "1.2",
   "meta": {
     "tags": [
       "elektrotechnik",
@@ -6516,8 +6516,8 @@
                 },
                 {
                   "kind": "fill-blank",
-                  "prompt": "Excel-Formel für u = 12 V bei 1000 Hz, Zeit in A2: =12*SIN(2*PI()*___*A2)",
-                  "explanation": "Die Frequenz steht in der Formel: =12*SIN(2*PI()*1000*A2).",
+                  "prompt": "Excel-Formel für u = 12 V bei 1000 Hz, Zeit in A2: `=12*SIN(2*PI()*___*A2)`",
+                  "explanation": "Die Frequenz steht in der Formel: `=12*SIN(2*PI()*1000*A2)`.",
                   "hint": "Welche Zahl ist f?",
                   "answer": [
                     "1000"
@@ -6525,16 +6525,16 @@
                   "id": "m7-l3-q7",
                   "i18n": {
                     "de": {
-                      "prompt": "Excel-Formel für u = 12 V bei 1000 Hz, Zeit in A2: =12*SIN(2*PI()*___*A2)",
-                      "explanation": "Die Frequenz steht in der Formel: =12*SIN(2*PI()*1000*A2).",
+                      "prompt": "Excel-Formel für u = 12 V bei 1000 Hz, Zeit in A2: `=12*SIN(2*PI()*___*A2)`",
+                      "explanation": "Die Frequenz steht in der Formel: `=12*SIN(2*PI()*1000*A2)`.",
                       "hint": "Welche Zahl ist f?",
                       "answer": [
                         "1000"
                       ]
                     },
                     "en": {
-                      "prompt": "Excel formula for u = 12 V at 1000 Hz, time in A2: =12*SIN(2*PI()*___*A2)",
-                      "explanation": "The frequency goes into the formula: =12*SIN(2*PI()*1000*A2).",
+                      "prompt": "Excel formula for u = 12 V at 1000 Hz, time in A2: `=12*SIN(2*PI()*___*A2)`",
+                      "explanation": "The frequency goes into the formula: `=12*SIN(2*PI()*1000*A2)`.",
                       "hint": "Which number is f?",
                       "answer": [
                         "1000"

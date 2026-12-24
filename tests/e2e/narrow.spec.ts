@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 // the side of the screen there: a page that scrolls sideways or a tab you cannot see is a bug.
 test.use({ viewport: { width: 360, height: 740 } });
 
-for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/puzzles', 'play/rush', 'play/daily', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile', 'my-cards', 'calendar', 'school', 'subjects', 'homework', 'timetable', 'grades', 'notes', 'focus', 'session', 'tests', 'drills/nback', 'drills/sprint', 'drills/resistor', 'notebook', 'notebook/et', 'formulas', 'formulas/pq', 'formulas/drop-3', 'formulas/video']) {
+for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'play', 'play/puzzles', 'play/rush', 'play/daily', 'play/games', 'play/endgames', 'settings', 'prompt', 'import', 'profile', 'my-cards', 'calendar', 'school', 'subjects', 'homework', 'timetable', 'grades', 'notes', 'focus', 'session', 'tests', 'drills/nback', 'drills/sprint', 'drills/resistor', 'notebook', 'notebook/et', 'formulas', 'formulas/pq', 'formulas/drop-3', 'formulas/video', 'gallery', 'calc', 'calc/subnet', 'calc/logic']) {
   test(`#/${route} does not scroll sideways on a 360 px phone`, async ({ page }) => {
     await page.goto(`./#/${route}`);
     await expect(page.locator('main')).toBeVisible();
@@ -15,6 +15,16 @@ for (const route of ['home', 'library', 'review', 'stats', 'drills', 'games', 'p
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('with 320 px, as with large text, long German course names still break', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ['gallery', 'gallery/mathe-funktionen', 'calc', 'my-cards', 'profile']) {
+    await page.goto(`./#/${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBeLessThanOrEqual(320);
+  }
+});
 
 test('a long course title makes no page of the course wider than the phone', async ({ page }) => {
   const course = JSON.parse(await readFile(fileURLToPath(new URL('../../examples/sample-course.json', import.meta.url)), 'utf8')) as Record<string, unknown>;

@@ -103,6 +103,7 @@ test('every tool opens, works in German and fits the smallest phone', async ({ p
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./#/settings');
   await page.goto('./#/calc');
+  await expect(page.locator('.cf-calc-tools a[href="#/calc/plot"]')).toBeVisible();
   const links = await page.locator('.cf-calc-tools a[href^="#/calc/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
   expect(links.length).toBe(17);
   for (const href of links) {

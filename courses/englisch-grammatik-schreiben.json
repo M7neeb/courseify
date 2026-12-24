@@ -1,0 +1,2507 @@
+{
+  "schemaVersion": 2,
+  "id": "englisch-grammatik-schreiben",
+  "title": "Englisch: Grammatik und Texte fürs Fachabitur",
+  "subject": "Englisch",
+  "level": "B1 bis B2",
+  "language": "de",
+  "languages": [
+    "de"
+  ],
+  "version": "1.0",
+  "meta": {
+    "tags": [
+      "englisch",
+      "grammatik",
+      "fachabitur",
+      "writing"
+    ],
+    "description": "Zeiten, if-Sätze, Passiv, indirekte Rede und die Texte, die in Klausuren drankommen: summary, comment, Grafik und E-Mail."
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Die richtige Zeit",
+      "summary": "Gegenwart, Vergangenheit und Zukunft: woran du die Zeit erkennst.",
+      "lessons": [
+        {
+          "id": "m1-l1",
+          "title": "Simple Present oder Present Progressive",
+          "goal": "Du weißt, wann „I work“ und wann „I am working“ richtig ist.",
+          "blocks": [
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Simple Present** sagt, was **immer, oft oder grundsätzlich** so ist. **Present Progressive** sagt, was **gerade jetzt** oder **nur vorübergehend** passiert.\n\n| | Simple Present | Present Progressive |\n|---|---|---|\n| Form | I work, he work**s** | I **am** work**ing**, he **is** work**ing** |\n| Wann | Gewohnheit, Tatsache, Fahrplan | jetzt, diese Woche, vorübergehend |\n| Signalwörter | always, often, usually, never, every day | now, at the moment, currently, Look! |\n\nBei **he, she, it** kommt im Simple Present ein **-s** dazu: she work**s**, he go**es**, it stud**ies**.\n\nManche Verben stehen fast nie in der Progressive-Form, weil sie einen Zustand beschreiben: **know, like, want, need, believe, understand, belong**.",
+                "simple": "Immer oder oft: I work. Gerade jetzt: I am working."
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "example",
+              "markdown": "*Tom **works** in an office.* Das ist sein Beruf, also Simple Present.\n\n*Tom **is working** from home this week.* Nur diese Woche, also Present Progressive.\n\n*I **know** the answer.* Zustand, also nie „I am knowing“."
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "- immer, oft, Tatsache: Simple Present\n- jetzt, vorübergehend: am/is/are + -ing\n- he, she, it: das **-s** muss mit"
+            },
+            {
+              "id": "m1-l1-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Listen! Somebody ___ the piano.",
+                  "explanation": "„Listen!“ heißt: es passiert gerade jetzt. „Somebody“ ist Einzahl, also is playing.",
+                  "options": [
+                    "is playing",
+                    "plays",
+                    "play",
+                    "are playing"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l1-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: My sister usually ___ (go) to work by bike.",
+                  "explanation": "„usually“ ist eine Gewohnheit, und bei she kommt -es dazu: goes.",
+                  "answer": [
+                    "goes"
+                  ]
+                },
+                {
+                  "id": "m1-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "„need“ beschreibt einen Zustand und steht nicht in der Progressive-Form.",
+                  "options": [
+                    "I need your help.",
+                    "I am needing your help.",
+                    "I needs your help.",
+                    "I am need your help."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l1-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: Please be quiet. The baby ___ (sleep).",
+                  "explanation": "Es passiert gerade jetzt: is sleeping.",
+                  "answer": [
+                    "is sleeping",
+                    "'s sleeping"
+                  ]
+                },
+                {
+                  "id": "m1-l1-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "We ___ in a hotel until our flat is ready.",
+                  "explanation": "„until our flat is ready“ zeigt: nur vorübergehend, also are staying.",
+                  "options": [
+                    "are staying",
+                    "stay",
+                    "stays",
+                    "staying"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l2",
+          "title": "Simple Past oder Present Perfect",
+          "goal": "Du entscheidest sicher zwischen „I did“ und „I have done“.",
+          "blocks": [
+            {
+              "id": "m1-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Simple Past**: vorbei, mit einem Zeitpunkt in der Vergangenheit. **Present Perfect**: es zählt bis jetzt oder hat jetzt noch eine Folge.\n\n| | Simple Past | Present Perfect |\n|---|---|---|\n| Form | I work**ed**, I **went** | I **have** worked, she **has** gone |\n| Signalwörter | yesterday, last week, in 2024, two days ago | already, yet, ever, never, just, since, for, so far |\n\nIm Deutschen sagst du beides mit „habe gemacht“. Deshalb ist das der häufigste Fehler: **Steht ein Zeitpunkt dabei, dann immer Simple Past.**",
+                "simple": "Mit Zeitpunkt (yesterday, 2024): did. Ohne Zeitpunkt, bis jetzt: have done."
+              }
+            },
+            {
+              "id": "m1-l2-b2",
+              "type": "example",
+              "markdown": "*I **lost** my key yesterday.* Zeitpunkt „yesterday“: Simple Past.\n\n*I **have lost** my key.* Kein Zeitpunkt, und die Folge ist jetzt da: Ich komme nicht rein."
+            },
+            {
+              "id": "m1-l2-b3",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*I have seen him yesterday* ist falsch. „Yesterday“ und Present Perfect passen nie zusammen. Richtig: *I **saw** him yesterday.*"
+            },
+            {
+              "id": "m1-l2-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "We ___ to London last summer.",
+                  "explanation": "„last summer“ ist ein Zeitpunkt in der Vergangenheit, also Simple Past: went.",
+                  "options": [
+                    "went",
+                    "have gone",
+                    "have been",
+                    "go"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l2-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: She ___ (never / be) to Spain.",
+                  "explanation": "„never“ ohne Zeitpunkt zählt bis jetzt: has never been.",
+                  "answer": [
+                    "has never been",
+                    "'s never been"
+                  ]
+                },
+                {
+                  "id": "m1-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "Mit „yesterday“ steht immer Simple Past.",
+                  "options": [
+                    "I saw him yesterday.",
+                    "I have seen him yesterday.",
+                    "I have saw him yesterday.",
+                    "I seen him yesterday."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l2-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: ___ you ___ (finish) your homework yet? Schreib den ganzen Satz.",
+                  "explanation": "„yet“ verlangt Present Perfect: Have you finished your homework yet?",
+                  "answer": [
+                    "Have you finished your homework yet?",
+                    "Have you finished your homework yet"
+                  ]
+                },
+                {
+                  "id": "m1-l2-q5",
+                  "kind": "matching",
+                  "prompt": "Welche Zeit gehört zu welchem Signalwort?",
+                  "explanation": "Ein Zeitpunkt gehört zum Simple Past, „since“ zum Present Perfect, „at the moment“ zur Progressive-Form, „every year“ zum Simple Present.",
+                  "pairs": [
+                    {
+                      "left": "in 2019",
+                      "right": "Simple Past: We moved"
+                    },
+                    {
+                      "left": "since 2019",
+                      "right": "Present Perfect: We have lived here"
+                    },
+                    {
+                      "left": "at the moment",
+                      "right": "Present Progressive: We are moving"
+                    },
+                    {
+                      "left": "every year",
+                      "right": "Simple Present: We move"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l3",
+          "title": "Past Progressive und Past Perfect",
+          "goal": "Du sagst, was gerade lief und was davor schon passiert war.",
+          "blocks": [
+            {
+              "id": "m1-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Past Progressive** (was/were + -ing): Etwas **lief gerade**, als etwas anderes passierte.\n\n**Past Perfect** (had + 3. Form): Etwas war **schon vorher** passiert.\n\n| | Beispiel | Bedeutung |\n|---|---|---|\n| Past Progressive | I **was cooking** when he called. | Das Kochen lief, der Anruf kam dazwischen. |\n| Past Perfect | The train **had left** when we arrived. | Erst fuhr der Zug, dann kamen wir. |\n\nDas kurze Ereignis steht im Simple Past: *called, arrived*.",
+                "simple": "Lief gerade: was cooking. War schon vorher passiert: had left."
+              }
+            },
+            {
+              "id": "m1-l3-b2",
+              "type": "example",
+              "markdown": "*When I **got** home, my brother **was watching** TV.* Er war mittendrin.\n\n*When I **got** home, my brother **had watched** the match.* Das Spiel war schon vorbei."
+            },
+            {
+              "id": "m1-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l3-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: I ___ (have) a shower when the phone rang.",
+                  "explanation": "Das Duschen lief gerade, als das Telefon klingelte: was having.",
+                  "answer": [
+                    "was having"
+                  ]
+                },
+                {
+                  "id": "m1-l3-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: The film ___ (already / start) when we got to the cinema.",
+                  "explanation": "Der Film begann vorher: had already started.",
+                  "answer": [
+                    "had already started",
+                    "'d already started"
+                  ]
+                },
+                {
+                  "id": "m1-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "While she ___ to work, she saw an accident.",
+                  "explanation": "„While“ zeigt, dass etwas gerade lief: was driving.",
+                  "options": [
+                    "was driving",
+                    "drove",
+                    "had driven",
+                    "is driving"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l3-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "He was tired because he ___ badly.",
+                  "explanation": "Das schlechte Schlafen kam vorher, die Müdigkeit danach: had slept.",
+                  "options": [
+                    "had slept",
+                    "was sleeping",
+                    "has slept",
+                    "sleeps"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l3-q5",
+                  "kind": "ordering",
+                  "prompt": "Was ist zuerst passiert? Bringe es in die Reihenfolge: „When the police arrived, the thief had escaped. They were searching the house when he phoned.“",
+                  "explanation": "Past Perfect (had escaped) liegt am weitesten zurück. Dann kam die Polizei, dann lief die Suche, dann kam der Anruf.",
+                  "items": [
+                    "The thief escaped.",
+                    "The police arrived.",
+                    "The police searched the house.",
+                    "The thief phoned."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l4",
+          "title": "Über die Zukunft sprechen",
+          "goal": "Du wählst zwischen will, going to und Present Progressive.",
+          "blocks": [
+            {
+              "id": "m1-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Form | Wann | Beispiel |\n|---|---|---|\n| **will** + Verb | spontan entschieden, Vermutung, Versprechen | I'm cold. **I'll close** the window. |\n| **going to** + Verb | schon geplant, oder man sieht es kommen | Look at the clouds. **It's going to rain.** |\n| **Present Progressive** | fest verabredet, mit Termin | **I'm meeting** Anna at six. |\n| **Simple Present** | Fahrplan, Programm | The bus **leaves** at 7:40. |\n\nNach **if, when, as soon as, until** steht **kein will**, auch wenn es um die Zukunft geht: *I'll call you when I **arrive**.*",
+                "simple": "Spontan: will. Geplant: going to. Termin: I am meeting. Fahrplan: leaves."
+              }
+            },
+            {
+              "id": "m1-l4-b2",
+              "type": "example",
+              "markdown": "„The phone is ringing.“ „**I'll get** it.“ Das hat man gerade erst entschieden.\n\n„**I'm going to study** engineering.“ Das steht schon länger fest."
+            },
+            {
+              "id": "m1-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "„We are out of milk.“ „Oh, I ___ some on my way home.“",
+                  "explanation": "Gerade erst entschieden, also will: I'll buy.",
+                  "options": [
+                    "'ll buy",
+                    "buy",
+                    "am buying",
+                    "bought"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Look at that car! It ___ crash!",
+                  "explanation": "Man sieht es kommen: is going to.",
+                  "options": [
+                    "is going to",
+                    "will",
+                    "goes to",
+                    "is"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: I will phone you when I ___ (get) home.",
+                  "explanation": "Nach „when“ steht kein will: get.",
+                  "answer": [
+                    "get"
+                  ]
+                },
+                {
+                  "id": "m1-l4-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Form passt zu einem Fahrplan? „The train ___ at 6:15 every morning.“",
+                  "explanation": "Fahrpläne stehen im Simple Present: leaves.",
+                  "options": [
+                    "leaves",
+                    "will leave",
+                    "is going to leave",
+                    "is leaving"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q5",
+                  "kind": "true-false",
+                  "prompt": "„I am meeting my boss at nine tomorrow“ ist richtiges Englisch.",
+                  "answer": true,
+                  "explanation": "Für einen festen Termin nimmt man Present Progressive."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m1-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m1-t1",
+            "skillId": "m1-l1",
+            "kind": "multiple-choice",
+            "prompt": "She ___ coffee every morning, but today she ___ tea.",
+            "explanation": "Gewohnheit: drinks. Heute, vorübergehend: is drinking.",
+            "options": [
+              "drinks / is drinking",
+              "is drinking / drinks",
+              "drinks / drinks",
+              "drink / is drinking"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t2",
+            "skillId": "m1-l2",
+            "kind": "short-answer",
+            "prompt": "Setze ein: They ___ (buy) their house in 2018.",
+            "explanation": "„in 2018“ ist ein Zeitpunkt: bought.",
+            "answer": [
+              "bought"
+            ]
+          },
+          {
+            "id": "m1-t3",
+            "skillId": "m1-l2",
+            "kind": "multiple-choice",
+            "prompt": "I ___ him since we were at school.",
+            "explanation": "„since“ zählt bis jetzt: have known.",
+            "options": [
+              "have known",
+              "know",
+              "knew",
+              "am knowing"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t4",
+            "skillId": "m1-l3",
+            "kind": "short-answer",
+            "prompt": "Setze ein: We ___ (wait) for the bus when it started to rain.",
+            "explanation": "Das Warten lief gerade: were waiting.",
+            "answer": [
+              "were waiting"
+            ]
+          },
+          {
+            "id": "m1-t5",
+            "skillId": "m1-l3",
+            "kind": "multiple-choice",
+            "prompt": "After he ___ dinner, he went to bed.",
+            "explanation": "Erst das Essen, dann das Bett: had finished.",
+            "options": [
+              "had finished",
+              "has finished",
+              "finishes",
+              "was finishing"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t6",
+            "skillId": "m1-l4",
+            "kind": "multiple-choice",
+            "prompt": "As soon as I ___ the results, I will tell you.",
+            "explanation": "Nach „as soon as“ steht kein will: know.",
+            "options": [
+              "know",
+              "will know",
+              "am knowing",
+              "knew"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Sätze richtig bauen",
+      "summary": "Fragen, Bedingungen, Relativsätze und Passiv.",
+      "lessons": [
+        {
+          "id": "m2-l1",
+          "title": "Fragen und Verneinung",
+          "goal": "Du baust Fragen und Verneinungen mit do, does und did.",
+          "blocks": [
+            {
+              "id": "m2-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ohne Hilfsverb brauchst du **do, does** oder **did**. Das Hauptverb steht dann in der **Grundform**.\n\n| Aussage | Frage | Verneinung |\n|---|---|---|\n| She **works** here. | **Does** she **work** here? | She **doesn't work** here. |\n| They **live** in York. | **Do** they **live** in York? | They **don't live** in York. |\n| He **went** home. | **Did** he **go** home? | He **didn't go** home. |\n\nMit einem Hilfsverb (**be, have got, can, must, will, have + 3. Form**) tauschst du nur die Plätze: *She **can** swim. **Can** she swim?*\n\nFragt **who** oder **what** nach dem **Subjekt**, brauchst du kein do: ***Who called** you?* (Wer hat angerufen?) Aber: ***Who did** you **call**?* (Wen hast du angerufen?)",
+                "simple": "Frage: do, does oder did nach vorn, dann die Grundform. Did he go?"
+              }
+            },
+            {
+              "id": "m2-l1-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*Did he **went**?* ist doppelt gemoppelt. Die Vergangenheit steckt schon in **did**: *Did he **go**?*"
+            },
+            {
+              "id": "m2-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l1-q1",
+                  "kind": "short-answer",
+                  "prompt": "Mach eine Frage daraus: She lives in Leeds.",
+                  "explanation": "Das -s wandert ins Hilfsverb: Does she live in Leeds?",
+                  "answer": [
+                    "Does she live in Leeds?",
+                    "Does she live in Leeds"
+                  ]
+                },
+                {
+                  "id": "m2-l1-q2",
+                  "kind": "short-answer",
+                  "prompt": "Verneine den Satz: He went to school.",
+                  "explanation": "Die Vergangenheit steckt in did: He didn't go to school.",
+                  "answer": [
+                    "He didn't go to school.",
+                    "He did not go to school."
+                  ]
+                },
+                {
+                  "id": "m2-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Wer hat dir geholfen?",
+                  "explanation": "„Wer“ ist das Subjekt, also ohne do: Who helped you? „Who did you help?“ heißt: Wem hast du geholfen?",
+                  "options": [
+                    "Who helped you?",
+                    "Who did help you?",
+                    "Who did you help?",
+                    "Who has you helped?"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Frage ist richtig?",
+                  "explanation": "did und dann die Grundform: Where did you buy it?",
+                  "options": [
+                    "Where did you buy it?",
+                    "Where did you bought it?",
+                    "Where bought you it?",
+                    "Where you did buy it?"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l1-q5",
+                  "kind": "ordering",
+                  "prompt": "Bringe die Wörter in die richtige Reihenfolge für eine Frage.",
+                  "explanation": "Fragewort, Hilfsverb, Subjekt, Verb: Why do you want to leave?",
+                  "items": [
+                    "Why",
+                    "do",
+                    "you",
+                    "want",
+                    "to leave?"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m2-l2",
+          "title": "If-Sätze",
+          "goal": "Du bildest alle drei Typen und verwechselst sie nicht.",
+          "blocks": [
+            {
+              "id": "m2-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Typ | if-Teil | Hauptteil | Bedeutung |\n|---|---|---|---|\n| 1 | Simple Present | **will** + Verb | gut möglich |\n| 2 | Simple Past | **would** + Verb | nur vorgestellt |\n| 3 | Past Perfect | **would have** + 3. Form | vorbei, nicht mehr zu ändern |\n\n- Typ 1: *If it **rains**, we **will stay** at home.*\n- Typ 2: *If I **had** more money, I **would buy** a car.*\n- Typ 3: *If you **had asked** me, I **would have helped** you.*\n\nEin Komma steht nur, wenn der if-Teil **vorne** steht.",
+                "simple": "1: if it rains, we will. 2: if I had, I would. 3: if I had known, I would have."
+              }
+            },
+            {
+              "id": "m2-l2-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "**will** und **would** stehen nie im if-Teil. *If it would rain* ist falsch. Merksatz: **If und would, das geht kaputt.**"
+            },
+            {
+              "id": "m2-l2-b3",
+              "type": "example",
+              "markdown": "Dein Freund ist durchgefallen, weil er nicht gelernt hat. Das ist vorbei, also Typ 3:\n\n*If he **had studied**, he **would have passed** the exam.*"
+            },
+            {
+              "id": "m2-l2-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l2-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: If you ___ (hurry), you will catch the bus.",
+                  "explanation": "Typ 1: Im if-Teil steht Simple Present: hurry.",
+                  "answer": [
+                    "hurry"
+                  ]
+                },
+                {
+                  "id": "m2-l2-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: If I were you, I ___ (take) the job.",
+                  "explanation": "Typ 2, nur vorgestellt: would take.",
+                  "answer": [
+                    "would take",
+                    "'d take"
+                  ]
+                },
+                {
+                  "id": "m2-l2-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: If we ___ (leave) earlier, we would not have missed the train.",
+                  "explanation": "Typ 3, vorbei: Im if-Teil steht Past Perfect: had left.",
+                  "answer": [
+                    "had left",
+                    "'d left"
+                  ]
+                },
+                {
+                  "id": "m2-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "Typ 2: Simple Past im if-Teil, would im Hauptteil.",
+                  "options": [
+                    "If I had time, I would help you.",
+                    "If I would have time, I would help you.",
+                    "If I had time, I will help you.",
+                    "If I have time, I would help you."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l2-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "„If she had known, she would have come.“ Was ist passiert?",
+                  "explanation": "Typ 3 beschreibt das Gegenteil von dem, was wirklich war.",
+                  "options": [
+                    "Sie wusste es nicht und kam nicht.",
+                    "Sie wusste es und kam.",
+                    "Sie wusste es, kam aber nicht.",
+                    "Sie kommt vielleicht noch."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m2-l3",
+          "title": "Relativsätze",
+          "goal": "Du verbindest Sätze mit who, which, that und whose.",
+          "blocks": [
+            {
+              "id": "m2-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Wort | steht für | Beispiel |\n|---|---|---|\n| **who** | Personen | the man **who** called |\n| **which** | Dinge, Tiere | the car **which** broke down |\n| **that** | beides, wenn der Satz nötig ist | the book **that** I bought |\n| **whose** | wessen, dessen | the girl **whose** bike was stolen |\n| **where** | Orte | the town **where** I live |\n\n**Weglassen** darfst du das Wort, wenn danach gleich ein neues Subjekt kommt: *the book **I** bought*. Folgt direkt ein Verb, muss es bleiben: *the man **who called***.\n\nIst der Satz nur eine **Zusatzinfo**, steht er zwischen Kommas, und **that** ist verboten: *My brother, **who** lives in Rome, is a cook.*",
+                "simple": "Personen: who. Dinge: which. Beides: that. Wessen: whose."
+              }
+            },
+            {
+              "id": "m2-l3-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "The woman ___ lives next door is a doctor.",
+                  "explanation": "Eine Person, also who.",
+                  "options": [
+                    "who",
+                    "which",
+                    "whose",
+                    "where"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "That is the boy ___ father is a pilot.",
+                  "explanation": "Dessen Vater: whose.",
+                  "options": [
+                    "whose",
+                    "who",
+                    "which",
+                    "that"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "In welchem Satz darf man das Relativwort weglassen?",
+                  "explanation": "Nach „that“ kommt ein neues Subjekt (we), also geht auch: The film we saw was great.",
+                  "options": [
+                    "The film that we saw was great.",
+                    "The film that won the prize was great.",
+                    "The man who called is here.",
+                    "The dog that bit me was brown."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l3-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (ein Wort): Berlin, ___ is the capital of Germany, has 3.7 million people.",
+                  "explanation": "Zusatzinfo zwischen Kommas über eine Sache: which. „That“ ist hier verboten.",
+                  "answer": [
+                    "which"
+                  ]
+                },
+                {
+                  "id": "m2-l3-q5",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (ein Wort): This is the restaurant ___ we met.",
+                  "explanation": "Ein Ort: where.",
+                  "answer": [
+                    "where"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m2-l4",
+          "title": "Das Passiv",
+          "goal": "Du wandelst Sätze ins Passiv um, in jeder Zeit.",
+          "blocks": [
+            {
+              "id": "m2-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Das Passiv nimmst du, wenn **wichtig ist, was passiert**, und nicht, wer es tut. In Sachtexten und bei Grafiken kommt es ständig vor.\n\n**Form: be in der richtigen Zeit + 3. Form.**\n\n| Zeit | Aktiv | Passiv |\n|---|---|---|\n| Simple Present | They **make** cars here. | Cars **are made** here. |\n| Simple Past | They **built** it in 1990. | It **was built** in 1990. |\n| Present Perfect | They **have sold** it. | It **has been sold**. |\n| Zukunft | They **will open** it. | It **will be opened**. |\n| Mit can, must | You **must sign** it. | It **must be signed**. |\n\nWer es getan hat, kommt mit **by** dazu, aber nur, wenn es wichtig ist: *It was written **by** Orwell.*",
+                "simple": "be in der richtigen Zeit + 3. Form: is made, was made, has been made."
+              }
+            },
+            {
+              "id": "m2-l4-b2",
+              "type": "example",
+              "markdown": "*Somebody **stole** my bike.*\n\n1. Das Objekt nach vorn: *My bike ...*\n2. Zeit erkennen: stole ist Simple Past, also **was**\n3. 3. Form: **stolen**\n\n*My bike **was stolen**.*"
+            },
+            {
+              "id": "m2-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l4-q1",
+                  "kind": "short-answer",
+                  "prompt": "Ins Passiv: They speak English here. English ___ here.",
+                  "explanation": "Simple Present, Einzahl: is spoken.",
+                  "answer": [
+                    "is spoken"
+                  ]
+                },
+                {
+                  "id": "m2-l4-q2",
+                  "kind": "short-answer",
+                  "prompt": "Ins Passiv: Somebody broke the window. The window ___.",
+                  "explanation": "Simple Past: was broken.",
+                  "answer": [
+                    "was broken"
+                  ]
+                },
+                {
+                  "id": "m2-l4-q3",
+                  "kind": "short-answer",
+                  "prompt": "Ins Passiv: They have cancelled the flight. The flight ___.",
+                  "explanation": "Present Perfect: has been cancelled.",
+                  "answer": [
+                    "has been cancelled",
+                    "has been canceled"
+                  ]
+                },
+                {
+                  "id": "m2-l4-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "The results ___ next week.",
+                  "explanation": "Zukunft im Passiv: will be + 3. Form.",
+                  "options": [
+                    "will be published",
+                    "will publish",
+                    "are publishing",
+                    "will been published"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l4-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz steht im Passiv?",
+                  "explanation": "was + 3. Form (sent): Der Brief wurde geschickt. „was sending“ ist Past Progressive.",
+                  "options": [
+                    "The letter was sent on Monday.",
+                    "She was sending a letter.",
+                    "She has sent the letter.",
+                    "The letter arrived on Monday."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m2-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m2-t1",
+            "skillId": "m2-l1",
+            "kind": "short-answer",
+            "prompt": "Mach eine Frage daraus: They came by car.",
+            "explanation": "did und Grundform: Did they come by car?",
+            "answer": [
+              "Did they come by car?",
+              "Did they come by car"
+            ]
+          },
+          {
+            "id": "m2-t2",
+            "skillId": "m2-l2",
+            "kind": "multiple-choice",
+            "prompt": "If I ___ the answer, I would tell you.",
+            "explanation": "Typ 2: Simple Past im if-Teil.",
+            "options": [
+              "knew",
+              "know",
+              "would know",
+              "had known"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m2-t3",
+            "skillId": "m2-l2",
+            "kind": "short-answer",
+            "prompt": "Setze ein: If it had not rained, we ___ (go) to the beach.",
+            "explanation": "Typ 3: would have gone.",
+            "answer": [
+              "would have gone",
+              "'d have gone"
+            ]
+          },
+          {
+            "id": "m2-t4",
+            "skillId": "m2-l3",
+            "kind": "multiple-choice",
+            "prompt": "The company ___ I work for is quite small.",
+            "explanation": "Eine Firma ist eine Sache: which (oder that, oder gar nichts).",
+            "options": [
+              "which",
+              "who",
+              "whose",
+              "where"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m2-t5",
+            "skillId": "m2-l4",
+            "kind": "short-answer",
+            "prompt": "Ins Passiv: They built the bridge in 1932. The bridge ___ in 1932.",
+            "explanation": "Simple Past: was built.",
+            "answer": [
+              "was built"
+            ]
+          },
+          {
+            "id": "m2-t6",
+            "skillId": "m2-l4",
+            "kind": "multiple-choice",
+            "prompt": "This form must ___ before Friday.",
+            "explanation": "Nach must steht be + 3. Form.",
+            "options": [
+              "be signed",
+              "sign",
+              "is signed",
+              "been signed"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Genauer werden",
+      "summary": "Indirekte Rede, gerund oder infinitive, Adverbien und Modalverben.",
+      "lessons": [
+        {
+          "id": "m3-l1",
+          "title": "Indirekte Rede",
+          "goal": "Du gibst wieder, was jemand gesagt hat, und verschiebst die Zeit richtig.",
+          "blocks": [
+            {
+              "id": "m3-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Steht das einleitende Verb in der Vergangenheit (**said, told, explained**), rutscht die Zeit **einen Schritt zurück**.\n\n| Direkt | Indirekt |\n|---|---|\n| „I **work**.“ | He said (that) he **worked**. |\n| „I **am working**.“ | He said he **was working**. |\n| „I **worked** / **have worked**.“ | He said he **had worked**. |\n| „I **will** work.“ | He said he **would** work. |\n| „I **can** work.“ | He said he **could** work. |\n\nAuch Wörter wandern mit: **today** wird **that day**, **tomorrow** wird **the next day**, **here** wird **there**, **I** wird **he** oder **she**.\n\n**Fragen** bekommen kein do mehr und die Reihenfolge einer Aussage: „Where **do you live**?“ wird: *She asked me where I **lived**.* Bei Ja-Nein-Fragen nimmst du **if**: *She asked **if** I was hungry.*\n\n**Aufforderungen**: *He told me **to wait**.* Verneint: *He told me **not to** wait.*",
+                "simple": "Zeit einen Schritt zurück: work wird worked, will wird would, can wird could."
+              }
+            },
+            {
+              "id": "m3-l1-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "**say** und **tell**: Nach **tell** kommt eine Person (*He **told me**...*), nach **say** nicht (*He **said**...*)."
+            },
+            {
+              "id": "m3-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l1-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: „I am tired.“ She said she ___ tired.",
+                  "explanation": "am wird was: She said she was tired.",
+                  "answer": [
+                    "was"
+                  ]
+                },
+                {
+                  "id": "m3-l1-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: „I will call you.“ He said he ___ call me.",
+                  "explanation": "will wird would.",
+                  "answer": [
+                    "would",
+                    "'d"
+                  ]
+                },
+                {
+                  "id": "m3-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "„Where do you work?“ She asked me ...",
+                  "explanation": "Kein do, normale Wortstellung und Zeit zurück: where I worked.",
+                  "options": [
+                    "where I worked.",
+                    "where did I work.",
+                    "where do I work.",
+                    "where I work did."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "„Do you speak French?“ He asked me ...",
+                  "explanation": "Ja-Nein-Frage: if, dann Aussage mit Zeit zurück.",
+                  "options": [
+                    "if I spoke French.",
+                    "that I spoke French.",
+                    "do I speak French.",
+                    "if I speak did French."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l1-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "told + Person + to + Grundform.",
+                  "options": [
+                    "He told me to be careful.",
+                    "He said me to be careful.",
+                    "He told to me be careful.",
+                    "He said to me that be careful."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l2",
+          "title": "Gerund oder Infinitiv",
+          "goal": "Du weißt, nach welchen Verben -ing und nach welchen to steht.",
+          "blocks": [
+            {
+              "id": "m3-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| danach **-ing** | danach **to + Grundform** |\n|---|---|\n| enjoy, finish, avoid, suggest, mind, keep, give up, can't help | want, decide, hope, plan, promise, agree, refuse, manage, would like |\n\n**Nach jeder Präposition steht -ing:** interested **in** learn**ing**, good **at** draw**ing**, instead **of** wait**ing**.\n\nAufpassen bei diesen beiden, denn sie ändern die Bedeutung:\n\n- *I stopped **smoking**.* Ich habe mit dem Rauchen aufgehört.\n- *I stopped **to smoke**.* Ich habe angehalten, um zu rauchen.\n- *I remember **locking** the door.* Ich weiß noch, dass ich es getan habe.\n- *Remember **to lock** the door.* Denk daran, es zu tun.",
+                "simple": "enjoy, finish, avoid und Präpositionen: -ing. want, decide, hope: to."
+              }
+            },
+            {
+              "id": "m3-l2-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*I look forward **to hearing** from you.* Hier ist **to** eine Präposition, deshalb **-ing**. Das ist der Schlusssatz fast jeder formellen E-Mail."
+            },
+            {
+              "id": "m3-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l2-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: I enjoy ___ (read) in the evening.",
+                  "explanation": "Nach enjoy steht -ing: reading.",
+                  "answer": [
+                    "reading"
+                  ]
+                },
+                {
+                  "id": "m3-l2-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: She decided ___ (leave) early.",
+                  "explanation": "Nach decide steht to: to leave.",
+                  "answer": [
+                    "to leave"
+                  ]
+                },
+                {
+                  "id": "m3-l2-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: He is very good at ___ (solve) problems.",
+                  "explanation": "Nach der Präposition at steht -ing: solving.",
+                  "answer": [
+                    "solving"
+                  ]
+                },
+                {
+                  "id": "m3-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "I look forward to ___ from you.",
+                  "explanation": "„to“ ist hier eine Präposition, also -ing.",
+                  "options": [
+                    "hearing",
+                    "hear",
+                    "heard",
+                    "be hearing"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l2-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "„He stopped to eat.“ Was heißt das?",
+                  "explanation": "stop to do: anhalten, um etwas zu tun. „He stopped eating“ hieße: Er hörte auf zu essen.",
+                  "options": [
+                    "Er hielt an, um zu essen.",
+                    "Er hörte auf zu essen.",
+                    "Er aß nicht mehr weiter.",
+                    "Er durfte nicht essen."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l3",
+          "title": "Adjektiv, Adverb und Vergleich",
+          "goal": "Du beschreibst Verben mit -ly und steigerst richtig.",
+          "blocks": [
+            {
+              "id": "m3-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein **Adjektiv** beschreibt eine **Sache oder Person**: *a **careful** driver*. Ein **Adverb** beschreibt, **wie** etwas getan wird: *She drives **carefully***.\n\nOhne -ly: **good** wird **well**, **fast** bleibt **fast**, **hard** bleibt **hard** (*hardly* heißt „kaum“).\n\nNach **be, look, feel, sound, smell, taste, seem** steht ein **Adjektiv**, weil sie die Sache beschreiben: *It **smells good**.*\n\n**Vergleiche:**\n\n| | kurz | lang |\n|---|---|---|\n| mehr | cheap**er than** | **more** expensive **than** |\n| am meisten | the cheap**est** | the **most** expensive |\n| gleich | **as** cheap **as** | **not as** expensive **as** |\n\nUnregelmäßig: good, **better**, **best**. bad, **worse**, **worst**.",
+                "simple": "Wie ist etwas: Adjektiv. Wie tut man etwas: Adverb mit -ly."
+              }
+            },
+            {
+              "id": "m3-l3-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "He speaks English very ___.",
+                  "explanation": "Wie spricht er? Adverb zu good: well.",
+                  "options": [
+                    "well",
+                    "good",
+                    "goodly",
+                    "better"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "The soup tastes ___.",
+                  "explanation": "Nach taste steht ein Adjektiv.",
+                  "options": [
+                    "delicious",
+                    "deliciously",
+                    "more delicious than",
+                    "deliciousness"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l3-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: This task is ___ (difficult) than the last one.",
+                  "explanation": "Langes Adjektiv: more difficult than.",
+                  "answer": [
+                    "more difficult"
+                  ]
+                },
+                {
+                  "id": "m3-l3-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: That was the ___ (bad) film I have ever seen.",
+                  "explanation": "bad, worse, worst: worst.",
+                  "answer": [
+                    "worst"
+                  ]
+                },
+                {
+                  "id": "m3-l3-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "„I hardly work on Fridays.“ Was heißt das?",
+                  "explanation": "hardly heißt „kaum“. „Hart arbeiten“ ist work hard.",
+                  "options": [
+                    "Freitags arbeite ich kaum.",
+                    "Freitags arbeite ich hart.",
+                    "Freitags ist die Arbeit schwer.",
+                    "Ich arbeite nur freitags."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l4",
+          "title": "Must, mustn't, needn't und should",
+          "goal": "Du sagst, was Pflicht, Verbot, Rat und Erlaubnis ist.",
+          "blocks": [
+            {
+              "id": "m3-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Englisch | Deutsch |\n|---|---|\n| **must** / **have to** | müssen |\n| **mustn't** | **nicht dürfen** |\n| **needn't** / **don't have to** | **nicht müssen** |\n| **should** / **ought to** | sollte |\n| **can** / **be able to** | können |\n| **may** / **be allowed to** | dürfen |\n\nIn anderen Zeiten nimmst du die Ersatzform: *I **had to** wait. I **will be able to** come. We **weren't allowed to** leave.*\n\nVermutungen: *He **must be** at home* (ganz sicher), *he **might be** at home* (vielleicht), *he **can't be** at home* (unmöglich).",
+                "simple": "mustn't: darf nicht. needn't: muss nicht. should: sollte."
+              }
+            },
+            {
+              "id": "m3-l4-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*You **mustn't** come* heißt nicht „du musst nicht kommen“, sondern **„du darfst nicht kommen“**."
+            },
+            {
+              "id": "m3-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Du musst das nicht bezahlen, es ist gratis.",
+                  "explanation": "„nicht müssen“ ist don't have to oder needn't. „mustn't“ wäre ein Verbot.",
+                  "options": [
+                    "You don't have to pay for it.",
+                    "You mustn't pay for it.",
+                    "You can't pay for it.",
+                    "You must not to pay for it."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l4-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "You ___ use your phone during the exam. It is forbidden.",
+                  "explanation": "Ein Verbot: mustn't.",
+                  "options": [
+                    "mustn't",
+                    "needn't",
+                    "don't have to",
+                    "shouldn't have"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l4-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (Vergangenheit von must): Yesterday I ___ work late.",
+                  "explanation": "must hat keine Vergangenheit, also: had to.",
+                  "answer": [
+                    "had to"
+                  ]
+                },
+                {
+                  "id": "m3-l4-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Ihre Jacke hängt hier. She ___ be in the office.",
+                  "explanation": "Ein sicherer Schluss aus dem, was man sieht: must be.",
+                  "options": [
+                    "must",
+                    "can't",
+                    "should to",
+                    "has"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l4-q5",
+                  "kind": "matching",
+                  "prompt": "Ordne zu.",
+                  "explanation": "Der Klassiker ist mustn't: Das heißt „nicht dürfen“.",
+                  "pairs": [
+                    {
+                      "left": "mustn't",
+                      "right": "nicht dürfen"
+                    },
+                    {
+                      "left": "needn't",
+                      "right": "nicht müssen"
+                    },
+                    {
+                      "left": "should",
+                      "right": "sollte"
+                    },
+                    {
+                      "left": "be able to",
+                      "right": "können"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m3-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m3-t1",
+            "skillId": "m3-l1",
+            "kind": "short-answer",
+            "prompt": "Setze ein: „We have finished.“ They said they ___ finished.",
+            "explanation": "have wird had: They said they had finished.",
+            "answer": [
+              "had",
+              "'d"
+            ]
+          },
+          {
+            "id": "m3-t2",
+            "skillId": "m3-l1",
+            "kind": "multiple-choice",
+            "prompt": "„Don't touch it!“ He told me ...",
+            "explanation": "Verneinte Aufforderung: not to + Grundform.",
+            "options": [
+              "not to touch it.",
+              "to not touching it.",
+              "don't touch it.",
+              "that I not touch it."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t3",
+            "skillId": "m3-l2",
+            "kind": "short-answer",
+            "prompt": "Setze ein: They avoided ___ (talk) about it.",
+            "explanation": "Nach avoid steht -ing: talking.",
+            "answer": [
+              "talking"
+            ]
+          },
+          {
+            "id": "m3-t4",
+            "skillId": "m3-l3",
+            "kind": "multiple-choice",
+            "prompt": "She did the test ___ than the others.",
+            "explanation": "Adverb mit Vergleich: more quickly than.",
+            "options": [
+              "more quickly",
+              "more quick",
+              "quicklier",
+              "most quickly"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t5",
+            "skillId": "m3-l4",
+            "kind": "multiple-choice",
+            "prompt": "We have plenty of time. We ___ hurry.",
+            "explanation": "Nicht nötig: needn't.",
+            "options": [
+              "needn't",
+              "mustn't",
+              "can't",
+              "must"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Texte schreiben",
+      "summary": "Summary, comment, Grafik und formelle E-Mail: Aufbau und Wendungen.",
+      "lessons": [
+        {
+          "id": "m4-l1",
+          "title": "Verbindungswörter",
+          "goal": "Du verbindest Gedanken, statt kurze Sätze zu reihen.",
+          "blocks": [
+            {
+              "id": "m4-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Verbindungswörter (**linking words**) zeigen, wie zwei Gedanken zusammenhängen. In Klausuren bringen sie direkt Punkte für die Sprache.\n\n| Wozu | Wörter |\n|---|---|\n| etwas hinzufügen | furthermore, moreover, in addition |\n| Gegensatz | however, on the other hand, although, whereas, despite |\n| Grund | because, since, due to |\n| Folge | therefore, as a result, consequently |\n| Beispiel | for example, for instance, such as |\n| Schluss | all in all, in conclusion, to sum up |\n\nAchte darauf, was danach kommt:\n\n- **although** + ganzer Satz: *Although it **was** late, ...*\n- **despite** + Nomen oder -ing: *Despite **the rain**, ...*\n- **however** steht am Satzanfang mit Komma: *However, not everybody agrees.*",
+                "simple": "Dazu: furthermore. Aber: however. Deshalb: therefore. Schluss: all in all."
+              }
+            },
+            {
+              "id": "m4-l1-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "___ the bad weather, the event was a success.",
+                  "explanation": "Danach steht nur ein Nomen (the bad weather), also Despite.",
+                  "options": [
+                    "Despite",
+                    "Although",
+                    "However",
+                    "Because"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "The company lost money. ___, it had to close two offices.",
+                  "explanation": "Das Zweite ist die Folge vom Ersten: As a result.",
+                  "options": [
+                    "As a result",
+                    "However",
+                    "For instance",
+                    "Although"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "___ I like the idea, I see some problems.",
+                  "explanation": "Danach steht ein ganzer Satz (I like the idea), also Although.",
+                  "options": [
+                    "Although",
+                    "Despite",
+                    "However",
+                    "Due to"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l1-q4",
+                  "kind": "matching",
+                  "prompt": "Ordne den Zweck zu.",
+                  "explanation": "Mit diesen vier und „in conclusion“ kommst du durch fast jeden comment.",
+                  "pairs": [
+                    {
+                      "left": "furthermore",
+                      "right": "etwas hinzufügen"
+                    },
+                    {
+                      "left": "whereas",
+                      "right": "Gegensatz"
+                    },
+                    {
+                      "left": "therefore",
+                      "right": "Folge"
+                    },
+                    {
+                      "left": "for instance",
+                      "right": "Beispiel"
+                    }
+                  ]
+                },
+                {
+                  "id": "m4-l1-q5",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (zwei Wörter): On the one hand it is cheap. On the ___, it is slow.",
+                  "explanation": "Das Paar heißt: On the one hand ... On the other hand ...",
+                  "answer": [
+                    "other hand"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l2",
+          "title": "Summary: das Wichtigste in eigenen Worten",
+          "goal": "Du fasst einen Text zusammen, ohne abzuschreiben oder zu werten.",
+          "blocks": [
+            {
+              "id": "m4-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Eine **summary** ist etwa **ein Drittel** so lang wie der Text und hat vier feste Regeln:\n\n1. **Simple Present**, auch wenn der Text in der Vergangenheit steht.\n2. **Eigene Wörter**, keine Zitate.\n3. **Keine Meinung**, keine Wertung.\n4. **Keine Einzelheiten**: Zahlen, Beispiele und Namen nur, wenn sie nötig sind.\n\n**Der erste Satz** nennt Textart, Titel, Autor, Quelle, Datum und das Thema:\n\n*The article „Working from home“ by Jane Miller, published in The Guardian on 3 May 2025, **deals with** the advantages and problems of remote work.*\n\nDanach helfen diese Verben: **describes, explains, points out, claims, criticises, compares, concludes**.",
+                "simple": "Ein Drittel, Simple Present, eigene Wörter, keine Meinung."
+              }
+            },
+            {
+              "id": "m4-l2-b2",
+              "type": "example",
+              "markdown": "**Text:** *„I hated my commute,“ said Paul, 34, who used to spend three hours a day on trains between Kent and London.*\n\n**Summary:** *One employee **complains** about the long journey to work he **had** before.*\n\nWeg sind: das Zitat, der Name, das Alter und die Orte."
+            },
+            {
+              "id": "m4-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "In welcher Zeit schreibt man eine summary?",
+                  "explanation": "Immer Simple Present, egal, wann etwas passiert ist.",
+                  "options": [
+                    "Simple Present",
+                    "Simple Past",
+                    "Present Perfect",
+                    "Past Perfect"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l2-q2",
+                  "kind": "multi-select",
+                  "prompt": "Was gehört **nicht** in eine summary? (Mehrere richtig)",
+                  "explanation": "Meinung und Zitate bleiben draußen. Thema und Autor stehen im ersten Satz.",
+                  "options": [
+                    "Deine Meinung",
+                    "Wörtliche Zitate",
+                    "Das Thema des Textes",
+                    "Name des Autors im ersten Satz"
+                  ],
+                  "answer": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "m4-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher erste Satz passt am besten?",
+                  "explanation": "Titel, Autor und Thema, ohne Meinung und ohne Zitat.",
+                  "options": [
+                    "The article „Green cities“ by Tom Hill deals with ways to make towns cleaner.",
+                    "I read a very interesting article about towns.",
+                    "The article is good because it talks about cities.",
+                    "Tom Hill said: „Our cities must change.“"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Der Text hat 600 Wörter. Wie lang soll die summary ungefähr sein?",
+                  "explanation": "Etwa ein Drittel: 200 Wörter. Steht in der Aufgabe eine Zahl, gilt die.",
+                  "options": [
+                    "200 Wörter",
+                    "600 Wörter",
+                    "400 Wörter",
+                    "50 Wörter"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l2-q5",
+                  "kind": "written",
+                  "prompt": "Schreib den ersten Satz einer summary zu diesem Artikel: „Learning by gaming“, Sarah Cole, BBC News, 12 March 2026. Er erklärt, wie Spiele beim Lernen helfen.",
+                  "answer": "The article „Learning by gaming“ by Sarah Cole, published by BBC News on 12 March 2026, explains how games can help people to learn.",
+                  "points": [
+                    "Titel genannt",
+                    "Autorin genannt",
+                    "Quelle und Datum genannt",
+                    "Thema mit einem Verb im Simple Present (deals with, explains, describes)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l3",
+          "title": "Comment: deine Meinung mit Gründen",
+          "goal": "Du baust einen comment so auf, dass er überzeugt.",
+          "blocks": [
+            {
+              "id": "m4-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein **comment** antwortet auf eine Frage mit deiner Meinung. So ist er aufgebaut:\n\n1. **Einleitung:** Thema und Frage. *Nowadays more and more people ... The question is whether ...*\n2. **Gegenseite:** ein bis zwei Argumente. *Some people argue that ...*\n3. **Deine Seite:** zwei bis drei Argumente, das stärkste zuletzt. *However, ... Furthermore, ... The most important point is that ...*\n4. **Schluss:** deine Antwort, keine neuen Argumente. *All in all, I am convinced that ...*\n\nJedes Argument hat drei Teile: **Behauptung, Begründung, Beispiel**.",
+                "simple": "Einleitung, Gegenseite, deine Seite, Schluss. Jedes Argument: Behauptung, Grund, Beispiel."
+              }
+            },
+            {
+              "id": "m4-l3-b2",
+              "type": "example",
+              "markdown": "**Frage:** *Should schools start later?*\n\n- **Behauptung:** *Schools should start at nine.*\n- **Begründung:** *Teenagers need more sleep, **because** their body clock works differently.*\n- **Beispiel:** ***For instance**, many students are still tired in the first lesson.*"
+            },
+            {
+              "id": "m4-l3-b3",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "In my opinion, ...",
+                  "back": "Meiner Meinung nach ..."
+                },
+                {
+                  "front": "I am convinced that ...",
+                  "back": "Ich bin überzeugt, dass ..."
+                },
+                {
+                  "front": "It is often argued that ...",
+                  "back": "Oft wird behauptet, dass ..."
+                },
+                {
+                  "front": "This leads to ...",
+                  "back": "Das führt zu ..."
+                },
+                {
+                  "front": "There is no doubt that ...",
+                  "back": "Es besteht kein Zweifel, dass ..."
+                },
+                {
+                  "front": "To sum up, ...",
+                  "back": "Zusammengefasst ..."
+                }
+              ]
+            },
+            {
+              "id": "m4-l3-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l3-q1",
+                  "kind": "ordering",
+                  "prompt": "Bringe die Teile eines comment in die richtige Reihenfolge.",
+                  "explanation": "Die eigene Seite kommt nach der Gegenseite, damit sie im Kopf bleibt.",
+                  "items": [
+                    "Einleitung mit der Frage",
+                    "Argumente der Gegenseite",
+                    "Deine eigenen Argumente",
+                    "Schluss mit deiner Antwort"
+                  ]
+                },
+                {
+                  "id": "m4-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz passt in den Schluss?",
+                  "explanation": "Der Schluss gibt die Antwort und bringt nichts Neues.",
+                  "options": [
+                    "All in all, I believe the advantages are greater.",
+                    "Another argument is the price.",
+                    "Some people argue that it is too expensive.",
+                    "For example, my school has done this."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Was fehlt diesem Argument? „Homework is useless. For example, I never learn anything from it.“",
+                  "explanation": "Behauptung und Beispiel sind da, aber kein because.",
+                  "options": [
+                    "Die Begründung",
+                    "Die Behauptung",
+                    "Das Beispiel",
+                    "Der Schluss"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l3-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Meiner Meinung nach ist das falsch.",
+                  "explanation": "„meaning“ heißt Bedeutung. Meinung ist opinion: In my opinion.",
+                  "options": [
+                    "In my opinion, this is wrong.",
+                    "After my opinion, this is wrong.",
+                    "To my meaning, this is wrong.",
+                    "In my meaning, this is wrong."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l3-q5",
+                  "kind": "written",
+                  "prompt": "Schreib ein vollständiges Argument (Behauptung, Begründung, Beispiel) für: „Public transport should be free.“",
+                  "answer": "Public transport should be free, because more people would leave their cars at home. For instance, when Germany introduced a very cheap ticket in summer 2022, many people used trains and buses more often.",
+                  "points": [
+                    "Klare Behauptung",
+                    "Begründung mit because oder since",
+                    "Beispiel mit for example oder for instance"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l4",
+          "title": "Grafiken beschreiben",
+          "goal": "Du beschreibst ein Diagramm mit den richtigen Verben und Zahlen.",
+          "blocks": [
+            {
+              "id": "m4-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Drei Schritte:**\n\n1. **Was zeigt sie?** *The bar chart **shows** the number of ... from 2015 to 2025. The figures are given in millions.*\n2. **Was fällt auf?** Höchster und niedrigster Wert, die Entwicklung.\n3. **Was folgt daraus?** *It can be concluded that ...*\n\n| nach oben | nach unten | gleich |\n|---|---|---|\n| rise, increase, grow | fall, decrease, drop, decline | remain stable, stay the same |\n\n**Wie stark?** *slightly* (leicht), *steadily* (stetig), *sharply* (stark), *considerably* (deutlich).\n\n**by** oder **to**? *The price rose **by** 10 %* (um 10 %). *It rose **to** 10 euros* (auf 10 Euro).",
+                "simple": "Rauf: rise. Runter: fall. Um: by. Auf: to."
+              }
+            },
+            {
+              "id": "m4-l4-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*rise* ist unregelmäßig: **rise, rose, risen**. Und Zahlen: Im Englischen steht ein **Punkt** für das Komma (*2.5 million*) und **ein Komma** bei Tausendern (*12,000*)."
+            },
+            {
+              "id": "m4-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Der Umsatz stieg von 40 auf 50 Millionen. Welcher Satz stimmt?",
+                  "explanation": "Um 10 Millionen: by 10 million. Auf 50 Millionen wäre: to 50 million.",
+                  "options": [
+                    "Sales rose by 10 million.",
+                    "Sales rose to 10 million.",
+                    "Sales rose by 50 million.",
+                    "Sales raised to 50 million."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l4-q2",
+                  "kind": "matching",
+                  "prompt": "Ordne zu.",
+                  "explanation": "Mit diesen Wörtern beschreibst du jede Kurve.",
+                  "pairs": [
+                    {
+                      "left": "slightly",
+                      "right": "leicht"
+                    },
+                    {
+                      "left": "steadily",
+                      "right": "stetig"
+                    },
+                    {
+                      "left": "sharply",
+                      "right": "stark"
+                    },
+                    {
+                      "left": "remain stable",
+                      "right": "gleich bleiben"
+                    }
+                  ]
+                },
+                {
+                  "id": "m4-l4-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (Simple Past von rise): The number of users ___ in 2024.",
+                  "explanation": "rise, rose, risen: rose.",
+                  "answer": [
+                    "rose"
+                  ]
+                },
+                {
+                  "id": "m4-l4-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie schreibt man „zwölftausend“ im englischen Text?",
+                  "explanation": "Tausender trennt man im Englischen mit einem Komma: 12,000.",
+                  "options": [
+                    "12,000",
+                    "12.000",
+                    "12 .000",
+                    "12;000"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l4-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz beschreibt einen Rückgang?",
+                  "explanation": "decline heißt zurückgehen.",
+                  "options": [
+                    "Unemployment declined considerably.",
+                    "Unemployment remained stable.",
+                    "Unemployment grew steadily.",
+                    "Unemployment reached its peak."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l5",
+          "title": "Eine E-Mail im Beruf",
+          "goal": "Du schreibst eine Anfrage, die höflich klingt und nichts vergisst.",
+          "blocks": [
+            {
+              "id": "m4-l5-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Teil | Formulierung |\n|---|---|\n| Anrede, Name unbekannt | Dear Sir or Madam, |\n| Anrede, Name bekannt | Dear Ms Taylor, |\n| Anlass | I am writing to enquire about ... / With reference to your advert ... |\n| Bitte | I would be grateful if you could ... / Could you please ... |\n| Anhang | Please find attached ... |\n| Schlusssatz | I look forward to hearing from you. |\n| Gruß bei „Sir or Madam“ | Yours faithfully, |\n| Gruß bei Namen | Yours sincerely, / Kind regards, |\n\n**Regeln:** Nach der Anrede geht es **groß** weiter. **Keine Kurzformen** (*I am* statt *I'm*). **Ms** passt für jede Frau, egal ob verheiratet.",
+                "simple": "Name bekannt: Yours sincerely. Name unbekannt: Yours faithfully."
+              }
+            },
+            {
+              "id": "m4-l5-b2",
+              "type": "example",
+              "markdown": "*Dear Ms Taylor,*\n\n*I am writing to enquire about your laptops for schools. **Could you please** send me a price list?*\n\n*I look forward to hearing from you.*\n\n*Yours sincerely,*\n\n*Max Weber*"
+            },
+            {
+              "id": "m4-l5-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l5-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Du beginnst mit „Dear Sir or Madam“. Wie endet die E-Mail?",
+                  "explanation": "Name unbekannt: Yours faithfully.",
+                  "options": [
+                    "Yours faithfully",
+                    "Yours sincerely",
+                    "Love",
+                    "See you"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l5-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Bitte klingt am höflichsten?",
+                  "explanation": "would be grateful if you could ist die übliche höfliche Form.",
+                  "options": [
+                    "I would be grateful if you could send me a catalogue.",
+                    "Send me a catalogue.",
+                    "I want a catalogue.",
+                    "You must send me a catalogue."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l5-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie sagst du „Im Anhang finden Sie ...“?",
+                  "explanation": "Die feste Wendung heißt Please find attached.",
+                  "options": [
+                    "Please find attached ...",
+                    "In the appendage you find ...",
+                    "In the attachment stands ...",
+                    "Here you become ..."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l5-q4",
+                  "kind": "true-false",
+                  "prompt": "In einer formellen E-Mail schreibt man „I'm“ statt „I am“.",
+                  "answer": false,
+                  "explanation": "Kurzformen gehören in Nachrichten an Freunde, nicht in formelle Texte."
+                },
+                {
+                  "id": "m4-l5-q5",
+                  "kind": "ordering",
+                  "prompt": "Bringe die E-Mail in die richtige Reihenfolge.",
+                  "explanation": "Anrede, Anlass, Bitte, Schlusssatz, Gruß.",
+                  "items": [
+                    "Dear Ms Taylor,",
+                    "I am writing to enquire about your offer.",
+                    "Could you please send me a price list?",
+                    "I look forward to hearing from you.",
+                    "Yours sincerely,"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m4-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m4-t1",
+            "skillId": "m4-l1",
+            "kind": "multiple-choice",
+            "prompt": "___ it was expensive, we bought it.",
+            "explanation": "Danach steht ein ganzer Satz: Although.",
+            "options": [
+              "Although",
+              "Despite",
+              "However",
+              "Due to"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t2",
+            "skillId": "m4-l2",
+            "kind": "multiple-choice",
+            "prompt": "Welcher Satz darf in eine summary?",
+            "explanation": "Simple Present, eigene Wörter, keine Meinung.",
+            "options": [
+              "The author criticises the high rents.",
+              "I think the rents are too high.",
+              "„Rents are a disaster,“ says the author.",
+              "The author criticised rents in a boring way."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t3",
+            "skillId": "m4-l3",
+            "kind": "multiple-choice",
+            "prompt": "Womit leitest du die Gegenseite ein?",
+            "explanation": "Die anderen drei gehören zu deiner Meinung oder in den Schluss.",
+            "options": [
+              "Some people argue that ...",
+              "I am convinced that ...",
+              "All in all, ...",
+              "To sum up, ..."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t4",
+            "skillId": "m4-l4",
+            "kind": "multiple-choice",
+            "prompt": "The price fell ___ 5 euros, from 20 to 15.",
+            "explanation": "Um 5 Euro: by.",
+            "options": [
+              "by",
+              "to",
+              "at",
+              "with"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t5",
+            "skillId": "m4-l5",
+            "kind": "short-answer",
+            "prompt": "Setze ein (ein Wort): I look forward to ___ (hear) from you.",
+            "explanation": "Nach look forward to steht -ing: hearing.",
+            "answer": [
+              "hearing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5",
+      "title": "Fehler, die Punkte kosten",
+      "summary": "False friends, Präpositionen und die Wörter, die Deutsche verwechseln.",
+      "lessons": [
+        {
+          "id": "m5-l1",
+          "title": "False friends",
+          "goal": "Du fällst nicht mehr auf Wörter herein, die nur deutsch aussehen.",
+          "blocks": [
+            {
+              "id": "m5-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Diese Wörter sehen deutsch aus, bedeuten aber etwas anderes:\n\n| Englisch | heißt | Das deutsche Wort wäre |\n|---|---|---|\n| **become** | werden | bekommen: get |\n| **actual(ly)** | tatsächlich | aktuell: current |\n| **eventually** | schließlich | eventuell: possibly |\n| **chef** | Koch | Chef: boss |\n| **gift** | Geschenk | Gift: poison |\n| **sensible** | vernünftig | sensibel: sensitive |\n| **brave** | mutig | brav: well-behaved |\n| **meaning** | Bedeutung | Meinung: opinion |\n| **rent** | Miete | Rente: pension |\n| **who** | wer | wo: where |",
+                "simple": "become heißt werden, actually heißt tatsächlich, eventually heißt schließlich."
+              }
+            },
+            {
+              "id": "m5-l1-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "*I **become** a steak* sagt dem Kellner, dass du dich in ein Steak verwandelst. Richtig: *I'll **have** a steak, please.*"
+            },
+            {
+              "id": "m5-l1-b3",
+              "type": "flashcards",
+              "cards": [
+                {
+                  "front": "become",
+                  "back": "werden"
+                },
+                {
+                  "front": "eventually",
+                  "back": "schließlich, am Ende"
+                },
+                {
+                  "front": "actually",
+                  "back": "tatsächlich, eigentlich"
+                },
+                {
+                  "front": "sensible",
+                  "back": "vernünftig"
+                },
+                {
+                  "front": "current",
+                  "back": "aktuell"
+                },
+                {
+                  "front": "possibly",
+                  "back": "eventuell, vielleicht"
+                },
+                {
+                  "front": "boss",
+                  "back": "Chef"
+                },
+                {
+                  "front": "opinion",
+                  "back": "Meinung"
+                }
+              ]
+            },
+            {
+              "id": "m5-l1-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "„She eventually found a job.“ Was heißt das?",
+                  "explanation": "eventually heißt schließlich, am Ende.",
+                  "options": [
+                    "Sie fand schließlich eine Arbeit.",
+                    "Sie fand eventuell eine Arbeit.",
+                    "Sie fand sofort eine Arbeit.",
+                    "Sie fand zufällig eine Arbeit."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Ich habe gestern einen Brief bekommen.",
+                  "explanation": "bekommen ist get, und yesterday verlangt Simple Past: got.",
+                  "options": [
+                    "I got a letter yesterday.",
+                    "I became a letter yesterday.",
+                    "I have become a letter yesterday.",
+                    "I have got become a letter."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l1-q3",
+                  "kind": "short-answer",
+                  "prompt": "Übersetze (ein Wort): Was ist deine Meinung? What is your ___?",
+                  "explanation": "Meinung heißt opinion. „meaning“ ist die Bedeutung.",
+                  "answer": [
+                    "opinion"
+                  ]
+                },
+                {
+                  "id": "m5-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "A sensible person is ...",
+                  "explanation": "sensible heißt vernünftig. Sensibel ist sensitive.",
+                  "options": [
+                    "vernünftig",
+                    "sensibel",
+                    "sensationell",
+                    "empfindlich"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l1-q5",
+                  "kind": "matching",
+                  "prompt": "Ordne die richtige Übersetzung zu.",
+                  "explanation": "gift und chef sind die beiden bekanntesten false friends.",
+                  "pairs": [
+                    {
+                      "left": "gift",
+                      "right": "Geschenk"
+                    },
+                    {
+                      "left": "poison",
+                      "right": "Gift"
+                    },
+                    {
+                      "left": "chef",
+                      "right": "Koch"
+                    },
+                    {
+                      "left": "boss",
+                      "right": "Chef"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5-l2",
+          "title": "Since, for, ago, by und until",
+          "goal": "Du setzt Zeitangaben und Präpositionen richtig.",
+          "blocks": [
+            {
+              "id": "m5-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Zeit:**\n\n| Wort | wofür | Beispiel |\n|---|---|---|\n| **since** | seit, ab einem **Zeitpunkt** | since 2020, since Monday |\n| **for** | seit oder lang, eine **Dauer** | for three years |\n| **ago** | vor, von jetzt zurück | two days **ago** |\n| **until** | bis, so lange dauert es | I work **until** six. |\n| **by** | bis spätestens | Send it **by** Friday. |\n\n**at, on, in:**\n\n- **at** Uhrzeit: *at six, at night, at the weekend*\n- **on** Tag und Datum: *on Monday, on 5 May*\n- **in** Monat, Jahr, Tageszeit: *in May, in 2026, in the morning*\n\n**Feste Verbindungen:** depend **on**, interested **in**, good **at**, afraid **of**, responsible **for**, listen **to**, wait **for**.",
+                "simple": "Zeitpunkt: since. Dauer: for. Vor: ago. Spätestens: by."
+              }
+            },
+            {
+              "id": "m5-l2-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "I have lived here ___ 2019.",
+                  "explanation": "2019 ist ein Zeitpunkt: since.",
+                  "options": [
+                    "since",
+                    "for",
+                    "ago",
+                    "until"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "We have been friends ___ ten years.",
+                  "explanation": "Zehn Jahre sind eine Dauer: for.",
+                  "options": [
+                    "for",
+                    "since",
+                    "ago",
+                    "by"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Please hand in the report ___ Friday at the latest.",
+                  "explanation": "Bis spätestens: by.",
+                  "options": [
+                    "by",
+                    "until",
+                    "since",
+                    "to"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l2-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (ein Wort): It depends ___ the weather.",
+                  "explanation": "Die feste Verbindung heißt depend on.",
+                  "answer": [
+                    "on"
+                  ]
+                },
+                {
+                  "id": "m5-l2-q5",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (ein Wort): She started her job three weeks ___.",
+                  "explanation": "Vor drei Wochen: three weeks ago.",
+                  "answer": [
+                    "ago"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5-l3",
+          "title": "Much, many, some, any und Mengen",
+          "goal": "Du unterscheidest zählbar und nicht zählbar.",
+          "blocks": [
+            {
+              "id": "m5-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Zählbar** (cars, people, questions) und **nicht zählbar** (money, water, time, information) brauchen andere Wörter.\n\n| | zählbar | nicht zählbar |\n|---|---|---|\n| viel | **many** | **much** |\n| wenig | **few** | **little** |\n| ein paar, etwas | **a few** | **a little** |\n| beides | a lot of, some, any | a lot of, some, any |\n\n**some** in Aussagen und Angeboten, **any** in Verneinungen und den meisten Fragen: *I have **some** money. I don't have **any** money. Would you like **some** tea?*\n\n**Diese Wörter haben keine Mehrzahl:** **information, advice, news, furniture, homework, luggage, progress**. Also: *an information* gibt es nicht. Richtig: *a **piece of** information*.\n\n**news** ist Einzahl: *The news **is** good.*",
+                "simple": "Zählbar: many, few. Nicht zählbar: much, little. information hat keine Mehrzahl."
+              }
+            },
+            {
+              "id": "m5-l3-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "How ___ people were there?",
+                  "explanation": "People kann man zählen: many.",
+                  "options": [
+                    "many",
+                    "much",
+                    "little",
+                    "any"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "information hat keine Mehrzahl und kein „an“.",
+                  "options": [
+                    "I need some information.",
+                    "I need some informations.",
+                    "I need an information.",
+                    "I need many informations."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q3",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein (much oder many): We don't have ___ time.",
+                  "explanation": "time ist hier nicht zählbar: much.",
+                  "answer": [
+                    "much"
+                  ]
+                },
+                {
+                  "id": "m5-l3-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "The news ___ bad.",
+                  "explanation": "news ist Einzahl: is.",
+                  "options": [
+                    "is",
+                    "are",
+                    "were",
+                    "have been"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "I don't have ___ questions.",
+                  "explanation": "Verneinung: any.",
+                  "options": [
+                    "any",
+                    "some",
+                    "much",
+                    "little"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m5-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m5-t1",
+            "skillId": "m5-l1",
+            "kind": "multiple-choice",
+            "prompt": "„current“ heißt ...",
+            "explanation": "Das deutsche „aktuell“ ist current. actual heißt tatsächlich.",
+            "options": [
+              "aktuell",
+              "eventuell",
+              "tatsächlich",
+              "laut"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t2",
+            "skillId": "m5-l1",
+            "kind": "short-answer",
+            "prompt": "Übersetze (ein Wort): Sie will Ärztin werden. She wants to ___ a doctor.",
+            "explanation": "werden heißt become.",
+            "answer": [
+              "become"
+            ]
+          },
+          {
+            "id": "m5-t3",
+            "skillId": "m5-l2",
+            "kind": "multiple-choice",
+            "prompt": "My birthday is ___ 5 May.",
+            "explanation": "Bei einem Datum steht on.",
+            "options": [
+              "on",
+              "in",
+              "at",
+              "by"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t4",
+            "skillId": "m5-l2",
+            "kind": "multiple-choice",
+            "prompt": "I have been waiting ___ two hours.",
+            "explanation": "Eine Dauer: for.",
+            "options": [
+              "for",
+              "since",
+              "ago",
+              "until"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t5",
+            "skillId": "m5-l3",
+            "kind": "multiple-choice",
+            "prompt": "She gave me some good ___.",
+            "explanation": "advice hat keine Mehrzahl.",
+            "options": [
+              "advice",
+              "advices",
+              "advises",
+              "an advice"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    }
+  ],
+  "finalExam": {
+    "id": "final-exam",
+    "type": "final-exam",
+    "questions": [
+      {
+        "id": "fex-q1",
+        "skillId": "m1-l2",
+        "kind": "multiple-choice",
+        "prompt": "I ___ my homework, so I can go out now.",
+        "explanation": "Die Folge ist jetzt da, kein Zeitpunkt: have finished.",
+        "options": [
+          "have finished",
+          "finished yesterday",
+          "finish",
+          "had finish"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q2",
+        "skillId": "m1-l1",
+        "kind": "short-answer",
+        "prompt": "Setze ein: Water ___ (boil) at 100 degrees.",
+        "explanation": "Eine Tatsache, also Simple Present mit -s: boils.",
+        "answer": [
+          "boils"
+        ]
+      },
+      {
+        "id": "fex-q3",
+        "skillId": "m1-l3",
+        "kind": "multiple-choice",
+        "prompt": "When I arrived, they ___ dinner, so I waited outside.",
+        "explanation": "Es lief gerade: were having.",
+        "options": [
+          "were having",
+          "had",
+          "have had",
+          "are having"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q4",
+        "skillId": "m1-l4",
+        "kind": "multiple-choice",
+        "prompt": "Don't worry, I ___ anybody.",
+        "explanation": "Ein Versprechen: will not, kurz won't.",
+        "options": [
+          "won't tell",
+          "don't tell",
+          "'m not telling to",
+          "didn't tell"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q5",
+        "skillId": "m2-l1",
+        "kind": "multiple-choice",
+        "prompt": "Wen hast du getroffen?",
+        "explanation": "„Wen“ ist das Objekt, also mit did: Who did you meet?",
+        "options": [
+          "Who did you meet?",
+          "Who met you?",
+          "Who you met?",
+          "Who did meet you?"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q6",
+        "skillId": "m2-l2",
+        "kind": "short-answer",
+        "prompt": "Setze ein: If he had been more careful, the accident ___ (not / happen).",
+        "explanation": "Typ 3: would not have happened.",
+        "answer": [
+          "would not have happened",
+          "wouldn't have happened"
+        ]
+      },
+      {
+        "id": "fex-q7",
+        "skillId": "m2-l3",
+        "kind": "multiple-choice",
+        "prompt": "The students ___ essays were good got a prize.",
+        "explanation": "Deren Aufsätze: whose.",
+        "options": [
+          "whose",
+          "who",
+          "which",
+          "that"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q8",
+        "skillId": "m2-l4",
+        "kind": "short-answer",
+        "prompt": "Ins Passiv: They will repair the car tomorrow. The car ___ tomorrow.",
+        "explanation": "Zukunft: will be repaired.",
+        "answer": [
+          "will be repaired"
+        ]
+      },
+      {
+        "id": "fex-q9",
+        "skillId": "m3-l1",
+        "kind": "multiple-choice",
+        "prompt": "„I can't find my keys.“ He said he ___ his keys.",
+        "explanation": "can wird could: couldn't find.",
+        "options": [
+          "couldn't find",
+          "can't find",
+          "hasn't found",
+          "didn't can find"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q10",
+        "skillId": "m3-l2",
+        "kind": "multiple-choice",
+        "prompt": "Would you mind ___ the window?",
+        "explanation": "Nach mind steht -ing.",
+        "options": [
+          "opening",
+          "to open",
+          "open",
+          "opened"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q11",
+        "skillId": "m3-l3",
+        "kind": "multiple-choice",
+        "prompt": "This phone is not as expensive ___ that one.",
+        "explanation": "not as ... as.",
+        "options": [
+          "as",
+          "than",
+          "like",
+          "so"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q12",
+        "skillId": "m3-l4",
+        "kind": "multiple-choice",
+        "prompt": "„Du brauchst nicht zu warten.“",
+        "explanation": "nicht brauchen, nicht müssen: needn't.",
+        "options": [
+          "You needn't wait.",
+          "You mustn't wait.",
+          "You can't wait.",
+          "You don't must wait."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q13",
+        "skillId": "m4-l1",
+        "kind": "multiple-choice",
+        "prompt": "The sun was shining. ___, it was very cold.",
+        "explanation": "Ein Gegensatz: However.",
+        "options": [
+          "However",
+          "Therefore",
+          "Because",
+          "Such as"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q14",
+        "skillId": "m4-l4",
+        "kind": "multiple-choice",
+        "prompt": "Der Wert blieb gleich.",
+        "explanation": "gleich bleiben: remain stable.",
+        "options": [
+          "The figure remained stable.",
+          "The figure rested the same.",
+          "The figure stood equal.",
+          "The figure declined slightly."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q15",
+        "skillId": "m4-l5",
+        "kind": "multiple-choice",
+        "prompt": "„Dear Mr Brown“ ... Wie endet die E-Mail?",
+        "explanation": "Name bekannt: Yours sincerely.",
+        "options": [
+          "Yours sincerely",
+          "Yours faithfully",
+          "Best wishes and kisses",
+          "Bye"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q16",
+        "skillId": "m5-l1",
+        "kind": "multiple-choice",
+        "prompt": "„Actually, I don't like it.“ Was heißt „actually“?",
+        "explanation": "actually heißt eigentlich oder tatsächlich.",
+        "options": [
+          "eigentlich",
+          "aktuell",
+          "manchmal",
+          "bald"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q17",
+        "skillId": "m5-l3",
+        "kind": "multiple-choice",
+        "prompt": "Welcher Satz ist richtig?",
+        "explanation": "furniture ist nicht zählbar: much und Einzahl.",
+        "options": [
+          "There is not much furniture in the room.",
+          "There are not many furnitures in the room.",
+          "There is not many furniture in the room.",
+          "There are not much furnitures in the room."
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Signalwort",
+      "definition": "Ein Wort im Satz, das die Zeit verrät, zum Beispiel yesterday oder since."
+    },
+    {
+      "term": "Gerund",
+      "definition": "Die Form mit -ing, die wie ein Nomen benutzt wird: Swimming is fun."
+    },
+    {
+      "term": "3. Form",
+      "definition": "Die Verbform für Perfect und Passiv: done, gone, written."
+    },
+    {
+      "term": "Hilfsverb",
+      "definition": "Ein kleines Verb, das bei Frage, Verneinung oder Zeit hilft: do, have, be, will."
+    },
+    {
+      "term": "False friend",
+      "definition": "Ein englisches Wort, das wie ein deutsches aussieht, aber etwas anderes heißt."
+    },
+    {
+      "term": "Linking word",
+      "definition": "Ein Wort, das zwei Gedanken verbindet, zum Beispiel however."
+    }
+  ],
+  "voice": "en-GB"
+}

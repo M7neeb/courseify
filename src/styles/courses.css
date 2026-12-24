@@ -89,3 +89,4 @@
 .cf-marks-all { min-height: 2.75rem; }
 @media (max-width: 480px) { .cf-subject-ways > * { flex: 1 1 calc(50% - var(--space-2)); } }
 @media (min-width: 900px) { .cf-subject-list.cf-subject-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); max-width: none; } .cf-subject-list > li, .cf-subject-list > li > a { height: 100%; } }
+.cf-catalog-text :is(h3, p) { overflow-wrap: anywhere; hyphens: auto; }

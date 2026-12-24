@@ -200,3 +200,9 @@ test('a trace table is right when every empty cell has its value', () => {
   assert.equal(gradeAnswer(tr, ['3', '3']), false);
   assert.equal(gradeAnswer({ ...tr, blanks: [] }, []), false);
 });
+
+test("the curly apostrophe of a phone is the same as the straight one", () => {
+  const q = { id: 'q', kind: 'short-answer', prompt: '', answer: ["doesn't", 'does not'] } as Question;
+  for (const given of ["doesn't", 'doesn\u2019t', 'Doesn\u2018t', 'doesn\u00B4t', 'does not']) assert.ok(gradeAnswer(q, given), given);
+  assert.ok(!gradeAnswer(q, 'doesnt x'));
+});

@@ -9,9 +9,9 @@
   import { isCardDue } from '../../core/srs.ts';
   import { learnProgress } from '../../core/deckLearn.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
-  import { openRun } from './runs.ts';
+  import { openRun } from '../../ui/cards/runs.ts';
   import NewCard from '../../ui/cards/NewCard.svelte';
-  import PasteCards from './PasteCards.svelte';
+  import PasteCards from '../../ui/cards/PasteCards.svelte';
   import RowButton from '../../ui/RowButton.svelte';
   import { t } from '../../i18n/i18n.ts';
 
