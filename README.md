@@ -65,6 +65,7 @@ connection. You need no account.
   SQL and command-line tasks that are checked in the browser.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
   IPv6, electronics, physics, cost accounting and maths. Mixed sets ask a different kind each time.
+- Worksheets from any of these drills to print, with squared space to work in and the solutions on their own page.
 - German spelling with the rule for every sentence: commas, capital letters, *das* or *dass*. For English,
   the irregular verbs. For both, dictation: listen, write, and see which words were wrong.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade

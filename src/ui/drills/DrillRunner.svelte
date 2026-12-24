@@ -3,8 +3,8 @@
   // next problem. A set of `count` problems ends with a short result; without a count it never ends.
   import { tick, untrack } from 'svelte';
   import { checkDrillAnswer, localDecimals, makeProblem, type DrillProblem, type Level, type Line } from '../../core/drills.ts';
-  import { renderMarkdown, renderTex } from '../../core/markdown.ts';
   import { recordActivity } from '../../core/state.svelte.ts';
+  import { lineHtml } from './lines.ts';
   import { playCorrect, playWrong } from '../sound.ts';
   import { tIn } from '../../i18n/i18n.ts';
 
@@ -76,13 +76,6 @@
     ipv6short: 'drill.ph.ipv6',
     ipv6full: 'drill.ph.ipv6full'
   };
-
-  function lineHtml(line: Line): string {
-    if ('tex' in line) return renderTex(localDecimals(line.tex, lang, true), true);
-    if ('mono' in line) return '';
-    const vars = Object.fromEntries(Object.entries(line.v ?? {}).map(([key, v]) => [key, localDecimals(String(v), lang)]));
-    return renderMarkdown(tr(line.k, vars));
-  }
 
   function check(event?: Event) {
     event?.preventDefault();
@@ -160,7 +153,7 @@
     {#if mix.length > 0}<p class="drill-count muted small">{tr(`drill.${problem.drill}.name`)}</p>{/if}
     <div class="drill-prompt">
       {#each problem.prompt as line, i (i)}
-        {#if 'mono' in line}<p class="drill-mono">{line.mono}</p>{:else}<div class="drill-line">{@html lineHtml(line)}</div>{/if}
+        {#if 'mono' in line}<p class="drill-mono">{line.mono}</p>{:else}<div class="drill-line">{@html lineHtml(line, lang)}</div>{/if}
       {/each}
     </div>
 
@@ -215,7 +208,7 @@
         {#each visibleSteps as group, i (i)}
           <li>
             {#each group as line, j (j)}
-              {#if 'mono' in line}<p class="drill-mono">{line.mono}</p>{:else}<div class="drill-line" class:tex={'tex' in line}>{@html lineHtml(line)}</div>{/if}
+              {#if 'mono' in line}<p class="drill-mono">{line.mono}</p>{:else}<div class="drill-line" class:tex={'tex' in line}>{@html lineHtml(line, lang)}</div>{/if}
             {/each}
           </li>
         {/each}

@@ -123,6 +123,7 @@ export const PLACES: readonly Place[] = [
   { href: '#/session', key: 'session.title', words: 'start study today evening jetzt lernen abend heute' },
   { href: '#/focus', key: 'focus.title', words: 'pomodoro break pause' },
   { href: '#/drills', key: 'drills.nav', words: 'practice training üben' },
+  { href: '#/drills/sheet', key: 'worksheet.title', area: 'drills.nav', words: 'worksheet print paper exercises arbeitsblatt übungsblatt drucken papier aufgabenblatt' },
   { href: '#/calc', key: 'calc.title', words: 'calculator taschenrechner rechnen' },
   { href: '#/formulas', key: 'formulas.title', words: 'formula calculator equation sheet formeln formelbuch rechner umstellen tabellenbuch' },
   { href: '#/games', key: 'games.nav' },

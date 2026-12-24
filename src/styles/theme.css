@@ -1103,6 +1103,7 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .drill-prompt { display: grid; gap: 0.35rem; font-size: 1.05rem; }
 .drill-line > :first-child { margin-top: 0; }
 .drill-line > :last-child { margin-bottom: 0; }
+.drill-line { overflow-wrap: anywhere; }
 .drill-line .katex-display { margin: 0.2rem 0; text-align: left; }
 .drill-line .katex-display > .katex { text-align: left; }
 .drill-mono {
@@ -1446,6 +1447,8 @@ p.code-error { color: var(--bad); font-weight: 700; }
   @page { margin: 14mm 12mm; }
   .cf-header, .cf-sheet-chrome, .toast, .cf-tabbar { display: none !important; }
   .cf-print-only { display: inline; }
+  /* The room for the bar at the bottom would print an empty last page. */
+  .cf-page { padding-block: 0 !important; }
   .cf-page-sheet { max-width: none; padding: 0; margin: 0; }
   .cf-sheet { font-size: 10pt; color: #000; }
   .cf-sheet-head { margin-top: 0; }

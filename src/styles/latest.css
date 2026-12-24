@@ -81,6 +81,7 @@
 .cf-latest-sheet.graph .cf-latest-paper { inset: 12px 34px auto; padding: 6px; }
 .cf-latest-sheet.graph :is(.graph-zoom, .graph-readout, .graph-legend) { display: none; }
 .cf-latest-sheet:is(.steps, .physics) .cf-latest-paper { display: grid; gap: 10px; align-content: start; font-size: 20px; }
+.cf-latest-sheet.paper .sheet { position: absolute; inset: 14px 70px auto; display: grid; gap: 6px; min-height: 270px; align-content: start; padding: 14px 22px; }
 .cf-latest-sheet.page .cf-read { font-size: 15px; }
 .cf-latest-sheet.page .cf-read > * { margin: 0 0 8px; }
 .cf-latest-sheet.page .cf-read h2 { font-size: 20px; }

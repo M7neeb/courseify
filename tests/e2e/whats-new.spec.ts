@@ -218,7 +218,8 @@ async function arrived(page: Page, item: NewsItem) {
     await expect(page.locator(item.show.open === 'quick' ? '.cf-quick' : '.cf-ask').first(), item.id).toBeVisible();
     return;
   }
-  if (typeof item.show === 'string') await expect.poll(() => new URL(page.url()).hash, item.id).toBe(item.show);
+  // An address can grow: a worksheet adds its number.
+  if (typeof item.show === 'string') await expect.poll(() => new URL(page.url()).hash.startsWith(item.show as string), item.id).toBe(true);
   else await expect.poll(() => new URL(page.url()).hash, item.id).not.toMatch(/^#\/(settings|home)?$/);
   await expect(page.getByRole('main').getByRole('heading').first(), item.id).toBeVisible();
   await expect(page.getByText(/not found|does not exist|no longer (here|exists)|isn't here/i), item.id).toHaveCount(0);

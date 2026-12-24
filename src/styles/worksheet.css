@@ -1,0 +1,43 @@
+/* Worksheets. The sheet itself is white in every theme, as it comes out of the printer. */
+.cf-worksheet-options { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: start; }
+.cf-worksheet-options .cf-field { min-width: min(100%, 14rem); margin: 0; }
+.cf-worksheet-label { display: block; margin-bottom: 6px; font-weight: 600; }
+.cf-worksheet-options .cf-segmented { width: max-content; max-width: 100%; }
+.cf-worksheet-options .cf-segmented button { flex: none; min-width: 3rem; padding-inline: 14px; white-space: nowrap; }
+.cf-worksheet-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 var(--space-4); }
+.cf-worksheet-checks .check { min-height: 2.75rem; }
+.cf-worksheet-kinds > summary { min-height: 2.75rem; align-content: center; font-weight: 600; cursor: pointer; }
+.cf-worksheet-kinds > summary .muted { font-weight: 400; }
+.cf-worksheet-page { box-sizing: border-box; max-width: 50rem; padding: clamp(1rem, 4vw, 2.5rem); border-radius: 3px; background: #fff; color: #16181c; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 10px 24px -14px rgb(0 0 0 / 0.5); --ink: #16181c; --muted: #55595f; --line: #c9ccd1; }
+.cf-worksheet-page.solutions:not(.peek) { display: none; }
+.cf-worksheet-page h2 { margin: 0; color: inherit; font-size: 1.5rem; }
+.cf-worksheet-page p { margin: 0; }
+.cf-worksheet-page header { display: grid; gap: 4px; margin-bottom: 1.5rem; }
+.cf-worksheet-page header > p:not(.cf-answer-line) { color: var(--muted); }
+.cf-worksheet-page ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.8rem 2.2rem; margin: 0; padding: 0; list-style: none; counter-reset: task; }
+.cf-worksheet-page.wide ol { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.cf-worksheet-page li { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: 2rem; counter-increment: task; break-inside: avoid; }
+.cf-worksheet-page li::before { content: counter(task) '.'; position: absolute; left: 0; font-weight: 700; }
+.cf-worksheet-page .drill-line :is(p, .katex-display) { margin: 0; }
+.cf-worksheet-page .drill-mono { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 1em; }
+.cf-worksheet-page li { overflow-wrap: anywhere; }
+.cf-worksheet-dim, .cf-worksheet-do { color: var(--muted); }
+.cf-worksheet-text { font-size: 1.1rem; line-height: 1.7; }
+/* Squared paper, half a centimetre like in an exercise book. */
+.cf-squares { flex: 1; min-height: calc(var(--rows) * 5mm + 1px); margin-top: 4px; width: calc(round(down, 100%, 5mm) + 1px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5mm' height='5mm' viewBox='0 0 20 20'%3E%3Cpath d='M0 .5H20M.5 0V20' stroke='%23c3c9d2' fill='none'/%3E%3C/svg%3E") 0 0 / 5mm 5mm; border: solid #c3c9d2; border-width: 0 1px 1px 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.cf-answer-line { display: flex; align-items: baseline; gap: 0.5em; padding-top: 6px; }
+.cf-answer-line i { flex: 1; min-width: 3rem; border-bottom: 1px solid #55595f; }
+.cf-answer-line i.short { flex: 0.45; }
+.cf-worksheet-gap { display: inline-block; width: 5rem; border-bottom: 1px solid #55595f; }
+.cf-worksheet-link { display: inline-flex; margin: var(--space-3) 0 0; }
+
+@media print {
+  .cf-worksheet-set, .cf-learner-nav { display: none !important; }
+  .cf-worksheet { display: block; }
+  .cf-worksheet-page { max-width: none; padding: 0; border-radius: 0; box-shadow: none; font-size: 11pt; }
+  .cf-worksheet-page.solutions:not(.peek) { display: block; }
+  .cf-worksheet-page.solutions { break-before: page; font-size: 9.5pt; }
+  .cf-worksheet.no-solutions .solutions { display: none !important; }
+  .cf-worksheet-page:not(.wide) ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-worksheet-page h2 { font-size: 16pt; }
+}

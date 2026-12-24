@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,24 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.111.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'worksheets', group: 'learning', big: true, picture: 'paper', show: '#/drills/sheet',
+        title: { en: 'Print your own worksheet', de: 'Druck dein eigenes Arbeitsblatt' },
+        en: ['Pick a topic, a level and how many problems. The solutions go on a page of their own.', 'There is squared space to work in, and a line for each answer.', 'Share the link, and a friend gets exactly the same sheet.', 'Works for maths, physics, electronics, IT, business, commas and English verbs.'],
+        de: ['Wähl Thema, Stufe und Anzahl der Aufgaben. Die Lösungen kommen auf eine eigene Seite.', 'Es gibt Karos zum Rechnen und eine Zeile für jede Antwort.', 'Teil den Link, und jemand anders bekommt genau dasselbe Blatt.', 'Geht für Mathe, Physik, Elektrotechnik, IT, Wirtschaft, Kommas und englische Verben.']
+      },
+      {
+        id: 'empty-page', group: 'rest', picture: 'page',
+        title: { en: 'No empty page after printing', de: 'Keine leere Seite beim Drucken' },
+        en: ['Printing a notebook page or the formulas could add an empty sheet at the end. That is right now.'],
+        de: ['Beim Drucken von Heftseiten und Formeln kam am Ende manchmal ein leeres Blatt. Das stimmt jetzt.']
+      }
+    ]
+  },
   {
     version: '1.110.0',
     date: '2026-12-24',

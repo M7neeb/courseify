@@ -58,6 +58,7 @@ import './styles/notebook.css';
 import './styles/courses.css';
 import './styles/calc.css';
 import './styles/latest.css';
+import './styles/worksheet.css';
 import './blocks/index.ts';
 import App from './App.svelte';
 import { reloadWhenUpdated } from './ui/reloadWhenUpdated.ts';

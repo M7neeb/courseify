@@ -119,6 +119,8 @@
         <div class="cf-latest-paper"><p><Tex tex="x^2 - 4x + 3 = 0" /></p><p><Tex tex={'x_{1,2} = 2 \\pm \\sqrt{4 - 3}'} /></p><p class="good"><Tex tex={'x_1 = 1 \\qquad x_2 = 3'} /></p></div>
       {:else if item.picture === 'physics'}
         <div class="cf-latest-paper"><p><Tex tex={`v = \\frac{108}{${say('3.6', '3{,}6')}} = 30\\,\\tfrac{\\text{m}}{\\text{s}}`} /></p><p class="good"><Tex tex={'s = \\frac{30^2}{2 \\cdot 6} = 75\\,\\text{m}'} /></p></div>
+      {:else if item.picture === 'paper'}
+        <div class="cf-worksheet-page sheet"><strong>{t('drills.shelf.maths')}</strong><p><b>1.</b> <Tex tex="3x + 7 = 22" /></p><div class="cf-squares" style="--rows: 3"></div><p class="cf-answer-line"><span>{t('worksheet.answer')}:</span><i></i></p></div>
       {:else if item.picture === 'page'}
         <div class="cf-latest-paper"><PageRead {page} /></div>
       {:else if item.picture === 'formula'}

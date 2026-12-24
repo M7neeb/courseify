@@ -2,9 +2,11 @@
   // The Drills section: endless generated practice for IT and maths, plus a graph plotter.
   import { onMount } from 'svelte';
   import { drillById, type Level } from '../../core/drills.ts';
+  import { sheetShelfOf } from '../../core/worksheet.ts';
   import { DRILL_SHELVES, HAND_MADE, mixOf, type DrillShelf } from '../../core/places.ts';
   import { drillStats, loadDrillStats, recordDrill, setDrillLevel, statFor } from '../../core/drillsStore.svelte.ts';
   import { app } from '../../core/state.svelte.ts';
+  import Worksheet from './Worksheet.svelte';
   import DrillShelves from '../../ui/drills/DrillShelves.svelte';
   import DrillRunner from '../../ui/drills/DrillRunner.svelte';
   import SubnetDrill from '../../ui/drills/SubnetDrill.svelte';
@@ -68,10 +70,12 @@
 </script>
 
 <section class="stack drills-page">
-  {#if shelf}
+  {#if id?.split('.')[0] === 'sheet'}
+    <Worksheet {id} />
+  {:else if shelf}
     <a class="link small" href="#/drills">{t('drills.back')}</a>
     <div class="page-head"><div class="page-title-group"><h1>{t('drills.mixTitle', { shelf: t(`drills.shelf.${shelf}`) })}</h1></div></div>
-    <p class="muted">{t('drills.mixIntro')}</p>
+    <p class="muted">{t('drills.mixIntro')} <a href="#/drills/sheet.{shelf}">{t('worksheet.asSheet')}</a></p>
     {#if drillStats.loaded}
       {#key shelf}<DrillRunner drill={mixOf(shelf)[0]!} mix={mixOf(shelf)} levelOf={(d) => statFor(d).level ?? 1} level={1} count={10} lang={app.settings.uiLanguage} sounds={app.settings.sounds} onResult={onMixed} />{/key}
     {/if}
@@ -82,7 +86,7 @@
         <h1>{t(`drill.${drillId}.name`)}</h1>
       </div>
     </div>
-    <p class="muted">{t(`drill.${drillId}.desc`)}</p>
+    <p class="muted">{t(`drill.${drillId}.desc`)}{#if sheetShelfOf(drillId)}{' '}<a href="#/drills/sheet.{drillId}">{t('worksheet.asSheet')}</a>{/if}</p>
     <div class="drills-bar">
       {#if !levelless}
       <div class="cf-segmented" role="group" aria-label={t('drills.level')}>
@@ -137,6 +141,7 @@
       </div>
     </div>
     <p class="muted">{t('drills.intro')}</p>
+    <a class="cf-btn cf-btn-secondary cf-worksheet-link" href="#/drills/sheet">{t('worksheet.make')}</a>
     {#key from}<DrillShelves start={from} />{/key}
   {/if}
 </section>
