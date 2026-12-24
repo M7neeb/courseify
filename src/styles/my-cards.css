@@ -223,3 +223,27 @@
 .cf-ready-cards.explains li > span:first-child { font-weight: 400; }
 .cf-ready-cards.explains li > span:last-child { font-weight: 600; }
 .cf-homework-day > .cf-deck-ways { margin-top: var(--space-3); }
+
+/* Listening comprehension. */
+.cf-listening-item { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.cf-listening { display: grid; gap: var(--space-4); justify-items: start; }
+.cf-listening h2 { margin: 0; outline: none; }
+.cf-listening p { margin: 0; }
+.cf-listening-play { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.cf-listening-play .cf-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 3rem; }
+.cf-listening-questions { display: grid; gap: var(--space-5); width: 100%; margin: 0; padding-left: 1.6rem; }
+.cf-listening-questions li::marker { font-weight: 700; }
+.cf-listening-questions fieldset { display: grid; gap: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.cf-listening-questions legend { padding: 0; margin-bottom: 4px; font-size: 1rem; font-weight: 600; }
+.cf-listening-questions .check { min-height: 2.6rem; }
+.cf-listening-questions .is-right { font-weight: 700; color: var(--good); }
+.cf-listening-questions label > input[type='text'] { display: inline-block; width: 11rem; max-width: 100%; margin: 0 0.4em; }
+.cf-listening-questions li > label { font-weight: 600; line-height: 2.6; }
+.cf-listening-answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0.7em; margin-top: 4px !important; }
+.cf-listening-text { display: grid; gap: var(--space-3); max-width: 62ch; }
+.cf-listening-text h3 { margin: 0; }
+.cf-listening-text p { line-height: 1.6; }
+.cf-listening-text .spot { padding: 2px 8px; margin-inline: -8px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cf-listening-text .now { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.cf-listening-questions .check { margin: 0; }
+.cf-listening-play { position: sticky; top: var(--cf-header-h); z-index: 2; width: 100%; padding: var(--space-2) 0; background: var(--bg); }

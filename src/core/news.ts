@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.114.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'listening', group: 'learning', big: true, picture: 'listening', show: '#/drills/listening',
+        title: { en: 'Train your listening for English', de: 'Hörverstehen für Englisch üben' },
+        en: ['Twelve texts read aloud, from a voicemail to a lecture, with questions like in the exam.', 'Tick "Like in the exam" and you can listen twice at most.', 'Afterwards you see the text, and "Hear the spot" plays the line with the answer.'],
+        de: ['Zwölf vorgelesene Texte, von der Sprachnachricht bis zum Vortrag, mit Fragen wie in der Prüfung.', 'Hak „Wie in der Prüfung“ an, dann kannst du höchstens zweimal hören.', 'Danach siehst du den Text, und „Stelle anhören“ spielt die Zeile mit der Antwort.']
+      }
+    ]
+  },
   {
     version: '1.113.0',
     date: '2026-12-24',

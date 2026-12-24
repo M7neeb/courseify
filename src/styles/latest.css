@@ -104,15 +104,15 @@
 .cf-latest-sheet.themes .cf-theme-sample { height: 100%; }
 .cf-latest-sheet.year .cf-latest-paper { display: flex; justify-content: space-between; inset-inline: 22px; }
 .cf-latest-sheet.marks .cf-latest-paper { display: grid; grid-template-columns: 1fr auto; gap: 26px; align-content: start; font-size: 17px; }
-.cf-latest-sheet.marks ul, .cf-latest-sheet.learn ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.cf-latest-sheet:is(.marks, .learn, .listening) ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .cf-latest-sheet.marks li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .cf-latest-sheet.marks .mark { align-self: start; color: var(--bad); font-size: 74px; line-height: 1; }
 .cf-latest-sheet.chess > * { width: 260px; margin: -14px auto 0; }
-.cf-latest-sheet.learn .cf-latest-paper { display: grid; gap: 8px; align-content: start; padding-block: 12px; }
+.cf-latest-sheet:is(.learn, .listening) .cf-latest-paper { display: grid; gap: 8px; align-content: start; padding-block: 12px; }
 .cf-latest-sheet.learn strong { font-size: 19px; }
-.cf-latest-sheet.learn ul { gap: 6px; }
-.cf-latest-sheet.learn li { padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 6px; font-weight: 400; }
-.cf-latest-sheet.learn li.good { border-color: var(--good); font-weight: 700; }
+.cf-latest-sheet:is(.learn, .listening) ul { gap: 6px; }
+.cf-latest-sheet:is(.learn, .listening) li { padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 6px; font-weight: 400; }
+.cf-latest-sheet:is(.learn, .listening) li.good { border-color: var(--good); font-weight: 700; }
 .cf-latest-sheet.ways .cf-latest-paper { display: grid; gap: 12px; align-content: start; }
 .cf-latest-sheet.ways .tabs { display: grid; grid-template-columns: auto auto auto; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; white-space: nowrap; font-weight: 700; text-align: center; }
 .cf-latest-sheet.ways .tabs span { padding: 7px 2px; }
@@ -120,7 +120,7 @@
 .cf-latest-sheet.ways .list { padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; line-height: 1.55; }
 .cf-latest-sheet.word .cf-latest-paper { display: grid; gap: 14px; align-content: start; }
 .cf-latest-sheet.word .line { padding: 9px 12px; border: 2px solid var(--accent); border-radius: 6px; font-size: 19px; }
-.cf-latest-sheet.word .cf-btn { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.cf-latest-sheet:is(.word, .listening) .cf-btn { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 .cf-latest-sheet.mastery .cf-latest-paper { display: grid; gap: 14px; align-content: start; }
 .cf-latest-sheet.mastery p { display: grid; grid-template-columns: 24px 92px 1fr; gap: 12px; align-items: center; }
 .cf-latest-sheet.mastery .bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--line); }

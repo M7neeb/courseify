@@ -103,6 +103,8 @@
           <div class="cf-dictation-say"><span class="cf-btn cf-btn-primary"><NavIcon name="volume" size={22} />{t('dictation.again')}</span></div>
           <p class="cf-dictation-text" lang="de"><span>Wir</span> <span class="off"><mark>schreiben</mark><small>schreibn</small></span> <span>morgen.</span></p>
         </div>
+      {:else if item.picture === 'listening'}
+        <div class="cf-latest-paper"><span class="cf-btn cf-btn-primary"><NavIcon name="volume" size={22} />{t('dictation.play')}</span><strong lang="en">When can Daniel pick it up?</strong><ul lang="en"><li class="good">On Friday afternoon</li><li>On Monday</li></ul></div>
       {:else if item.picture === 'word'}
         <div class="cf-latest-paper"><span class="cf-btn cf-btn-primary"><NavIcon name="volume" size={22} />{t('dictation.again')}</span><p class="line" lang="en">reliab</p></div>
       {:else if item.picture === 'ways'}

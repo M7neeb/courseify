@@ -25,7 +25,7 @@ export const HAND_MADE = {
   it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
   electric: ['resistor'],
   mind: ['nback', 'sprint'],
-  languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation']
+  languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation', 'listening']
 } as const;
 
 export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'physics' | 'business' | 'maths' | 'languages' | 'mind';
@@ -38,7 +38,7 @@ export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
   physics: ['kmh', 'motion', 'acceleration', 'free-fall', 'force', 'lever', 'work-power', 'mech-energy', 'density', 'pressure', 'heat'],
   business: ['purchase', 'vat', 'selling-price', 'break-even', 'interest', 'depreciation'],
   maths: ['linear', 'percent', 'fractions', 'scientific', 'quadratic', 'line', 'graph'],
-  languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation'],
+  languages: ['commas', 'capitals', 'wordpairs', 'verbs', 'dictation', 'listening'],
   mind: ['nback', 'sprint']
 };
 /** One-answer drills of a shelf, which can be mixed. */
@@ -60,6 +60,7 @@ const ON_LANGUAGE: readonly (readonly [id: string, words: RegExp])[] = [
   ['commas', /komma|zeichensetzung|interpunktion/i],
   ['capitals', /gro(ß|ss)-? ?(und |oder )?-?(klein|schreib)|rechtschreib/i],
   ['wordpairs', /\bdass\b|rechtschreib/i],
+  ['listening', /h[öo]rverst|listening/i],
   ['dictation', /diktat|dictation|h[öo]rverst|listening/i],
   ['verbs', /irregular|unregelm[äa]|simple past|past participle/i]
 ];
@@ -79,6 +80,7 @@ const DRILL_WORDS: Record<string, string> = {
   capitals: 'gross klein grossschreibung großschreibung rechtschreibung nomen german spelling deutsch',
   wordpairs: 'das dass seit seid wieder wider rechtschreibung german spelling deutsch',
   verbs: 'irregular verbs english englisch unregelmäßige verben past participle simple past grammar grammatik',
+  listening: 'listening comprehension understand english exam hörverstehen hörverständnis englisch klausur prüfung',
   dictation: 'dictation listening hören hörverstehen diktat schreiben english deutsch englisch',
   nback: 'working memory brain iq arbeitsgedächtnis gehirn gedächtnis',
   sprint: 'maths brain calculate rechnen mathe gehirn',

@@ -129,6 +129,8 @@
       <SpellingDrill drill={drillId} {level} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && drillId === 'dictation'}
       <DictationDrill {level} {onResult} />
+    {:else if drillStats.loaded && drillId === 'listening'}
+      {#await import('../../ui/drills/ListeningDrill.svelte') then { default: ListeningDrill }}<ListeningDrill {level} {onResult} />{/await}
     {:else if drillStats.loaded && drillId === 'verbs'}
       <VerbDrill {level} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && def}

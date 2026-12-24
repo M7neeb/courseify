@@ -28,5 +28,5 @@ test('a school subject leads to its drills', () => {
 });
 
 test('a test on spelling or verbs finds its drill', () => {
-  for (const [topic, ids] of [['Kommasetzung', ['commas']], ['Groß- und Kleinschreibung', ['capitals']], ['Rechtschreibung', ['capitals', 'wordpairs']], ['das und dass', ['wordpairs']], ['Unregelmäßige Verben', ['verbs']], ['Irregular verbs', ['verbs']], ['Listening', ['dictation']], ['Große Gefühle im Gedicht', []], ['Reihenschaltung', []]] as const) assert.deepEqual(languageDrillsFor(topic), ids, topic);
+  for (const [topic, ids] of [['Kommasetzung', ['commas']], ['Groß- und Kleinschreibung', ['capitals']], ['Rechtschreibung', ['capitals', 'wordpairs']], ['das und dass', ['wordpairs']], ['Unregelmäßige Verben', ['verbs']], ['Irregular verbs', ['verbs']], ['Listening', ['listening', 'dictation']], ['Große Gefühle im Gedicht', []], ['Reihenschaltung', []]] as const) assert.deepEqual(languageDrillsFor(topic), ids, topic);
 });
