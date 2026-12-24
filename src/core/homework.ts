@@ -53,6 +53,9 @@ export const setStudy = (tasks: readonly Task[], id: string, study: TestScope, n
 const changeTest = (tasks: readonly Task[], id: string, now: Date, change: (t: Task) => Task): Task[] => tasks.map((t) => (t.id === id && t.kind === 'test' ? { ...change(t), changedAt: now.toISOString() } : t));
 
 export const setTopics = (tasks: readonly Task[], id: string, topics: Topic[] | undefined, now: Date = new Date()): Task[] => changeTest(tasks, id, now, ({ topics: _, ...t }) => (topics ? { ...t, topics } : t));
+/** The topics picked from what was found for a test, and the ones left out. */
+export const pickTopics = (tasks: readonly Task[], id: string, topics: Topic[], skipped: readonly string[], now: Date = new Date()): Task[] =>
+  changeTest(tasks, id, now, ({ skipped: _, ...t }) => ({ ...t, topics, ...(skipped.length > 0 ? { skipped: [...new Set(skipped)].slice(0, 60) } : {}) }));
 /** Back to learning without a course. */
 export const dropStudy = (tasks: readonly Task[], id: string, now: Date = new Date()): Task[] => changeTest(tasks, id, now, ({ study: _, ...t }) => t);
 export const rateUnit = (tasks: readonly Task[], id: string, unit: string, rating: Rating, now: Date = new Date()): Task[] =>
@@ -192,7 +195,8 @@ function readPlanning(item: Partial<Task>): Partial<Task> {
   const log = readLog(item.log);
   const papers = readPapers(item.papers);
   const unlogged = Array.isArray(item.unlogged) ? item.unlogged.filter(isTime) : [];
-  return { ...(Array.isArray(item.topics) ? { topics: readTopics(item.topics) } : {}), ...(log.length > 0 ? { log } : {}), ...(papers.length > 0 ? { papers } : {}), ...(unlogged.length > 0 ? { unlogged } : {}) };
+  const skipped = Array.isArray(item.skipped) ? item.skipped.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 60) : [];
+  return { ...(Array.isArray(item.topics) ? { topics: readTopics(item.topics) } : {}), ...(skipped.length > 0 ? { skipped } : {}), ...(log.length > 0 ? { log } : {}), ...(papers.length > 0 ? { papers } : {}), ...(unlogged.length > 0 ? { unlogged } : {}) };
 }
 
 export function readTasks(raw: unknown): Task[] {

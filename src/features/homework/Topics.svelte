@@ -3,14 +3,16 @@
   import { setTopics, type Task } from '../../core/homework.ts';
   import { changeTasks } from '../../core/homeworkStore.svelte.ts';
   import { dated } from '../../core/listRecords.ts';
+  import { topicsIn } from '../../core/topicPlan.ts';
   import type { Rating, Topic } from '../../core/types.ts';
-  import { subjectHard, topicIdeas, topicsOf } from '../../ui/homework/plan.ts';
+  import { subjectHard, topicsOf } from '../../ui/homework/plan.ts';
+  import { newFinds } from '../../ui/homework/scope.ts';
   import Rate from '../../ui/homework/Rate.svelte';
   import { t } from '../../i18n/i18n.ts';
 
   let { task }: { task: Task } = $props();
   const topics = $derived(topicsOf(task));
-  const ideas = $derived(topicIdeas(task));
+  const ideas = $derived(newFinds(task).slice(0, 12).map((x) => x.name));
   let name = $state('');
 
   const save = (next: Topic[]) => changeTasks((all) => setTopics(all, task.id, next));
@@ -20,7 +22,7 @@
     const clean = text.trim().slice(0, 120);
     if (!clean || topics.some((x) => x.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) return;
     // The subject as a whole stood in until there was a real topic.
-    const kept = now().filter((x) => task.topics || x.name !== task.subject);
+    const kept = now().filter((x) => task.topics || (x.name !== task.subject && topicsIn(task.text).length > 0));
     void save([...kept, { id: dated(new Date()).id, name: clean, hard: subjectHard(task.subject), known: 0 }]);
   }
   function submit(event: SubmitEvent) {
@@ -51,4 +53,5 @@
       {#each ideas as idea (idea)}<li><button type="button" class="cf-btn cf-btn-ghost" onclick={() => add(idea)}>{idea}</button></li>{/each}
     </ul>
   {/if}
+  <p><a class="cf-topic-all" href="#/homework/topics/{encodeURIComponent(task.id)}">{t(ideas.length > 0 ? 'scope.all' : 'scope.title')}</a></p>
 </section>

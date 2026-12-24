@@ -80,14 +80,6 @@ const goalOf = (task: Task): StudyGoal | null => {
 /** The Moodle room of a subject. */
 const roomOf = (subject: string) => (subject ? schoolCourses().filter((c) => subjectIn(c.name, [{ key: subjectKey(subject), name: subject }])) : []);
 
-/** Section names that say nothing about what is in them. */
-const PLAIN = /^(allgemein(es)?|general|start|willkommen.*|organisatorisches|ank[üu]ndigungen|announcements|(thema|topic|woche|week|abschnitt|section)\s*\d+|\d.*\d)$/i;
-/** Topics to pick from: the sections of the course room. */
-export const topicIdeas = (task: Task): string[] => {
-  const has = new Set(topicsOf(task).map((x) => x.name.toLocaleLowerCase('de')));
-  return [...new Set(roomOf(task.subject).flatMap((c) => c.items.map((x) => (x.section ?? '').trim())))].filter((x) => x.length > 2 && x.length < 80 && !PLAIN.test(x) && !has.has(x.toLocaleLowerCase('de'))).slice(0, 12);
-};
-
 const words = (text: string) => (text.toLocaleLowerCase('de').match(/[\p{L}\d]{4,}/gu) ?? []).map((w) => w.slice(0, 7));
 /** Files and links from the course room that belong to a topic. */
 export function materialFor(subject: string, topic: string): CourseItem[] {

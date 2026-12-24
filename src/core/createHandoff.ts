@@ -2,7 +2,7 @@
 
 import type { PromptSettings } from './promptBuilder.ts';
 
-export type CreateStart = Pick<PromptSettings, 'topic' | 'subject' | 'examDetails' | 'context'>;
+export type CreateStart = Pick<PromptSettings, 'topic' | 'subject' | 'examDetails' | 'context'> & Partial<Pick<PromptSettings, 'sourceMode' | 'material'>>;
 
 let waiting: CreateStart | null = null;
 

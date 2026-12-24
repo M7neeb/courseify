@@ -20,6 +20,7 @@
   import PageList from '../../ui/notebook/PageList.svelte';
   import { startSummary } from '../../ui/notebook/start.ts';
   import FormulasFor from '../../ui/FormulasFor.svelte';
+  import ScopeCard from '../../ui/homework/ScopeCard.svelte';
   import TestMaterial from '../../ui/homework/TestMaterial.svelte';
   import TestWords from '../../ui/homework/TestWords.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
@@ -97,6 +98,8 @@
       {/if}
 
       {#if !found.course}<div class="cf-actions"><a class="cf-btn cf-btn-secondary" href="#/homework/test/{encodeURIComponent(task.id)}">{t('paper.take')}</a></div>{/if}
+
+      {#if !found.course && !task.topics}<ScopeCard {task} />{/if}
 
       <TestWords {task} />
 

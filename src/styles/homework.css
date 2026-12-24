@@ -67,8 +67,8 @@
 .cf-rate-row input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--surface); }
 .cf-topic-add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin: var(--space-2) 0 var(--space-4); }
 .cf-topic-add .cf-field { flex: 1 1 9rem; margin: 0; }
-.cf-homework ul.cf-topic-ideas { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
-.cf-topic-ideas .cf-btn { max-width: 100%; white-space: normal; text-align: left; }
+.cf-homework ul.cf-topic-ideas { min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.cf-topic-ideas .cf-btn { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: left; }
 .cf-rate-units { max-width: 44rem; border-top: 1px solid var(--line); }
 .cf-rate-units > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .cf-step-tick { width: 2.75rem; height: 2.75rem; margin: -0.35rem -0.7rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -139,3 +139,25 @@
 
 /* A question can hold a word longer than a small screen is wide. */
 .question .prose :is(p, li, strong, em) { overflow-wrap: anywhere; }
+
+/* What could come up in a test */
+.cf-finds-card { display: grid; justify-items: start; gap: var(--space-2); max-width: 44rem; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.cf-finds-card h2 { margin: 0; font-size: 1.1rem; }
+.cf-finds-card p { margin: 0; overflow-wrap: anywhere; }
+.cf-finds-card .cf-btn { margin-top: var(--space-2); }
+.cf-finds p { max-width: 44rem; margin: 0; }
+.cf-homework .cf-finds-list { margin-top: var(--space-2); }
+.cf-finds-list > li { padding: var(--space-2) 0; overflow-wrap: anywhere; }
+.cf-finds-list > li + li { border-top: 1px solid var(--line); }
+.cf-finds-list .check { margin: 0; min-height: 2.5rem; }
+.cf-finds-list details, .cf-finds-do details { min-width: 0; }
+.cf-finds-list details { margin: -0.5rem 0 0 1.9rem; }
+.cf-finds-list summary, .cf-finds-do summary { padding: 0.45rem 0; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.cf-finds-list details li, .cf-finds-do details li { display: grid; padding: var(--space-1) 0; overflow-wrap: anywhere; }
+.cf-finds-new { padding: 0 0.4rem; border: 1px solid var(--accent); border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.cf-finds-add { display: grid; justify-items: start; gap: var(--space-3); }
+.cf-finds-add .cf-field { width: 100%; margin: 0; }
+.cf-finds-do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.cf-finds-do > p, .cf-finds-do > details { flex: 1 1 100%; }
+.cf-topic-all { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.cf-topic-ideas > li { min-width: 0; max-width: 100%; }

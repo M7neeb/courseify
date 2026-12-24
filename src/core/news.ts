@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening', 'finds'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.115.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'test-scope', group: 'school', big: true, picture: 'finds', show: '#/homework',
+        title: { en: 'See what could come up in a test', de: 'Sieh, was im Test drankommen könnte' },
+        en: ['Courseify looks through your course room, homework, notes, messages and notebooks and lists the topics, with the reason for each.', 'Tick what fits, add what is missing, or paste the whole list from your teacher.', 'Then learn by plan, or make a course from exactly these topics.', 'Open a test under Tasks and tap "See the topics".'],
+        de: ['Courseify durchsucht Kursraum, Hausaufgaben, Notizen, Nachrichten und Hefte und listet die Themen auf, jedes mit Begründung.', 'Hak an, was passt, ergänze, was fehlt, oder füg die ganze Liste der Lehrkraft ein.', 'Dann lernst du nach Plan oder erstellst einen Kurs aus genau diesen Themen.', 'Öffne unter Aufgaben einen Test und tippe auf „Themen ansehen“.']
+      }
+    ]
+  },
   {
     version: '1.114.0',
     date: '2026-12-24',

@@ -67,7 +67,7 @@
   // Coming from a test: its topic and what is known about it are filled in. Pasted notes of an older form stay, unused.
   const start = takeOver();
   const remembered = load(STORE_KEY) ?? defaultSettings();
-  let s = $state<PromptSettings>(start ? { ...applyPreset(remembered, 'exam'), ...start, sourceMode: 'none' } : remembered);
+  let s = $state<PromptSettings>(start ? { ...applyPreset(remembered, 'exam'), sourceMode: 'none', ...start } : remembered);
   let copiedKey = $state('');
   // Copying can be refused by the browser; then the prompt is shown selected for copying by hand.
   let copyFailed = $state(false);
@@ -355,12 +355,12 @@
               <input type="text" bind:value={s.priorKnowledge} placeholder={t('create.priorHint')} />
             </label>
             <label class="cf-field">{t('create.context')}
-              <input type="text" bind:value={s.context} placeholder={t('create.contextHint')} />
+              <textarea rows={s.context.length > 60 ? 4 : 1} bind:value={s.context} placeholder={t('create.contextHint')}></textarea>
             </label>
             {#if s.purpose === 'exam'}
               {@const examIssue = fieldIssue('create-exam')}
               <label class="cf-field cf-wide">{t('create.exam')}
-                <input id="create-exam" type="text" bind:value={s.examDetails} placeholder={t('create.examHint')} aria-describedby={examIssue ? 'create-exam-issue' : undefined} />
+                <textarea id="create-exam" rows={s.examDetails.length > 60 ? 4 : 1} bind:value={s.examDetails} placeholder={t('create.examHint')} aria-describedby={examIssue ? 'create-exam-issue' : undefined}></textarea>
                 {#if examIssue}<span id="create-exam-issue" class="cf-field-issue warn">{t(examIssue.key)}</span>{/if}
               </label>
             {/if}

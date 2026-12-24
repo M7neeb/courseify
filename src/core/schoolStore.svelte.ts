@@ -257,6 +257,9 @@ export const fetchedLessons = (day: string): SchoolLesson[] | null => lessonsAt(
 /** Who teaches what. */
 export const fetchedTeachers = (): Pick<SchoolLesson, 'subject' | 'teacher'>[] => allLessons;
 
+/** Every lesson the school apps know of. */
+export const fetchedAll = (): readonly SchoolLesson[] => allLessons;
+
 export const fetchedSubjects = (): { subject: string }[] => allLessons;
 
 /** The holidays a day is in, or undefined. */

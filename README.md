@@ -65,6 +65,7 @@ connection. You need no account.
   SQL and command-line tasks that are checked in the browser.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
   IPv6, electronics, physics, cost accounting and maths. Mixed sets ask a different kind each time.
+- What could come up in a test, worked out from the course room, homework, notes and notebooks, with the reason for each topic. From the list comes a plan, or a course.
 - Listening comprehension: twelve English texts read aloud, with exam questions and the text afterwards.
 - 18 ready-made decks of flashcards: exam English, false friends, technical English, rhetorical devices, IT
   abbreviations, units and business terms. One tap adds a deck, from then on it is yours to change.

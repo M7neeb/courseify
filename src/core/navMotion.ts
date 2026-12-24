@@ -17,7 +17,7 @@ function depth(route: Route): number {
     case 'sheet':
       return 1;
     case 'homework':
-      return route.plan ? 1 : 0;
+      return route.scope ? 2 : route.plan ? 1 : 0;
     case 'subjects':
       return route.key ? 1 : 0;
     case 'settings':

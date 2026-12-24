@@ -481,6 +481,8 @@ export interface Task {
   hard?: Hard;
   /** Tests without a course: what they cover. Empty when nothing is to be planned; missing when nobody said yet. */
   topics?: Topic[];
+  /** Topics the app found for it and the learner did not want. */
+  skipped?: string[];
   log?: StudyLog[];
   /** Practice tests on those topics, oldest first. */
   papers?: Paper[];
@@ -1082,7 +1084,7 @@ export type Route =
   | { name: 'trash' }
   | { name: 'notes' }
   | { name: 'grades' }
-  | { name: 'homework'; plan?: string; paper?: string }
+  | { name: 'homework'; plan?: string; paper?: string; scope?: string }
   | { name: 'timetable' }
   | { name: 'school' }
   | { name: 'subjects'; key?: string }

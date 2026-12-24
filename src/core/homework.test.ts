@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTask, addTrial, comingUp, editTask, groupTasks, logStudy, mergeTasks, rateUnit, readTasks, setDone, setTopics, tasksIcs, touchTasks, unlogStudy } from './homework.ts';
+import { addTask, addTrial, comingUp, editTask, groupTasks, logStudy, mergeTasks, pickTopics, rateUnit, readTasks, setDone, setTopics, tasksIcs, touchTasks, unlogStudy } from './homework.ts';
 import type { Task } from './types.ts';
 
 const at = '2026-12-01T10:00:00.000Z';
@@ -120,4 +120,15 @@ test('how hard a unit is stays with the test when it is edited, and homework kee
   const [h] = addTask([], { subject: '', text: 'x', kind: 'homework', due: '2027-01-20', hard: 3 });
   assert.equal(readTasks([h])[0]!.hard, 3);
   assert.equal(readTasks(editTask([h!], h!.id, { subject: '', text: 'x', kind: 'homework', due: '2027-01-20' }))[0]!.hard, undefined);
+});
+
+test('picked topics and the ones left out are kept, and a second pick replaces both', () => {
+  const at = '2027-01-01T10:00:00.000Z';
+  const task: Task = { id: 't', kind: 'test', subject: 'ET', text: 'Klausur', due: '2027-01-20', createdAt: at, changedAt: at };
+  const topic = { id: 'a', name: 'Ohm', hard: 2 as const, known: 0 as const };
+  const [one] = readTasks(JSON.parse(JSON.stringify(pickTopics([task], 't', [topic], ['Spulen', 'Spulen'], new Date('2027-01-02T10:00:00Z')))));
+  assert.deepEqual([one!.topics, one!.skipped, one!.changedAt], [[topic], ['Spulen'], '2027-01-02T10:00:00.000Z']);
+  const [two] = pickTopics([one!], 't', [topic], []);
+  assert.ok(!('skipped' in two!));
+  assert.ok(!('skipped' in readTasks([{ ...task, skipped: [3, ' ', null] }])[0]!));
 });

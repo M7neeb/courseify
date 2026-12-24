@@ -13,8 +13,8 @@ export function openPage(): AskAbout | null {
   const picked = ask.picked?.();
   if (picked) return picked;
   if ((route.name === 'exercise' || route.name === 'challenge' || route.name === 'review') && shown.questions.length === 1) return shown.questions[0]!();
-  if (route.name === 'homework' && route.plan) {
-    const task = homework.tasks.find((x) => x.id === route.plan);
+  if (route.name === 'homework' && (route.plan || route.scope)) {
+    const task = homework.tasks.find((x) => x.id === (route.plan ?? route.scope));
     return task ? { label: [task.subject, task.text].filter(Boolean).join(', '), text: testForAsk(task) } : null;
   }
   if (route.name === 'notebook' && route.page) {
