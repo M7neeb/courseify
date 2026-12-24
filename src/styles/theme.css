@@ -1346,6 +1346,14 @@ p.code-error { color: var(--bad); font-weight: 700; }
 .cf-commas-line button[aria-pressed='true'], .cf-commas-line .set { border-bottom-color: var(--accent); font-weight: 700; }
 .cf-commas-line b { color: var(--accent); font-size: 1.35em; line-height: 0.6; }
 .cf-commas-line .set b { color: var(--good); }
+/* German drills: a gap and the two words for it. */
+.cf-spelling-gap { margin: 0; font-size: 1.25rem; line-height: 1.6; }
+.cf-spelling-gap strong { color: var(--good); }
+.cf-spelling-hole { display: inline-block; width: 4.5rem; height: 1.2em; margin: 0 4px; border-bottom: 2px solid var(--ink); vertical-align: -0.2em; }
+.cf-spelling-words { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); margin: var(--space-3) 0; }
+.cf-spelling-words .option { justify-content: center; min-height: 3.25rem; font-size: 1.1rem; font-weight: 700; }
+.cf-spelling-words .option.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: var(--good); opacity: 1; }
+.cf-spelling-words .option.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); color: var(--bad); opacity: 1; text-decoration: line-through; }
 .cf-commas-count { font-weight: 600; }
 
 /* Security tools. */

@@ -65,6 +65,7 @@ connection. You need no account.
   SQL and command-line tasks that are checked in the browser.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
   IPv6, electronics, cost accounting and maths. Mixed sets ask a different kind each time.
+- German spelling with the rule for every sentence: commas, capital letters, *das* or *dass*.
 - What you got wrong comes back at the right time. Skills go from *Attempted* to *Mastered* and fade
   when you stop practising.
 - Your own flashcards, from a pasted list or an Anki or Quizlet export. *Learn* asks each word until

@@ -1777,7 +1777,7 @@
   "create.kind.shell": "Kommandozeile",
   "drills.nav": "Training",
   "drills.title": "Training",
-  "drills.intro": "Jedes Mal neue Zahlen, immer mit Lösungsweg.",
+  "drills.intro": "Immer neue Aufgaben, jede mit Lösungsweg oder Regel.",
   "drills.back": "‹ Alle Trainings",
   "drills.level": "Stufe",
   "drills.level1": "Leicht",
@@ -4804,5 +4804,16 @@
   "color.255": "Blau",
   "color.290": "Violett",
   "color.325": "Lila",
-  "color.345": "Rosa"
+  "color.345": "Rosa",
+  "drills.shelf.german": "Deutsch",
+  "drill.commas.name": "Kommas setzen",
+  "drill.commas.desc": "Tippe die Wörter an, hinter denen ein Komma fehlt. Manchmal fehlt keins.",
+  "drill.capitals.name": "Groß oder klein",
+  "drill.capitals.desc": "In jedem Satz fehlen die Großbuchstaben. Tippe die Wörter an, die groß sein müssen.",
+  "drill.wordpairs.name": "das oder dass, seit oder seid",
+  "drill.wordpairs.desc": "Zwei Wörter, die fast gleich klingen. Welches gehört in den Satz?",
+  "german.capital": "{word} großschreiben",
+  "german.gap": "Lücke",
+  "german.choose": "Welches Wort passt?",
+  "german.wrong": "Nicht ganz. So ist es richtig, der Satz kommt gleich noch einmal."
 }

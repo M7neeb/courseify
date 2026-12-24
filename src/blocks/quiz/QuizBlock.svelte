@@ -10,7 +10,7 @@
   import EditQuestion from './EditQuestion.svelte';
   import CodeExercise from '../../ui/code/CodeExercise.svelte';
   import SqlExercise from '../../ui/sql/SqlExercise.svelte';
-  import CommaSentence from './CommaSentence.svelte';
+  import CommaSentence from '../../ui/language/CommaSentence.svelte';
   import TraceTable from './TraceTable.svelte';
   import { commaWords, withCommas } from '../../core/commas.ts';
   import ShellExercise from '../../ui/shell/ShellExercise.svelte';

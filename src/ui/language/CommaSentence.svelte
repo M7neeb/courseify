@@ -4,7 +4,7 @@
   import type { Question } from '../../core/types.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { question, set, reveal = false, wrong = false, disabled = false, onchange }: { question: Question; set: number[]; reveal?: boolean; wrong?: boolean; disabled?: boolean; onchange?: (set: number[]) => void } = $props();
+  let { question, set, reveal = false, wrong = false, disabled = false, how = true, onchange }: { question: Question; set: number[]; /** Say what to do, where nothing else does. */ how?: boolean; reveal?: boolean; wrong?: boolean; disabled?: boolean; onchange?: (set: number[]) => void } = $props();
 
   const words = $derived(commaWords(question));
   const mistakes = $derived(commaMistakes(question, set));
@@ -13,7 +13,7 @@
 </script>
 
 <div class="cf-commas" role="group" aria-label={question.prompt}>
-  {#if !reveal}<p class="muted small">{t('quiz.comma.how')}</p>{/if}
+  {#if how && !reveal}<p class="muted small">{t('quiz.comma.how')}</p>{/if}
   <p class="cf-commas-line">
     {#each words as word, i (i)}
       {#if disabled || reveal}<span class:set={shown.includes(i)}>{word}{#if shown.includes(i)}<b>,</b>{/if}</span>

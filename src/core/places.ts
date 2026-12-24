@@ -21,10 +21,11 @@ export interface Place {
 export const HAND_MADE = {
   it: ['subnet', 'bits', 'walk', 'terminal', 'capture', 'hash', 'password', 'netzplan'],
   electric: ['resistor'],
-  mind: ['nback', 'sprint']
+  mind: ['nback', 'sprint'],
+  german: ['commas', 'capitals', 'wordpairs']
 } as const;
 
-export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'business' | 'maths' | 'mind';
+export type DrillShelf = 'numbers' | 'nets' | 'planning' | 'electric' | 'business' | 'maths' | 'german' | 'mind';
 /** The drills as the page sorts them. A test makes sure none is missing. */
 export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
   numbers: ['bits', 'bin-dec', 'dec-bin', 'hex-dec', 'dec-hex', 'bin-hex', 'units', 'transfer'],
@@ -33,6 +34,7 @@ export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
   electric: ['ohm', 'series', 'parallel', 'power', 'energy-cost', 'efficiency', 'wire', 'voltage-drop', 'load-current', 'sine', 'prefixes', 'resistor'],
   business: ['purchase', 'vat', 'selling-price', 'break-even', 'interest', 'depreciation'],
   maths: ['linear', 'percent', 'fractions', 'scientific', 'quadratic', 'line', 'graph'],
+  german: ['commas', 'capitals', 'wordpairs'],
   mind: ['nback', 'sprint']
 };
 /** One-answer drills of a shelf, which can be mixed. */
@@ -47,6 +49,9 @@ const DRILL_WORDS: Record<string, string> = {
   hash: 'sha md5 encryption verschlüsselung',
   password: 'passwort kennwort',
   netzplan: 'gantt critical path kritischer pfad project projekt',
+  commas: 'komma kommas zeichensetzung rechtschreibung german punctuation deutsch',
+  capitals: 'gross klein grossschreibung großschreibung rechtschreibung nomen german spelling deutsch',
+  wordpairs: 'das dass seit seid wieder wider rechtschreibung german spelling deutsch',
   nback: 'working memory brain iq arbeitsgedächtnis gehirn gedächtnis',
   sprint: 'maths brain calculate rechnen mathe gehirn',
   purchase: 'discount cost business rabatt skonto listenpreis einkauf bwl kalkulation',

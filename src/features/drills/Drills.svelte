@@ -11,6 +11,7 @@
   import ResistorColors from '../../ui/drills/ResistorColors.svelte';
   import NBack from '../../ui/drills/NBack.svelte';
   import Sprint from '../../ui/drills/Sprint.svelte';
+  import SpellingDrill from '../../ui/drills/SpellingDrill.svelte';
   import BitTiles from '../../ui/drills/BitTiles.svelte';
   import PacketWalk from '../../ui/lab/PacketWalk.svelte';
   import FakeTerminal from '../../ui/lab/FakeTerminal.svelte';
@@ -116,6 +117,8 @@
       <Sprint {level} lang={app.settings.uiLanguage} />
     {:else if drillStats.loaded && drillId === 'bits'}
       <BitTiles {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
+    {:else if drillStats.loaded && (drillId === 'commas' || drillId === 'capitals' || drillId === 'wordpairs')}
+      <SpellingDrill drill={drillId} {level} sounds={app.settings.sounds} {onResult} />
     {:else if drillStats.loaded && def}
       <DrillRunner drill={def.id} {level} lang={app.settings.uiLanguage} sounds={app.settings.sounds} {onResult} />
     {/if}

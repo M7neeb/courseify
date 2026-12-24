@@ -1777,7 +1777,7 @@
   "create.kind.shell": "Command line",
   "drills.nav": "Drills",
   "drills.title": "Drills",
-  "drills.intro": "New numbers every time, always with the working.",
+  "drills.intro": "Always new tasks, each with its solution or rule.",
   "drills.back": "‹ All drills",
   "drills.level": "Level",
   "drills.level1": "Easy",
@@ -4804,5 +4804,16 @@
   "color.255": "Blue",
   "color.290": "Violet",
   "color.325": "Purple",
-  "color.345": "Pink"
+  "color.345": "Pink",
+  "drills.shelf.german": "German",
+  "drill.commas.name": "Set the commas",
+  "drill.commas.desc": "Tap the words in a German sentence that need a comma after them. Sometimes there is none.",
+  "drill.capitals.name": "Capital letters",
+  "drill.capitals.desc": "The capital letters are missing from a German sentence. Tap the words that need one.",
+  "drill.wordpairs.name": "das or dass, seit or seid",
+  "drill.wordpairs.desc": "Two German words that sound almost the same. Which one belongs in the sentence?",
+  "german.capital": "Capital letter for {word}",
+  "german.gap": "gap",
+  "german.choose": "Which word fits?",
+  "german.wrong": "Not quite. This is right, and the sentence comes back in a moment."
 }
