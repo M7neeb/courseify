@@ -5041,5 +5041,16 @@
   "worksheet.answer": "Answer",
   "worksheet.do.verbs": "Simple past and past participle",
   "worksheet.everything": "everything",
-  "worksheet.some": "{n} of {all}"
+  "worksheet.some": "{n} of {all}",
+  "ready.title": "Ready-made decks",
+  "ready.about": "{n} decks with words and terms that come up often at school and in exams.",
+  "ready.see": "See the ready-made decks",
+  "ready.intro": "Pick one and add it to your cards. From then on it is yours: change, delete and add cards as you like.",
+  "ready.take": "Add to my cards",
+  "ready.taken": "{n} cards added.",
+  "ready.yours": "Already in your cards",
+  "ready.open": "Open the deck",
+  "ready.all": "All ready-made decks",
+  "ready.gone": "There is no such deck.",
+  "ready.oneWay": "Only the term is asked for, not the explanation."
 }

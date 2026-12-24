@@ -23,7 +23,26 @@ const OWN: Record<string, Motif> = {
   'programmieren-grundlagen': 'code',
   'linux-kommandozeile': 'terminal',
   'it-sicherheit-grundlagen': 'lock',
-  'ap1-wiso-rechnen': 'bars'
+  'ap1-wiso-rechnen': 'bars',
+  // Decks that come with the app.
+  'ready-linking': 'steps',
+  'ready-operators': 'checklist',
+  'ready-charts': 'bars',
+  'ready-emails': 'document',
+  'ready-job': 'checklist',
+  'ready-business': 'bars',
+  'ready-computers': 'chip',
+  'ready-workshop': 'circuit',
+  'ready-environment': 'globe',
+  'ready-society': 'globe',
+  'ready-false-friends': 'speech',
+  'ready-devices': 'book',
+  'ready-tasks': 'checklist',
+  'ready-foreign-words': 'speech',
+  'ready-abbreviations': 'chip',
+  'ready-ports': 'network',
+  'ready-units': 'atom',
+  'ready-economy': 'bars'
 };
 
 const BY_WORDS: [Motif, RegExp][] = [

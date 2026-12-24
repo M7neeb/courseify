@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.112.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'ready-decks', group: 'learning', big: true, picture: 'ready', show: '#/my-cards/ready',
+        title: { en: 'Decks you don\'t have to type', de: 'Stapel, die du nicht tippen musst' },
+        en: ['18 ready-made decks: exam English, false friends, rhetorical devices, IT abbreviations, units and more. One tap adds one to your cards.', 'You can learn, test, dictate and change them like your own.', 'Rhetorical devices and business terms show the explanation and ask for the word.'],
+        de: ['18 fertige Stapel: Englisch für die Klausur, falsche Freunde, Stilmittel, IT-Abkürzungen, Einheiten und mehr. Ein Tipp, und du hast sie.', 'Du kannst sie lernen, testen, diktieren lassen und ändern wie eigene.', 'Bei Stilmitteln und Wirtschaft steht die Erklärung da, und du nennst den Begriff.']
+      }
+    ]
+  },
   {
     version: '1.111.0',
     date: '2026-12-24',

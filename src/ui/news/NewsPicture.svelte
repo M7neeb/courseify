@@ -4,6 +4,7 @@
   import { CATALOG_INFO } from '../../core/catalogEntries.ts';
   import { mostRecentlyOpened } from '../../core/home.ts';
   import type { NewsGroup, NewsItem } from '../../core/news.ts';
+  import { READY } from '../../core/readyIndex.ts';
   import type { NotePage } from '../../core/pages.ts';
   import { app } from '../../core/state.svelte.ts';
   import { COLOR_THEMES } from '../../core/themes.ts';
@@ -93,6 +94,8 @@
             <div><strong>{d.name}</strong><span class="cf-deck-levels">{#each ['firm', 'learning', 'fresh'] as k, i (k)}<span class={k} style:flex-grow={d.parts[i]}></span>{/each}</span></div>
           </div>
         {/each}
+      {:else if item.picture === 'ready'}
+        {#each ['charts', 'devices', 'false-friends', 'workshop', 'units', 'economy'].flatMap((r) => READY.find((x) => x.id === r) ?? []) as r (r.id)}<div class="deck" style={subjectColor(r.subject)}><CourseArt course={{ id: `ready-${r.id}`, title: r.de, subject: r.subject }} /></div>{/each}
       {:else if item.picture === 'dictation'}
         <div class="cf-latest-paper cf-dictation">
           <div class="cf-dictation-say"><span class="cf-btn cf-btn-primary"><NavIcon name="volume" size={22} />{t('dictation.again')}</span></div>

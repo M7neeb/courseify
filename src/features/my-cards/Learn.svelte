@@ -1,6 +1,7 @@
 <script lang="ts">
   // Learn until it sticks: each card is picked, then written, then written the other way round.
   import { tick, untrack } from 'svelte';
+  import { canTurn } from '../../core/cardPictures.ts';
   import { answered, learnProgress, nextCard, outcomeOf, questionFor, specialLetters, startLearn, type Outcome } from '../../core/deckLearn.ts';
   import { renderMarkdown } from '../../core/markdown.ts';
   import { cardMarkdown, type OwnCard } from '../../core/ownCards.ts';
@@ -144,7 +145,7 @@
         </div>
       {/if}
     {/key}
-    <label class="check cf-word-both"><input type="checkbox" checked={learn.both} onchange={(e) => setBoth(e.currentTarget.checked)} />{t('deck.both')}</label>
+  {#if cards.some(canTurn)}<label class="check cf-word-both"><input type="checkbox" checked={learn.both} onchange={(e) => setBoth(e.currentTarget.checked)} />{t('deck.both')}</label>{/if}
   {:else}
     <div class="cf-mycards-done" role="status">
       <h2>{cards.length === 0 ? t('deck.empty') : t('deck.allStick', { n: learn.done.length })}</h2>

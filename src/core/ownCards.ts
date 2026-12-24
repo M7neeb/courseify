@@ -16,7 +16,7 @@ export const NEW_PER_DAY = 20;
 
 export type CardGrade = 'again' | 'hard' | 'good';
 
-export interface CardText extends Pick<OwnCard, 'picture' | 'backPicture' | 'covers'> {
+export interface CardText extends Pick<OwnCard, 'picture' | 'backPicture' | 'covers' | 'oneWay'> {
   front: string;
   back: string;
 }
@@ -45,7 +45,7 @@ export function addCards(cards: readonly OwnCard[], list: readonly CardText[], d
       continue;
     }
     known.add(key(item));
-    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at, ...readPictures(item), ...(voice ? { voice } : {}) });
+    added.push({ id: newId(now, added.length), front, back, deck: name, createdAt: at, changedAt: at, ...readPictures(item), ...(voice ? { voice } : {}), ...(item.oneWay ? { oneWay: true } : {}) });
   }
   return { cards: [...cards, ...added], added, repeats };
 }
@@ -186,6 +186,7 @@ export function readOwnCards(raw: unknown): OwnCard[] {
       ...readPictures(c),
       ...(typeof c.voice === 'string' && c.voice ? { voice: c.voice } : {}),
       ...(typeof c.backVoice === 'string' && c.backVoice ? { backVoice: c.backVoice } : {}),
+      ...(c.oneWay === true ? { oneWay: true } : {}),
       ...(isDate(c.startedAt) ? { startedAt: c.startedAt } : {}),
       ...(looksLikeReview(c.review) ? { review: c.review } : {})
     });
@@ -215,6 +216,7 @@ export function mergeOwnCards(mine: readonly OwnCard[], theirs: readonly OwnCard
       ...readPictures(text),
       ...(text.voice ? { voice: text.voice } : {}),
       ...(text.backVoice ? { backVoice: text.backVoice } : {}),
+      ...(text.oneWay ? { oneWay: true } : {}),
       ...(startedAt ? { startedAt } : {}),
       ...(review ? { review } : {})
     });

@@ -5041,5 +5041,16 @@
   "worksheet.answer": "Antwort",
   "worksheet.do.verbs": "Simple Past und Past Participle",
   "worksheet.everything": "alles",
-  "worksheet.some": "{n} von {all}"
+  "worksheet.some": "{n} von {all}",
+  "ready.title": "Fertige Stapel",
+  "ready.about": "{n} Stapel mit Vokabeln und Begriffen, die in Schule und Prüfung oft vorkommen.",
+  "ready.see": "Fertige Stapel ansehen",
+  "ready.intro": "Such dir einen aus und nimm ihn zu deinen Karten. Danach gehört er dir: Du kannst Karten ändern, löschen und ergänzen.",
+  "ready.take": "Zu meinen Karten",
+  "ready.taken": "{n} Karten hinzugefügt.",
+  "ready.yours": "Schon bei deinen Karten",
+  "ready.open": "Stapel öffnen",
+  "ready.all": "Alle fertigen Stapel",
+  "ready.gone": "Diesen Stapel gibt es nicht.",
+  "ready.oneWay": "Hier wird nur nach dem Begriff gefragt, nicht nach der Erklärung."
 }

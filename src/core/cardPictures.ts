@@ -5,7 +5,7 @@ import { isPhotoId, newPhotoId } from './photos.ts';
 import type { Cover, Covers, OwnCard } from './types.ts';
 
 export type Side = 'front' | 'back';
-export type CardFace = Pick<OwnCard, 'front' | 'back' | 'picture' | 'backPicture' | 'covers'>;
+export type CardFace = Pick<OwnCard, 'front' | 'back' | 'picture' | 'backPicture' | 'covers' | 'oneWay'>;
 
 export const MAX_COVERS = 40;
 /** Smaller than this and it was a tap, not a box. */
@@ -46,8 +46,8 @@ export const isWhole = (c: CardFace): boolean => hasSide(c, 'front') && hasSide(
 /** Only text on both sides, as a list, a paper test or another app needs it. */
 export const isPlain = (c: CardFace): boolean => c.front.trim() !== '' && c.back.trim() !== '' && picturesOf(c).length === 0;
 
-/** A covered spot is asked from the picture. The other way round there is no question. */
-export const canTurn = (c: CardFace): boolean => c.covers === undefined;
+/** A covered spot is asked from the picture, and an explanation is not asked for. The other way round there is no question. */
+export const canTurn = (c: CardFace): boolean => c.covers === undefined && !c.oneWay;
 
 /** What makes two sides the same question or the same answer. */
 export const faceKey = (c: CardFace, side: Side, text: (s: string) => string): string =>

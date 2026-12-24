@@ -17,7 +17,7 @@
   import AddCards from '../../ui/cards/AddCards.svelte';
   import DeckLevels from '../../ui/cards/DeckLevels.svelte';
   import CourseArt from '../../ui/courses/CourseArt.svelte';
-  import { subjectColor, subjectOfDeck } from '../../ui/subjects/color.svelte.ts';
+  import { deckArt, subjectColor, subjectOfDeck } from '../../ui/subjects/color.svelte.ts';
   import RowButton from '../../ui/RowButton.svelte';
   import { canSpeak } from '../../ui/voice.svelte.ts';
   import { canDictate, spokenSide, VOICES, voiceName } from './voices.ts';
@@ -137,7 +137,7 @@
         <p class="muted page-intro">{t(cards.length === 1 ? 'mycards.countOne' : 'mycards.count', { n: cards.length })}{#if share > 0}, {t('mycards.readyToday', { n: share })}{/if}</p>
         <DeckLevels {cards} words />
       </div>
-      <CourseArt course={{ id: '', title: name, subject: subjectOfDeck(name) }} />
+      <CourseArt course={deckArt(name)} />
     </div>
   {:else}
     <form class="cf-mycards-rename" onsubmit={saveName}>

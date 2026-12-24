@@ -3,6 +3,7 @@
 import { TOOLS } from './calc/tools.ts';
 import { DRILLS } from './drills.ts';
 import { shelfOf } from './formulas/find.ts';
+import { READY } from './readyIndex.ts';
 import { FORMULAS } from './formulas/list.ts';
 import { mainSubject } from './subjects.ts';
 import { OTHER_TESTS, TEST_IDS } from './types.ts';
@@ -112,6 +113,8 @@ export const PLACES: readonly Place[] = [
   { href: '#/review', key: 'home.nav.review', words: 'mistakes repeat fehler wiederholen' },
   { href: '#/library', key: 'home.nav.courses', words: 'library bibliothek regal' },
   { href: '#/my-cards', key: 'mycards.title', words: 'flashcards anki vocabulary karteikarten vokabeln lernkarten' },
+  { href: '#/my-cards/ready', key: 'ready.title', area: 'mycards.title', words: 'ready-made decks vocabulary flashcards fertige stapel vokabeln wortschatz karteikarten' },
+  ...READY.map((r): Place => ({ href: `#/my-cards/ready/${r.id}`, key: 'ready.title', own: r, area: 'ready.title', words: `${r.about.de} ${r.about.en}`.toLocaleLowerCase() })),
   { href: '#/notes', key: 'mynotes.title', words: 'bookmarks saved lesezeichen gespeichert' },
   { href: '#/notebook', key: 'pages.title', words: 'notebook pages write summary exercise book heft hefte schreiben zusammenfassung mitschrift lernzettel' },
   { href: '#/calendar', key: 'calendar.title', words: 'calendar dates events appointments month week plan study time kalender termine monat woche lernplan lernzeit' },

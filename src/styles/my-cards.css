@@ -214,3 +214,11 @@
 .cf-dictation-text strong mark { padding: 0 1px; }
 .cf-dictation-text small { color: var(--bad); font-size: 0.85rem; line-height: 1.3; }
 .cf-dictation-lang { max-width: 22rem; }
+
+/* The decks that come with the app. */
+.cf-ready-cards { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cf-ready-cards li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: 2.9rem; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; hyphens: auto; }
+.cf-ready-cards li > span:first-child { font-weight: 600; }
+.cf-ready-cards.explains li { grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem); }
+.cf-ready-cards.explains li > span:first-child { font-weight: 400; }
+.cf-ready-cards.explains li > span:last-child { font-weight: 600; }

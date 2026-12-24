@@ -385,6 +385,8 @@ export interface OwnCard {
   backPicture?: string;
   /** The front picture has covered spots, and this card asks for one of them. */
   covers?: Covers;
+  /** The front explains the back: only the back is asked for. */
+  oneWay?: true;
   /** When it was first studied. */
   startedAt?: string;
   review?: ReviewCard;
@@ -1085,7 +1087,7 @@ export type Route =
   | { name: 'school' }
   | { name: 'subjects'; key?: string }
   | { name: 'calendar'; day?: string }
-  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; /** A photo to make cards of. */ picture?: string; /** Straight to the form for new cards. */ add?: 'one' | 'many' | 'picture' }
+  | { name: 'mycards'; deck?: string; study?: boolean; way?: 'learn' | 'test' | 'dictate'; /** A photo to make cards of. */ picture?: string; /** Straight to the form for new cards. */ add?: 'one' | 'many' | 'picture'; /** The decks that come with the app: '' for the list, or the id of one. */ ready?: string }
   | { name: 'focus' }
   | { name: 'session' }
   | { name: 'gallery'; id?: string }

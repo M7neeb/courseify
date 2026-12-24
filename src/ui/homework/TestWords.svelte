@@ -31,7 +31,7 @@
         <div class="cf-actions"><a class="cf-btn cf-btn-primary" href="#/my-cards/learn/{enc(d.name)}">{t(d.going ? 'deck.goOn' : 'deck.learn')}</a><a class="cf-btn cf-btn-secondary" href="#/my-cards/test/{enc(d.name)}">{t('deck.test')}</a></div>
       </div>
     {:else}
-      <p>{t('testwords.none')}</p>
+      <p>{t('testwords.none')} <a href="#/my-cards/ready">{t('ready.see')}</a></p>
       <PasteCards deck={made} fixedDeck label={t('testwords.paste')} />
     {/each}
   </section>

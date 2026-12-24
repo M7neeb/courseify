@@ -35,7 +35,7 @@ export interface Learn {
   done: { id: string; slips: number }[];
 }
 
-type Card = Pick<OwnCard, 'id' | 'front' | 'back' | 'picture' | 'backPicture' | 'covers'>;
+type Card = Pick<OwnCard, 'id' | 'front' | 'back' | 'picture' | 'backPicture' | 'covers' | 'oneWay'>;
 
 const fill = (l: Learn): Learn => {
   const free = Math.max(0, ACTIVE - l.active.length);
@@ -211,7 +211,7 @@ export interface TestItem {
 
 /** Can stand in a written test: a word or a picture is shown, and the answer is short enough to write. */
 export const canTest = (card: Card, shows: Side): boolean =>
-  canWrite(card[shows === 'front' ? 'back' : 'front']) && hasSide(card, shows) && (card[shows].trim() === '' || canWrite(card[shows])) && (shows === 'front' || canTurn(card));
+  canWrite(card[shows === 'front' ? 'back' : 'front']) && hasSide(card, shows) && (card[shows].trim() === '' || canWrite(card[shows]) || (shows === 'front' && card.oneWay === true)) && (shows === 'front' || canTurn(card));
 
 export function buildDeckTest(cards: readonly Card[], size: number, direction: Direction, random: () => number = Math.random): TestItem[] {
   const list = cards.filter((c) => (direction === 'mixed' ? canTest(c, 'front') || canTest(c, 'back') : canTest(c, direction)));

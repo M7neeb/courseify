@@ -73,6 +73,9 @@ export function assignHues(subjects: readonly string[], courses: readonly string
 
 /** The subject a deck is about ("Englisch Unit 4"), or its own name when it names none. */
 export function deckSubject(deck: string, subjects: readonly SubjectInfo[]): string {
+  // "Englisch: Wirtschaft" is English.
+  const head = deck.includes(':') ? deck.split(':')[0]!.trim() : '';
+  if (head && (subjects.some((s) => s.key === subjectKey(head)) || fixed.has(subjectKey(head)))) return head;
   const common = FIXED.flatMap(([, ...names]) => names).filter((n) => n.length > 3).map((n) => ({ key: subjectKey(n), name: n }));
   return subjectIn(deck, [...subjects, ...common]) || deck;
 }

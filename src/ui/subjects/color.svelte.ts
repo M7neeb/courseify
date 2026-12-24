@@ -2,6 +2,7 @@
 // mixes it into its own paper (styles/school.css), so it fits in light and dark.
 
 import { CATALOG_INFO } from '../../core/catalogEntries.ts';
+import { readyOf } from '../../core/readyIndex.ts';
 import { app } from '../../core/state.svelte.ts';
 import { assignHues, deckSubject, usualHue } from '../../core/subjectColors.ts';
 import { subjectKey } from '../../core/subjects.ts';
@@ -34,4 +35,10 @@ export function shortSubject(name: string, short?: string): string {
 }
 
 /** The subject a deck of cards is about, for its colour and its picture. */
-export const subjectOfDeck = (deck: string): string => deckSubject(deck, allSubjects());
+export const subjectOfDeck = (deck: string): string => readyOf(deck)?.subject ?? deckSubject(deck, allSubjects());
+
+/** What a deck's picture goes by. */
+export const deckArt = (deck: string): { id: string; title: string; subject: string } => {
+  const ready = readyOf(deck);
+  return { id: ready ? `ready-${ready.id}` : '', title: deck, subject: subjectOfDeck(deck) };
+};
