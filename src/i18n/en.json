@@ -5052,5 +5052,9 @@
   "ready.open": "Open the deck",
   "ready.all": "All ready-made decks",
   "ready.gone": "There is no such deck.",
-  "ready.oneWay": "Only the term is asked for, not the explanation."
+  "ready.oneWay": "Only the term is asked for, not the explanation.",
+  "material.title": "To practise with",
+  "material.ready": "Ready-made deck, {n} cards",
+  "material.yours": "In your cards, learn it now",
+  "material.sheet": "Problems for this test on paper"
 }

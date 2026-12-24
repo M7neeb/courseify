@@ -20,6 +20,7 @@
   import PageList from '../../ui/notebook/PageList.svelte';
   import { startSummary } from '../../ui/notebook/start.ts';
   import FormulasFor from '../../ui/FormulasFor.svelte';
+  import TestMaterial from '../../ui/homework/TestMaterial.svelte';
   import TestWords from '../../ui/homework/TestWords.svelte';
   import PlanSteps from '../../ui/homework/PlanSteps.svelte';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
@@ -106,6 +107,7 @@
         {:else if now.length === 0}<p>{t('testplan.free')}</p>
         {:else if now.every((s) => s.done)}<p>{t('testplan.allDone')}</p>{/if}
       </section>
+      <TestMaterial {task} />
       {#if found.course}
         <details class="cf-rate-units">
           <summary>{t('topics.rateUnits')}</summary>

@@ -222,3 +222,4 @@
 .cf-ready-cards.explains li { grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem); }
 .cf-ready-cards.explains li > span:first-child { font-weight: 400; }
 .cf-ready-cards.explains li > span:last-child { font-weight: 600; }
+.cf-homework-day > .cf-deck-ways { margin-top: var(--space-3); }

@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.113.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'test-material', group: 'tests', big: true, picture: 'material', show: '#/homework',
+        title: { en: 'Your test finds its practice', de: 'Dein Test findet seine Übungen' },
+        en: ['Open the plan of a test. "To practise with" shows the deck, the drills and a worksheet that fit its topics.', 'Write the topics down as your teacher named them, such as "rhetorical devices" or "braking distance".', 'The page of a subject leads to its ready-made decks.'],
+        de: ['Öffne den Plan eines Tests. „Zum Üben“ zeigt den Stapel, die Übungen und ein Arbeitsblatt zu seinen Themen.', 'Trag die Themen so ein, wie sie im Unterricht heißen, zum Beispiel „Stilmittel“ oder „Bremsweg“.', 'Die Seite eines Fachs führt zu seinen fertigen Stapeln.']
+      }
+    ]
+  },
   {
     version: '1.112.0',
     date: '2026-12-24',

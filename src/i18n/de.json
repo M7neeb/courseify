@@ -5052,5 +5052,9 @@
   "ready.open": "Stapel öffnen",
   "ready.all": "Alle fertigen Stapel",
   "ready.gone": "Diesen Stapel gibt es nicht.",
-  "ready.oneWay": "Hier wird nur nach dem Begriff gefragt, nicht nach der Erklärung."
+  "ready.oneWay": "Hier wird nur nach dem Begriff gefragt, nicht nach der Erklärung.",
+  "material.title": "Zum Üben",
+  "material.ready": "Fertiger Stapel, {n} Karten",
+  "material.yours": "Bei deinen Karten, jetzt lernen",
+  "material.sheet": "Aufgaben zu diesem Test auf Papier"
 }

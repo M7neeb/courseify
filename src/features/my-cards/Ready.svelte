@@ -14,7 +14,10 @@
   const lang = $derived(app.settings.uiLanguage === 'de' ? 'de' : 'en');
   const info = $derived(READY.find((r) => r.id === id));
   const deck = $derived<ReadyCards | null>(readyDeck(id));
-  const subjects = $derived([...new Set(READY.map((r) => r.subject))]);
+  /** "in-Deutsch": only the decks of one subject. */
+  const only = $derived(id.startsWith('in-') ? id.slice(3) : '');
+  const subjects = $derived([...new Set(READY.map((r) => r.subject))].filter((s) => !only || s === only));
+  const shelf = $derived(id === '' || subjects.length > 0 && only !== '');
   /** Under either name: the language of the app can have changed since. */
   const mine = (r: ReadyInfo) => own.cards.find((c) => c.deck === r.de || c.deck === r.en)?.deck;
   const title = (r: ReadyInfo) => r[lang].replace(/^[^:]+: /, '');
@@ -34,8 +37,8 @@
 </script>
 
 <section class="stack cf-mycards">
-  {#if id === ''}
-    <p class="cf-mycards-back"><a href="#/my-cards">{t('mycards.all')}</a></p>
+  {#if shelf}
+    <p class="cf-mycards-back">{#if only}<a href="#/my-cards/ready">{t('ready.all')}</a>{:else}<a href="#/my-cards">{t('mycards.all')}</a>{/if}</p>
     <div class="page-head"><div class="page-title-group">
       <h1>{t('ready.title')}</h1>
       <p class="muted page-intro">{t('ready.intro')}</p>

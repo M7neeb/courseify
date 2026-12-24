@@ -96,6 +96,8 @@
         {/each}
       {:else if item.picture === 'ready'}
         {#each ['charts', 'devices', 'false-friends', 'workshop', 'units', 'economy'].flatMap((r) => READY.find((x) => x.id === r) ?? []) as r (r.id)}<div class="deck" style={subjectColor(r.subject)}><CourseArt course={{ id: `ready-${r.id}`, title: r.de, subject: r.subject }} /></div>{/each}
+      {:else if item.picture === 'material'}
+        {#each [['cards', say('German: Rhetorical devices', 'Deutsch: Stilmittel')], ['exercise', t('drill.commas.name')], ['article', t('worksheet.title')]] as [icon, name] (icon)}<div class="cf-latest-paper way"><NavIcon name={icon!} size={24} /><strong>{name}</strong></div>{/each}
       {:else if item.picture === 'dictation'}
         <div class="cf-latest-paper cf-dictation">
           <div class="cf-dictation-say"><span class="cf-btn cf-btn-primary"><NavIcon name="volume" size={22} />{t('dictation.again')}</span></div>

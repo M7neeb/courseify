@@ -70,6 +70,8 @@
 .cf-latest-sheet.decks .cf-latest-paper { position: static; display: grid; grid-template-columns: 92px 1fr; min-height: 0; margin: 14px 28px 0; padding: 0; overflow: hidden; }
 .cf-latest-sheet.decks .cf-latest-paper > div { display: grid; align-content: center; gap: 8px; padding: 9px 16px; }
 .cf-latest-sheet.decks .cf-art { display: block; }
+.cf-latest-sheet.material .way { position: static; display: flex; align-items: center; gap: 14px; min-height: 0; margin: 10px 30px 0; padding: 8px 18px; }
+.cf-latest-sheet.material .icon { flex: none; color: var(--accent); }
 .cf-latest-sheet.dictation .cf-latest-paper { align-content: start; gap: 14px; padding: 18px 22px; }
 .cf-latest-sheet.dictation .cf-dictation-text { font-size: 19px; }
 .cf-latest-sheet.verbs table { width: 100%; border-collapse: collapse; font-size: 19px; }
