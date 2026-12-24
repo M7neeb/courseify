@@ -1,4 +1,5 @@
 import { DAY_PREFS } from './dayPlan.ts';
+import { normalizeSubjectHues } from './subjectColors.ts';
 import { isDay } from './listRecords.ts';
 import { normalizeColorTheme } from './themes.ts';
 import { RATES } from './videoCheckpoints.ts';
@@ -66,7 +67,8 @@ export function defaultSettings(): Settings {
     lineSpacing: 'normal',
     layout: 'standard',
     screenMode: 'auto',
-    courseOverrides: {}
+    courseOverrides: {},
+    subjectHues: {}
   };
 }
 
@@ -163,6 +165,7 @@ export function mergeSettings(saved: unknown): Settings {
   if (s.layout === 'standard' || s.layout === 'simple' || s.layout === 'detailed' || s.layout === 'compact') out.layout = s.layout;
   if (s.screenMode === 'auto' || s.screenMode === 'desktop') out.screenMode = s.screenMode;
   out.courseOverrides = normalizeOverridesMap(s.courseOverrides);
+  out.subjectHues = normalizeSubjectHues(s.subjectHues);
   return out;
 }
 

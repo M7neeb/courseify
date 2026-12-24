@@ -163,3 +163,31 @@ test('a subject starts at the top like every page, shows its newest marks first 
   await marks.getByRole('button', { name: 'Show less' }).click();
   await expect(marks.getByRole('button', { name: /^Delete/ })).toHaveCount(3);
 });
+
+test('a subject gets another colour, everywhere and for good, and its usual one back', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 2, 15));
+  await addTest(page, 'Deutsch', 'Essay', '2026-11-20');
+  await page.goto('./#/subjects/deutsch');
+  const head = page.locator('.cf-subject-head');
+  await expect(head).toHaveAttribute('style', /--subject: 10\b/);
+  await page.getByRole('button', { name: 'Change the colour' }).click();
+  const colours = page.getByRole('radiogroup', { name: 'Colour for Deutsch' });
+  await expect(colours.getByRole('radio')).toHaveCount(12);
+  await expect(colours.getByRole('radio', { name: 'Red' })).toBeChecked();
+  await colours.getByRole('radio', { name: 'Violet' }).check();
+  await expect(head).toHaveAttribute('style', /--subject: 290\b/);
+  await expect.poll(() => page.evaluate(() => new Promise((done) => {
+    const open = indexedDB.open('course-app');
+    open.onsuccess = () => {
+      const get = open.result.transaction('kv').objectStore('kv').get('settings');
+      get.onsuccess = () => done(get.result?.subjectHues?.deutsch);
+    };
+  }))).toBe(290);
+  await page.goto('./#/homework');
+  await page.reload();
+  await expect(page.locator('.cf-task').first()).toHaveAttribute('style', /--subject: 290\b/);
+  await page.goto('./#/subjects/deutsch');
+  await page.getByRole('button', { name: 'Change the colour' }).click();
+  await page.getByRole('button', { name: 'Usual colour' }).click();
+  await expect(head).toHaveAttribute('style', /--subject: 10\b/);
+});

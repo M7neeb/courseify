@@ -9,7 +9,7 @@
   import { dayAfter, logStudy } from '../../core/homework.ts';
   import { changeTasks, homework, loadTasks } from '../../core/homeworkStore.svelte.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
-  import { sourcesFor } from '../../core/practiceTest.ts';
+  import { saysWords, topicSources } from '../../core/testWords.ts';
   import { timeOf } from '../../core/school/text.ts';
   import { breakAfter, drop, putOff, sessionMinutes, withNew, workedSince, type SessionItem } from '../../core/session.ts';
   import { activeCourses, app, navigate } from '../../core/state.svelte.ts';
@@ -18,7 +18,7 @@
   import type { StudyLog } from '../../core/types.ts';
   import { duration, schoolOn } from '../../ui/calendar/day.ts';
   import HowWasIt from '../../ui/homework/HowWasIt.svelte';
-  import { materialFor, stepHref } from '../../ui/homework/plan.ts';
+  import { materialFor, stepHref, taskName } from '../../ui/homework/plan.ts';
   import SourceLinks from '../../ui/homework/SourceLinks.svelte';
   import { tickTask } from '../../ui/homework/tick.ts';
   import NoteLines from '../../ui/subjects/NoteLines.svelte';
@@ -64,12 +64,17 @@
   const step = $derived(what?.kind === 'study' ? what.step : undefined);
   const task = $derived(what?.kind === 'homework' ? what.task : what?.kind === 'study' ? what.planned.task : undefined);
   const topic = $derived(step?.kind === 'topic' ? step : undefined);
-  const sources = $derived(topic && task ? sourcesFor({ name: topic.title }, task.subject, { courses: activeCourses(), cards: own.cards }) : []);
+  const sources = $derived(topic && task ? topicSources(task, taskName(task), topic.title, { courses: activeCourses(), cards: own.cards }) : []);
   const files = $derived(topic && task ? materialFor(task.subject, topic.title) : []);
   /** Where it is done, when that is in Courseify. */
   const place = $derived.by(() => {
     if (what?.kind === 'cards') return { href: '#/my-cards/study', text: t('session.openCards') };
     if (what?.kind === 'review') return { href: '#/review', text: t('session.openReview') };
+    if (what?.kind === 'study' && topic && task && own.loaded) {
+      const deck = sources[0];
+      if (deck?.kind !== 'cards' && !saysWords(task.text)) return null;
+      return deck?.kind === 'cards' ? { href: `#/my-cards/learn/${encodeURIComponent(deck.deck)}`, text: t('testwords.learn') } : { href: `#/homework/plan/${encodeURIComponent(task.id)}`, text: t('testwords.paste') };
+    }
     if (what?.kind !== 'study' || !step || step.kind === 'topic') return null;
     if (step.kind === 'check') return { href: `#/homework/test/${encodeURIComponent(what.planned.key)}`, text: t('paper.take') };
     return { href: stepHref(step, what.planned.course?.id, what.planned.task?.id), text: t(step.kind === 'learn' ? 'session.openLesson' : step.kind === 'practise' ? 'session.openPractice' : 'session.openTrial') };

@@ -36,6 +36,17 @@ export function subjectKey(name: string): string {
   return KNOWN.get(clean.replace(/\s+(gk|lk|g|l)?\s*\d*$/, '')) ?? clean;
 }
 
+/**
+ * The common subject a school's longer name stands for: "Deutsch/Kommunikation" is Deutsch and
+ * "Religionslehre" is Religion. For colours and courses only; as subjects they stay what the school calls them.
+ */
+export function mainSubject(name: string): string {
+  const key = subjectKey(name);
+  if ([...KNOWN.values()].includes(key)) return key;
+  const first = tidy(key.split('/')[0]!);
+  return KNOWN.get(first) ?? KNOWN.get(first.replace(/s?lehre$/, '')) ?? KNOWN.get(first.replace(/lehre$/, '')) ?? key;
+}
+
 const wordsOf = (text: string) => ` ${tidy(text).replace(/[^\p{L}\p{N}&-]+/gu, ' ')} `;
 
 /** Which of these subjects a title speaks of ("Klausur Mathe LK", "ET FIA24 Müller"), the longest name first. Empty for none. */

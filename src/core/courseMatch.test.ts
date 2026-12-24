@@ -16,6 +16,15 @@ test('a subject finds its course by subject, title or a whole word, and only whe
   assert.equal(courseFor('IT', [...courses, { title: 'Second', subject: 'IT' }])?.title, 'Second');
 });
 
+test('a short form and a long school name find the course too', () => {
+  const list = [{ title: 'Rechtschreibung und Analyse', subject: 'Deutsch' }, { title: 'Funktionen', subject: 'Mathematik' }];
+  assert.equal(courseFor('Deutsch/Kommunikation', list)?.subject, 'Deutsch');
+  assert.equal(courseFor('D', list)?.subject, 'Deutsch');
+  assert.equal(courseFor('Mathe GK 2', list)?.subject, 'Mathematik');
+  assert.equal(courseFor('Lernfeld 5', list), null);
+  assert.equal(coursesFor({ subject: 'Deutsch/Kommunikation', text: 'Aufsatz' }, list.map((c) => ({ ...c, modules: [] })) as never[]).length, 1);
+});
+
 test('courses that could help with a test, the best first', () => {
   const c = (title: string, subject: string, ...units: string[]) => ({ title, subject, modules: units.map((u, i) => ({ id: String(i), title: u, lessons: [] })) }) as never;
   const list = [c('Elektrotechnik kompakt', 'Elektrotechnik', 'Sinus'), c('Schaltungen', 'Technik', 'Reihenschaltung', 'Parallelschaltung'), c('Netze', 'Elektrotechnik', 'Reihenschaltung'), c('Chess', 'Chess', 'Klausur')] as { title: string; subject: string; modules: never[] }[];

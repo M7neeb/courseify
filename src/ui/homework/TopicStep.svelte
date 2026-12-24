@@ -11,11 +11,11 @@
   import HowWasIt from './HowWasIt.svelte';
   import { duration } from '../calendar/day.ts';
   import NavIcon from '../NavIcon.svelte';
-  import { sourcesFor } from '../../core/practiceTest.ts';
+  import { topicSources } from '../../core/testWords.ts';
   import { activeCourses } from '../../core/state.svelte.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
   import SourceLinks from './SourceLinks.svelte';
-  import { materialFor } from './plan.ts';
+  import { materialFor, taskName } from './plan.ts';
   import { t } from '../../i18n/i18n.ts';
 
   let { step, taskId, linked, compact = false }: { step: TopicStep; taskId: string; linked: boolean; compact?: boolean } = $props();
@@ -26,7 +26,7 @@
   const material = $derived(linked && !compact && !step.done && step.kind === 'topic' && task ? materialFor(task.subject, step.title) : []);
   // What Courseify itself has on it.
   if (untrack(() => linked && !compact)) void loadOwnCards().catch(() => {});
-  const sources = $derived(linked && !compact && !step.done && step.kind === 'topic' && task ? sourcesFor({ name: step.title }, task.subject, { courses: activeCourses(), cards: own.cards }) : []);
+  const sources = $derived(linked && !compact && !step.done && step.kind === 'topic' && task ? topicSources(task, taskName(task), step.title, { courses: activeCourses(), cards: own.cards }) : []);
   let asked = $state(false);
   /** Its timer has run out, here or on the timer page. */
   const timed = $derived(focus.ended?.step?.task === taskId && focus.ended.step.topic === topic);

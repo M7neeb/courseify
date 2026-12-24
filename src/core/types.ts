@@ -745,6 +745,8 @@ export interface Settings {
   screenMode: 'auto' | 'desktop';
   /** Per-course learning settings that replace the app-wide ones for that course. */
   courseOverrides: Record<string, CourseOverrides>;
+  /** Colours chosen by hand for subjects, as hues (see subjectColors.ts). */
+  subjectHues: Record<string, number>;
 }
 
 export type LayoutMode = 'standard' | 'simple' | 'detailed' | 'compact';

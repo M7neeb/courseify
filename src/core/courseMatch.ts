@@ -1,6 +1,6 @@
 // Which of the learner's courses a school subject means, when that is clear.
 
-import { subjectKey } from './subjects.ts';
+import { mainSubject, subjectKey } from './subjects.ts';
 import type { Course } from './types.ts';
 
 const words = (text: string): string[] => text.toLocaleLowerCase('de').normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -15,7 +15,7 @@ export function courseFor<T extends Pick<Course, 'title' | 'subject'>>(subject: 
     return found.length === 1 ? found[0]! : null;
   };
   const text = (c: T) => ` ${words(c.title).join(' ')} ${words(c.subject ?? '').join(' ')} `;
-  return pick((c) => words(c.subject ?? '').join(' ') === whole || words(c.title).join(' ') === whole) ?? pick((c) => text(c).includes(` ${whole} `));
+  return pick((c) => words(c.subject ?? '').join(' ') === whole || words(c.title).join(' ') === whole) ?? pick((c) => text(c).includes(` ${whole} `)) ?? pick((c) => mainSubject(c.subject ?? '') === mainSubject(subject));
 }
 
 /** Too common in the names of tests to say what one is about. */
@@ -28,7 +28,7 @@ export function coursesFor<T extends Pick<Course, 'title' | 'subject' | 'modules
   return courses
     .map((course) => {
       const inside = new Set(words([course.title, ...course.modules.map((m) => m.title)].join(' ')));
-      const same = key !== '' && (subjectKey(course.subject ?? '') === key || ` ${words(course.title).join(' ')} `.includes(` ${words(test.subject).join(' ')} `));
+      const same = key !== '' && (mainSubject(course.subject ?? '') === mainSubject(key) || ` ${words(course.title).join(' ')} `.includes(` ${words(test.subject).join(' ')} `));
       const hits = topic.filter((w) => inside.has(w)).length;
       // "Functions" alone also stands in a programming course: in another subject most of the topic has to fit.
       return { course, score: same ? 2 + hits : hits * 2 > topic.length ? hits : 0 };

@@ -1,7 +1,7 @@
 // The single source of truth for the app version and the "What's new" list.
 // Bump VERSION and add one CHANGELOG entry at the top when you ship user-visible changes.
 
-export const VERSION = '1.101.0';
+export const VERSION = '1.102.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 /** Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.102.0',
+    date: '2026-12-24',
+    changes: [
+      'Every common subject has a colour of its own that stays: maths blue, German red, English yellow. Before, a new subject could change the others.',
+      'You can choose the colour of a subject on its page. It then has it on Home, in the calendar, the timetable and the library.',
+      'Long school names such as Deutsch/Kommunikation find their course and their colour.',
+      'In a study session, a vocabulary test leads straight to learning its words.'
+    ]
+  },
   {
     version: '1.101.0',
     date: '2026-12-24',

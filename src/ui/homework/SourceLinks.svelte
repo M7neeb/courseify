@@ -9,7 +9,7 @@
       ? { href: `#/course/${encodeURIComponent(s.courseId)}/${encodeURIComponent(s.lessonId)}`, text: s.title }
       : s.kind === 'drill'
         ? { href: `#/drills/${s.drill}`, text: t('paper.drill', { name: t(`drill.${s.drill}.name`) }) }
-        : { href: `#/my-cards/deck/${encodeURIComponent(s.deck)}`, text: t('paper.cards', { deck: s.deck }) };
+        : { href: `#/my-cards/learn/${encodeURIComponent(s.deck)}`, text: t('paper.cards', { deck: s.deck }) };
   // One of each kind before the second lesson.
   const shown = $derived([...sources.map((s, i) => ({ s, order: sources.slice(0, i).filter((x) => x.kind === s.kind).length }))].sort((a, b) => a.order - b.order).slice(0, max).map((x) => link(x.s)));
 </script>

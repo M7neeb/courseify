@@ -237,3 +237,12 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 .cf-missed-do { display: flex; align-items: center; gap: var(--space-4); }
 .cf-missed-do .cf-link { min-height: 2.75rem; }
 .cf-missed .cf-small { font-weight: 400; }
+
+/* The colour of a subject, chosen by hand. */
+.cf-hues { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: calc(-1 * var(--space-3)); }
+.cf-hues > .cf-link { min-height: 2.75rem; }
+.cf-hues-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); gap: 6px; width: min(100%, 38rem); }
+.cf-hues-row label { position: relative; display: grid; min-height: 2.75rem; border-radius: var(--radius-ctl); background: color-mix(in oklab, oklch(var(--subject-l, 0.68) var(--subject-c, 0.14) var(--subject, 145)) var(--subject-mix, 60%), var(--surface)); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.cf-hues-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cf-hues-row label:has(:checked) { box-shadow: inset 0 0 0 3px var(--ink); }
+.cf-hues-row label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

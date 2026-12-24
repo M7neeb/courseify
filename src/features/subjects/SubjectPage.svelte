@@ -26,6 +26,7 @@
   import { loadPages, notePages } from '../../core/pagesStore.svelte.ts';
   import PageList from '../../ui/notebook/PageList.svelte';
   import { bookHref, startPage } from '../../ui/notebook/start.ts';
+  import ColorPicker from '../../ui/subjects/ColorPicker.svelte';
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { aboutSubject } from './about.ts';
@@ -87,6 +88,7 @@
       </div>
       <CourseArt course={{ id: '', title: s.name }} />
     </div>
+    <ColorPicker subject={s.key} name={s.name} />
     <section class="cf-subject-learn" aria-labelledby="subject-learn" style={subjectColor(s.name)}>
       <h2 id="subject-learn" class="sr-only">{t('subjects.learn')}</h2>
       {#if slipped}<p>{t('subjects.slipped')}</p>{/if}

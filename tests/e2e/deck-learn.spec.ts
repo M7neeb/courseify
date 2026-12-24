@@ -156,4 +156,12 @@ test('the plan of a vocabulary test takes the list of words and leads to learnin
   await page.goBack();
   await expect(words.getByRole('link', { name: 'Go on learning' })).toBeVisible();
   await expect(words).toContainText('0 of 2 stick');
+
+  // A study session leads to the same words.
+  await page.goto('./#/session');
+  const start = page.getByRole('button', { name: /^Start/ }).first();
+  await start.click();
+  await expect(page.getByRole('link', { name: 'Study the cards' })).toBeVisible();
+  await page.getByRole('button', { name: 'Later' }).click();
+  await expect(page.getByRole('link', { name: 'Learn the words' })).toHaveAttribute('href', /#\/my-cards\/learn\//);
 });

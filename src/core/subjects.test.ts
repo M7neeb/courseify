@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spanStart, subjectKey, subjectsOf, subjectIn } from './subjects.ts';
+import { mainSubject } from './subjects.ts';
 
 test('short forms, English names and course numbers are the same subject', () => {
   for (const name of ['Mathematik', 'mathe', ' M ', 'Maths', 'Mathe LK', 'Mathematik GK 2', 'M 1']) assert.equal(subjectKey(name), 'mathematik', name);
@@ -24,4 +25,8 @@ test('the subject a title speaks of', () => {
   const list = subjectsOf(['Mathematik', 'ET', 'Deutsch', 'IT-Systeme']);
   const find = (text: string) => subjectIn(text, list);
   assert.deepEqual(['Klausur Mathe', 'ET FIA24 Müller', 'M LK 12', 'IT-Systeme: Blatt 2', 'Rad et cetera', 'Mathematikerin des Jahres', 'Sport'].map(find), ['Mathematik', 'ET', 'Mathematik', 'IT-Systeme', '', '', '']);
+});
+
+test('a longer school name stands for a common subject, but only where that is clear', () => {
+  for (const [name, main] of [['Deutsch/Kommunikation', 'deutsch'], ['Politik/Gesellschaftslehre', 'politik'], ['Religionslehre', 'religion'], ['Sport/Gesundheitsförderung', 'sport'], ['M', 'mathematik'], ['Betriebswirtschaftslehre', 'betriebswirtschaftslehre'], ['Lernfeld 5', 'lernfeld 5'], ['', '']] as const) assert.equal(mainSubject(name), main, name);
 });
