@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DRILLS } from './drills.ts';
-import { DRILL_SHELVES, HAND_MADE, mixOf, type DrillShelf } from './places.ts';
+import { DRILL_SHELVES, drillShelfOf, HAND_MADE, languageDrillsFor, mixOf, type DrillShelf } from './places.ts';
 import { mergeDrills, readDrills } from './smallRecords.ts';
 
 test('every drill lies on exactly one shelf', () => {
@@ -21,4 +21,12 @@ test('the day of the last practice is read, checked and joined', () => {
   assert.ok(!('last' in read.vat!));
   assert.equal(mergeDrills(read, { ohm: { solved: 1, best: 5, last: '2027-01-10' } }).ohm!.last, '2027-01-12');
   assert.ok(!('last' in mergeDrills({ vat: { solved: 1, best: 1 } }, { vat: { solved: 2, best: 1 } }).vat!));
+});
+
+test('a school subject leads to its drills', () => {
+  for (const [subject, shelf] of [['Deutsch/Kommunikation', 'languages'], ['E', 'languages'], ['Mathe GK 2', 'maths'], ['ET', 'electric'], ['Elektrotechnik', 'electric'], ['Netzwerke', 'nets'], ['IT-Sicherheit', 'planning'], ['IT-Systeme', 'numbers'], ['Wirtschaftslehre', 'business'], ['Sport', null], ['Physik', null], ['', null]] as const) assert.equal(drillShelfOf(subject), shelf, subject);
+});
+
+test('a test on spelling or verbs finds its drill', () => {
+  for (const [topic, ids] of [['Kommasetzung', ['commas']], ['Groß- und Kleinschreibung', ['capitals']], ['Rechtschreibung', ['capitals', 'wordpairs']], ['das und dass', ['wordpairs']], ['Unregelmäßige Verben', ['verbs']], ['Irregular verbs', ['verbs']], ['Große Gefühle im Gedicht', []], ['Reihenschaltung', []]] as const) assert.deepEqual(languageDrillsFor(topic), ids, topic);
 });

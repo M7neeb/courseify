@@ -191,3 +191,18 @@ test('a subject gets another colour, everywhere and for good, and its usual one 
   await page.getByRole('button', { name: 'Usual colour' }).click();
   await expect(head).toHaveAttribute('style', /--subject: 10\b/);
 });
+
+test('a subject leads to its drills, and a test on commas to the right one', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 2, 15));
+  await addTest(page, 'Deutsch', 'Kommasetzung', '2026-11-20');
+  await page.goto('./#/subjects/deutsch');
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'Drills', exact: true }).click();
+  await expect(main.getByRole('button', { name: 'German and English' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByRole('button', { name: 'German and English' })).toBeInViewport({ ratio: 1 });
+  await expect(main.getByRole('link', { name: /Irregular verbs/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: /Quadratic/ })).toHaveCount(0);
+  await main.getByRole('button', { name: 'All', exact: true }).click();
+  await main.getByRole('region', { name: /Kommasetzung/ }).getByRole('link', { name: /Set the commas/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set the commas');
+});

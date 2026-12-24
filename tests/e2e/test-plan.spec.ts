@@ -193,6 +193,7 @@ test('a mock exam over several units names the weak one and links its lessons', 
   await expect(parts.last().getByRole('link')).toHaveCount(0);
   await parts.first().getByRole('link').first().click();
   await expect(page).toHaveURL(/#\/course\/[^/]+\/b[12]$/);
+  await expect(page.getByRole('heading', { name: /^Lesson b[12]$/ })).toBeVisible();
   // A new exam starts without the old result.
   await page.goBack();
   await expect(page.getByTestId('exam-part')).toHaveCount(0);

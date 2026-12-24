@@ -30,6 +30,7 @@
   import SubjectNotes from '../../ui/subjects/SubjectNotes.svelte';
   import { allSubjects, loadSubjects } from '../../ui/subjects/list.ts';
   import { aboutSubject } from './about.ts';
+  import { drillShelfOf } from '../../core/places.ts';
   import { shelfOf } from '../../core/formulas/find.ts';
   import { t } from '../../i18n/i18n.ts';
 
@@ -102,6 +103,7 @@
         <button type="button" class="cf-btn cf-btn-primary" onclick={() => study(s.name)}>{t(focus.run ? 'subjects.timerOpen' : 'subjects.timer')}</button>
         {#each decks as deck (deck)}<a class="cf-btn cf-btn-secondary" href="#/my-cards/deck/{encodeURIComponent(deck)}">{decks.length === 1 ? t('mycards.title') : t('subjects.cards', { deck })}</a>{/each}
         {#if shelfOf(s.name)}<a class="cf-btn cf-btn-secondary" href="#/formulas">{t('formulas.title')}</a><a class="cf-btn cf-btn-secondary" href="#/calc">{t('calc.title')}</a>{/if}
+        {#if drillShelfOf(s.name)}<a class="cf-btn cf-btn-secondary" href="#/drills/in-{drillShelfOf(s.name)}">{t('drills.nav')}</a>{/if}
         {#if notes > 0}<a class="cf-btn cf-btn-secondary" href="#/notes">{t(notes === 1 ? 'subjects.notesOne' : 'subjects.notes', { n: notes })}</a>{/if}
       </div>
       <p class="cf-muted cf-small">{studied > 0 ? t('subjects.studied', { n: studied }) : t('subjects.notStudied')}</p>

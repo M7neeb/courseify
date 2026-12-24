@@ -1,7 +1,8 @@
 <script lang="ts">
   // All drills to pick from: what fits a coming test and what was practised last on top, then by
   // topic, with a search.
-  import { DRILL_SHELVES, drillWords, mixOf, type DrillShelf } from '../../core/places.ts';
+  import { onMount, untrack } from 'svelte';
+  import { DRILL_SHELVES, drillWords, languageDrillsFor, mixOf, type DrillShelf } from '../../core/places.ts';
   import { drillsFor } from '../../core/practiceTest.ts';
   import { dayKey } from '../../core/activity.ts';
   import { drillStats, statFor } from '../../core/drillsStore.svelte.ts';
@@ -13,7 +14,14 @@
   void loadTasks().catch(() => {});
   const SHELVES = Object.keys(DRILL_SHELVES) as DrillShelf[];
   let query = $state('');
-  let only = $state<DrillShelf | ''>('');
+  let { start = '' }: { /** The topic to begin with. */ start?: DrillShelf | '' } = $props();
+  let only = $state<DrillShelf | ''>(untrack(() => start));
+  let filter = $state<HTMLElement>();
+  // On a phone the row of topics is wider than the screen.
+  onMount(() => {
+    const on = start && filter?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on && filter) filter.scrollLeft = on.offsetLeft - filter.offsetLeft - 16;
+  });
 
   const name = (id: string) => t(id === 'graph' ? 'graph.plotter' : `drill.${id}.name`);
   const about = (id: string) => t(id === 'graph' ? 'graph.plotterDesc' : `drill.${id}.desc`);
@@ -25,7 +33,7 @@
   /** The next test that some drill can help with. */
   const forTest = $derived.by(() => {
     for (const test of homework.tasks.filter((x) => x.kind === 'test' && !x.done && x.due >= today).sort((a, b) => a.due.localeCompare(b.due))) {
-      const ids = [...new Set([test.text, ...(test.topics ?? []).map((x) => x.name)].flatMap(drillsFor))].slice(0, 4);
+      const ids = [...new Set([test.text, ...(test.topics ?? []).map((x) => x.name)].flatMap((x) => [...languageDrillsFor(x), ...drillsFor(x)]))].slice(0, 4);
       if (ids.length > 0) return { test, ids };
     }
     return null;
@@ -59,7 +67,7 @@
   <span class="sr-only">{t('drills.search')}</span>
   <input type="search" bind:value={query} placeholder={t('drills.search')} />
 </label>
-<div class="cf-note-filter drills-filter" role="group" aria-label={t('drills.topics')}>
+<div class="cf-note-filter drills-filter" bind:this={filter} role="group" aria-label={t('drills.topics')}>
   <button type="button" aria-pressed={only === ''} onclick={() => (only = '')}>{t('snotes.all')}</button>
   {#each SHELVES as s (s)}<button type="button" aria-pressed={only === s} onclick={() => (only = only === s ? '' : s)}>{t(`drills.shelf.${s}`)}</button>{/each}
 </div>

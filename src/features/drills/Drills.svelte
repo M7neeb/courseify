@@ -35,6 +35,8 @@
     const name = id?.startsWith('mix-') ? id.slice(4) : '';
     return name in DRILL_SHELVES && mixOf(name as DrillShelf).length > 1 ? (name as DrillShelf) : null;
   });
+  /** "in-maths": the list with one topic picked. */
+  const from = $derived(id?.startsWith('in-') && id.slice(3) in DRILL_SHELVES ? (id.slice(3) as DrillShelf) : '');
   const def = $derived(id ? drillById(id) : undefined);
   /** The subnet drill has several boxes per task, so it is not in the one-answer list. */
   const drillId = $derived(id && CUSTOM.includes(id) ? id : def?.id);
@@ -132,6 +134,6 @@
       </div>
     </div>
     <p class="muted">{t('drills.intro')}</p>
-    <DrillShelves />
+    {#key from}<DrillShelves start={from} />{/key}
   {/if}
 </section>

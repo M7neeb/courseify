@@ -2,7 +2,9 @@
 
 import { TOOLS } from './calc/tools.ts';
 import { DRILLS } from './drills.ts';
+import { shelfOf } from './formulas/find.ts';
 import { FORMULAS } from './formulas/list.ts';
+import { mainSubject } from './subjects.ts';
 import { OTHER_TESTS, TEST_IDS } from './types.ts';
 
 export interface Place {
@@ -39,6 +41,27 @@ export const DRILL_SHELVES: Record<DrillShelf, readonly string[]> = {
 };
 /** One-answer drills of a shelf, which can be mixed. */
 export const mixOf = (shelf: DrillShelf): string[] => DRILL_SHELVES[shelf].filter((id) => DRILLS.some((d) => d.id === id));
+
+/** The shelf that trains a school subject, or none ("Sport"). */
+export function drillShelfOf(subject: string): DrillShelf | null {
+  const main = mainSubject(subject);
+  if (main === 'deutsch' || main === 'englisch') return 'languages';
+  const name = main.normalize('NFC');
+  if (/netzwerk|network/.test(name)) return 'nets';
+  if (/sicherheit|security|projekt/.test(name)) return 'planning';
+  const of = { electric: 'electric', maths: 'maths', business: 'business', it: 'numbers', physics: null } as const;
+  const shelf = shelfOf(name);
+  return shelf && of[shelf];
+}
+
+const ON_LANGUAGE: readonly (readonly [id: string, words: RegExp])[] = [
+  ['commas', /komma|zeichensetzung|interpunktion/i],
+  ['capitals', /gro(ß|ss)-? ?(und |oder )?-?(klein|schreib)|rechtschreib/i],
+  ['wordpairs', /\bdass\b|rechtschreib/i],
+  ['verbs', /irregular|unregelm[äa]|simple past|past participle/i]
+];
+/** Language drills that practise a topic of this name. */
+export const languageDrillsFor = (topic: string): string[] => ON_LANGUAGE.flatMap(([id, words]) => (words.test(topic) ? [id] : []));
 
 const DRILL_WORDS: Record<string, string> = {
   subnet: 'ip cidr network netzwerk',
