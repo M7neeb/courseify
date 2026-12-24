@@ -4708,7 +4708,7 @@
   "calc.mark.min": "Tiefpunkte",
   "calc.mark.meet": "Schnittpunkte",
   "calc.mark.start": "Schnitt mit der y-Achse",
-  "calc.key.second": "Zweite Belegung",
+  "calc.key.second": "2nd, zweite Belegung",
   "calc.key.cube": "Dritte Wurzel",
   "calc.key.root": "Wurzel",
   "calc.key.power": "Hoch",
@@ -4805,7 +4805,7 @@
   "color.290": "Violett",
   "color.325": "Lila",
   "color.345": "Rosa",
-  "drills.shelf.german": "Deutsch",
+  "drills.shelf.languages": "Deutsch und Englisch",
   "drill.commas.name": "Kommas setzen",
   "drill.commas.desc": "Tippe die Wörter an, hinter denen ein Komma fehlt. Manchmal fehlt keins.",
   "drill.capitals.name": "Groß oder klein",
@@ -4815,5 +4815,10 @@
   "german.capital": "{word} großschreiben",
   "german.gap": "Lücke",
   "german.choose": "Welches Wort passt?",
-  "german.wrong": "Nicht ganz. So ist es richtig, der Satz kommt gleich noch einmal."
+  "german.wrong": "Nicht ganz. So ist es richtig, der Satz kommt gleich noch einmal.",
+  "drill.verbs.name": "Unregelmäßige Verben",
+  "drill.verbs.desc": "go, went, gone: Schreib die zweite und die dritte Form.",
+  "verbs.past": "Simple Past",
+  "verbs.participle": "3. Form",
+  "verbs.wrong": "Nicht ganz. Das Verb kommt gleich noch einmal."
 }

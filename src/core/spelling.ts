@@ -200,7 +200,7 @@ export interface Round {
 export const BACK_AFTER = 3;
 
 /** A missed task comes back after a few others; else one that was not asked yet, and when all were, the one asked longest ago. */
-export function nextSpelling(tasks: readonly SpellingTask[], round: Round, random: () => number = Math.random): SpellingTask {
+export function nextSpelling<T extends { id: string }>(tasks: readonly T[], round: Round, random: () => number = Math.random): T {
   const last = round.asked.at(-1);
   const back = tasks.find((x) => x.id !== last && (round.missed[x.id] ?? 0) >= BACK_AFTER);
   if (back) return back;

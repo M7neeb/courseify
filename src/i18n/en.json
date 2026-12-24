@@ -4708,7 +4708,7 @@
   "calc.mark.min": "Low points",
   "calc.mark.meet": "Crossings",
   "calc.mark.start": "Crosses the y axis",
-  "calc.key.second": "Second set of keys",
+  "calc.key.second": "2nd, second set of keys",
   "calc.key.cube": "Cube root",
   "calc.key.root": "Square root",
   "calc.key.power": "To the power of",
@@ -4805,7 +4805,7 @@
   "color.290": "Violet",
   "color.325": "Purple",
   "color.345": "Pink",
-  "drills.shelf.german": "German",
+  "drills.shelf.languages": "German and English",
   "drill.commas.name": "Set the commas",
   "drill.commas.desc": "Tap the words in a German sentence that need a comma after them. Sometimes there is none.",
   "drill.capitals.name": "Capital letters",
@@ -4815,5 +4815,10 @@
   "german.capital": "Capital letter for {word}",
   "german.gap": "gap",
   "german.choose": "Which word fits?",
-  "german.wrong": "Not quite. This is right, and the sentence comes back in a moment."
+  "german.wrong": "Not quite. This is right, and the sentence comes back in a moment.",
+  "drill.verbs.name": "Irregular verbs",
+  "drill.verbs.desc": "go, went, gone: write the second and the third form.",
+  "verbs.past": "Simple past",
+  "verbs.participle": "Past participle",
+  "verbs.wrong": "Not quite. The verb comes back in a moment."
 }
