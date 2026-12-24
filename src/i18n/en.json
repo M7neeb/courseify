@@ -5145,5 +5145,13 @@
   "scope.inClass": "In class and homework: {items}.",
   "scope.filesTitle": "{n} files from the course room",
   "scope.group.not": "Not in the test",
-  "scope.later": "new since the last test"
+  "scope.later": "new since the last test",
+  "lessonlog.title": "What was it about today?",
+  "lessonlog.example": "For example: capacitors",
+  "lessonlog.more": "{n} more after this",
+  "lessonlog.ideas": "Suggestions",
+  "lessonlog.nothing": "Nothing new",
+  "lessonlog.notToday": "Not today",
+  "lessonlog.done": "All noted. It will be on the list for the next test.",
+  "lessonlog.quiet": "Courseify asks about {subjects} again once you note something there."
 }

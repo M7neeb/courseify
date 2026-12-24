@@ -246,3 +246,19 @@ button.cf-block-in:focus-visible { outline-offset: -3px; }
 .cf-hues-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .cf-hues-row label:has(:checked) { box-shadow: inset 0 0 0 3px var(--ink); }
 .cf-hues-row label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* After school: what each lesson was about */
+.cf-lessonlog { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); }
+.cf-lessonlog h3 { margin: 0; font-size: 1.1rem; }
+.cf-lessonlog form { display: grid; gap: var(--space-2); margin: 0; }
+.cf-lessonlog label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.cf-lessonlog .cf-daychip { padding: 3px 9px; font-size: 0.95rem; font-weight: 600; white-space: normal; }
+.cf-lessonlog .cf-muted { color: color-mix(in srgb, var(--ink) 82%, var(--surface)); }
+.cf-lessonlog-line { display: flex; gap: var(--space-2); }
+.cf-lessonlog-line input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.cf-lessonlog-line .cf-btn { flex: none; }
+.cf-lessonlog ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.cf-lessonlog li { min-width: 0; max-width: 100%; }
+.cf-lessonlog li .cf-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.cf-lessonlog p { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0; }
+.cf-lessonlog .cf-link { min-height: 2.75rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

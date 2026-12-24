@@ -7,7 +7,7 @@ export const NEWS_GROUPS = ['learning', 'tests', 'school', 'tools', 'courses', '
 export type NewsGroup = (typeof NEWS_GROUPS)[number];
 
 /** Small real pieces of the app, drawn by ui/news/NewsPicture.svelte. */
-export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening', 'finds'] as const;
+export const NEWS_PICTURES = ['courses', 'decks', 'covers', 'dictation', 'verbs', 'commas', 'subjects', 'graph', 'steps', 'page', 'formula', 'month', 'quick', 'chat', 'themes', 'year', 'marks', 'chess', 'learn', 'mastery', 'ways', 'word', 'physics', 'paper', 'ready', 'material', 'listening', 'finds', 'log'] as const;
 export type NewsPicture = (typeof NEWS_PICTURES)[number] | { course: string };
 
 /** Where "Show me" goes: an address in the app, a panel that opens, or something of the learner's own. */
@@ -40,6 +40,18 @@ export interface Release {
 }
 
 export const NEWS: Release[] = [
+  {
+    version: '1.116.0',
+    date: '2026-12-24',
+    items: [
+      {
+        id: 'lesson-log', group: 'school', big: true, picture: 'log', show: '#/home',
+        title: { en: 'Note what each lesson was about', de: 'Halt fest, was im Unterricht dran war' },
+        en: ['When school is over, Home asks about each subject of the day. One line is enough.', 'Often it is one tap: Courseify suggests topics from your homework and the course room.', 'What you note turns up in the topics for your next test.', 'It appears when your timetable is in Courseify.'],
+        de: ['Nach der Schule fragt die Startseite nach jedem Fach des Tages. Eine Zeile reicht.', 'Oft genügt ein Tipp: Courseify schlägt Themen aus Hausaufgaben und Kursraum vor.', 'Was du notierst, taucht bei den Themen für den nächsten Test auf.', 'Das erscheint, wenn dein Stundenplan in Courseify steht.']
+      }
+    ]
+  },
   {
     version: '1.115.0',
     date: '2026-12-24',

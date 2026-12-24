@@ -21,6 +21,7 @@
   import Changes from '../school/Changes.svelte';
   import DayTrack from '../school/DayTrack.svelte';
   import LessonCard from '../school/LessonCard.svelte';
+  import LessonLog from '../school/LessonLog.svelte';
   import SchoolNow from '../school/SchoolNow.svelte';
   import type { SchoolLesson } from '../../core/school/types.ts';
   import { blocksOf } from '../school/blocks.ts';
@@ -47,6 +48,7 @@
 <section class="cf-cal-home" aria-labelledby="home-calendar" data-testid="home-calendar">
   {#if hasSchool}<SchoolNow /><Changes days={4} />{:else if school.loaded}<p class="cf-muted">{t('now.none')} <a href="#/school">{t('calendar.school')}</a></p>{/if}
   <div class="cf-session-line"><SessionStart {today} /><TimeToday {today} minutes={week[0]!.minutes} /></div>
+  {#if hasSchool}<LessonLog />{/if}
   <div class="cf-cal-strip" style="--lanes: {bars.reduce((n, b) => Math.max(n, b.lane + 1), 0)}" role="group" aria-label={t('calendar.week')}>
     {#each week as info (info.day)}
       <button type="button" class:test={info.tests.length + info.exams.length > 0} class:today={info.day === today} class:holiday={!!holidayOn(info.day)} aria-pressed={info.day === shown.day} aria-label={dayLabel(info, today)} onclick={() => { picked = info.day; lesson = null; }}>

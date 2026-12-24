@@ -98,6 +98,8 @@
         {#each ['charts', 'devices', 'false-friends', 'workshop', 'units', 'economy'].flatMap((r) => READY.find((x) => x.id === r) ?? []) as r (r.id)}<div class="deck" style={subjectColor(r.subject)}><CourseArt course={{ id: `ready-${r.id}`, title: r.de, subject: r.subject }} /></div>{/each}
       {:else if item.picture === 'material'}
         {#each [['cards', say('German: Rhetorical devices', 'Deutsch: Stilmittel')], ['exercise', t('drill.commas.name')], ['article', t('worksheet.title')]] as [icon, name] (icon)}<div class="cf-latest-paper way"><NavIcon name={icon!} size={24} /><strong>{name}</strong></div>{/each}
+      {:else if item.picture === 'log'}
+        <div class="cf-latest-paper"><strong>{t('lessonlog.title')}</strong><span class="field">{say('Capacitors', 'Kondensator')}</span><span class="ideas"><span class="cf-btn cf-btn-secondary">{say('Coils', 'Spulen')}</span><span class="cf-btn cf-btn-secondary">{say('Resonant circuit', 'Schwingkreis')}</span></span></div>
       {:else if item.picture === 'finds'}
         <div class="cf-latest-paper"><strong>{t('scope.group.likely')}</strong>{#each [[say('Capacitors', 'Kondensatoren'), `${t('scope.from.room')} (3), ${t('scope.from.note')}`], [say('Coils', 'Spulen'), `${t('scope.from.homework')} (2)`]] as [name, why] (name)}<div class="found"><NavIcon name="check" size={20} /><span><strong>{name}</strong><small>{why}</small></span></div>{/each}</div>
       {:else if item.picture === 'dictation'}

@@ -5145,5 +5145,13 @@
   "scope.inClass": "Im Unterricht und in den Hausaufgaben: {items}.",
   "scope.filesTitle": "{n} Dateien aus dem Kursraum",
   "scope.group.not": "Kommt nicht dran",
-  "scope.later": "neu seit dem letzten Test"
+  "scope.later": "neu seit dem letzten Test",
+  "lessonlog.title": "Was war heute dran?",
+  "lessonlog.example": "Zum Beispiel: Kondensator",
+  "lessonlog.more": "danach noch {n}",
+  "lessonlog.ideas": "Vorschläge",
+  "lessonlog.nothing": "Nichts Neues",
+  "lessonlog.notToday": "Heute nicht",
+  "lessonlog.done": "Alles notiert. Beim nächsten Test steht es auf der Liste.",
+  "lessonlog.quiet": "Nach {subjects} fragt Courseify erst wieder, wenn du dort etwas notierst."
 }

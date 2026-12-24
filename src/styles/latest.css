@@ -133,3 +133,7 @@
 .cf-latest-sheet.finds .found .icon { flex: none; color: var(--accent); }
 .cf-latest-sheet.finds .found > span { display: grid; line-height: 1.3; }
 .cf-latest-sheet.finds small { color: var(--muted); }
+.cf-latest-sheet.log .cf-latest-paper { display: grid; align-content: start; gap: 10px; padding: 16px 20px; }
+.cf-latest-sheet.log .field { padding: 7px 12px; border: 1px solid var(--accent); border-radius: var(--radius-ctl); }
+.cf-latest-sheet.log .ideas { display: flex; gap: 8px; }
+.cf-latest-sheet.log .cf-btn { min-height: 0; padding: 5px 12px; }

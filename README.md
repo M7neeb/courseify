@@ -66,6 +66,7 @@ connection. You need no account.
 - Drills with endless new problems and a solution you open step by step: number systems, subnets,
   IPv6, electronics, physics, cost accounting and maths. Mixed sets ask a different kind each time.
 - What could come up in a test, worked out from the course room, homework, notes and notebooks, with the reason for each topic. From the list comes a plan, or a course.
+- After the last lesson of the day it asks what each subject was about. One line or one tap is enough, and the next test knows it.
 - Listening comprehension: twelve English texts read aloud, with exam questions and the text afterwards.
 - 18 ready-made decks of flashcards: exam English, false friends, technical English, rhetorical devices, IT
   abbreviations, units and business terms. One tap adds a deck, from then on it is yours to change.
