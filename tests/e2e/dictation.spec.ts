@@ -69,9 +69,9 @@ test('a deck is dictated: its language is asked once, a missed word comes again,
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#/my-cards');
-  await page.getByText('Many at once').click();
+  await page.getByRole('button', { name: 'Many at once' }).click();
   await page.getByLabel('One card per line').fill('the advantage - der Vorteil\nreliable - zuverlässig');
-  await page.locator('details[open]').getByLabel('Deck').fill('Unit 4');
+  await page.locator('.cf-add-cards > div:not([hidden])').getByLabel('Deck').fill('Unit 4');
   await page.getByRole('button', { name: 'Add cards' }).click();
   await page.goto('./#/my-cards/deck/Unit%204');
   await page.getByRole('link', { name: /Dictation/ }).click();

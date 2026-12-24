@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, compareTyped, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, setVoices, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
+import { cardLevels, addCards, cardsToText, deckList, editCard, gradeCard, cardMarkdown, compareTyped, mergeOwnCards, NEW_PER_DAY, readOwnCards, renameDeck, setVoices, todaysCards, touchCards, type OwnCard } from './ownCards.ts';
 
 const T0 = new Date('2026-12-22T10:00:00.000Z');
 const later = (days: number, hours = 0) => new Date(T0.getTime() + days * 86_400_000 + hours * 3_600_000);
@@ -133,4 +133,16 @@ test('a card keeps its pronunciation through a sync, and a deck can be given one
   for (const merged of [mergeOwnCards(cards, set, {}), mergeOwnCards(set, cards, {})]) assert.deepEqual([merged[0]!.voice, merged[0]!.backVoice], [undefined, 'en-GB']);
   assert.equal(readOwnCards(JSON.parse(JSON.stringify(set)))[0]!.backVoice, 'en-GB');
   assert.equal(setVoices(cards, 'other', 'en-GB', '', now)[0], cards[0]);
+});
+
+test('cards are new, being learned or firm', () => {
+  const now = new Date('2026-12-24T10:00:00Z');
+  let cards = addCards([], [{ front: 'a', back: '1' }, { front: 'b', back: '2' }, { front: 'c', back: '3' }], 'X', now).cards;
+  assert.deepEqual(cardLevels(cards), { fresh: 3, learning: 0, firm: 0 });
+  cards = gradeCard(cards, cards[0]!.id, 'good', now);
+  assert.deepEqual(cardLevels(cards), { fresh: 2, learning: 1, firm: 0 });
+  // Known again and again on the day it comes back.
+  for (let i = 0; i < 8; i++) cards = gradeCard(cards, cards[0]!.id, 'good', new Date(cards[0]!.review!.due));
+  assert.deepEqual(cardLevels(cards), { fresh: 2, learning: 0, firm: 1 });
+  assert.deepEqual(cardLevels([]), { fresh: 0, learning: 0, firm: 0 });
 });

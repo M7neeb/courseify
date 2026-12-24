@@ -14,8 +14,10 @@
   import { learnProgress } from '../../core/deckLearn.ts';
   import NavIcon from '../../ui/NavIcon.svelte';
   import { openRun } from '../../ui/cards/runs.ts';
-  import NewCard from '../../ui/cards/NewCard.svelte';
-  import PasteCards from '../../ui/cards/PasteCards.svelte';
+  import AddCards from '../../ui/cards/AddCards.svelte';
+  import DeckLevels from '../../ui/cards/DeckLevels.svelte';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
+  import { subjectColor, subjectOfDeck } from '../../ui/subjects/color.svelte.ts';
   import RowButton from '../../ui/RowButton.svelte';
   import { canSpeak } from '../../ui/voice.svelte.ts';
   import { canDictate, spokenSide, VOICES, voiceName } from './voices.ts';
@@ -129,11 +131,13 @@
 <section class="stack cf-mycards">
   <p class="cf-mycards-back"><a href="#/my-cards">{t('mycards.all')}</a></p>
   {#if renaming === null}
-    <div class="page-head">
+    <div class="page-head cf-subject-head" style={subjectColor(subjectOfDeck(name))}>
       <div class="page-title-group">
         <h1>{name}</h1>
         <p class="muted page-intro">{t(cards.length === 1 ? 'mycards.countOne' : 'mycards.count', { n: cards.length })}{#if share > 0}, {t('mycards.readyToday', { n: share })}{/if}</p>
+        <DeckLevels {cards} words />
       </div>
+      <CourseArt course={{ id: '', title: name, subject: subjectOfDeck(name) }} />
     </div>
   {:else}
     <form class="cf-mycards-rename" onsubmit={saveName}>
@@ -152,12 +156,14 @@
     </ul>
   {/if}
 
-  <section aria-labelledby="deck-new">
-    <h2 id="deck-new">{t('mycards.new')}</h2>
-    <NewCard deck={name} fixedDeck />
-  </section>
-  <PasteCards deck={name} fixedDeck />
-  <PictureCards deck={name} fixedDeck />
+  {#if cards.length === 0}
+    <section aria-labelledby="deck-new">
+      <h2 id="deck-new">{t('mycards.newCards')}</h2>
+      <AddCards deck={name} fixedDeck />
+    </section>
+  {:else}
+    <details class="cf-mycards-paste cf-deck-add"><summary>{t('mycards.newCards')}</summary><AddCards deck={name} fixedDeck /></details>
+  {/if}
   {#if cards.length > 0}
     <details class="cf-mycards-paste">
       <summary>{t('deck.more')}</summary>

@@ -41,15 +41,15 @@ async function pull(page: Page, x0: number, y0: number, x1: number, y1: number) 
 
 async function twoSpots(page: Page) {
   await page.goto('./#/my-cards');
-  await page.getByText('Picture with covered spots').click();
-  await page.locator('details[open] input[type="file"]').setInputFiles(asFile(await plan(page)));
+  await page.getByRole('button', { name: 'From a picture' }).click();
+  await page.locator('.cf-add-cards > div:not([hidden]) input[type="file"]').setInputFiles(asFile(await plan(page)));
   await expect(page.getByTestId('covers-sheet').locator('img')).toBeVisible();
   await pull(page, 0.1, 0.12, 0.32, 0.28);
   await page.getByLabel('What is under box 1?').fill('Router');
   await pull(page, 0.6, 0.68, 0.82, 0.84);
   await page.getByLabel('What is under box 2?').fill('Switch');
   await page.getByLabel('Heading (optional)').fill('Home network');
-  await page.locator('details[open]').getByLabel('Deck').fill('Networks');
+  await page.locator('.cf-add-cards').getByLabel('Deck').last().fill('Networks');
   await page.getByRole('button', { name: 'Make 2 cards' }).click();
   await expect(page.getByText('2 cards added to Networks', { exact: false }).or(page.getByRole('link', { name: /Networks/ })).first()).toBeVisible();
 }
@@ -123,7 +123,7 @@ test('a card with a picture on the front: made, shown, changed, and in the backu
   await expect(add).toBeDisabled();
   await page.locator('.cf-side input[type="file"]').first().setInputFiles(asFile(await plan(page)));
   await expect(page.getByRole('button', { name: 'Remove the picture: Front' })).toBeVisible();
-  await page.getByLabel('Deck').first().fill('Plans');
+  await page.locator('.cf-add-cards').getByLabel('Deck').first().fill('Plans');
   await add.click();
   await expect(page.getByRole('button', { name: 'Remove the picture: Front' })).toHaveCount(0);
   await page.goto('./#/my-cards/deck/Plans');
@@ -176,8 +176,8 @@ test('a photo of a note becomes cards in the deck of its subject', async ({ page
 test('on a phone one finger draws, a tap does nothing, and two fingers move the page', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'needs a touch screen');
   await page.goto('./#/my-cards');
-  await page.getByText('Picture with covered spots').click();
-  await page.locator('details[open] input[type="file"]').setInputFiles(asFile(await plan(page)));
+  await page.getByRole('button', { name: 'From a picture' }).click();
+  await page.locator('.cf-add-cards > div:not([hidden]) input[type="file"]').setInputFiles(asFile(await plan(page)));
   const sheet = page.getByTestId('covers-sheet');
   await sheet.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 200));

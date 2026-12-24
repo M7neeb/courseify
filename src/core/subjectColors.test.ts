@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assignHues, HUES, normalizeSubjectHues, usualHue } from './subjectColors.ts';
+import { assignHues, deckSubject, HUES, normalizeSubjectHues, usualHue } from './subjectColors.ts';
 import { subjectKey } from './subjects.ts';
 import { CATALOG_INFO } from './catalogEntries.ts';
 import { mergeSettings } from './settings.ts';
@@ -53,4 +53,10 @@ test('saved colours are checked', () => {
   for (const bad of [null, [], 'x', 5]) assert.deepEqual(normalizeSubjectHues(bad), {});
   assert.deepEqual(mergeSettings({ subjectHues: { sport: 145, z: 1 } }).subjectHues, { sport: 145 });
   assert.deepEqual(mergeSettings({}).subjectHues, {});
+});
+
+test('a deck has the colour of the subject it names', () => {
+  const school = [{ key: 'lernfeld 5', name: 'Lernfeld 5' }];
+  for (const [deck, key] of [['Englisch Unit 4', 'englisch'], ['Elektrotechnik: Formeln', 'elektrotechnik'], ['Netzwerke', 'netzwerke'], ['Lernfeld 5 Begriffe', 'lernfeld 5'], ['English: irregular verbs', 'englisch']] as const) assert.equal(subjectKey(deckSubject(deck, school)), key, deck);
+  assert.equal(deckSubject('Unit 4', school), 'Unit 4');
 });

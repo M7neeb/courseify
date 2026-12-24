@@ -4870,5 +4870,13 @@
   "dictation.noVoice": "Dieses Gerät kann nichts vorlesen. In einem anderen Browser klappt es vielleicht.",
   "dictation.which": "In welcher Sprache sind die Vorderseiten?",
   "dictation.choose": "Sprache wählen",
-  "dictation.allDone": "Alle {n} richtig geschrieben"
+  "dictation.allDone": "Alle {n} richtig geschrieben",
+  "mycards.newCards": "Neue Karten",
+  "mycards.ways": "Wie du Karten anlegst",
+  "mycards.way.one": "Eine Karte",
+  "mycards.way.many": "Viele auf einmal",
+  "mycards.way.picture": "Aus einem Bild",
+  "deck.level.firm": "{n} fest",
+  "deck.level.learning": "{n} im Lernen",
+  "deck.level.fresh": "{n} neu"
 }

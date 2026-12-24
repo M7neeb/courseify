@@ -4870,5 +4870,13 @@
   "dictation.noVoice": "This device can't read anything aloud. Another browser may be able to.",
   "dictation.which": "Which language are the fronts in?",
   "dictation.choose": "Pick a language",
-  "dictation.allDone": "All {n} written correctly"
+  "dictation.allDone": "All {n} written correctly",
+  "mycards.newCards": "New cards",
+  "mycards.ways": "How to make cards",
+  "mycards.way.one": "One card",
+  "mycards.way.many": "Many at once",
+  "mycards.way.picture": "From a picture",
+  "deck.level.firm": "{n} firm",
+  "deck.level.learning": "{n} being learned",
+  "deck.level.fresh": "{n} new"
 }

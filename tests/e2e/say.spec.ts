@@ -159,6 +159,8 @@ test('a better version of a course keeps what was learned', async ({ page }) => 
 
   page.on('dialog', (d) => void d.accept());
   await page.goto('./#/import');
+  // The lesson has fields for pictures of its own; it has to be gone first.
+  await expect(page.locator('input[type="file"]')).toHaveCount(1);
   await page.locator('input[type="file"]').setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(course)) });
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByRole('main').getByText('Imported', { exact: false })).toBeVisible();

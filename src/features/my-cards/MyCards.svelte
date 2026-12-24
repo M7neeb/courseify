@@ -3,13 +3,15 @@
   import { app, navigate } from '../../core/state.svelte.ts';
   import { deckList, todaysCards } from '../../core/ownCards.ts';
   import { loadOwnCards, own } from '../../core/ownCardsStore.svelte.ts';
-  import NewCard from '../../ui/cards/NewCard.svelte';
+  import AddCards from '../../ui/cards/AddCards.svelte';
+  import DeckLevels from '../../ui/cards/DeckLevels.svelte';
+  import CourseArt from '../../ui/courses/CourseArt.svelte';
+  import { subjectColor, subjectOfDeck } from '../../ui/subjects/color.svelte.ts';
   import Deck from './Deck.svelte';
   import DeckDictation from './DeckDictation.svelte';
   import DeckTest from './DeckTest.svelte';
   import Learn from './Learn.svelte';
   import PictureCards from '../../ui/cards/PictureCards.svelte';
-  import PasteCards from '../../ui/cards/PasteCards.svelte';
   import Study from './Study.svelte';
   import { t } from '../../i18n/i18n.ts';
 
@@ -67,9 +69,13 @@
         <ul class="cf-mycards-decks">
           {#each decks as d (d.name)}
             <li>
-              <a href="#/my-cards/deck/{encodeURIComponent(d.name)}" data-testid="own-deck">
-                <span class="cf-mycards-name">{d.name}</span>
-                <span class="muted small">{cardCount(d.total)}{#if d.ready > 0}, {t('mycards.readyToday', { n: d.ready })}{/if}</span>
+              <a href="#/my-cards/deck/{encodeURIComponent(d.name)}" data-testid="own-deck" style={subjectColor(subjectOfDeck(d.name))}>
+                <CourseArt course={{ id: '', title: d.name, subject: subjectOfDeck(d.name) }} />
+                <span class="cf-deck-about">
+                  <span class="cf-mycards-name">{d.name}</span>
+                  <span class="muted small">{cardCount(d.total)}{#if d.ready > 0}, {t('mycards.readyToday', { n: d.ready })}{/if}</span>
+                  <DeckLevels cards={own.cards.filter((c) => c.deck === d.name)} />
+                </span>
               </a>
             </li>
           {/each}
@@ -78,11 +84,9 @@
     {/if}
 
     <section aria-labelledby="mycards-new">
-      <h2 id="mycards-new">{t('mycards.new')}</h2>
-      <NewCard />
+      <h2 id="mycards-new">{t('mycards.newCards')}</h2>
+      <AddCards />
     </section>
-    <PasteCards />
-    <PictureCards />
     {#if app.courses.length > 0}<p class="muted small">{t('mycards.fromCourse')}</p>{/if}
   </section>
 {/if}

@@ -6,9 +6,9 @@ const answer = (asked: string) => WORDS[asked] ?? BACK[asked]!;
 
 async function makeDeck(page: Page) {
   await page.goto('./#/my-cards');
-  await page.getByText('Add many at once').click();
+  await page.getByRole('button', { name: 'Many at once' }).click();
   await page.getByLabel('One card per line').fill(Object.entries(WORDS).map(([a, b]) => `${a} - ${b}`).join('\n'));
-  await page.locator('.cf-mycards-paste').getByLabel('Deck', { exact: true }).fill('Unit 4');
+  await page.locator('.cf-add-cards > div:not([hidden])').getByLabel('Deck', { exact: true }).fill('Unit 4');
   await page.getByRole('button', { name: 'Add cards' }).click();
   await expect(page.getByTestId('own-deck')).toContainText('Unit 4');
 }

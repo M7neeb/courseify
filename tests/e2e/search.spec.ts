@@ -10,7 +10,7 @@ async function searchFor(page: Page, isMobile: boolean, text: string) {
 
 test('the search opens pages, drills and own cards', async ({ page, isMobile }) => {
   await page.goto('./#/my-cards');
-  await page.getByLabel('Front').fill('der Leiter');
+  await page.getByLabel('Front', { exact: true }).fill('der Leiter');
   await page.getByLabel('Back', { exact: true }).fill('conductor');
   await page.getByLabel('Deck', { exact: true }).first().fill('Elektro');
   await page.getByRole('button', { name: 'Add card', exact: true }).click();

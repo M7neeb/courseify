@@ -11,11 +11,11 @@ async function openMore(page: Page) {
 }
 
 async function addCard(page: Page, front: string, back: string, deck?: string) {
-  await page.getByLabel('Front').fill(front);
+  await page.getByLabel('Front', { exact: true }).fill(front);
   await page.getByLabel('Back', { exact: true }).fill(back);
   if (deck !== undefined) await page.getByLabel('Deck', { exact: true }).first().fill(deck);
   await page.getByRole('button', { name: 'Add card', exact: true }).click();
-  await expect(page.getByLabel('Front')).toHaveValue('');
+  await expect(page.getByLabel('Front', { exact: true })).toHaveValue('');
 }
 
 test('write cards, study them, and find them scheduled after closing the app', async ({ page }) => {
@@ -52,7 +52,7 @@ test('write cards, study them, and find them scheduled after closing the app', a
 
 test('paste a list, fix a card, delete and undo, rename and delete the deck', async ({ page }) => {
   await page.goto('./#/my-cards');
-  await page.getByText('Add many at once').click();
+  await page.getByRole('button', { name: 'Many at once' }).click();
   await page.getByLabel('One card per line').fill(Array.from({ length: 30 }, (_, i) => `word ${i} - meaning ${i}`).join('\n'));
   await expect(page.getByText('30 cards', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add cards' }).click();
@@ -86,7 +86,7 @@ test('paste a list, fix a card, delete and undo, rename and delete the deck', as
   await expect(page.getByText('Deck Lektion 3 deleted.')).toBeVisible();
   await expect(page.getByTestId('own-deck')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'New card' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New cards' })).toBeVisible();
   await expect(page.getByTestId('own-deck')).toHaveCount(0);
 });
 

@@ -3,7 +3,7 @@
 
 import { CATALOG_INFO } from '../../core/catalogEntries.ts';
 import { app } from '../../core/state.svelte.ts';
-import { assignHues, usualHue } from '../../core/subjectColors.ts';
+import { assignHues, deckSubject, usualHue } from '../../core/subjectColors.ts';
 import { subjectKey } from '../../core/subjects.ts';
 import { school } from '../../core/schoolStore.svelte.ts';
 import { allSubjects } from './list.ts';
@@ -32,3 +32,6 @@ export function shortSubject(name: string, short?: string): string {
   if (words.length > 1) return words.map((w) => (/^\d+$/.test(w) ? w : w[0]!.toLocaleUpperCase())).join('').slice(0, 5);
   return name.slice(0, 3);
 }
+
+/** The subject a deck of cards is about, for its colour and its picture. */
+export const subjectOfDeck = (deck: string): string => deckSubject(deck, allSubjects());

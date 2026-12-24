@@ -1,7 +1,7 @@
 // Which colour a subject has. The common ones have a fixed colour, close to what people use for their
 // folders, so a new subject never changes the others. Any of them can be changed by hand.
 
-import { mainSubject } from './subjects.ts';
+import { mainSubject, subjectIn, subjectKey, type SubjectInfo } from './subjects.ts';
 
 /** The colours to choose from, as hues, in the order of a rainbow. */
 export const HUES = [10, 35, 62, 90, 120, 145, 175, 200, 255, 290, 325, 345] as const;
@@ -69,6 +69,12 @@ export function assignHues(subjects: readonly string[], courses: readonly string
   }
   for (const key of courses) if (!out.has(key)) out.set(key, own[key] ?? usualHue(key));
   return out;
+}
+
+/** The subject a deck is about ("Englisch Unit 4"), or its own name when it names none. */
+export function deckSubject(deck: string, subjects: readonly SubjectInfo[]): string {
+  const common = FIXED.flatMap(([, ...names]) => names).filter((n) => n.length > 3).map((n) => ({ key: subjectKey(n), name: n }));
+  return subjectIn(deck, [...subjects, ...common]) || deck;
 }
 
 export function normalizeSubjectHues(raw: unknown): Record<string, number> {

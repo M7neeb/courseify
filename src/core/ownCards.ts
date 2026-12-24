@@ -126,6 +126,16 @@ export function deckList(cards: readonly OwnCard[], now: Date = new Date()): Dec
   return names.map((name) => ({ name, total: count(cards, name), ready: count(due, name) + count(fresh, name) }));
 }
 
+/** From this many days on a card is remembered so well that it only comes back now and then. */
+const FIRM_DAYS = 21;
+
+/** How far the cards are: never seen, being learned, firm. */
+export function cardLevels(cards: readonly OwnCard[]): { fresh: number; learning: number; firm: number } {
+  const seen = cards.filter((c) => c.review);
+  const firm = seen.filter((c) => c.review!.stability >= FIRM_DAYS).length;
+  return { fresh: cards.length - seen.length, learning: seen.length - firm, firm };
+}
+
 /** A card's text as Markdown that keeps the line breaks the learner typed. */
 export function cardMarkdown(text: string): string {
   return text.split(/(\$\$[\s\S]+?\$\$|```[\s\S]*?```)/).map((part, i) => (i % 2 ? part : part.replace(/(?<!\n)\n(?!\n)/g, '  \n'))).join('');

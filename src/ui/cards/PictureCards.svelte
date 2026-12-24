@@ -12,7 +12,6 @@
   // svelte-ignore state_referenced_locally
   const group = given ? coverGroup(own.cards, given, start || (own.cards.find((c) => c.covers && c.picture === given)?.deck ?? '')) : [];
   const known = group.length > 0;
-  let open = $state(false);
   // svelte-ignore state_referenced_locally
   let photo = $state<string | undefined>(given);
   let boxes = $state<CoverBox[]>(boxesOf(group));
@@ -35,7 +34,6 @@
       photo = undefined;
       boxes = [];
       note = '';
-      open = false;
     }
     ondone?.(name);
   }
@@ -58,5 +56,4 @@
   </div>
 {/snippet}
 
-{#if given}{@render editor()}
-{:else}<details class="cf-mycards-paste" bind:open><summary>{t('covers.title')}</summary>{@render editor()}</details>{/if}
+{@render editor()}

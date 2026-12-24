@@ -5,7 +5,7 @@
   import { parseTermList } from '../../core/termList.ts';
   import { t } from '../../i18n/i18n.ts';
 
-  let { deck: start = '', fixedDeck = false, label = t('mycards.paste') }: { deck?: string; fixedDeck?: boolean; label?: string } = $props();
+  let { deck: start = '', fixedDeck = false, label = t('mycards.paste'), bare = false }: { deck?: string; fixedDeck?: boolean; label?: string; /** Without the fold around it. */ bare?: boolean } = $props();
 
   let open = $state(false);
   let text = $state('');
@@ -22,8 +22,7 @@
   }
 </script>
 
-<details class="cf-mycards-paste" bind:open>
-  <summary>{label}</summary>
+{#snippet form()}
   <div class="cf-newcard">
     <label class="cf-field">
       <span>{t('mycards.pasteLabel')}</span>
@@ -45,4 +44,7 @@
       <button type="button" class="cf-btn cf-btn-primary" disabled={list.terms.length === 0} onclick={add}>{t('mycards.addAll')}</button>
     </div>
   </div>
-</details>
+{/snippet}
+
+{#if bare}{@render form()}
+{:else}<details class="cf-mycards-paste" bind:open><summary>{label}</summary>{@render form()}</details>{/if}
