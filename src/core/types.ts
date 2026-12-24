@@ -33,7 +33,8 @@ export type QuestionKind =
   | 'code'
   | 'sql'
   | 'trace'
-  | 'shell';
+  | 'shell'
+  | 'comma';
 
 /**
  * A test for a code question: call a function and compare the result ("call" with "expect"), or

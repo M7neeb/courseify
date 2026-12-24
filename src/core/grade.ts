@@ -1,5 +1,6 @@
 import type { HotspotArea, Question } from './types.ts';
 import { gradeChess } from './chess.ts';
+import { gradeCommas } from './commas.ts';
 
 export function normalizeText(s: string): string {
   return s
@@ -195,6 +196,8 @@ export function gradeAnswer(q: Question, given: unknown): boolean {
       return gradeMatching(q, given);
     case 'ordering':
       return gradeOrdering(q, given);
+    case 'comma':
+      return gradeCommas(q, given);
     case 'chess':
       return gradeChess(q, given);
     case 'written':

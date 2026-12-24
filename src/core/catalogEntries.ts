@@ -30,6 +30,14 @@ export const CATALOG_INFO: CatalogInfo[] = [
     lessons: 19
   },
   {
+    id: 'deutsch-schreiben-analysieren',
+    title: 'Deutsch: Rechtschreibung, Erörterung und Textanalyse',
+    subject: 'Deutsch',
+    summary: 'das und dass, Kommas, indirekte Rede, dann Sachtexte analysieren, Erörterungen aufbauen, Gedichte, Dramen und Erzählungen deuten und die Klausur einteilen. Mit Beispielen zum Abschauen.',
+    version: '1.0',
+    lessons: 22
+  },
+  {
     id: 'englisch-grammatik-schreiben',
     title: 'Englisch: Grammatik und Texte fürs Fachabitur',
     subject: 'Englisch',

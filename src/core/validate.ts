@@ -1,6 +1,7 @@
 import { DIAGRAM_MAX_CHARS } from './diagram.ts';
 import type { Course, Question, QuestionKind } from './types.ts';
 import { chessBlockErrors, chessQuestionErrors } from './chess.ts';
+import { splitCommas } from './commas.ts';
 import { drillById } from './drills.ts';
 import { graphErrors } from './graph.ts';
 import { captionSource, clipSource, posterSource } from './videoCheckpoints.ts';
@@ -27,7 +28,8 @@ const QUESTION_KINDS: QuestionKind[] = [
   'code',
   'sql',
   'trace',
-  'shell'
+  'shell',
+  'comma'
 ];
 const CODE_LANGUAGES = ['python', 'javascript'];
 const QUIZ_TYPES = ['quiz', 'module-test', 'final-exam'];
@@ -256,6 +258,10 @@ export function validateCourse(input: unknown): ValidationResult {
       if (!Array.isArray(items) || items.length < 2 || !items.every(isNonEmptyString)) {
         errors.push(`${path}.items: need at least 2 pieces of text.`);
       }
+    } else if (kind === 'comma') {
+      const list = (Array.isArray(q.answer) ? q.answer : [q.answer]) as unknown[];
+      if (list.length === 0 || !list.every((a) => isNonEmptyString(a) && splitCommas(a).words.length >= 3)) errors.push(`${path}.answer: the whole sentence with its commas, as text (a list when some commas are optional).`);
+      else if (new Set(list.map((a) => splitCommas(a as string).words.join(' '))).size > 1) errors.push(`${path}.answer: every version must be the same sentence, only the commas may differ.`);
     } else if (kind === 'shell') {
       if (!isObject(q.fs)) errors.push(`${path}.fs: the starting file tree, nested objects with file contents as text.`);
       const g = q.goal;

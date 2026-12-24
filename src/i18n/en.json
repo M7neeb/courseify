@@ -4780,5 +4780,13 @@
   "testwords.paste": "Put in the list of words",
   "deck.goOn": "Go on learning",
   "calc.search": "Search the tools",
-  "calc.none": "There is no tool for that yet."
+  "calc.none": "There is no tool for that yet.",
+  "create.kind.comma": "Set the commas",
+  "quiz.comma.how": "Tap the word a comma belongs after.",
+  "quiz.comma.word": "{word}, comma after it",
+  "quiz.comma.missing": "{n} are still missing.",
+  "quiz.comma.missingOne": "One is still missing.",
+  "quiz.comma.extra": "{n} are too many.",
+  "quiz.comma.extraOne": "One is too many.",
+  "quiz.comma.none": "no comma"
 }

@@ -103,14 +103,15 @@ export const ALL_KINDS: QuestionKind[] = [
   'code',
   'trace',
   'sql',
-  'shell'
+  'shell',
+  'comma'
 ];
 
 /**
  * Kinds every new course offers by default. The rest fit only some subjects (a diagram to tap, a
  * program, a database, a terminal), so they are opt-in.
  */
-const OPT_IN_KINDS: QuestionKind[] = ['hotspot', 'code', 'trace', 'sql', 'shell'];
+const OPT_IN_KINDS: QuestionKind[] = ['hotspot', 'code', 'trace', 'sql', 'shell', 'comma'];
 export const DEFAULT_KINDS: QuestionKind[] = ALL_KINDS.filter((k) => !OPT_IN_KINDS.includes(k));
 
 /** Languages offered for a single-language course. The in-lesson switch only covers de and en. */
@@ -415,6 +416,7 @@ const KIND_TEXT: Record<QuestionKind, string> = {
   code: 'code (a small programming task: the learner writes code in the app and it is checked by tests you write; see the CODE part of the schema)',
   shell: 'shell (a command-line task in a small practice terminal with its own file tree; see the SHELL part of the schema)',
   trace: 'trace (the learner fills in some cells of a trace table that follows a short program line by line; see the TRACE part of the schema)',
+  comma: 'comma (the learner sets the missing commas in a sentence by tapping words; for language courses; see the COMMA part of the schema)',
   sql: 'sql (the learner writes a SELECT query against a small practice database and its result table is compared with yours; see the SQL part of the schema)'
 };
 
@@ -459,6 +461,13 @@ const SHELL_SCHEMA = [
   '  The terminal knows only these commands: pwd, echo, whoami, clear, cd, ls (-l, -a), cat, head (-n), wc (-l), grep (-i), mkdir (-p), touch, rm (-r), cp (-r), mv, and > or >> to write output into a file. No pipes, no other commands, no sudo. "answer" is a command that reaches the goal.'
 ].join('\n');
 
+/** Comma questions: the app takes the commas out of the sentence itself. */
+const COMMA_SCHEMA = [
+  'COMMA (punctuation questions)',
+  'Comma question: { "id": "q-m1-l1-5", "kind": "comma", "prompt": "Set the missing commas.", "answer": "The film, which we saw yesterday, was boring.", "explanation": "name the rule for every comma" }',
+  '  "answer" is the COMPLETE correct sentence with its commas. The app removes them and the learner taps the words they belong after, so never repeat the sentence in "prompt". When a comma is optional, give a list with every correct version of the same sentence. 5-20 words. Now and then use a sentence that needs no comma.'
+].join('\n');
+
 /** Courses with practice get the drill and graph blocks: the drills the app can generate, and graphs. */
 const PRACTICE_SCHEMA = [
   'PRACTICE BLOCKS (the app generates the problems itself, with worked solutions)',
@@ -476,6 +485,7 @@ function schemaFor(s: PromptSettings, schema: string): string {
   if (s.kinds.includes('trace')) out += `\n\n${TRACE_SCHEMA}`;
   if (s.kinds.includes('sql')) out += `\n\n${SQL_SCHEMA}`;
   if (s.kinds.includes('shell')) out += `\n\n${SHELL_SCHEMA}`;
+  if (s.kinds.includes('comma')) out += `\n\n${COMMA_SCHEMA}`;
   if (s.extras.practice) out += `\n\n${PRACTICE_SCHEMA}`;
   return out;
 }

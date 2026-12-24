@@ -10,7 +10,7 @@ import type { Course, CourseMastery, Question, QuestionKind } from './types.ts';
 export const RECALL_COUNT = 2;
 
 // Quick kinds only: a lesson should not open with a coding task or a chess puzzle.
-const QUICK_KINDS: readonly QuestionKind[] = ['multiple-choice', 'true-false', 'short-answer', 'fill-blank', 'numeric', 'multi-select', 'matching', 'ordering'];
+const QUICK_KINDS: readonly QuestionKind[] = ['multiple-choice', 'true-false', 'short-answer', 'fill-blank', 'numeric', 'multi-select', 'matching', 'ordering', 'comma'];
 
 /**
  * The due questions from lessons before `lessonId`, most urgent first, one per variant group,

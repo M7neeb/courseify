@@ -4780,5 +4780,13 @@
   "testwords.paste": "Vokabelliste eintragen",
   "deck.goOn": "Weiterlernen",
   "calc.search": "Werkzeug suchen",
-  "calc.none": "Dafür gibt es noch kein Werkzeug."
+  "calc.none": "Dafür gibt es noch kein Werkzeug.",
+  "create.kind.comma": "Kommas setzen",
+  "quiz.comma.how": "Tippe auf das Wort, hinter das ein Komma gehört.",
+  "quiz.comma.word": "{word}, Komma dahinter",
+  "quiz.comma.missing": "Es fehlen noch {n}.",
+  "quiz.comma.missingOne": "Es fehlt noch eins.",
+  "quiz.comma.extra": "{n} sind zu viel.",
+  "quiz.comma.extraOne": "Eins ist zu viel.",
+  "quiz.comma.none": "kein Komma"
 }

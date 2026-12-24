@@ -1,0 +1,2510 @@
+{
+  "schemaVersion": 2,
+  "id": "deutsch-schreiben-analysieren",
+  "title": "Deutsch: Rechtschreibung, Erörterung und Textanalyse",
+  "subject": "Deutsch",
+  "level": "Fachabitur",
+  "language": "de",
+  "languages": [
+    "de"
+  ],
+  "version": "1.0",
+  "meta": {
+    "tags": [
+      "deutsch",
+      "erörterung",
+      "analyse",
+      "kommas",
+      "fachabitur"
+    ],
+    "description": "Kommas, das und dass, indirekte Rede, Sachtexte analysieren, Erörterungen schreiben und Gedichte, Dramen und Erzählungen deuten."
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Kommas und Rechtschreibung",
+      "summary": "Die Fehler, die am meisten Punkte kosten, und wie du sie selbst findest.",
+      "lessons": [
+        {
+          "id": "m1-l1",
+          "title": "das oder dass",
+          "goal": "Du findest mit einer Probe heraus, ob ein s oder zwei hingehören.",
+          "blocks": [
+            {
+              "id": "m1-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Die Probe:** Setze **dieses, jenes** oder **welches** ein. Passt eins davon, schreibst du **das**. Passt keins, schreibst du **dass**.\n\n| Wort | Aufgabe | Beispiel |\n|---|---|---|\n| **das** | Artikel | **Das** Handy klingelt. (dieses Handy) |\n| **das** | zeigt auf etwas | **Das** weiß ich. (Dieses weiß ich.) |\n| **das** | leitet einen Relativsatz ein | Das Buch, **das** ich lese (welches ich lese) |\n| **dass** | leitet einen Nebensatz ein | Ich glaube, **dass** es regnet. |\n\nVor **dass** steht oft ein Verb wie *denken, sagen, hoffen, wissen, finden, behaupten*. Der Satz mit **dass** hat das Verb immer am Ende.",
+                "simple": "Passt „welches“ oder „dieses“? Dann das. Sonst dass."
+              }
+            },
+            {
+              "id": "m1-l1-b2",
+              "type": "example",
+              "markdown": "*Ich hoffe, ___ du kommst.* „Ich hoffe, welches du kommst“ geht nicht, also **dass**.\n\n*Das Auto, ___ dort steht, ist meins.* „Das Auto, welches dort steht“ geht, also **das**."
+            },
+            {
+              "id": "m1-l1-b3",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "- dieses, jenes, welches passt: **das**\n- passt nicht: **dass**\n- vor beiden steht im Nebensatz ein Komma"
+            },
+            {
+              "id": "m1-l1-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Ich finde, ___ wir früher anfangen sollten.",
+                  "explanation": "„welches wir früher anfangen sollten“ passt nicht, also dass.",
+                  "options": [
+                    "dass",
+                    "das"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Das ist das Kleid, ___ ich gestern gesehen habe.",
+                  "explanation": "„welches ich gestern gesehen habe“ passt, also das.",
+                  "options": [
+                    "das",
+                    "dass"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig geschrieben?",
+                  "explanation": "Erst der Nebensatz mit dass, dann „das“ als „dieses“: Ich weiß, dass dieses stimmt.",
+                  "options": [
+                    "Ich weiß, dass das stimmt.",
+                    "Ich weiß, das dass stimmt.",
+                    "Ich weiß, das das stimmt.",
+                    "Ich weiß, dass dass stimmt."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l1-q4",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: Er behauptet, ___ er nichts gewusst hat.",
+                  "explanation": "Nach „behauptet“ kommt ein Nebensatz, „welches“ passt nicht: dass.",
+                  "answer": [
+                    "dass"
+                  ]
+                },
+                {
+                  "id": "m1-l1-q5",
+                  "kind": "true-false",
+                  "prompt": "In „Das hat mir niemand gesagt“ ist „Das“ richtig geschrieben.",
+                  "answer": true,
+                  "explanation": "„Dieses hat mir niemand gesagt“ passt, also ein s."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l2",
+          "title": "Komma bei Haupt- und Nebensatz",
+          "goal": "Du erkennst Nebensätze und trennst sie mit Komma ab.",
+          "blocks": [
+            {
+              "id": "m1-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein **Nebensatz** hat zwei Merkmale: Er beginnt mit einem Einleitewort, und das **gebeugte Verb steht am Ende**. Zwischen Haupt- und Nebensatz steht **immer** ein Komma.\n\nEinleitewörter sind zum Beispiel: **weil, da, wenn, als, obwohl, damit, dass, ob, während, nachdem, bevor, bis, sodass** und die Relativwörter **der, die, das, welcher**.\n\n| Wo steht der Nebensatz? | Beispiel |\n|---|---|\n| hinten | Ich bleibe zu Hause, weil ich krank bin. |\n| vorne | Weil ich krank bin, bleibe ich zu Hause. |\n| in der Mitte | Mein Bruder, der in Köln wohnt, kommt morgen. |\n\nIn der Mitte brauchst du **zwei** Kommas. Das zweite wird am häufigsten vergessen.",
+                "simple": "Verb am Ende und ein Wort wie weil, dass, wenn davor: Nebensatz, also Komma."
+              }
+            },
+            {
+              "id": "m1-l2-b2",
+              "type": "example",
+              "markdown": "*Der Lehrer der Mathe unterrichtet ist krank.*\n\nZwei gebeugte Verben: *unterrichtet* und *ist*. Der Relativsatz *der Mathe unterrichtet* steckt in der Mitte:\n\n*Der Lehrer, der Mathe unterrichtet, ist krank.*"
+            },
+            {
+              "id": "m1-l2-b3",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "Vor **als** und **wie** steht nur ein Komma, wenn ein ganzer Satz mit Verb folgt: *Er ist größer als ich.* Aber: *Er ist größer, als ich dachte.*"
+            },
+            {
+              "id": "m1-l2-b4",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Wo stehen die Kommas richtig?",
+                  "explanation": "Der Relativsatz „in dem ich wohne“ wird vorne und hinten abgetrennt.",
+                  "options": [
+                    "Das Haus, in dem ich wohne, ist alt.",
+                    "Das Haus, in dem ich wohne ist alt.",
+                    "Das Haus in dem ich wohne, ist alt.",
+                    "Das Haus in dem, ich wohne, ist alt."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Wo gehört das Komma hin? „Obwohl es regnete gingen wir spazieren.“",
+                  "explanation": "Der Nebensatz „Obwohl es regnete“ endet mit dem Verb, dahinter steht das Komma.",
+                  "options": [
+                    "nach „regnete“",
+                    "nach „Obwohl“",
+                    "nach „gingen“",
+                    "Es braucht keins."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l2-q3",
+                  "kind": "true-false",
+                  "prompt": "In „Sie läuft schneller als ihr Bruder“ gehört vor „als“ ein Komma.",
+                  "answer": false,
+                  "explanation": "Nach „als“ folgt kein Satz mit eigenem Verb, also kein Komma."
+                },
+                {
+                  "id": "m1-l2-q4",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Ich weiß nicht, ob er heute noch kommt.",
+                  "explanation": "„ob er heute noch kommt“ ist ein Nebensatz mit dem Verb am Ende. Davor steht ein Komma."
+                },
+                {
+                  "id": "m1-l2-q5",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Weil der Bus ausfiel, kam ich zu spät.",
+                  "explanation": "Der Nebensatz „Weil der Bus ausfiel“ steht vorne und endet mit seinem Verb."
+                },
+                {
+                  "id": "m1-l2-q6",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Die Schülerin, die neben mir sitzt, kommt aus Aachen.",
+                  "explanation": "Der Relativsatz „die neben mir sitzt“ steckt in der Mitte und braucht zwei Kommas."
+                },
+                {
+                  "id": "m1-l2-q7",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Der Film, den wir gestern gesehen haben, war langweilig, weil nichts passierte.",
+                  "explanation": "Zwei Kommas um den Relativsatz „den wir gestern gesehen haben“ und eins vor „weil“."
+                },
+                {
+                  "id": "m1-l2-q8",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas. Es kann auch sein, dass keins fehlt.",
+                  "answer": "Mein Bruder ist fast so groß wie unser Vater.",
+                  "explanation": "Hier fehlt keins: Nach „wie“ folgt kein Satz mit eigenem Verb."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l3",
+          "title": "Komma bei Aufzählung und Infinitiv",
+          "goal": "Du setzt Kommas bei Listen, Einschüben und „um … zu“.",
+          "blocks": [
+            {
+              "id": "m1-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Aufzählung:** Zwischen den Gliedern steht ein Komma, vor **und, oder, sowie** keins. Vor **aber, sondern, jedoch** steht immer eins.\n\n*Ich kaufe Brot, Milch und Käse. Das ist nicht rot, sondern blau.*\n\n**Zwei Hauptsätze mit und:** Das Komma darf stehen, muss aber nicht.\n\n**Einschub:** Eine Erklärung hinter einem Nomen bekommt zwei Kommas: *Herr Yilmaz, unser Trainer, ist krank.*\n\n**Infinitiv mit zu:** Sobald zum Infinitiv noch etwas dazukommt, steht ein Komma. So schreiben es die amtlichen Regeln seit 2024 wieder fest vor.\n\n| Beispiel | Komma |\n|---|---|\n| Er versucht, den Fehler zu finden. | ja, „den Fehler“ kommt dazu |\n| Sie lernt, um die Prüfung zu bestehen. | ja, bei um, ohne, statt, anstatt, außer, als immer |\n| Er hörte auf zu reden. | freiwillig, der Infinitiv steht allein |\n| Du brauchst nicht zu kommen. | nein, nach brauchen, scheinen, pflegen, haben, sein |",
+                "simple": "um … zu, ohne … zu, statt … zu: immer mit Komma."
+              }
+            },
+            {
+              "id": "m1-l3-b2",
+              "type": "example",
+              "markdown": "*Statt zu lernen spielte er.* Mit Komma: *Statt zu lernen, spielte er.*\n\n*Wir hoffen Sie bald zu sehen.* „Sie bald“ kommt zum Infinitiv dazu: *Wir hoffen, Sie bald zu sehen.*"
+            },
+            {
+              "id": "m1-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "Bei „ohne … zu“ steht das Komma immer, und zwar vor „ohne“.",
+                  "options": [
+                    "Sie ging, ohne sich zu verabschieden.",
+                    "Sie ging ohne, sich zu verabschieden.",
+                    "Sie ging ohne sich zu verabschieden.",
+                    "Sie, ging ohne sich, zu verabschieden."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "„Er ist nicht faul ___ müde.“ Was gehört in die Lücke?",
+                  "explanation": "Vor „sondern“ steht immer ein Komma.",
+                  "options": [
+                    ", sondern",
+                    "sondern",
+                    ": sondern",
+                    "; sondern"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l3-q3",
+                  "kind": "true-false",
+                  "prompt": "In „Wir brauchen Stifte, Papier, und Kleber“ sind alle Kommas richtig.",
+                  "answer": false,
+                  "explanation": "Vor „und“ steht in einer Aufzählung kein Komma: Stifte, Papier und Kleber."
+                },
+                {
+                  "id": "m1-l3-q4",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Frau Demir, unsere neue Lehrerin, wohnt in Bonn.",
+                  "explanation": "„unsere neue Lehrerin“ erklärt, wer Frau Demir ist. Der Einschub bekommt zwei Kommas."
+                },
+                {
+                  "id": "m1-l3-q5",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Wir brauchen Schrauben, Kabel, Klemmen und eine Zange.",
+                  "explanation": "Zwischen den Gliedern der Aufzählung steht ein Komma, vor „und“ keins."
+                },
+                {
+                  "id": "m1-l3-q6",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": "Er ging nach Hause, ohne ein Wort zu sagen.",
+                  "explanation": "Bei „ohne … zu“ steht immer ein Komma."
+                },
+                {
+                  "id": "m1-l3-q7",
+                  "kind": "comma",
+                  "prompt": "Setze die fehlenden Kommas.",
+                  "answer": [
+                    "Tom kocht und Lea deckt den Tisch, damit es schneller geht.",
+                    "Tom kocht, und Lea deckt den Tisch, damit es schneller geht."
+                  ],
+                  "explanation": "Vor „damit“ beginnt ein Nebensatz. Zwischen den Hauptsätzen vor „und“ darf ein Komma stehen, muss aber nicht."
+                },
+                {
+                  "id": "m1-l3-q8",
+                  "kind": "multiple-choice",
+                  "prompt": "Wo braucht es kein Komma?",
+                  "explanation": "„scheinen“ bildet mit dem Infinitiv ein gemeinsames Prädikat: kein Komma. Die anderen brauchen eins.",
+                  "options": [
+                    "Er scheint zu schlafen.",
+                    "Er beschloss den Bus zu nehmen.",
+                    "Er kam um zu helfen.",
+                    "Er ging statt zu warten."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l4",
+          "title": "Groß oder klein",
+          "goal": "Du erkennst Nomen, auch wenn sie aus Verben oder Adjektiven entstanden sind.",
+          "blocks": [
+            {
+              "id": "m1-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein **Verb** oder **Adjektiv** wird zum Nomen und damit **großgeschrieben**, wenn ein Begleiter davorsteht.\n\n| Begleiter | Beispiel |\n|---|---|\n| Artikel | das **Lesen**, ein **Lachen** |\n| Präposition + Artikel | beim **Essen**, zum **Schwimmen**, im **Allgemeinen** |\n| Menge | etwas **Neues**, nichts **Gutes**, viel **Schönes**, alles **Gute** |\n| Adjektiv | lautes **Singen** |\n| Pronomen | dein **Zögern** |\n\n**Tageszeiten:** heute **Abend**, gestern **Morgen**, am **Montag**, aber mit -s klein: **morgens, abends, montags**.\n\n**Anrede:** *Sie, Ihr, Ihnen* für jemanden, den man siezt, immer groß.\n\n**Superlativ mit am:** klein, wenn man „wie?“ fragen kann: Sie läuft **am schnellsten**.",
+                "simple": "Steht der, das, beim, zum, etwas, nichts davor? Dann groß."
+              }
+            },
+            {
+              "id": "m1-l4-b2",
+              "type": "example",
+              "markdown": "*Beim lesen fällt mir etwas neues auf.*\n\n„Beim“ ist „bei dem“, also **Lesen**. „etwas“ macht **Neues** zum Nomen: Beim **Lesen** fällt mir etwas **Neues** auf."
+            },
+            {
+              "id": "m1-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig?",
+                  "explanation": "„Zum“ enthält einen Artikel und macht das Verb zum Nomen.",
+                  "options": [
+                    "Zum Lernen brauche ich Ruhe.",
+                    "Zum lernen brauche ich Ruhe.",
+                    "Zum Lernen brauche ich ruhe.",
+                    "zum Lernen brauche ich Ruhe."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Ich wünsche dir ___.",
+                  "explanation": "Nach „alles“ wird das Adjektiv zum Nomen: alles Gute.",
+                  "options": [
+                    "alles Gute",
+                    "alles gute",
+                    "Alles gute",
+                    "Alles Gute"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Schreibung ist richtig?",
+                  "explanation": "Nach „heute“ ist die Tageszeit ein Nomen: heute Abend. „abends“ mit s wäre klein.",
+                  "options": [
+                    "Wir treffen uns heute Abend.",
+                    "Wir treffen uns heute abend.",
+                    "Wir treffen uns Heute Abend.",
+                    "Wir treffen uns Abends."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l4-q4",
+                  "kind": "true-false",
+                  "prompt": "„Von allen springt er am Höchsten“ ist richtig geschrieben.",
+                  "answer": false,
+                  "explanation": "Man fragt „wie springt er?“, also klein: am höchsten."
+                },
+                {
+                  "id": "m1-l4-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Eine E-Mail an die Firma: „Ich bedanke mich für ___ Antwort und freue mich, von ___ zu hören.“",
+                  "explanation": "In der höflichen Anrede schreibt man Sie, Ihre und Ihnen immer groß.",
+                  "options": [
+                    "Ihre / Ihnen",
+                    "ihre / ihnen",
+                    "Ihre / ihnen",
+                    "ihre / Ihnen"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1-l5",
+          "title": "seit, wieder und andere Verwechslungen",
+          "goal": "Du schreibst Wortpaare richtig, die fast gleich klingen.",
+          "blocks": [
+            {
+              "id": "m1-l5-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| So | bedeutet | So | bedeutet |\n|---|---|---|---|\n| **seit** | Zeit: seit Montag | **seid** | sein: ihr seid |\n| **wieder** | noch einmal | **wider** | gegen: widersprechen |\n| **ihn** | wen? Ich sehe ihn. | **in** | wo? in der Schule |\n| **wen** | welche Person? | **wenn** | falls, sobald |\n| **den** | Artikel: den Hund | **denn** | weil |\n| **man** | jeder: man sagt | **Mann** | der Mann |\n| **Tod** | das Sterben | **tot** | gestorben |\n\nSeltsam, aber richtig: **Widerspruch, Widerstand, widerlegen, erwidern** mit einfachem i. **Wiederholung, wiedergeben, wiederkommen** mit ie.\n\nOft falsch: **eigentlich, nämlich** (ohne h vor dem m), **Interesse, Standard, Rhythmus, ziemlich, Argument, Maschine**.",
+                "simple": "seid kommt von sein. seit ist Zeit. wider heißt gegen."
+              }
+            },
+            {
+              "id": "m1-l5-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m1-l5-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: Ihr ___ (seit/seid) zu spät.",
+                  "explanation": "Das ist eine Form von „sein“: seid.",
+                  "answer": [
+                    "seid"
+                  ]
+                },
+                {
+                  "id": "m1-l5-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Der Autor ___ dieser Meinung.",
+                  "explanation": "„wider“ heißt „gegen“: widerspricht.",
+                  "options": [
+                    "widerspricht",
+                    "wiederspricht",
+                    "widersprecht",
+                    "wieder spricht"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l5-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Wort ist richtig geschrieben?",
+                  "explanation": "„Wer nämlich mit h schreibt, ist dämlich“: nämlich.",
+                  "options": [
+                    "nämlich",
+                    "nähmlich",
+                    "nemlich",
+                    "nämmlich"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m1-l5-q4",
+                  "kind": "matching",
+                  "prompt": "Was gehört zusammen?",
+                  "explanation": "wen fragt nach einer Person, wenn heißt falls, den ist ein Artikel und denn nennt einen Grund.",
+                  "pairs": [
+                    {
+                      "left": "wen",
+                      "right": "Ich weiß nicht, … du meinst."
+                    },
+                    {
+                      "left": "wenn",
+                      "right": "Komm, … du Zeit hast."
+                    },
+                    {
+                      "left": "den",
+                      "right": "Gib mir … Stift."
+                    },
+                    {
+                      "left": "denn",
+                      "right": "Ich gehe, … es ist spät."
+                    }
+                  ]
+                },
+                {
+                  "id": "m1-l5-q5",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: Wir lernen uns ___ (seit/seid) drei Wochen kennen.",
+                  "explanation": "Es geht um eine Zeit: seit.",
+                  "answer": [
+                    "seit"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m1-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m1-t1",
+            "skillId": "m1-l1",
+            "kind": "multiple-choice",
+            "prompt": "Es ist schade, ___ das Konzert, ___ wir hören wollten, ausfällt.",
+            "explanation": "Erst ein Nebensatz ohne „welches“: dass. Dann „welches wir hören wollten“: das.",
+            "options": [
+              "dass / das",
+              "das / dass",
+              "dass / dass",
+              "das / das"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t2",
+            "skillId": "m1-l2",
+            "kind": "multiple-choice",
+            "prompt": "Wo stehen die Kommas richtig?",
+            "explanation": "Der Relativsatz bekommt zwei Kommas, der Nebensatz mit „als“ das dritte.",
+            "options": [
+              "Die Frau, die neben mir saß, schlief ein, als der Film begann.",
+              "Die Frau die neben mir saß, schlief ein, als der Film begann.",
+              "Die Frau, die neben mir saß, schlief ein als der Film begann.",
+              "Die Frau, die neben mir saß schlief ein, als der Film begann."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t3",
+            "skillId": "m1-l3",
+            "kind": "comma",
+            "prompt": "Setze die fehlenden Kommas.",
+            "answer": "Er spart jeden Monat, um sich ein Auto zu kaufen.",
+            "explanation": "Bei „um … zu“ steht das Komma immer vor „um“."
+          },
+          {
+            "id": "m1-t4",
+            "skillId": "m1-l2",
+            "kind": "comma",
+            "prompt": "Setze die fehlenden Kommas.",
+            "answer": "Obwohl sie wenig Zeit hatte, half sie mir, als ich sie fragte.",
+            "explanation": "„Obwohl sie wenig Zeit hatte“ und „als ich sie fragte“ sind Nebensätze."
+          },
+          {
+            "id": "m1-t5",
+            "skillId": "m1-l4",
+            "kind": "multiple-choice",
+            "prompt": "___ höre ich Musik.",
+            "explanation": "Der Satz beginnt groß, und „Beim“ ist „bei dem“ und macht das Verb zum Nomen: Kochen.",
+            "options": [
+              "Beim Kochen",
+              "Beim kochen",
+              "beim Kochen",
+              "beim kochen"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m1-t6",
+            "skillId": "m1-l5",
+            "kind": "multiple-choice",
+            "prompt": "Welche Zeile ist fehlerfrei?",
+            "explanation": "seit gestern (Zeit), ihr seid (sein), wieder (noch einmal).",
+            "options": [
+              "Seit gestern seid ihr wieder da.",
+              "Seid gestern seit ihr wieder da.",
+              "Seit gestern seid ihr wider da.",
+              "Seid gestern seid ihr wieder da."
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Sätze, die gut klingen",
+      "summary": "Indirekte Rede, klarer Stil und Wörter, die Gedanken verbinden.",
+      "lessons": [
+        {
+          "id": "m2-l1",
+          "title": "Indirekte Rede mit Konjunktiv I",
+          "goal": "Du gibst wieder, was jemand sagt, ohne es selbst zu behaupten.",
+          "blocks": [
+            {
+              "id": "m2-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "In einer Analyse gibst du die Meinung eines anderen wieder. Der **Konjunktiv I** zeigt: Das sagt **der Autor**, nicht du.\n\nEr entsteht aus dem Verbstamm mit **-e**: er hab**e**, er könn**e**, er geh**e**, er müss**e**, er werd**e**. Nur **sein** ist anders: *er **sei**, sie **seien***.\n\n| Direkt | Indirekt |\n|---|---|\n| „Ich **habe** keine Zeit.“ | Er sagt, er **habe** keine Zeit. |\n| „Das **ist** falsch.“ | Sie meint, das **sei** falsch. |\n| „Ich **ging** nach Hause.“ | Er sagt, er **sei** nach Hause **gegangen**. |\n\nSieht der Konjunktiv I aus wie die normale Form, nimmst du den **Konjunktiv II** (oder „würde“): *Die Autoren sagen, sie **hätten** (nicht: haben) recht.*\n\n**ich, mein, hier, heute** passen sich an: *„Ich komme morgen.“* wird zu *Er sagt, **er** komme **am nächsten Tag**.*",
+                "simple": "er habe, er sei, er könne: So zeigst du, dass ein anderer es sagt."
+              }
+            },
+            {
+              "id": "m2-l1-b2",
+              "type": "example",
+              "markdown": "Im Text steht: „Handys lenken im Unterricht ab. Die Schulen müssen handeln.“\n\nFalsch: *Handys lenken ab.* (Das klingt nach deiner Meinung.)\n\nRichtig: *Die Autorin behauptet, Handys **lenkten** im Unterricht ab, und fordert, die Schulen **müssten** handeln.* Hier steht Konjunktiv II, weil „lenken“ und „müssen“ in der Mehrzahl gleich aussehen würden."
+            },
+            {
+              "id": "m2-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l1-q1",
+                  "kind": "short-answer",
+                  "prompt": "Setze in die indirekte Rede: „Ich bin müde.“ Er sagt, er ___ müde.",
+                  "explanation": "Konjunktiv I von „sein“: er sei.",
+                  "answer": [
+                    "sei"
+                  ]
+                },
+                {
+                  "id": "m2-l1-q2",
+                  "kind": "short-answer",
+                  "prompt": "Setze ein: „Ich habe recht.“ Sie sagt, sie ___ recht.",
+                  "explanation": "Konjunktiv I von „haben“: sie habe.",
+                  "answer": [
+                    "habe"
+                  ]
+                },
+                {
+                  "id": "m2-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "„Die Schüler haben zu wenig Zeit“, sagt der Autor. Wie lautet es indirekt?",
+                  "explanation": "„sie haben“ wäre von der normalen Form nicht zu unterscheiden, also Konjunktiv II: hätten.",
+                  "options": [
+                    "Der Autor sagt, die Schüler hätten zu wenig Zeit.",
+                    "Der Autor sagt, die Schüler hatten zu wenig Zeit.",
+                    "Der Autor sagt, die Schüler habe zu wenig Zeit.",
+                    "Der Autor sagt, die Schüler werden zu wenig Zeit haben."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l1-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "„Ich habe das nie gesagt.“ Er behauptet, …",
+                  "explanation": "Aus „ich“ wird „er“, und die Vergangenheit bildet man mit habe + gesagt.",
+                  "options": [
+                    "er habe das nie gesagt.",
+                    "ich habe das nie gesagt.",
+                    "er hatte das nie gesagt.",
+                    "er würde das nie sagen."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l1-q5",
+                  "kind": "true-false",
+                  "prompt": "Der Konjunktiv I zeigt, dass du selbst der Meinung bist.",
+                  "answer": false,
+                  "explanation": "Er zeigt Abstand: Jemand anderes sagt es."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m2-l2",
+          "title": "Gedanken verbinden",
+          "goal": "Du zeigst mit dem richtigen Wort, wie zwei Sätze zusammenhängen.",
+          "blocks": [
+            {
+              "id": "m2-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein Text wird verständlich, wenn der Leser sieht, **wie** Sätze zusammenhängen.\n\n| Zusammenhang | Wörter |\n|---|---|\n| Grund | weil, da, denn, deshalb, daher, aus diesem Grund |\n| Gegensatz | aber, jedoch, dagegen, während, im Gegensatz dazu |\n| Einräumung | obwohl, trotzdem, dennoch, zwar … aber |\n| Folge | sodass, folglich, somit, also |\n| Ergänzung | außerdem, zudem, darüber hinaus, ferner |\n| Beispiel | zum Beispiel, etwa, dies zeigt sich an |\n| Bedingung | wenn, falls, sofern |\n\nNach **deshalb, trotzdem, jedoch, außerdem** kommt sofort das **Verb**: *Trotzdem **ging** er hin.* Nach **weil, obwohl, sodass** steht das Verb am **Ende**: *obwohl er krank **war***.",
+                "simple": "Grund: weil. Trotzdem: obwohl. Folge: sodass."
+              }
+            },
+            {
+              "id": "m2-l2-b2",
+              "type": "example",
+              "markdown": "Ohne Verbindung: *Viele Jugendliche arbeiten neben der Schule. Sie haben wenig Zeit zum Lernen.*\n\nMit: *Viele Jugendliche arbeiten neben der Schule, **sodass** ihnen wenig Zeit zum Lernen bleibt.*"
+            },
+            {
+              "id": "m2-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "___ das Gerät teuer ist, kaufen es viele.",
+                  "explanation": "Der hohe Preis spricht eigentlich dagegen: Einräumung mit obwohl.",
+                  "options": [
+                    "Obwohl",
+                    "Weil",
+                    "Sodass",
+                    "Falls"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Der Strom fiel aus. ___ konnten wir nicht arbeiten.",
+                  "explanation": "Der Ausfall ist der Grund: deshalb.",
+                  "options": [
+                    "Deshalb",
+                    "Trotzdem",
+                    "Jedoch",
+                    "Obwohl"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l2-q3",
+                  "kind": "matching",
+                  "prompt": "Welcher Zusammenhang?",
+                  "explanation": "zudem ergänzt, folglich nennt die Folge, dagegen den Gegensatz und sofern eine Bedingung.",
+                  "pairs": [
+                    {
+                      "left": "zudem",
+                      "right": "Ergänzung"
+                    },
+                    {
+                      "left": "folglich",
+                      "right": "Folge"
+                    },
+                    {
+                      "left": "dagegen",
+                      "right": "Gegensatz"
+                    },
+                    {
+                      "left": "sofern",
+                      "right": "Bedingung"
+                    }
+                  ]
+                },
+                {
+                  "id": "m2-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist richtig gebaut?",
+                  "explanation": "Nach „trotzdem“ kommt sofort das Verb. Einen Nebensatz leitet man mit „obwohl“ ein.",
+                  "options": [
+                    "Er war krank, trotzdem ging er zur Arbeit.",
+                    "Er war krank, trotzdem er ging zur Arbeit.",
+                    "Er war krank, trotzdem er zur Arbeit ging.",
+                    "Trotzdem er krank war, ging er zur Arbeit."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l2-q5",
+                  "kind": "short-answer",
+                  "prompt": "Verbinde mit „weil“: Ich bleibe zu Hause. Ich bin krank.",
+                  "explanation": "Komma vor „weil“, Verb ans Ende: Ich bleibe zu Hause, weil ich krank bin.",
+                  "answer": [
+                    "Ich bleibe zu Hause, weil ich krank bin.",
+                    "Ich bleibe zu Hause, weil ich krank bin",
+                    "Weil ich krank bin, bleibe ich zu Hause."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m2-l3",
+          "title": "Klar und sachlich schreiben",
+          "goal": "Du vermeidest Umgangssprache, Wiederholungen und Nominalstil.",
+          "blocks": [
+            {
+              "id": "m2-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "In der Klausur schreibst du **sachlich** und im **Präsens**: *Der Autor **kritisiert**, die Autorin **stellt** dar.*\n\n**Vermeide:**\n\n- Umgangssprache: *krass, mega, halt, irgendwie, kriegen, Sachen*\n- Füllwörter: *eigentlich, quasi, sozusagen, natürlich*\n- leere Sätze: *„Das ist in der heutigen Zeit ein wichtiges Thema.“*\n- immer dasselbe Verb. Statt **sagen**: *behaupten, betonen, fordern, kritisieren, erläutern, hervorheben, einräumen, zu bedenken geben*\n\n**Nominalstil** macht Sätze schwer: Viele Nomen auf **-ung, -heit, -keit**. Mit Verben wird es leichter.\n\n| Schwer | Leicht |\n|---|---|\n| Die Durchführung der Überprüfung erfolgt montags. | Montags wird geprüft. |\n| zur Verbesserung der Leistung | um die Leistung zu verbessern |",
+                "simple": "Präsens, keine Umgangssprache, lieber Verben als viele Nomen."
+              }
+            },
+            {
+              "id": "m2-l3-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m2-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz passt in eine Analyse?",
+                  "explanation": "Sachlich, im Präsens und ohne Umgangssprache.",
+                  "options": [
+                    "Die Autorin kritisiert die Entscheidung deutlich.",
+                    "Die Autorin findet die Entscheidung voll daneben.",
+                    "Die Autorin hat die Entscheidung halt kritisiert.",
+                    "Die Autorin meckert irgendwie über die Entscheidung."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l3-q2",
+                  "kind": "matching",
+                  "prompt": "Welches Verb passt?",
+                  "explanation": "fordern verlangt etwas, einräumen gibt etwas zu, behaupten nennt keinen Beweis, betonen hebt hervor.",
+                  "pairs": [
+                    {
+                      "left": "Er verlangt, dass etwas geschieht.",
+                      "right": "fordern"
+                    },
+                    {
+                      "left": "Er gibt zu, dass die andere Seite auch recht hat.",
+                      "right": "einräumen"
+                    },
+                    {
+                      "left": "Er sagt etwas ohne Beweis.",
+                      "right": "behaupten"
+                    },
+                    {
+                      "left": "Er hebt etwas besonders hervor.",
+                      "right": "betonen"
+                    }
+                  ]
+                },
+                {
+                  "id": "m2-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie klingt es ohne Nominalstil? „nach Beendigung der Arbeit“",
+                  "explanation": "Aus dem Nomen auf -ung wird ein Verb: beendet.",
+                  "options": [
+                    "nachdem die Arbeit beendet ist",
+                    "bei der Beendigung der Arbeit",
+                    "nach der Arbeitsbeendigung",
+                    "zur Beendigung der Arbeit"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m2-l3-q4",
+                  "kind": "true-false",
+                  "prompt": "Eine Textanalyse schreibt man im Präteritum.",
+                  "answer": false,
+                  "explanation": "Analysen und Inhaltsangaben stehen im Präsens. Was davor geschah, steht im Perfekt."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m2-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m2-t1",
+            "skillId": "m2-l1",
+            "kind": "short-answer",
+            "prompt": "Setze ein: „Ich kann nicht kommen.“ Er sagt, er ___ nicht kommen.",
+            "explanation": "Konjunktiv I von „können“: er könne.",
+            "answer": [
+              "könne"
+            ]
+          },
+          {
+            "id": "m2-t2",
+            "skillId": "m2-l1",
+            "kind": "multiple-choice",
+            "prompt": "„Wir haben gewonnen.“ Die Spieler sagen, …",
+            "explanation": "„sie haben“ sieht aus wie die normale Form, also Konjunktiv II: hätten.",
+            "options": [
+              "sie hätten gewonnen.",
+              "sie hatten gewonnen.",
+              "wir hätten gewonnen.",
+              "sie werden gewinnen."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m2-t3",
+            "skillId": "m2-l2",
+            "kind": "multiple-choice",
+            "prompt": "Die Miete ist hoch. ___ ist die Wohnung klein.",
+            "explanation": "Ein zweiter Nachteil kommt dazu, und das Verb folgt sofort: Außerdem.",
+            "options": [
+              "Außerdem",
+              "Obwohl",
+              "Sodass",
+              "Weil"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m2-t4",
+            "skillId": "m2-l3",
+            "kind": "multiple-choice",
+            "prompt": "Welches Wort gehört nicht in eine Analyse?",
+            "explanation": "„irgendwie“ ist Umgangssprache und sagt nichts Genaues.",
+            "options": [
+              "irgendwie",
+              "folglich",
+              "dennoch",
+              "beispielsweise"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Einen Sachtext analysieren",
+      "summary": "Vom ersten Lesen bis zum fertigen Text.",
+      "lessons": [
+        {
+          "id": "m3-l1",
+          "title": "Die Einleitung mit allen Angaben",
+          "goal": "Du schreibst einen Einleitungssatz, in dem nichts fehlt.",
+          "blocks": [
+            {
+              "id": "m3-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "In die Einleitung gehören: **Textsorte, Titel, Autor, Erscheinungsort, Datum und Thema**. Dahinter kommt die **Hauptaussage** oder die Position des Autors.\n\n> In dem **Kommentar** „Weniger ist mehr“ von **Jana Beispiel**, erschienen am **3. Mai 2026** in der **Musterzeitung**, geht es um **die Hausaufgaben an Berufsschulen**. Die Autorin fordert, sie ganz abzuschaffen.\n\n**Textsorten in der Zeitung:**\n\n| Textsorte | Merkmal |\n|---|---|\n| Nachricht, Bericht | informiert, ohne eigene Meinung |\n| Reportage | erzählt anschaulich, der Reporter war dabei |\n| Kommentar | sagt offen die Meinung des Autors |\n| Glosse | kommentiert spöttisch und übertrieben |\n| Interview | Fragen und Antworten |",
+                "simple": "Textsorte, Titel, Autor, Ort, Datum, Thema. Dann die Hauptaussage."
+              }
+            },
+            {
+              "id": "m3-l1-b2",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "Merkwort **TATTE**: **Titel**, **Autor**, **Textsorte**, **Thema**, **Erscheinen** (wo und wann)."
+            },
+            {
+              "id": "m3-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welche Angabe fehlt? „In dem Bericht ‚Neue Wege‘ von A. Muster, erschienen am 2. Juni 2026 im Tagesblatt, stellt der Autor drei Projekte vor.“",
+                  "explanation": "Titel, Autor, Textsorte und Erscheinen stehen da. Worum es geht, also das Thema, fehlt.",
+                  "options": [
+                    "das Thema",
+                    "der Titel",
+                    "die Textsorte",
+                    "das Datum"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l1-q2",
+                  "kind": "matching",
+                  "prompt": "Welche Textsorte ist es?",
+                  "explanation": "Meinung: Kommentar. Spott: Glosse. Nüchtern: Bericht. Vor Ort erzählt: Reportage.",
+                  "pairs": [
+                    {
+                      "left": "Der Text sagt offen, was der Autor davon hält.",
+                      "right": "Kommentar"
+                    },
+                    {
+                      "left": "Der Text macht sich übertrieben lustig.",
+                      "right": "Glosse"
+                    },
+                    {
+                      "left": "Der Text nennt nüchtern, was geschah.",
+                      "right": "Bericht"
+                    },
+                    {
+                      "left": "Der Autor erzählt, was er vor Ort sah.",
+                      "right": "Reportage"
+                    }
+                  ]
+                },
+                {
+                  "id": "m3-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Was gehört nicht in die Einleitung?",
+                  "explanation": "Deine Meinung kommt frühestens am Schluss, wenn die Aufgabe sie verlangt.",
+                  "options": [
+                    "deine eigene Meinung zum Thema",
+                    "der Name des Autors",
+                    "die Hauptaussage",
+                    "das Datum"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l1-q4",
+                  "kind": "written",
+                  "prompt": "Schreib einen Einleitungssatz: Kommentar, Titel „Endlich Ruhe“, Autorin Lea Kern, Nordkurier, 12. März 2026, Thema Handyverbot an Schulen. Die Autorin ist dafür.",
+                  "answer": "In dem Kommentar „Endlich Ruhe“ von Lea Kern, der am 12. März 2026 im Nordkurier erschienen ist, geht es um ein Handyverbot an Schulen. Die Autorin spricht sich dafür aus.",
+                  "points": [
+                    "Textsorte, Titel und Autorin genannt",
+                    "Zeitung und Datum genannt",
+                    "Thema in eigenen Worten",
+                    "Position der Autorin genannt",
+                    "Präsens und richtige Kommas"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l2",
+          "title": "Wie ein Text argumentiert",
+          "goal": "Du unterscheidest These, Argument, Beleg und Beispiel und beschreibst den Aufbau.",
+          "blocks": [
+            {
+              "id": "m3-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Lies den Text in **Sinnabschnitten** und frage bei jedem: Was **tut** der Autor hier?\n\n| Baustein | Frage | Beispiel |\n|---|---|---|\n| **These** | Was behauptet er? | Schulen sollten später beginnen. |\n| **Argument** | Warum? | Denn Jugendliche werden abends später müde. |\n| **Beleg** | Woher weiß man das? | Das zeigen Studien zum Schlaf. |\n| **Beispiel** | Wie sieht das aus? | In der ersten Stunde schlafen viele fast ein. |\n\n**Arten von Argumenten:**\n\n- **Faktenargument**: Zahl, Studie, Tatsache\n- **Autoritätsargument**: Eine Fachperson sagt es\n- **Analogieargument**: Vergleich mit etwas Ähnlichem\n- **normatives Argument**: beruft sich auf Werte oder Gesetze\n\nBeschreibe den Aufbau mit Verben: *Zu Beginn stellt sie die These auf … Anschließend begründet sie … Im dritten Abschnitt entkräftet sie den Einwand … Abschließend fordert sie …*",
+                "simple": "These: Was? Argument: Warum? Beleg: Woher? Beispiel: Wie sieht das aus?"
+              }
+            },
+            {
+              "id": "m3-l2-b2",
+              "type": "example",
+              "markdown": "*„Ein Tempolimit ist nötig (These), weil es weniger schwere Unfälle gäbe (Argument). Das bestätigt auch der Verkehrsforscher M. Beispiel (Beleg durch eine Autorität).“*"
+            },
+            {
+              "id": "m3-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l2-q1",
+                  "kind": "matching",
+                  "prompt": "Was ist was?",
+                  "explanation": "Die These behauptet, das Argument begründet, der Beleg nennt die Quelle, das Beispiel macht es anschaulich.",
+                  "pairs": [
+                    {
+                      "left": "Die Stadt braucht mehr Radwege.",
+                      "right": "These"
+                    },
+                    {
+                      "left": "Denn wer sich sicher fühlt, fährt öfter Rad.",
+                      "right": "Argument"
+                    },
+                    {
+                      "left": "Das hat eine Befragung der Stadt ergeben.",
+                      "right": "Beleg"
+                    },
+                    {
+                      "left": "In der Bahnstraße fahren seit dem Umbau viel mehr Kinder.",
+                      "right": "Beispiel"
+                    }
+                  ]
+                },
+                {
+                  "id": "m3-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "„Auch die Kinderärztin Dr. Sommer rät davon ab.“ Welche Art Argument ist das?",
+                  "explanation": "Der Autor beruft sich auf eine Fachperson: Autoritätsargument.",
+                  "options": [
+                    "Autoritätsargument",
+                    "Faktenargument",
+                    "Analogieargument",
+                    "normatives Argument"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "„Beim Autofahren gibt es auch eine Gurtpflicht, und niemand beschwert sich.“ Welche Art Argument ist das?",
+                  "explanation": "Ein ähnlicher Fall wird verglichen: Analogieargument.",
+                  "options": [
+                    "Analogieargument",
+                    "Autoritätsargument",
+                    "Faktenargument",
+                    "normatives Argument"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz beschreibt den Aufbau am besten?",
+                  "explanation": "Gefragt ist, was der Autor tut: Er entkräftet einen Einwand.",
+                  "options": [
+                    "Im zweiten Abschnitt entkräftet der Autor einen Einwand der Gegner.",
+                    "Im zweiten Abschnitt steht etwas über die Gegner.",
+                    "Dann schreibt er weiter.",
+                    "Der zweite Abschnitt ist länger als der erste."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l2-q5",
+                  "kind": "ordering",
+                  "prompt": "Bringe die typische Argumentation in eine sinnvolle Reihenfolge.",
+                  "explanation": "Erst die Behauptung, dann der Grund, dann der Beleg und am Ende die Folgerung.",
+                  "items": [
+                    "These aufstellen",
+                    "Argument nennen",
+                    "mit einer Studie belegen",
+                    "Folgerung ziehen"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l3",
+          "title": "Sprachliche Mittel und ihre Wirkung",
+          "goal": "Du benennst die häufigsten Stilmittel und sagst, was sie bewirken.",
+          "blocks": [
+            {
+              "id": "m3-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "| Mittel | Was es ist | Beispiel |\n|---|---|---|\n| **Metapher** | Bild ohne „wie“ | ein Meer von Lichtern |\n| **Vergleich** | Bild mit „wie“ | stark wie ein Bär |\n| **Personifikation** | ein Ding handelt wie ein Mensch | Die Angst klopft an. |\n| **Anapher** | gleicher Anfang mehrerer Sätze | Wir warten. Wir hoffen. Wir handeln. |\n| **Alliteration** | gleicher Anfangslaut | Milch macht müde Männer munter |\n| **Hyperbel** | starke Übertreibung | tausendmal gesagt |\n| **Klimax** | Steigerung | Er kam, sah und siegte. |\n| **Antithese** | Gegensatz | heute reich, morgen arm |\n| **Ellipse** | unvollständiger Satz | Ende gut, alles gut. |\n| **rhetorische Frage** | Frage ohne Antwort | Wer will das schon? |\n| **Ironie** | das Gegenteil ist gemeint | Das hast du ja toll gemacht. |\n| **Euphemismus** | beschönigt | entschlafen statt gestorben |\n\nEin Stilmittel nur zu **nennen** bringt kaum Punkte. Es braucht immer drei Schritte: **Mittel, Zitat, Wirkung.**",
+                "simple": "Mittel nennen, Zitat dazu, Wirkung erklären."
+              }
+            },
+            {
+              "id": "m3-l3-b2",
+              "type": "example",
+              "markdown": "*Durch die **Anapher** „Wir warten. Wir hoffen. Wir handeln.“ (Z. 12) betont die Autorin die Gemeinschaft und **steigert den Druck auf die Leser**, selbst etwas zu tun.*"
+            },
+            {
+              "id": "m3-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "„Die Preise klettern und fressen das Gehalt auf.“",
+                  "explanation": "Preise klettern und fressen wie Lebewesen: Personifikation.",
+                  "options": [
+                    "Personifikation",
+                    "Vergleich",
+                    "Anapher",
+                    "Ellipse"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "„Soll das etwa gerecht sein?“",
+                  "explanation": "Eine Antwort wird nicht erwartet, der Leser soll innerlich Nein sagen.",
+                  "options": [
+                    "rhetorische Frage",
+                    "Ironie",
+                    "Hyperbel",
+                    "Klimax"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l3-q3",
+                  "kind": "matching",
+                  "prompt": "Welches Mittel ist es?",
+                  "explanation": "„wie“: Vergleich. Übertrieben: Hyperbel. Beschönigt: Euphemismus. Gegensatz: Antithese.",
+                  "pairs": [
+                    {
+                      "left": "schnell wie der Blitz",
+                      "right": "Vergleich"
+                    },
+                    {
+                      "left": "Ich habe eine Ewigkeit gewartet.",
+                      "right": "Hyperbel"
+                    },
+                    {
+                      "left": "Personalabbau „Freisetzung“ nennen",
+                      "right": "Euphemismus"
+                    },
+                    {
+                      "left": "Manche reden, andere handeln.",
+                      "right": "Antithese"
+                    }
+                  ]
+                },
+                {
+                  "id": "m3-l3-q4",
+                  "kind": "short-answer",
+                  "prompt": "Wie heißt das Mittel, wenn mehrere Sätze mit demselben Wort beginnen?",
+                  "explanation": "Gleicher Satzanfang: Anapher.",
+                  "answer": [
+                    "Anapher"
+                  ]
+                },
+                {
+                  "id": "m3-l3-q5",
+                  "kind": "multiple-choice",
+                  "prompt": "Was fehlt? „Der Autor benutzt in Zeile 8 eine Metapher (‚Datenflut‘).“",
+                  "explanation": "Mittel, Zitat und Zeile sind da. Ohne die Wirkung ist es nur eine Aufzählung.",
+                  "options": [
+                    "die Wirkung",
+                    "das Zitat",
+                    "die Zeile",
+                    "das Mittel"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3-l4",
+          "title": "Richtig zitieren",
+          "goal": "Du baust Zitate mit Zeilenangabe in deine Sätze ein.",
+          "blocks": [
+            {
+              "id": "m3-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Wörtlich:** in Anführungszeichen, genau wie im Text, mit Zeile.\n\n*Der Autor nennt das Verbot „einen Schritt zurück“ (Z. 14).*\n\n**Nicht wörtlich:** in eigenen Worten, mit **vgl.**\n\n*Er hält das Verbot für einen Rückschritt (vgl. Z. 14).*\n\n| Zeichen | Bedeutung |\n|---|---|\n| **[…]** | Du hast etwas weggelassen. |\n| **[n]** | Du hast etwas angepasst: „in große[n] Klassen“ |\n| **Z. 5 f.** | Zeile 5 und die folgende |\n| **Z. 5 ff.** | Zeile 5 und mehrere folgende |\n\nEin **Zitat im Zitat** bekommt halbe Anführungszeichen: *„Sie sagte ‚Nein‘ und ging“ (Z. 3).*\n\nDer Punkt steht **hinter** der Klammer. Kurze Zitate, die in deinen Satz passen, sind besser als lange.",
+                "simple": "Wörtlich: „…“ (Z. 3). In eigenen Worten: (vgl. Z. 3)."
+              }
+            },
+            {
+              "id": "m3-l4-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "Ein Zitat ersetzt nie deine Erklärung. Nach jedem Zitat gehört ein Satz dazu, was es zeigt."
+            },
+            {
+              "id": "m3-l4-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m3-l4-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Zitat ist richtig eingebaut?",
+                  "explanation": "Anführungszeichen um den Wortlaut, Zeile in Klammern, dann der Punkt.",
+                  "options": [
+                    "Sie spricht von einer „verlorenen Zeit“ (Z. 9).",
+                    "Sie spricht von einer verlorenen Zeit. „Z. 9“",
+                    "Sie spricht von einer „verlorenen Zeit.“ Zeile 9",
+                    "Sie spricht von einer (verlorenen Zeit) „Z. 9“."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l4-q2",
+                  "kind": "short-answer",
+                  "prompt": "Welche Abkürzung steht vor der Zeile, wenn du in eigenen Worten wiedergibst?",
+                  "explanation": "Man schreibt vgl. für „vergleiche“.",
+                  "answer": [
+                    "vgl.",
+                    "vgl"
+                  ]
+                },
+                {
+                  "id": "m3-l4-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Was bedeutet „Z. 20 ff.“?",
+                  "explanation": "f. steht für eine folgende Zeile, ff. für mehrere.",
+                  "options": [
+                    "Zeile 20 und mehrere folgende",
+                    "nur Zeile 20",
+                    "Zeile 20 und die eine folgende",
+                    "bis Zeile 20"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m3-l4-q4",
+                  "kind": "true-false",
+                  "prompt": "Bei „[…]“ hat der Autor des Originals eine Pause gemacht.",
+                  "answer": false,
+                  "explanation": "Die eckigen Klammern zeigen, dass du etwas weggelassen hast."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m3-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m3-t1",
+            "skillId": "m3-l1",
+            "kind": "multiple-choice",
+            "prompt": "Welche Textsorte darf die Meinung des Autors offen zeigen?",
+            "explanation": "Der Kommentar ist dafür da, Stellung zu nehmen.",
+            "options": [
+              "Kommentar",
+              "Nachricht",
+              "Bericht",
+              "Meldung"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t2",
+            "skillId": "m3-l2",
+            "kind": "multiple-choice",
+            "prompt": "„Das Grundgesetz garantiert gleiche Chancen, deshalb darf Bildung nichts kosten.“ Welche Art Argument?",
+            "explanation": "Es beruft sich auf Werte und Gesetze: normatives Argument.",
+            "options": [
+              "normatives Argument",
+              "Faktenargument",
+              "Analogieargument",
+              "Autoritätsargument"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t3",
+            "skillId": "m3-l3",
+            "kind": "multiple-choice",
+            "prompt": "„Er flüsterte, er sprach, er schrie.“",
+            "explanation": "Die Lautstärke steigert sich: Klimax.",
+            "options": [
+              "Klimax",
+              "Antithese",
+              "Ellipse",
+              "Euphemismus"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t4",
+            "skillId": "m3-l3",
+            "kind": "multiple-choice",
+            "prompt": "Welcher Satz bringt die meisten Punkte?",
+            "explanation": "Mittel, Zitat und Wirkung stehen in einem Satz.",
+            "options": [
+              "Die Metapher „Lernfabrik“ (Z. 3) lässt die Schule kalt und unpersönlich wirken.",
+              "In Zeile 3 steht eine Metapher.",
+              "Die Autorin benutzt viele Stilmittel.",
+              "„Lernfabrik“ (Z. 3) ist ein schönes Wort."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m3-t5",
+            "skillId": "m3-l4",
+            "kind": "multiple-choice",
+            "prompt": "Du gibst Zeile 7 in eigenen Worten wieder. Was schreibst du dahinter?",
+            "explanation": "Ohne wörtliches Zitat steht vgl. vor der Zeile.",
+            "options": [
+              "(vgl. Z. 7)",
+              "(„Z. 7“)",
+              "[Z. 7]",
+              "(Z. 7 ff.)"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Eine Erörterung schreiben",
+      "summary": "Gründe sammeln, ordnen und überzeugend aufschreiben.",
+      "lessons": [
+        {
+          "id": "m4-l1",
+          "title": "Ein starkes Argument bauen",
+          "goal": "Du machst aus einer Meinung ein Argument mit Begründung, Beleg und Beispiel.",
+          "blocks": [
+            {
+              "id": "m4-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Ein Argument, das überzeugt, hat vier Teile. Merkhilfe **BBBF**: **Behauptung**, **Begründung**, **Beispiel** oder Beleg, **Folgerung**.\n\n| Teil | Beispiel: Ist ein Praktikum im Ausland sinnvoll? |\n|---|---|\n| **Behauptung** | Ein Auslandspraktikum verbessert die Chancen im Beruf. |\n| **Begründung** | Denn man lernt, sich in einer fremden Sprache und einem fremden Team zurechtzufinden. |\n| **Beispiel** | So muss man in einem Betrieb in Dublin jeden Tag auf Englisch telefonieren. |\n| **Folgerung** | Wer das geschafft hat, traut sich auch im deutschen Betrieb mehr zu. |\n\n**Schwache Argumente erkennst du so:**\n\n- „Alle machen das.“ (Mehrheit ist kein Grund.)\n- „Das weiß doch jeder.“ (kein Beleg)\n- „Mein Cousin hat …“ (ein Einzelfall beweist nichts)\n- „Das ist gut, weil es gut ist.“ (dreht sich im Kreis)",
+                "simple": "Behauptung, Begründung, Beispiel, Folgerung."
+              }
+            },
+            {
+              "id": "m4-l1-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l1-q1",
+                  "kind": "ordering",
+                  "prompt": "Ordne die Teile zu einem Argument.",
+                  "explanation": "Behauptung, Begründung, Beispiel, Folgerung.",
+                  "items": [
+                    "Schulen sollten Programmieren lehren.",
+                    "Denn viele Berufe setzen heute Kenntnisse darin voraus.",
+                    "Selbst in der Werkstatt werden Maschinen über Programme gesteuert.",
+                    "Wer es früh lernt, hat also später mehr Auswahl."
+                  ]
+                },
+                {
+                  "id": "m4-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches ist das stärkste Argument gegen Einwegbecher?",
+                  "explanation": "Nur hier steht ein Grund, der für alle nachvollziehbar ist.",
+                  "options": [
+                    "Sie verursachen viel Müll, weil jeder nur wenige Minuten benutzt wird.",
+                    "Sie sind schlecht, weil sie nicht gut sind.",
+                    "Meine Tante mag sie nicht.",
+                    "Das sagen doch alle."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "„Rauchen kann nicht so schlimm sein, mein Opa wurde 95.“ Was ist das Problem?",
+                  "explanation": "Ein einzelner Fall sagt nichts über die meisten.",
+                  "options": [
+                    "Ein Einzelfall beweist nichts.",
+                    "Es fehlt die Behauptung.",
+                    "Es dreht sich im Kreis.",
+                    "Es beruft sich auf ein Gesetz."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l1-q4",
+                  "kind": "written",
+                  "prompt": "Schreib ein vollständiges Argument für oder gegen Hausaufgaben an der Berufsschule (vier Teile).",
+                  "answer": "Hausaufgaben sind sinnvoll, weil man den Stoff erst beim eigenen Üben wirklich versteht. Beim Umrechnen von Dualzahlen etwa sieht im Unterricht alles leicht aus, aber erst allein zu Hause merkt man, welcher Schritt fehlt. Wer regelmäßig übt, geht deshalb sicherer in die Klausur.",
+                  "points": [
+                    "klare Behauptung",
+                    "Begründung mit weil oder denn",
+                    "passendes Beispiel oder Beleg",
+                    "Folgerung am Ende",
+                    "sachliche Sprache"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l2",
+          "title": "Linear oder dialektisch gliedern",
+          "goal": "Du wählst den passenden Aufbau und ordnest deine Argumente.",
+          "blocks": [
+            {
+              "id": "m4-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Linear (steigernd):** Die Frage verlangt nur **eine** Seite. *„Warum sollte man Energie sparen?“* Du ordnest vom **schwächsten zum stärksten** Argument.\n\n**Dialektisch (Pro und Kontra):** Die Frage lässt sich mit **Ja oder Nein** beantworten. *„Sollte das Handy im Unterricht verboten sein?“*\n\n**Zwei Wege für Pro und Kontra:**\n\n| Sanduhr (Block) | Pingpong (Reißverschluss) |\n|---|---|\n| erst die **Gegenseite**, vom stärksten zum schwächsten | Argument und Gegenargument im Wechsel |\n| **Wendepunkt** | zu jedem Punkt beide Seiten |\n| dann **deine Seite**, vom schwächsten zum stärksten | |\n| übersichtlich, für den Anfang leichter | lebendiger, braucht passende Paare |\n\nSo bleibt dem Leser am Ende **dein stärkstes Argument** im Kopf.",
+                "simple": "Ja oder Nein möglich: Pro und Kontra. Das stärkste eigene Argument kommt zuletzt."
+              }
+            },
+            {
+              "id": "m4-l2-b2",
+              "type": "example",
+              "markdown": "Du bist **für** ein Handyverbot. Sanduhr:\n\n1. Gegenseite: stärkstes Argument, dann schwächeres\n2. Wendepunkt: *„Diesen Einwänden steht jedoch gegenüber, dass …“*\n3. Deine Seite: schwächeres Argument, dann das stärkste"
+            },
+            {
+              "id": "m4-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l2-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "„Welche Vorteile hat eine duale Ausbildung?“ Welche Form passt?",
+                  "explanation": "Es ist nur nach einer Seite gefragt, nach den Vorteilen: linear.",
+                  "options": [
+                    "linear",
+                    "dialektisch",
+                    "keine von beiden",
+                    "erst dialektisch, dann linear"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Du bist gegen ein Tempolimit und nutzt die Sanduhr. Womit fängst du an?",
+                  "explanation": "Zuerst kommt die Gegenseite, vom stärksten zum schwächsten.",
+                  "options": [
+                    "mit dem stärksten Argument dafür",
+                    "mit dem stärksten Argument dagegen",
+                    "mit dem schwächsten Argument dagegen",
+                    "mit deiner Meinung"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l2-q3",
+                  "kind": "ordering",
+                  "prompt": "Ordne den Aufbau der Sanduhr.",
+                  "explanation": "Die Gegenseite wird schwächer, nach dem Wendepunkt wird die eigene Seite stärker.",
+                  "items": [
+                    "Einleitung mit Frage",
+                    "stärkstes Argument der Gegenseite",
+                    "schwächeres Argument der Gegenseite",
+                    "Wendepunkt",
+                    "eigenes schwächeres Argument",
+                    "eigenes stärkstes Argument",
+                    "Schluss mit Urteil"
+                  ]
+                },
+                {
+                  "id": "m4-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Satz ist ein guter Wendepunkt?",
+                  "explanation": "Er greift das Gesagte auf und führt mit „jedoch“ zur anderen Seite.",
+                  "options": [
+                    "Diesen Gründen steht jedoch gegenüber, dass viele Schüler abgelenkt sind.",
+                    "Jetzt komme ich zu meiner Meinung.",
+                    "Und noch etwas.",
+                    "Das war die eine Seite."
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l3",
+          "title": "Einleitung und Schluss",
+          "goal": "Du führst zur Frage hin und fällst am Ende ein begründetes Urteil.",
+          "blocks": [
+            {
+              "id": "m4-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Einleitung:** ein Einstieg, dann die Frage. Noch keine Argumente.\n\n| Einstieg | Beispiel |\n|---|---|\n| aktueller Anlass | Seit diesem Schuljahr sind an vielen Schulen Handys verboten. |\n| Zahl | Mehrere Stunden am Tag schauen viele Jugendliche auf ihr Handy. |\n| Begriff klären | Unter „Homeoffice“ versteht man … |\n| Erfahrung | Wer in der Bahn aufschaut, sieht fast nur gesenkte Köpfe. |\n\n*… Deshalb stellt sich die Frage, ob …*\n\n**Schluss:** kein neues Argument! Du\n\n1. fasst das Wichtigste kurz zusammen,\n2. nennst **deine Entscheidung** und den Grund, der den Ausschlag gibt,\n3. gibst einen **Ausblick** oder einen Vorschlag: *Denkbar wäre auch, dass …*",
+                "simple": "Einleitung: Einstieg und Frage. Schluss: Urteil ohne neue Gründe."
+              }
+            },
+            {
+              "id": "m4-l3-b2",
+              "type": "callout",
+              "style": "warning",
+              "markdown": "Schwache Anfänge sind *„Schon immer haben Menschen …“* und *„In dieser Erörterung werde ich …“*. Fang mit etwas Konkretem an."
+            },
+            {
+              "id": "m4-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Was gehört nicht in den Schluss?",
+                  "explanation": "Neue Argumente gehören in den Hauptteil.",
+                  "options": [
+                    "ein neues Argument",
+                    "dein Urteil",
+                    "ein Ausblick",
+                    "der entscheidende Grund"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l3-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Anfang ist am besten?",
+                  "explanation": "Ein konkreter Anlass, der schon den Widerspruch zeigt.",
+                  "options": [
+                    "Seit Januar bietet unser Betrieb zwei Tage Homeoffice an, doch viele kommen trotzdem ins Büro.",
+                    "Schon immer haben Menschen gearbeitet.",
+                    "In dieser Erörterung werde ich über Homeoffice schreiben.",
+                    "Homeoffice ist gut und schlecht."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l3-q3",
+                  "kind": "short-answer",
+                  "prompt": "Ergänze die typische Überleitung: „Deshalb stellt sich die Frage, ___ das Verbot sinnvoll ist.“",
+                  "explanation": "Eine indirekte Ja-Nein-Frage beginnt mit ob.",
+                  "answer": [
+                    "ob"
+                  ]
+                },
+                {
+                  "id": "m4-l3-q4",
+                  "kind": "written",
+                  "prompt": "Schreib einen Schluss (3 bis 4 Sätze) zur Frage: Sollte es an Schulen nur noch vegetarisches Essen geben?",
+                  "answer": "Für ein rein vegetarisches Angebot spricht vor allem der Schutz des Klimas, dagegen die freie Entscheidung jedes Einzelnen. Ich halte die Wahlfreiheit für wichtiger, weil Verbote eher Widerstand als Einsicht erzeugen. Sinnvoll wäre es aber, das vegetarische Gericht billiger zu machen. So würden mehr Schüler es freiwillig probieren.",
+                  "points": [
+                    "kurze Zusammenfassung beider Seiten",
+                    "klares eigenes Urteil",
+                    "ausschlaggebender Grund",
+                    "Ausblick oder Vorschlag",
+                    "kein neues großes Argument"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4-l4",
+          "title": "Mit Material schreiben",
+          "goal": "Du nutzt Texte und Grafiken für deinen eigenen Text, ohne abzuschreiben.",
+          "blocks": [
+            {
+              "id": "m4-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Beim **materialgestützten Schreiben** bekommst du mehrere Texte, Zahlen oder Grafiken und schreibst daraus **einen eigenen** Text, zum Beispiel einen Kommentar für die Schulzeitung.\n\n**So gehst du vor:**\n\n1. **Aufgabe klären:** Wer schreibt? Für wen? Welche Textsorte? Wie lang?\n2. **Material sichten:** Zu jedem Material eine Zeile: Was sagt es? Pro oder Kontra?\n3. **Ordnen:** Nach **Punkten** gliedern, nicht nach Material.\n4. **Schreiben:** Quelle nennen, eigene Gedanken ergänzen.\n\n| Nach Material (schlecht) | Nach Punkten (gut) |\n|---|---|\n| M1 sagt … M2 sagt … M3 sagt … | Kosten: M1 und M3. Gesundheit: M2 und eigene Erfahrung. |\n\nSo nennst du die Quelle im Satz: *Wie die Grafik des Statistischen Bundesamts zeigt, …* oder *Laut dem Interview mit … (M2) …*",
+                "simple": "Nach Punkten ordnen, nicht nach Material. Quelle nennen."
+              }
+            },
+            {
+              "id": "m4-l4-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m4-l4-q1",
+                  "kind": "ordering",
+                  "prompt": "Bringe die Schritte in die richtige Reihenfolge.",
+                  "explanation": "Erst wissen, für wen, dann lesen, ordnen, schreiben und überarbeiten.",
+                  "items": [
+                    "Aufgabe und Adressaten klären",
+                    "Material lesen und in einer Zeile notieren",
+                    "Gedanken nach Punkten ordnen",
+                    "Text schreiben",
+                    "Überarbeiten"
+                  ]
+                },
+                {
+                  "id": "m4-l4-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie nennst du die Quelle in einem Kommentar für die Schulzeitung am besten?",
+                  "explanation": "In einem Zeitungstext nennt man die Quelle im Satz, die Leser kennen „M3“ ja nicht.",
+                  "options": [
+                    "Laut einer Umfrage der Stadt lesen viele Jugendliche täglich.",
+                    "(vgl. M3, Z. 4)",
+                    "Siehe Material.",
+                    "Quelle: Internet"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m4-l4-q3",
+                  "kind": "true-false",
+                  "prompt": "Alle Materialien müssen vollständig zusammengefasst werden.",
+                  "answer": false,
+                  "explanation": "Du wählst aus, was zu deinem Ziel passt."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m4-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m4-t1",
+            "skillId": "m4-l1",
+            "kind": "multiple-choice",
+            "prompt": "Welcher Teil fehlt? „Ganztagsschulen sind sinnvoll. In meiner Schule gibt es zum Beispiel nachmittags Förderunterricht.“",
+            "explanation": "Nach der Behauptung kommt gleich ein Beispiel. Warum sie sinnvoll sind, fehlt.",
+            "options": [
+              "die Begründung",
+              "die Behauptung",
+              "das Beispiel",
+              "die Einleitung"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t2",
+            "skillId": "m4-l2",
+            "kind": "multiple-choice",
+            "prompt": "„Sollte Sport ab der Oberstufe freiwillig sein?“ Welche Form passt?",
+            "explanation": "Man kann mit Ja oder Nein antworten: Pro und Kontra.",
+            "options": [
+              "dialektisch",
+              "linear",
+              "Inhaltsangabe",
+              "Analyse"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t3",
+            "skillId": "m4-l2",
+            "kind": "multiple-choice",
+            "prompt": "Wo steht in der Sanduhr dein stärkstes Argument?",
+            "explanation": "Es soll dem Leser zuletzt im Kopf bleiben.",
+            "options": [
+              "am Ende des Hauptteils",
+              "am Anfang des Hauptteils",
+              "in der Einleitung",
+              "im Schluss"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m4-t4",
+            "skillId": "m4-l3",
+            "kind": "true-false",
+            "prompt": "Im Schluss darf ein Vorschlag stehen, wie man beide Seiten verbindet.",
+            "answer": true,
+            "explanation": "Ein Ausblick oder Kompromiss passt gut, solange er kein neues Argument braucht."
+          },
+          {
+            "id": "m4-t5",
+            "skillId": "m4-l4",
+            "kind": "multiple-choice",
+            "prompt": "Wonach ordnest du beim materialgestützten Schreiben?",
+            "explanation": "Sonst wird es eine Aneinanderreihung von Zusammenfassungen.",
+            "options": [
+              "nach inhaltlichen Punkten",
+              "nach der Nummer der Materialien",
+              "nach der Länge der Texte",
+              "nach dem Datum"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5",
+      "title": "Literatur verstehen",
+      "summary": "Erzählungen, Dramen und Gedichte deuten.",
+      "lessons": [
+        {
+          "id": "m5-l1",
+          "title": "Erzähler und Figuren",
+          "goal": "Du erkennst, wer erzählt, und beschreibst Figuren mit Textbelegen.",
+          "blocks": [
+            {
+              "id": "m5-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Der **Erzähler** ist nicht der Autor. Er ist die Stimme, die der Autor erfunden hat.\n\n| Erzählverhalten | Woran du es erkennst |\n|---|---|\n| **auktorial** | weiß alles, kommentiert, kennt Zukunft und Gedanken aller |\n| **personal** | erzählt aus der Sicht **einer** Figur, in Er- oder Sie-Form |\n| **neutral** | beschreibt nur von außen, wie eine Kamera |\n\nDazu kommt die **Erzählform**: **Ich-Form** oder **Er-/Sie-Form**.\n\nGedanken kann ein Text so zeigen:\n\n- **innerer Monolog**: *Was mache ich hier? Ich muss weg.* (Ich, Präsens)\n- **erlebte Rede**: *Was machte er hier? Er musste weg.* (Er, Präteritum)\n\n**Figuren** beschreibst du von außen nach innen: Alter und Beruf, Verhalten, Sprache, Beziehungen, Entwicklung. Jede Aussage braucht einen **Beleg**.",
+                "simple": "auktorial: weiß alles. personal: sieht durch eine Figur. neutral: wie eine Kamera."
+              }
+            },
+            {
+              "id": "m5-l1-b2",
+              "type": "example",
+              "markdown": "*Er sah auf die Uhr. Schon wieder zu spät. Warum passierte das immer ihm?*\n\nEr-Form, Präteritum, aber die Gedanken der Figur: **erlebte Rede**, also **personales** Erzählen."
+            },
+            {
+              "id": "m5-l1-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l1-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "„Anna ahnte nicht, dass dieser Tag ihr Leben verändern würde.“",
+                  "explanation": "Der Erzähler weiß mehr als die Figur und kennt die Zukunft: auktorial.",
+                  "options": [
+                    "auktorial",
+                    "personal",
+                    "neutral",
+                    "innerer Monolog"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "„Ich halte das nicht mehr aus. Soll ich einfach gehen?“ Was ist das?",
+                  "explanation": "Ich-Form und Präsens, die Figur denkt: innerer Monolog.",
+                  "options": [
+                    "innerer Monolog",
+                    "erlebte Rede",
+                    "auktorialer Kommentar",
+                    "Dialog"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l1-q3",
+                  "kind": "short-answer",
+                  "prompt": "Wie heißt das Erzählverhalten, das nur von außen beschreibt wie eine Kamera?",
+                  "explanation": "Ohne Gedanken und ohne Kommentar: neutral.",
+                  "answer": [
+                    "neutral"
+                  ]
+                },
+                {
+                  "id": "m5-l1-q4",
+                  "kind": "true-false",
+                  "prompt": "Wenn in einem Roman „ich“ steht, spricht der Autor.",
+                  "answer": false,
+                  "explanation": "Das Ich ist eine erfundene Figur, die erzählt."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5-l2",
+          "title": "Eine Dramenszene untersuchen",
+          "goal": "Du ordnest eine Szene ein und untersuchst das Gespräch.",
+          "blocks": [
+            {
+              "id": "m5-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Aufbau des klassischen Dramas** in fünf Akten:\n\n| Akt | Name | Was passiert |\n|---|---|---|\n| 1 | **Exposition** | Figuren, Ort und Konflikt werden vorgestellt |\n| 2 | **steigende Handlung** | der Konflikt wird schärfer |\n| 3 | **Höhepunkt**, Peripetie | die Wende |\n| 4 | **fallende Handlung** | ein Aufschub, das **retardierende Moment** |\n| 5 | **Katastrophe** oder Lösung | Ende |\n\n**Fragen an die Szene:** Was war davor? Was will jede Figur? Wer redet mehr, wer unterbricht, wer weicht aus? Wie ändert sich das Verhältnis?\n\n**Fachwörter:** *Dialog* (Gespräch), *Monolog* (eine Figur spricht allein), *Regieanweisung* (Hinweis für die Bühne), *Beiseitesprechen* (nur das Publikum hört es), *Stichomythie* (schneller Wechsel, je eine Zeile).",
+                "simple": "Exposition, Steigerung, Höhepunkt, Verzögerung, Katastrophe."
+              }
+            },
+            {
+              "id": "m5-l2-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l2-q1",
+                  "kind": "ordering",
+                  "prompt": "Ordne die Teile des klassischen Dramas.",
+                  "explanation": "So laufen die fünf Akte des klassischen Dramas ab.",
+                  "items": [
+                    "Exposition",
+                    "steigende Handlung",
+                    "Höhepunkt mit Wende",
+                    "retardierendes Moment",
+                    "Katastrophe"
+                  ]
+                },
+                {
+                  "id": "m5-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Zwei Figuren streiten, jede sagt immer nur eine Zeile. Wie heißt das?",
+                  "explanation": "Der schnelle Wechsel von Zeile zu Zeile heißt Stichomythie und zeigt Spannung.",
+                  "options": [
+                    "Stichomythie",
+                    "Monolog",
+                    "Exposition",
+                    "Regieanweisung"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l2-q3",
+                  "kind": "matching",
+                  "prompt": "Was bedeutet es?",
+                  "explanation": "Die Exposition führt ein, die Peripetie wendet, das retardierende Moment verzögert.",
+                  "pairs": [
+                    {
+                      "left": "Exposition",
+                      "right": "Einführung in Figuren und Konflikt"
+                    },
+                    {
+                      "left": "Peripetie",
+                      "right": "Wendepunkt"
+                    },
+                    {
+                      "left": "retardierendes Moment",
+                      "right": "Verzögerung vor dem Ende"
+                    },
+                    {
+                      "left": "Regieanweisung",
+                      "right": "Hinweis für die Bühne"
+                    }
+                  ]
+                },
+                {
+                  "id": "m5-l2-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Worauf achtest du bei der Untersuchung eines Dialogs zuerst?",
+                  "explanation": "Aus der Absicht erklärt sich, wie die Figuren sprechen.",
+                  "options": [
+                    "welche Absicht jede Figur hat",
+                    "wie viele Seiten er hat",
+                    "wie der Autor hieß",
+                    "ob er sich reimt"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5-l3",
+          "title": "Ein Gedicht untersuchen",
+          "goal": "Du bestimmst Strophen, Reim und Metrum und verbindest Form und Inhalt.",
+          "blocks": [
+            {
+              "id": "m5-l3-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Im Gedicht spricht das **lyrische Ich**, nicht der Dichter. Eine Zeile heißt **Vers**, ein Absatz **Strophe**.\n\n**Reim:**\n\n| Schema | Name |\n|---|---|\n| a a b b | Paarreim |\n| a b a b | Kreuzreim |\n| a b b a | umarmender Reim |\n\n**Metrum** (betont = groß):\n\n| Metrum | Muster | Beispiel |\n|---|---|---|\n| **Jambus** | da-DAM | Ge**dicht** |\n| **Trochäus** | DAM-da | **Ro**se |\n| **Daktylus** | DAM-da-da | **Kö**nigin |\n| **Anapäst** | da-da-DAM | Para**dies** |\n\n**Kadenz:** Der Vers endet betont (**männlich**: *Nacht*) oder unbetont (**weiblich**: *Himmel*).\n\n**Enjambement:** Der Satz läuft über das Versende weiter.\n\nFrage immer: **Wie passt die Form zum Inhalt?** Ein ruhiges Metrum passt zu einem ruhigen Bild, ein Bruch im Metrum hebt etwas hervor.",
+                "simple": "aabb Paarreim, abab Kreuzreim, abba umarmend. da-DAM ist Jambus."
+              }
+            },
+            {
+              "id": "m5-l3-b2",
+              "type": "example",
+              "markdown": "Aus „Mondnacht“ von Joseph von Eichendorff:\n\n> Es war, als hätt' der Himmel  \n> Die Erde still geküsst,  \n> Dass sie im Blütenschimmer  \n> Von ihm nun träumen müsst'.\n\nReimschema **a b a b** (Himmel/Schimmer ist ein unreiner Reim), also **Kreuzreim**. Es **war**, als **hätt'** der **Him**mel: **Jambus**. Himmel und Erde handeln wie ein Liebespaar: **Personifikation**. Der gleichmäßige Klang passt zur Ruhe der Nacht."
+            },
+            {
+              "id": "m5-l3-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l3-q1",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Reimschema hat eine Strophe mit den Endwörtern Haus, Wind, Kind, Maus?",
+                  "explanation": "Haus/Maus umschließt Wind/Kind: a b b a.",
+                  "options": [
+                    "umarmender Reim",
+                    "Kreuzreim",
+                    "Paarreim",
+                    "kein Reim"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q2",
+                  "kind": "short-answer",
+                  "prompt": "Wie heißt das Reimschema a a b b?",
+                  "explanation": "Je zwei Verse hintereinander reimen sich: Paarreim.",
+                  "answer": [
+                    "Paarreim"
+                  ]
+                },
+                {
+                  "id": "m5-l3-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welches Metrum hat „Ge**dicht**, Ver**stand**, Na**tur**“?",
+                  "explanation": "Unbetont, betont: Jambus.",
+                  "options": [
+                    "Jambus",
+                    "Trochäus",
+                    "Daktylus",
+                    "Anapäst"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Satz geht am Versende einfach weiter. Wie heißt das?",
+                  "explanation": "Der Zeilensprung heißt Enjambement.",
+                  "options": [
+                    "Enjambement",
+                    "Kadenz",
+                    "Anapher",
+                    "Strophe"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l3-q5",
+                  "kind": "true-false",
+                  "prompt": "Im Gedicht ist das „Ich“ immer der Dichter selbst.",
+                  "answer": false,
+                  "explanation": "Es spricht das lyrische Ich, eine erfundene Stimme."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5-l4",
+          "title": "Die Epochen im Überblick",
+          "goal": "Du ordnest einen Text nach Sprache und Themen in seine Zeit ein.",
+          "blocks": [
+            {
+              "id": "m5-l4-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Die Jahreszahlen sind ungefähr, die Epochen überschneiden sich.\n\n| Epoche | Zeit | Woran man sie erkennt | Namen |\n|---|---|---|---|\n| **Barock** | 1600–1720 | Vergänglichkeit, Krieg, strenge Form | Gryphius |\n| **Aufklärung** | 1720–1800 | Vernunft, Toleranz, Erziehung | Lessing |\n| **Sturm und Drang** | 1765–1785 | Gefühl, Natur, Aufbegehren | junger Goethe, junger Schiller |\n| **Klassik** | 1786–1805 | Maß, Harmonie, der gute Mensch | Goethe, Schiller |\n| **Romantik** | 1795–1835 | Sehnsucht, Nacht, Fernweh, Traum | Eichendorff, Novalis |\n| **Realismus** | 1848–1890 | bürgerlicher Alltag, leise Kritik | Fontane, Storm |\n| **Naturalismus** | 1880–1900 | Armut, Dialekt, genaue Abbildung | Hauptmann |\n| **Expressionismus** | 1910–1925 | Großstadt, Krieg, Weltende | Heym, Trakl |\n| **Trümmerliteratur** | 1945–1950 | karge Sprache, Heimkehrer | Borchert |\n\nIn der Klausur **beweist** du die Epoche am Text: *Die Sehnsucht nach der Ferne (V. 3) und das Motiv der Nacht sprechen für die Romantik.*",
+                "simple": "Barock: alles vergeht. Aufklärung: Vernunft. Romantik: Sehnsucht. Expressionismus: Großstadt und Krieg."
+              }
+            },
+            {
+              "id": "m5-l4-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m5-l4-q1",
+                  "kind": "ordering",
+                  "prompt": "Ordne die Epochen nach der Zeit, die älteste zuerst.",
+                  "explanation": "Barock ab 1600, Aufklärung ab 1720, Romantik ab 1795, Realismus ab 1848, Expressionismus ab 1910.",
+                  "items": [
+                    "Barock",
+                    "Aufklärung",
+                    "Romantik",
+                    "Realismus",
+                    "Expressionismus"
+                  ]
+                },
+                {
+                  "id": "m5-l4-q2",
+                  "kind": "matching",
+                  "prompt": "Welche Themen gehören zu welcher Epoche?",
+                  "explanation": "Aufklärung: Vernunft. Romantik: Sehnsucht. Expressionismus: Großstadt. Trümmerliteratur: Zeit nach 1945.",
+                  "pairs": [
+                    {
+                      "left": "Vernunft und Toleranz",
+                      "right": "Aufklärung"
+                    },
+                    {
+                      "left": "Sehnsucht, Nacht und Traum",
+                      "right": "Romantik"
+                    },
+                    {
+                      "left": "Großstadt und Weltende",
+                      "right": "Expressionismus"
+                    },
+                    {
+                      "left": "Heimkehrer und Ruinen",
+                      "right": "Trümmerliteratur"
+                    }
+                  ]
+                },
+                {
+                  "id": "m5-l4-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Ein Text von 1892 zeigt arme Weber und lässt sie Dialekt sprechen. Welche Epoche?",
+                  "explanation": "Armut, Dialekt und genaue Abbildung passen zum Naturalismus. Gemeint ist „Die Weber“ von Gerhart Hauptmann.",
+                  "options": [
+                    "Naturalismus",
+                    "Romantik",
+                    "Klassik",
+                    "Barock"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m5-l4-q4",
+                  "kind": "multiple-choice",
+                  "prompt": "Wie belegst du eine Epoche am besten?",
+                  "explanation": "Merkmale am Text zu zeigen ist der Beweis.",
+                  "options": [
+                    "mit Merkmalen und Zitaten aus dem Text",
+                    "mit dem Geburtsdatum des Dichters",
+                    "mit der Länge des Gedichts",
+                    "mit deiner Vermutung"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m5-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m5-t1",
+            "skillId": "m5-l1",
+            "kind": "multiple-choice",
+            "prompt": "„Er sah sie an. Was wollte sie bloß von ihm? Er hatte doch nichts getan.“",
+            "explanation": "Er-Form und Präteritum, aber seine Gedanken: erlebte Rede, personal.",
+            "options": [
+              "personales Erzählen mit erlebter Rede",
+              "auktoriales Erzählen",
+              "neutrales Erzählen",
+              "innerer Monolog in der Ich-Form"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t2",
+            "skillId": "m5-l2",
+            "kind": "multiple-choice",
+            "prompt": "Was leistet die Exposition?",
+            "explanation": "Sie steht am Anfang und stellt alles vor.",
+            "options": [
+              "Sie führt in Figuren, Ort und Konflikt ein.",
+              "Sie löst den Konflikt.",
+              "Sie verzögert das Ende.",
+              "Sie ist der Höhepunkt."
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t3",
+            "skillId": "m5-l3",
+            "kind": "multiple-choice",
+            "prompt": "Reimwörter: Licht, Baum, Gesicht, Traum. Welches Schema?",
+            "explanation": "Licht/Gesicht und Baum/Traum wechseln sich ab: a b a b.",
+            "options": [
+              "Kreuzreim",
+              "Paarreim",
+              "umarmender Reim",
+              "kein Reim"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t4",
+            "skillId": "m5-l3",
+            "kind": "multiple-choice",
+            "prompt": "Welches Wort ist ein Trochäus?",
+            "explanation": "Betont, unbetont: SON-ne.",
+            "options": [
+              "Sonne",
+              "Natur",
+              "Verstand",
+              "Paradies"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m5-t5",
+            "skillId": "m5-l4",
+            "kind": "multiple-choice",
+            "prompt": "Ein Gedicht beschreibt Vergänglichkeit und den Krieg in strenger Sonettform. Welche Epoche ist wahrscheinlich?",
+            "explanation": "Vergänglichkeit, Dreißigjähriger Krieg und strenge Form sprechen für den Barock.",
+            "options": [
+              "Barock",
+              "Realismus",
+              "Naturalismus",
+              "Trümmerliteratur"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "m6",
+      "title": "Die Klausur",
+      "summary": "Aufgaben verstehen, Zeit einteilen, Fehler finden.",
+      "lessons": [
+        {
+          "id": "m6-l1",
+          "title": "Operatoren: Was ist verlangt?",
+          "goal": "Du erkennst am Verb der Aufgabe, was du tun sollst.",
+          "blocks": [
+            {
+              "id": "m6-l1-b1",
+              "type": "text",
+              "levels": {
+                "normal": "Das Verb in der Aufgabe heißt **Operator**. Es sagt dir, wie tief du gehen musst.\n\n| Bereich | Operator | Das tust du |\n|---|---|---|\n| I, wiedergeben | **nennen** | aufzählen, ohne Erklärung |\n| | **beschreiben, zusammenfassen** | mit eigenen Worten, ohne Wertung |\n| II, anwenden | **analysieren, untersuchen** | Inhalt, Aufbau und Sprache zerlegen und deuten |\n| | **erläutern** | erklären, mit Beispielen |\n| | **vergleichen** | Gemeinsamkeiten **und** Unterschiede |\n| III, urteilen | **erörtern** | Pro und Kontra abwägen, Urteil fällen |\n| | **beurteilen, Stellung nehmen** | begründet entscheiden |\n\nOft stehen zwei in einer Aufgabe: *„**Analysieren** Sie den Text und **nehmen** Sie Stellung.“* Dann brauchst du **beide** Teile.",
+                "simple": "nennen: nur aufzählen. analysieren: zerlegen und deuten. erörtern: abwägen und urteilen."
+              }
+            },
+            {
+              "id": "m6-l1-b2",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m6-l1-q1",
+                  "kind": "matching",
+                  "prompt": "Was ist verlangt?",
+                  "explanation": "Vom Aufzählen bis zum Urteil wird es immer anspruchsvoller.",
+                  "pairs": [
+                    {
+                      "left": "nennen",
+                      "right": "aufzählen ohne Erklärung"
+                    },
+                    {
+                      "left": "erläutern",
+                      "right": "mit Beispielen erklären"
+                    },
+                    {
+                      "left": "vergleichen",
+                      "right": "Gemeinsamkeiten und Unterschiede"
+                    },
+                    {
+                      "left": "erörtern",
+                      "right": "abwägen und urteilen"
+                    }
+                  ]
+                },
+                {
+                  "id": "m6-l1-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Die Aufgabe lautet: „Fassen Sie den Text zusammen.“ Was machst du nicht?",
+                  "explanation": "Eine Zusammenfassung enthält keine Wertung.",
+                  "options": [
+                    "den Text bewerten",
+                    "eigene Worte benutzen",
+                    "das Wichtigste auswählen",
+                    "im Präsens schreiben"
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m6-l1-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Welcher Operator verlangt ein eigenes Urteil?",
+                  "explanation": "Stellung nehmen heißt: begründet entscheiden.",
+                  "options": [
+                    "Stellung nehmen",
+                    "beschreiben",
+                    "nennen",
+                    "zusammenfassen"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m6-l2",
+          "title": "Zeitplan und Überarbeiten",
+          "goal": "Du teilst drei Stunden ein und suchst am Ende gezielt nach deinen Fehlern.",
+          "blocks": [
+            {
+              "id": "m6-l2-b1",
+              "type": "text",
+              "levels": {
+                "normal": "**Ein Plan für 180 Minuten:**\n\n| Phase | Zeit |\n|---|---|\n| Aufgabe und Text zweimal lesen, markieren | 35 min |\n| Stichpunkte und Gliederung | 25 min |\n| Schreiben | 95 min |\n| Überarbeiten | 25 min |\n\nSchreibe die **Gliederung** auf einen eigenen Zettel. Sie rettet dich, wenn die Zeit knapp wird.\n\n**Überarbeiten in drei Runden**, jede mit nur einem Ziel:\n\n1. **Inhalt:** Ist jeder Operator beantwortet? Hat jede Aussage einen Beleg?\n2. **Kommas:** Jedes *weil, dass, wenn, obwohl* suchen. Steht das Komma?\n3. **Rechtschreibung:** *das/dass*, Großschreibung nach *beim, zum, etwas*. Am besten vom letzten Satz zum ersten lesen, dann überliest du nichts.",
+                "simple": "Lesen, gliedern, schreiben, prüfen. Beim Prüfen immer nur auf eine Sache achten."
+              }
+            },
+            {
+              "id": "m6-l2-b2",
+              "type": "callout",
+              "style": "keypoint",
+              "markdown": "Mach dir eine Liste mit **deinen drei häufigsten Fehlern** aus der letzten Klausur und prüfe am Ende zuerst diese."
+            },
+            {
+              "id": "m6-l2-b3",
+              "type": "quiz",
+              "questions": [
+                {
+                  "id": "m6-l2-q1",
+                  "kind": "ordering",
+                  "prompt": "Ordne die Phasen der Klausur.",
+                  "explanation": "Erst verstehen, dann planen, dann schreiben, dann prüfen.",
+                  "items": [
+                    "Aufgabe und Text lesen",
+                    "Stichpunkte und Gliederung",
+                    "Text schreiben",
+                    "Inhalt, Kommas und Rechtschreibung prüfen"
+                  ]
+                },
+                {
+                  "id": "m6-l2-q2",
+                  "kind": "multiple-choice",
+                  "prompt": "Warum liest man beim letzten Prüfen vom Ende zum Anfang?",
+                  "explanation": "Ohne den Zusammenhang fallen Schreibfehler eher auf.",
+                  "options": [
+                    "Man achtet auf die Wörter statt auf den Inhalt.",
+                    "Es geht schneller.",
+                    "Am Ende stehen die meisten Punkte.",
+                    "Der Lehrer liest auch so."
+                  ],
+                  "answer": 0
+                },
+                {
+                  "id": "m6-l2-q3",
+                  "kind": "multiple-choice",
+                  "prompt": "Die Zeit wird knapp, und der Schluss fehlt noch. Was ist am besten?",
+                  "explanation": "Ein kurzer Schluss macht den Text vollständig und bringt mehr als ein weiteres Detail.",
+                  "options": [
+                    "zwei, drei Sätze Schluss mit klarem Urteil schreiben",
+                    "den Hauptteil weiter ausbauen",
+                    "den Text sauber abschreiben",
+                    "aufhören"
+                  ],
+                  "answer": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "m6-test",
+        "type": "module-test",
+        "questions": [
+          {
+            "id": "m6-t1",
+            "skillId": "m6-l1",
+            "kind": "multiple-choice",
+            "prompt": "„Untersuchen Sie, wie der Autor sprachlich wirkt.“ Welche Art Aufgabe ist das?",
+            "explanation": "„untersuchen“ verlangt, die Sprache zu zerlegen und zu deuten.",
+            "options": [
+              "Analyse",
+              "Erörterung",
+              "Zusammenfassung",
+              "Aufzählung"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m6-t2",
+            "skillId": "m6-l1",
+            "kind": "multiple-choice",
+            "prompt": "Die Aufgabe heißt „Analysieren Sie den Text und nehmen Sie Stellung“. Was reicht nicht?",
+            "explanation": "Zwei Operatoren verlangen zwei Teile.",
+            "options": [
+              "nur die Analyse",
+              "Analyse und Stellungnahme",
+              "beide Teile mit Überleitung",
+              "erst die Analyse, dann das Urteil"
+            ],
+            "answer": 0
+          },
+          {
+            "id": "m6-t3",
+            "skillId": "m6-l2",
+            "kind": "multiple-choice",
+            "prompt": "Wonach suchst du in der Komma-Runde?",
+            "explanation": "Diese Wörter leiten Nebensätze ein, und vor ihnen steht ein Komma.",
+            "options": [
+              "nach weil, dass, wenn, obwohl",
+              "nach langen Wörtern",
+              "nach Zitaten",
+              "nach Überschriften"
+            ],
+            "answer": 0
+          }
+        ]
+      }
+    }
+  ],
+  "finalExam": {
+    "id": "final-exam",
+    "type": "final-exam",
+    "questions": [
+      {
+        "id": "fex-q1",
+        "skillId": "m1-l1",
+        "kind": "multiple-choice",
+        "prompt": "Sie sagte, ___ sie das Buch, ___ ich ihr lieh, gelesen hat.",
+        "explanation": "Erst der Nebensatz mit dass, dann „welches ich ihr lieh“: das.",
+        "options": [
+          "dass / das",
+          "das / dass",
+          "das / das",
+          "dass / dass"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q2",
+        "skillId": "m1-l2",
+        "kind": "multiple-choice",
+        "prompt": "Welcher Satz ist richtig?",
+        "explanation": "Komma nach dem Nebensatz „Wer viel übt“ und vor dem Begleitsatz.",
+        "options": [
+          "Wer viel übt, macht weniger Fehler, sagt mein Lehrer.",
+          "Wer viel übt macht weniger Fehler sagt mein Lehrer.",
+          "Wer viel übt, macht weniger Fehler sagt mein Lehrer.",
+          "Wer viel, übt macht weniger Fehler, sagt mein Lehrer."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q3",
+        "skillId": "m1-l3",
+        "kind": "comma",
+        "prompt": "Setze die fehlenden Kommas.",
+        "answer": "Statt den Text zu lesen, suchte er nur nach dem Autor, der ihm nichts sagte.",
+        "explanation": "Bei „statt … zu“ steht immer ein Komma, und der Relativsatz „der ihm nichts sagte“ braucht auch eins."
+      },
+      {
+        "id": "fex-q4",
+        "skillId": "m1-l4",
+        "kind": "multiple-choice",
+        "prompt": "Welche Zeile ist richtig?",
+        "explanation": "„Beim“ und „etwas“ machen beide Wörter zu Nomen.",
+        "options": [
+          "Beim Aufräumen fand ich etwas Altes.",
+          "Beim aufräumen fand ich etwas Altes.",
+          "Beim Aufräumen fand ich etwas altes.",
+          "Beim aufräumen fand ich etwas altes."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q5",
+        "skillId": "m2-l1",
+        "kind": "short-answer",
+        "prompt": "Setze ein: „Ich muss gehen.“ Sie sagt, sie ___ gehen.",
+        "explanation": "Konjunktiv I von „müssen“: sie müsse.",
+        "answer": [
+          "müsse"
+        ]
+      },
+      {
+        "id": "fex-q6",
+        "skillId": "m2-l2",
+        "kind": "multiple-choice",
+        "prompt": "Der Test war schwer, ___ viele bestanden.",
+        "explanation": "Einräumung, und das Verb folgt sofort: dennoch haben viele bestanden.",
+        "options": [
+          "dennoch haben",
+          "obwohl haben",
+          "sodass haben",
+          "weil haben"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q7",
+        "skillId": "m3-l2",
+        "kind": "multiple-choice",
+        "prompt": "„Eine Untersuchung mit vielen Schulen zeigt es deutlich.“ Was ist das in einer Argumentation?",
+        "explanation": "Es nennt, woher man es weiß: ein Beleg.",
+        "options": [
+          "ein Beleg",
+          "eine These",
+          "ein Einwand",
+          "eine Folgerung"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q8",
+        "skillId": "m3-l3",
+        "kind": "multiple-choice",
+        "prompt": "„Unser Klima hat Fieber.“",
+        "explanation": "Das Klima wird krank wie ein Mensch: Personifikation.",
+        "options": [
+          "Personifikation",
+          "Anapher",
+          "Ellipse",
+          "Alliteration"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q9",
+        "skillId": "m3-l4",
+        "kind": "multiple-choice",
+        "prompt": "Welche Angabe ist richtig, wenn du ein Wort weglässt?",
+        "explanation": "Auslassungen zeigt man mit eckigen Klammern und drei Punkten.",
+        "options": [
+          "„Die Schule […] braucht Zeit“ (Z. 2).",
+          "„Die Schule (weg) braucht Zeit“ (Z. 2).",
+          "„Die Schule, braucht Zeit“ (Z. 2).",
+          "„Die Schule braucht Zeit“ (vgl. Z. 2)."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q10",
+        "skillId": "m4-l1",
+        "kind": "multiple-choice",
+        "prompt": "Welcher Satz ist eine Begründung?",
+        "explanation": "„Denn“ nennt den Grund.",
+        "options": [
+          "Denn wer ausgeschlafen ist, lernt besser.",
+          "Die Schule sollte später beginnen.",
+          "In Finnland beginnt sie oft später.",
+          "Also sollte man es ausprobieren."
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q11",
+        "skillId": "m4-l2",
+        "kind": "multiple-choice",
+        "prompt": "Was steht in der Sanduhr direkt vor deiner eigenen Seite?",
+        "explanation": "Nach der Gegenseite kommt der Wendepunkt, dann deine Seite.",
+        "options": [
+          "der Wendepunkt",
+          "der Schluss",
+          "die Einleitung",
+          "dein stärkstes Argument"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q12",
+        "skillId": "m5-l3",
+        "kind": "multiple-choice",
+        "prompt": "Welches Metrum hat „**Ro**sen **blü**hen **im**mer **wie**der“?",
+        "explanation": "Betont, unbetont im Wechsel: Trochäus.",
+        "options": [
+          "Trochäus",
+          "Jambus",
+          "Daktylus",
+          "Anapäst"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q13",
+        "skillId": "m5-l4",
+        "kind": "multiple-choice",
+        "prompt": "Lessings „Nathan der Weise“ wirbt für Toleranz und Vernunft. Welche Epoche?",
+        "explanation": "Vernunft und Toleranz sind die Leitgedanken der Aufklärung.",
+        "options": [
+          "Aufklärung",
+          "Romantik",
+          "Barock",
+          "Expressionismus"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "fex-q14",
+        "skillId": "m6-l1",
+        "kind": "multiple-choice",
+        "prompt": "Welche Aufgabe ist am anspruchsvollsten?",
+        "explanation": "Erörtern verlangt Abwägen und ein eigenes Urteil, Bereich III.",
+        "options": [
+          "Erörtern Sie …",
+          "Nennen Sie …",
+          "Beschreiben Sie …",
+          "Fassen Sie zusammen …"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "glossary": [
+    {
+      "term": "These",
+      "definition": "Eine Behauptung, die begründet werden muss."
+    },
+    {
+      "term": "Konjunktiv I",
+      "definition": "Die Verbform der indirekten Rede: er habe, er sei."
+    },
+    {
+      "term": "Operator",
+      "definition": "Das Verb in der Aufgabe, das sagt, was zu tun ist."
+    },
+    {
+      "term": "Nominalstil",
+      "definition": "Ein Stil mit vielen Nomen auf -ung, -heit und -keit."
+    },
+    {
+      "term": "Enjambement",
+      "definition": "Ein Satz, der über das Ende des Verses weiterläuft."
+    },
+    {
+      "term": "Metrum",
+      "definition": "Der Wechsel von betonten und unbetonten Silben im Vers."
+    },
+    {
+      "term": "lyrisches Ich",
+      "definition": "Die Stimme, die in einem Gedicht spricht."
+    },
+    {
+      "term": "erlebte Rede",
+      "definition": "Gedanken einer Figur in der Er-Form und im Präteritum."
+    },
+    {
+      "term": "Exposition",
+      "definition": "Der Anfang eines Dramas, der Figuren und Konflikt vorstellt."
+    }
+  ]
+}

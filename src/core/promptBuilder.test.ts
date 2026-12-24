@@ -240,12 +240,12 @@ test('the IT and maths presets ask for drill and graph blocks; other courses do 
 });
 
 test('trace, SQL and command-line questions are offered, off by default, and bring their own schema part', () => {
-  for (const kind of ['trace', 'sql', 'shell'] as const) {
+  for (const kind of ['trace', 'sql', 'shell', 'comma'] as const) {
     assert.ok(ALL_KINDS.includes(kind), kind);
     assert.ok(!DEFAULT_KINDS.includes(kind), kind);
   }
   const plain = singlePrompt(settings(), schema);
-  for (const part of ['TRACE (trace table', 'SQL (query questions', 'SHELL (practice terminal']) assert.ok(!plain.includes(part), part);
+  for (const part of ['TRACE (trace table', 'SQL (query questions', 'SHELL (practice terminal', 'COMMA (punctuation']) assert.ok(!plain.includes(part), part);
 
   const all = singlePrompt(settings({ kinds: [...DEFAULT_KINDS, 'trace', 'sql', 'shell'] }), schema);
   assert.ok(all.includes('TRACE (trace table') && all.includes('"kind": "trace"') && all.includes('"blanks"'));
@@ -261,8 +261,8 @@ test('trace, SQL and command-line questions are offered, off by default, and bri
 
 test('the examples in the trace, SQL and shell schema parts pass the importer', async () => {
   const { validateCourse } = await import('./validate.ts');
-  const prompt = singlePrompt(settings({ kinds: ['trace', 'sql', 'shell'] }), schema);
-  const questions = ['trace', 'sql', 'shell'].map((kind) => {
+  const prompt = singlePrompt(settings({ kinds: ['trace', 'sql', 'shell', 'comma'] }), schema);
+  const questions = ['trace', 'sql', 'shell', 'comma'].map((kind) => {
     const line = prompt.split('\n').find((l) => l.includes(`"kind": "${kind}"`))!;
     return JSON.parse(line.slice(line.indexOf('{')));
   });

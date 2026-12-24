@@ -10,7 +10,9 @@
   import EditQuestion from './EditQuestion.svelte';
   import CodeExercise from '../../ui/code/CodeExercise.svelte';
   import SqlExercise from '../../ui/sql/SqlExercise.svelte';
+  import CommaSentence from './CommaSentence.svelte';
   import TraceTable from './TraceTable.svelte';
+  import { commaWords, withCommas } from '../../core/commas.ts';
   import ShellExercise from '../../ui/shell/ShellExercise.svelte';
   import { renderMarkdown } from '../../core/markdown.ts';
   import { rationaleFor, resolveAttachments, resolveQuestions } from '../../core/localize.ts';
@@ -280,6 +282,7 @@
     if (q.kind === 'written') return { text: texts[q.id] ?? '', covered: ticks[q.id] ?? [] };
     if (q.kind === 'matching') return pairsGiven(q);
     if (q.kind === 'ordering') return orderOf(q);
+    if (q.kind === 'comma') return drafts[q.id] ?? [];
     if (q.kind === 'trace') return (q.blanks ?? []).map((_, i) => traceVals[q.id]?.[i] ?? '');
     return drafts[q.id];
   }
@@ -360,6 +363,7 @@
       return order.map((i) => q.items?.[i] ?? '').join(' → ');
     }
     if (q.kind === 'chess') return Array.isArray(given) && q.fen ? formatLine(q.fen, given as string[]) : '';
+    if (q.kind === 'comma') return withCommas(commaWords(q), Array.isArray(given) ? (given as number[]) : []);
     if (q.kind === 'trace') return Array.isArray(given) ? (given as string[]).join(', ') : '';
     if (q.kind === 'code' || q.kind === 'sql' || q.kind === 'shell') {
       const code = typeof given === 'object' && given !== null ? String((given as { code?: unknown }).code ?? '') : '';
@@ -755,6 +759,16 @@
           <ShellExercise question={current} done={answeredCorrect} showSolution={solutionShown} onresult={(code, passed) => codeResult(current, code, passed)} />
         {/key}
       {/if}
+      {#if current.kind === 'comma'}
+        <CommaSentence
+          question={current}
+          set={Array.isArray(drafts[current.id]) ? (drafts[current.id] as number[]) : []}
+          reveal={answeredCorrect || solutionShown}
+          disabled={answeredCorrect}
+          wrong={showWrong}
+          onchange={(set) => (drafts[current.id] = set)}
+        />
+      {/if}
       {#if current.kind === 'trace'}
         {#key current.id + ':' + drillRound}
           <TraceTable
@@ -815,7 +829,7 @@
             <textarea id={'r-' + current.id} rows="2" placeholder={t('quiz.recallPlaceholder')} bind:value={recalled[current.id]}></textarea>
             <button type="button" class="btn primary" onclick={() => (revealed[current.id] = true)}>{t('quiz.showOptions')}</button>
           </div>
-        {:else if current.kind === 'chess' || current.kind === 'hotspot' || current.kind === 'code' || current.kind === 'sql' || current.kind === 'trace' || current.kind === 'shell'}
+        {:else if current.kind === 'chess' || current.kind === 'hotspot' || current.kind === 'code' || current.kind === 'sql' || current.kind === 'trace' || current.kind === 'comma' || current.kind === 'shell'}
           <!-- The board, the picture or the code above is the answer. -->
         {:else if current.kind === 'written'}
           <label class="sr-only" for={'w-' + current.id}>{t('quiz.yourAnswer')}</label>
@@ -1006,17 +1020,12 @@
               <p class="explanation"><SayLine text={current.explanation} lang={tapLang} /></p>
             {/if}
           {/if}
-          <div class="row">
-            <button type="button" class="btn primary" onclick={advance}>
-              {index + 1 < active.length ? t('quiz.nextQuestion') : checkpoint ? t('video.resume') : t('results.seeResults')}
-            </button>
-          </div>
         </div>
       {/if}
 
     </article>
     {#if !pretest && !exam}
-      {#key current.id}<AskQuestion question={() => current && { prompt: current.prompt, options: current.options && optionsOf(current).map((i) => current!.options![i]!), ...(currentRecord ? { given: givenText(current, currentRecord.given), right: currentRecord.correct, answer: answerText(current), explanation: current.explanation } : lastWrong[current.id] ? { tried: givenText(current, JSON.parse(lastWrong[current.id]!)) } : {}) }} /><ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
+      {#key current.id}<AskQuestion question={() => current && { prompt: current.kind === 'comma' ? `${current.prompt}\n${commaWords(current).join(' ')}` : current.prompt, options: current.options && optionsOf(current).map((i) => current!.options![i]!), ...(currentRecord ? { given: givenText(current, currentRecord.given), right: currentRecord.correct, answer: answerText(current), explanation: current.explanation } : lastWrong[current.id] ? { tried: givenText(current, JSON.parse(lastWrong[current.id]!)) } : {}) }} /><ReportQuestion {ctx} questionId={current.id} /><EditQuestion {ctx} questionId={current.id} kind={current.kind} />{/key}
     {/if}
 
     <div class="quiz-bar">
@@ -1032,22 +1041,22 @@
         {#if exam}
           <button type="button" class="btn quiet-btn" onclick={handIn}>{t('exam.handIn')}</button>
         {/if}
-        <button type="button" class="btn quiet-btn" onclick={advance}>{t('quiz.skip')}</button>
-        {#if current.kind === 'written' && exam}
+        {#if !answeredCorrect || exam}<button type="button" class="btn quiet-btn" onclick={advance}>{t('quiz.skip')}</button>{/if}
+        {#if answeredCorrect && !exam}
+          <button type="button" class="btn primary" onclick={advance}>
+            {index + 1 < active.length ? t('quiz.nextQuestion') : checkpoint ? t('video.resume') : t('results.seeResults')}
+          </button>
+        {:else if current.kind === 'written' && exam}
           <button type="button" class="btn primary" disabled={!canCheck(current)} onclick={() => saveWrittenInExam(current)}>
             {t('exam.save')}
           </button>
-        {:else if current.kind === 'written' && !answeredCorrect && !selfCheck[current.id]}
+        {:else if current.kind === 'written' && !selfCheck[current.id]}
           <button type="button" class="btn primary" disabled={!canCheck(current)} onclick={() => startSelfCheck(current)}>
             {t('quiz.writtenCompare')}
           </button>
         {:else if current.kind !== 'chess' && current.kind !== 'code' && current.kind !== 'sql' && current.kind !== 'shell'}
           <button type="button" class="btn primary" disabled={!canCheck(current)} onclick={() => check(current)}>
             {current.kind === 'written' ? t('quiz.writtenGrade') : t('quiz.check')}
-          </button>
-        {:else if answeredCorrect}
-          <button type="button" class="btn primary" onclick={advance}>
-            {index + 1 < active.length ? t('quiz.nextQuestion') : checkpoint ? t('video.resume') : t('results.seeResults')}
           </button>
         {/if}
       </div>

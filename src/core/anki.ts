@@ -219,6 +219,7 @@ function answerText(q: Question, words: { yes: string; no: string }): string | n
       return typeof q.answer === 'boolean' ? (q.answer ? words.yes : words.no) : null;
     case 'numeric':
       return typeof q.answer === 'number' ? String(q.answer) : null;
+    case 'comma':
     case 'short-answer':
     case 'fill-blank':
       return Array.isArray(q.answer) ? String(q.answer[0] ?? '') || null : typeof q.answer === 'string' ? q.answer : null;
